@@ -1457,6 +1457,13 @@ function renderTracker() {
   const participants = config.participants || draft?.owners || ['Ben + Mark','Marc','Jared','Andrew','Zach','Adam + Max','Matt','Mike'];
   const updatedStr = wcLiveData.updated || null;
   const fin = computeFinancials(matches, teamOwners, participants);
+  // Home dashboard summary (site.js GAYI.report).
+  if (window.GAYI && GAYI.report && Object.keys(matches).length) {
+    const ms = Object.values(matches), done = ms.every(m => m.status === 'final');
+    GAYI.report('wc-' + SLUG, { title: 'World Cup 2026', href: 'wc-draft.html?slug=' + SLUG, status: done ? 'final' : 'live',
+      line: done ? 'Final' : `${ms.filter(m => m.status === 'final').length} of ${ms.length} matches played`, unit: 'net',
+      rows: participants.slice().sort((a, b) => (fin.net[b] || 0) - (fin.net[a] || 0)).map((p, i) => ({ name: p, rank: i + 1, net: fin.net[p] || 0, value: fmtMoney(fin.net[p] || 0) })) });
+  }
 
   // ── SCENARIO ENGINE ───────────────────────────────────────────────
   // Rigorous, never-wrong group-stage analysis from current results + remaining

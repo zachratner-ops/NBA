@@ -328,6 +328,7 @@ const NBA_HISTORY = [
   {year:2023, winner:'Jared',  players:['Andrew','Ben','Throuple','Jared','Max']},
   {year:2024, winner:'Andrew', players:['Zach','Max','Throuple','Ben','Andrew','Jared']},
   {year:2025, winner:'Zach',   players:['Zach','Max','Andrew','Jared','Throuple','Ben']},
+  {year:2026, winner:'Zach',   players:['Max','Throuple','Andrew','Jared','Zach']},
 ];
 const NBA_COLORS = Object.assign({}, GAYI_COLORS);
 const NBA_BUY_IN = 50;
@@ -6978,6 +6979,15 @@ function checkCommPw() {
 
 const cardSection = c => cardHidden[c.id] ? 'hidden' : (cardStates[c.id] === true ? 'active' : 'soon');
 
+// Commissioner writes: stop (and say so) if Firebase refuses, instead of
+// changing the page as if it saved and then reverting on the next load.
+async function cfgFetch(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); } catch (e) { alert("Couldn't save (no connection). Nothing changed."); throw e; }
+  if (!r.ok) { alert("Couldn't save: the database said " + r.status + '. Nothing changed.'); throw new Error('save ' + r.status); }
+  return r;
+}
+
 function renderCommPanel() {
   const actions = document.getElementById('comm-actions');
   const ordered = orderedCards();
@@ -7040,7 +7050,7 @@ async function moveCard(cardId, dir) {
 
   renderAllCards();
   renderCommPanel();
-  await fetch(`${FIREBASE_BASE}/site_config/cardOrder.json`, {
+  await cfgFetch(`${FIREBASE_BASE}/site_config/cardOrder.json`, {
     method: 'PUT',
     body: JSON.stringify(order),
     headers: { 'Content-Type': 'application/json' }
@@ -7053,12 +7063,12 @@ let addingCard = false;
 
 async function toggleCardHidden(cardId, hidden) {
   if (hidden) {
-    await fetch(`${FIREBASE_BASE}/site_config/cardHidden/${cardId}.json`, {
+    await cfgFetch(`${FIREBASE_BASE}/site_config/cardHidden/${cardId}.json`, {
       method: 'PUT', body: 'true', headers: { 'Content-Type': 'application/json' }
     });
     cardHidden[cardId] = true;
   } else {
-    await fetch(`${FIREBASE_BASE}/site_config/cardHidden/${cardId}.json`, { method: 'DELETE' });
+    await cfgFetch(`${FIREBASE_BASE}/site_config/cardHidden/${cardId}.json`, { method: 'DELETE' });
     delete cardHidden[cardId];
   }
   renderAllCards();
@@ -7073,17 +7083,17 @@ async function deleteCard(cardId) {
     : `Delete "${card.name}"? It's a built-in card — it stays gone until you clear site_config/cardDeleted in Firebase.`;
   if (!confirm(note)) return;
   if (card.custom) {
-    await fetch(`${FIREBASE_BASE}/site_config/customCards/${cardId}.json`, { method: 'DELETE' });
+    await cfgFetch(`${FIREBASE_BASE}/site_config/customCards/${cardId}.json`, { method: 'DELETE' });
     delete customCards[cardId];
   } else {
-    await fetch(`${FIREBASE_BASE}/site_config/cardDeleted/${cardId}.json`, {
+    await cfgFetch(`${FIREBASE_BASE}/site_config/cardDeleted/${cardId}.json`, {
       method: 'PUT', body: 'true', headers: { 'Content-Type': 'application/json' }
     });
     cardDeleted[cardId] = true;
   }
   // Clean up satellite records either way
-  await fetch(`${FIREBASE_BASE}/site_config/cardEdits/${cardId}.json`, { method: 'DELETE' });
-  await fetch(`${FIREBASE_BASE}/site_config/cardHidden/${cardId}.json`, { method: 'DELETE' });
+  await cfgFetch(`${FIREBASE_BASE}/site_config/cardEdits/${cardId}.json`, { method: 'DELETE' });
+  await cfgFetch(`${FIREBASE_BASE}/site_config/cardHidden/${cardId}.json`, { method: 'DELETE' });
   delete cardEdits[cardId];
   delete cardHidden[cardId];
   renderAllCards();
@@ -7143,7 +7153,7 @@ async function saveCardEdit() {
   };
   if (addingCard) {
     const id = 'custom-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) + '-' + Date.now().toString(36);
-    await fetch(`${FIREBASE_BASE}/site_config/customCards/${id}.json`, {
+    await cfgFetch(`${FIREBASE_BASE}/site_config/customCards/${id}.json`, {
       method: 'PUT',
       body: JSON.stringify(edit),
       headers: { 'Content-Type': 'application/json' }
@@ -7151,7 +7161,7 @@ async function saveCardEdit() {
     customCards[id] = edit;
     addingCard = false;
   } else {
-    await fetch(`${FIREBASE_BASE}/site_config/cardEdits/${editingCardId}.json`, {
+    await cfgFetch(`${FIREBASE_BASE}/site_config/cardEdits/${editingCardId}.json`, {
       method: 'PUT',
       body: JSON.stringify(edit),
       headers: { 'Content-Type': 'application/json' }
@@ -7165,7 +7175,7 @@ async function saveCardEdit() {
 
 async function resetCardEdit() {
   if (!editingCardId || !confirm('Restore this card to its built-in content?')) return;
-  await fetch(`${FIREBASE_BASE}/site_config/cardEdits/${editingCardId}.json`, { method: 'DELETE' });
+  await cfgFetch(`${FIREBASE_BASE}/site_config/cardEdits/${editingCardId}.json`, { method: 'DELETE' });
   delete cardEdits[editingCardId];
   document.getElementById('card-edit-modal').style.display = 'none';
   renderAllCards();
@@ -7175,7 +7185,7 @@ async function resetCardEdit() {
 async function setCardActive(cardId, active) {
   // Ensure the card has a slot in the saved order so it lands predictably.
   if (!cardOrder.includes(cardId)) cardOrder = orderedCards().map(c => c.id);
-  await fetch(`${FIREBASE_BASE}/site_config/cards/${cardId}.json`, {
+  await cfgFetch(`${FIREBASE_BASE}/site_config/cards/${cardId}.json`, {
     method: 'PUT',
     body: JSON.stringify(active),
     headers: { 'Content-Type': 'application/json' }
@@ -7306,7 +7316,7 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 2 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
   const until = t => { const m = Math.round((t - Date.now()) / 6e4); return m < 60 ? m + 'm' : m < 1440 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : Math.floor(m / 1440) + 'd ' + Math.floor(m % 1440 / 60) + 'h'; };
   const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
-  let dash = null, active = null;
+  let dash = null, active = null, hidden = {};
 
   document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -7342,13 +7352,14 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     if (sm) dash['sunday-bets'] = Object.assign(sm, { live: true });
   }
   stream('/dash', v => { reports = v || {}; update(); });
-  stream('/site_config/cards', v => { active = v || {}; update(); });
+  stream('/site_config', v => { active = (v && v.cards) || {}; hidden = (v && v.cardHidden) || {}; update(); });
   if (window.BBQC) stream('/bbqc/' + BBQC.SEASON + '/weeks', v => { sunday = v || {}; update(); });
   window.addEventListener('gayi-me', paint);
   setInterval(() => { if (dash) paint(); }, 60000);
 
   function entries() {
-    return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && (e.status !== 'final' || active[META[id].card] === true))
+    // Follows the commissioner's card switches: only active, unhidden bets show.
+    return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && active[META[id].card] === true && !hidden[META[id].card])
       .map(([id, e]) => Object.assign({ id }, META[id], e))
       .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || (b.at || 0) - (a.at || 0));
   }
@@ -7417,6 +7428,17 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     const at = [];
     if (name && typeof _nba !== 'undefined') { const x = _nba.find(v => v.p === name); if (x) at.push({ k: 'NBA playoffs', v: `${x.w} win${x.w === 1 ? '' : 's'}`, s: `${x.a} seasons · ${money(x.net)}`, href: 'nba-history.html' }); }
     if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) at.push({ k: 'Golf majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: money(x.net), href: 'golf.html' }); }
+    // Finished seasons kept in the code (nfl-9s.html?archive=9s26, nflp-archive/nflp26.json).
+    const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
+    if (name in N9_2526) { const v = N9_2526[name], rk = Object.values(N9_2526).filter(x => x > v).length + 1; at.push({ k: 'NFL 9s 2025-26', v: ord(rk) + ' of 7', s: (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(2), href: 'nfl-9s.html?archive=9s26' }); }
+    const NFLP_2526 = { champion: 'Theo', owners: ['Theo', 'Jake', 'Andrew', 'Zach', 'Lex', 'Evan'] };
+    if (NFLP_2526.owners.includes(name)) at.push({ k: 'NFL Fantasy 2025-26', v: name === NFLP_2526.champion ? 'Champion' : 'Played', s: name === NFLP_2526.champion ? 'won the title' : NFLP_2526.champion + ' won it', href: 'nfl-playoffs.html?archive=nflp26' });
+    // Any other finished bet that reported its final standings (World Cup, Midterms, later seasons).
+    const isMe = r => r.name === name || String(r.name).split(' + ').includes(name);
+    Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final').forEach(([id, e]) => {
+      const r = (e.rows || []).find(isMe); if (!r) return;
+      at.push({ k: e.title, v: r.rank === 1 ? 'Won' : ord(r.rank) + ' of ' + e.rows.length, s: r.value, href: e.href });
+    });
     if (name === 'Andrew' || name === 'Max') at.push({ k: 'Bernie Bet', v: name === 'Andrew' ? 'Won' : 'Lost', s: name === 'Andrew' ? '+$100 · he made it' : '−$100 · he made it', href: 'bernie.html' });
     document.getElementById('dash-alltime').innerHTML = (at.length ? '<div class="section-label" style="grid-column:1/-1;margin:18px 0 0">Your all-time</div>' : '') + at.map(a => `<a class="at-tile" href="${a.href}"><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('');
   }

@@ -294,6 +294,17 @@ let SEASONS = [
       Ben: { score: 1500, players: [{name:'Jalen Williams',pts:492},{name:'LeBron James',pts:127},{name:'Kristaps Porzingis',pts:85},{name:'Giannis Antetokounmpo',pts:165},{name:'Mikal Bridges',pts:280},{name:'De\'Andre Hunter',pts:88},{name:'Michael Porter Jr.',pts:128},{name:'Brandin Podziemski',pts:135}] },
     }
   },
+  {
+    // 2026: final points load from the 2026 tracker (nba26_live) when the page opens.
+    year: 2026, pot: null, winner: 'Zach', live: 'nba26_live',
+    owners: {
+      Max: { score: null, players: [{name:"Shai Gilgeous-Alexander",pts:null},{name:"De'Aaron Fox",pts:null},{name:"Karl-Anthony Towns",pts:null},{name:"Derrick White",pts:null},{name:"James Harden",pts:null},{name:"Cameron Johnson",pts:null},{name:"Jabari Smith Jr.",pts:null},{name:"Deni Avdija",pts:null}] },
+      Throuple: { score: null, players: [{name:"Jaylen Brown",pts:null},{name:"Jamal Murray",pts:null},{name:"Jalen Duren",pts:null},{name:"OG Anunoby",pts:null},{name:"Brandon Ingram",pts:null},{name:"Devin Vassell",pts:null},{name:"Ajay Mitchell",pts:null},{name:"Luka Doncic",pts:null}] },
+      Andrew: { score: null, players: [{name:"Jayson Tatum",pts:null},{name:"Cade Cunningham",pts:null},{name:"Jalen Williams",pts:null},{name:"Aaron Gordon",pts:null},{name:"Evan Mobley",pts:null},{name:"Alperen Sengun",pts:null},{name:"Mikal Bridges",pts:null},{name:"Dylan Harper",pts:null}] },
+      Jared: { score: null, players: [{name:"Donovan Mitchell",pts:null},{name:"Nikola Jokic",pts:null},{name:"Kevin Durant",pts:null},{name:"Stephon Castle",pts:null},{name:"Payton Pritchard",pts:null},{name:"Jalen Johnson",pts:null},{name:"Paolo Banchero",pts:null},{name:"Julius Randle",pts:null}] },
+      Zach: { score: null, players: [{name:"Victor Wembanyama",pts:null},{name:"Jalen Brunson",pts:null},{name:"Chet Holmgren",pts:null},{name:"Anthony Edwards",pts:null},{name:"Amen Thompson",pts:null},{name:"Tobias Harris",pts:null},{name:"Tyrese Maxey",pts:null},{name:"LeBron James",pts:null}] },
+    }
+  },
 ];
 
 // ── Utility ───────────────────────────────────────────────────────────────────
@@ -390,13 +401,13 @@ function buildSeasons() {
       const finishRank = rankMap[o.name];
       const topPlayers = o.players.slice(); // preserve draft pick order
       const playerRows = topPlayers.map(p=>
-        `<div class="oc-player"><span>${p.name}</span><span class="oc-pts">${p.pts}</span></div>`
+        `<div class="oc-player"><span>${p.name}</span><span class="oc-pts">${p.pts == null ? '—' : p.pts}</span></div>`
       ).join('');
       const draftPick = (NBA_DRAFT[s.year]||{})[o.displayName] || (NBA_DRAFT[s.year]||{})[o.name];
       const draftBadge = draftPick ? `<span class="draft-badge" style="margin:0;float:right;margin-top:1px">Pick #${draftPick}</span>` : '';
       return `<div class="owner-card ${isWinner?'won':''}">
         <div class="oc-header" style="color:${COLORS[o.displayName]||'#555'};border-color:${COLORS[o.displayName]||'#eee'};display:flex;align-items:center;justify-content:space-between">${isWinner?'🏆 ':''}${o.displayName}${draftBadge}</div>
-        <div class="oc-score">${o.score.toLocaleString()}</div>
+        <div class="oc-score">${o.score == null ? '—' : o.score.toLocaleString()}</div>
         <div class="oc-rank">${isWinner?'Winner':'#'+finishRank}</div>
         ${playerRows}
       </div>`;
@@ -421,7 +432,10 @@ function buildSeasons() {
 }
 
 // ── Stats ─────────────────────────────────────────────────────────────────────
+// Stats need every owner's score; a live season whose points didn't load sits out.
+const scoredSeasons = () => SEASONS.filter(s => Object.values(s.owners).every(o => typeof o.score === 'number'));
 function buildStats() {
+  const SEASONS = scoredSeasons();
   // Normalize owner names
   const normalize = name => name === 'Triplets' ? 'Throuple' : name;
 
@@ -746,6 +760,19 @@ function buildStats() {
       SEASONS.sort((a, b) => a.year - b.year);
     }
   } catch(e) { /* network unavailable — fall back to hardcoded data */ }
+  // Seasons scored live (2026 on): fill each player's final points from the tracker's data.
+  await Promise.all(SEASONS.filter(s => s.live).map(async s => {
+    try {
+      const norm = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\./g, '_').replace(/[#$\/\[\]]/g, '_');
+      const r = await fetch('https://giesener-bets-default-rtdb.firebaseio.com/' + s.live + '/scores/players.json');
+      const pts = (r.ok && await r.json()) || {};
+      Object.values(s.owners).forEach(o => {
+        if (!Object.keys(pts).length) return; // not loaded: scores stay blank, stats skip the season
+        o.players.forEach(p => { const v = pts[norm(p.name)]; p.pts = typeof v === 'number' ? v : 0; });
+        o.score = o.players.reduce((t, p) => t + p.pts, 0);
+      });
+    } catch (e) {}
+  }));
   buildAllTime();
   buildJumpNav();
   buildSeasons();
