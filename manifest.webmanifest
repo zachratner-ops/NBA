@@ -30,6 +30,16 @@
   ],
   "shortcuts": [
     {
+      "name": "Log drinks",
+      "url": "/drinks.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png?v=2",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "NFL Playoff 9s",
       "url": "/nfl-9s.html",
       "icons": [

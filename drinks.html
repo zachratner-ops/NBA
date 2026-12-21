@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GAYI">
+<title>Drinks — Everyone's Log</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);background:#f5f5f3;color:#1a1a1a;font-size:14px;min-height:100vh;-webkit-tap-highlight-color:transparent;}
+button{font-family:inherit;}
+:root{--amber:#C98A00;--amber-pale:#fff6dc;}
+
+.hero{padding:30px 18px 6px;max-width:760px;margin:0 auto;}
+.hero-kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--amber);margin-bottom:8px;}
+.hero-title{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.05;}
+.hero-sub{font-size:13px;color:#777;margin-top:8px;line-height:1.45;max-width:560px;}
+.main{max-width:760px;margin:0 auto;padding:0 18px calc(70px + env(safe-area-inset-bottom));}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;margin:30px 0 12px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+.section-label .hint{font-weight:500;text-transform:none;letter-spacing:0;color:#aaa;}
+.card{background:#fff;border-radius:16px;border:.5px solid #e0e0e0;padding:16px;}
+
+/* ── Logger ── */
+.logger{margin-top:18px;padding:18px 16px 14px;}
+.lg-date{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.lg-date .arrow{width:40px;height:40px;border-radius:50%;border:none;background:#f3f3f1;font-size:18px;color:#555;cursor:pointer;}
+.lg-date .arrow:disabled{opacity:.25;cursor:default;}
+.lg-day{text-align:center;}
+.lg-day b{display:block;font-size:16px;font-weight:800;letter-spacing:-.01em;}
+.lg-day small{font-size:12px;color:#999;}
+.lg-count{display:flex;align-items:center;justify-content:center;gap:22px;margin:18px 0 4px;}
+.lg-btn{width:72px;height:72px;border-radius:50%;border:none;font-size:34px;font-weight:600;line-height:1;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;}
+.lg-btn.minus{background:#f0f0ee;color:#555;}
+.lg-btn.plus{background:var(--amber);color:#fff;box-shadow:0 4px 14px rgba(201,138,0,.3);}
+.lg-btn:active{transform:scale(.94);}
+.lg-n{min-width:96px;text-align:center;font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;}
+.lg-n.empty{color:#ccc;}
+.lg-unit{text-align:center;font-size:12px;color:#999;font-weight:600;min-height:16px;}
+.lg-unit a{color:var(--amber);font-weight:700;text-decoration:none;cursor:pointer;}
+.lg-note{display:block;width:100%;margin-top:14px;border:.5px solid #ddd;border-radius:10px;padding:10px 12px;font-size:14px;font-family:inherit;background:#fafaf8;}
+.lg-note:focus{outline:none;border-color:#999;background:#fff;}
+.lg-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:14px;}
+.lg-chip{border:none;border-radius:10px;padding:6px 0 7px;background:#f3f3f1;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:#555;}
+.lg-chip small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#999;}
+.lg-chip b{font-size:15px;font-weight:800;}
+.lg-chip.none b{color:#ccc;}
+.lg-chip.sel{outline:2px solid #1a1a1a;outline-offset:-2px;}
+.lg-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:#777;flex-wrap:wrap;}
+.lg-foot b{color:#1a1a1a;}
+.lg-save{font-size:11px;color:#aaa;font-weight:600;}
+.lg-save.warn{color:#b26a00;}
+.pill{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap;}
+.p-pass{background:#e8f5e9;color:#2e7d32;}
+.p-miss{background:#fdecea;color:#c0392b;}
+.p-live{background:var(--amber-pale);color:#946500;}
+.p-off{background:#f0f0f0;color:#888;}
+.linkbtn{border:none;background:none;color:var(--amber);font-weight:700;font-size:12px;cursor:pointer;padding:0;}
+.who{text-align:center;padding:26px 16px;}
+.who p{color:#777;font-size:13px;margin:6px 0 14px;}
+.btn{font:inherit;font-size:14px;font-weight:800;padding:12px 18px;border-radius:12px;border:none;background:#1a1a1a;color:#fff;cursor:pointer;}
+.btn.ghost{background:#f3f3f1;color:#1a1a1a;}
+.btn.amber{background:var(--amber);}
+
+/* ── Board ── */
+.board{padding:4px 0;}
+.b-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px;align-items:center;gap:10px;padding:11px 16px;border-bottom:.5px solid #f0f0f0;cursor:pointer;}
+.b-row:last-child{border-bottom:none;}
+.b-row:hover{background:#fafaf8;}
+.b-row.sel{background:#fbf7ec;}
+.b-name{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.b-name .gy-p{font-size:14px;}
+.b-name small{font-size:11px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.b-spark{display:flex;align-items:flex-end;gap:3px;height:26px;}
+.b-spark i{flex:1;border-radius:2px;background:#e6e6e3;min-height:2px;}
+.b-spark i.dry{background:#cfe9d6;}
+.b-tot{text-align:right;font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.b-tot small{display:block;font-size:10px;color:#999;font-weight:600;letter-spacing:0;}
+.b-empty{padding:22px 16px;text-align:center;color:#999;font-size:13px;}
+.b-also{font-size:12px;color:#999;padding:10px 16px 12px;border-top:.5px solid #f0f0f0;}
+
+/* ── Person view ── */
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.pv-head .gy-p{font-size:18px;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr);}}
+.stat{background:#f7f7f5;border-radius:12px;padding:11px 10px;text-align:center;}
+.stat b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;}
+.stat small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#999;}
+.sub-h{font-size:12px;font-weight:800;color:#555;margin:20px 0 8px;display:flex;justify-content:space-between;gap:8px;}
+.sub-h span{font-weight:600;color:#aaa;}
+.chart svg{display:block;width:100%;height:auto;}
+.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;}
+.heat-wrap{display:grid;grid-template-columns:14px 1fr;gap:5px;}
+.heat-dow{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;font-size:9px;color:#bbb;font-weight:700;align-items:center;}
+.hc{aspect-ratio:1;border-radius:4px;background:#f1f1ef;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.55);border:none;padding:0;cursor:default;}
+.hc.future{background:transparent;}
+.hc.mine{cursor:pointer;}
+.hc.today{outline:1.5px solid #1a1a1a;outline-offset:-1.5px;}
+.recent{display:flex;flex-direction:column;}
+.rc{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:.5px solid #f3f3f1;font-size:13px;}
+.rc:last-child{border-bottom:none;}
+.rc .d{width:84px;flex-shrink:0;color:#888;font-size:12px;}
+.rc .n{width:28px;flex-shrink:0;font-weight:800;text-align:right;}
+.rc .t{color:#555;min-width:0;}
+.checks{display:flex;flex-direction:column;}
+.ck{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid #f3f3f1;font-size:13px;}
+.ck:last-child{border-bottom:none;}
+.ck .l{flex:1;min-width:0;}
+.ck .l small{display:block;color:#999;font-size:11px;}
+.muted{color:#999;font-size:12.5px;line-height:1.5;}
+
+/* ── Pot ── */
+.pot-top{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;}
+.pot-top b{font-size:28px;font-weight:800;letter-spacing:-.02em;}
+.pot-top small{font-size:11px;color:#999;font-weight:700;text-transform:uppercase;letter-spacing:.05em;display:block;}
+.paid-tog{font:inherit;font-size:11px;font-weight:800;padding:5px 10px;border-radius:14px;border:1px solid #ddd;background:#fff;color:#777;cursor:pointer;white-space:nowrap;}
+.paid-tog.on{background:#e8f5e9;border-color:#c8e6c9;color:#2e7d32;}
+
+/* ── Goal sheet ── */
+.sheet-wrap{position:fixed;inset:0;z-index:2500;display:none;}
+.sheet-wrap.open{display:block;}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.4);}
+.sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:440px;max-height:92vh;overflow-y:auto;background:#fff;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));}
+@media(min-width:761px){.sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px;}}
+.sheet h3{font-size:20px;font-weight:800;letter-spacing:-.01em;margin-right:36px;}
+.sheet .x{position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;border:none;background:#f0f0ee;color:#666;cursor:pointer;}
+.sheet p.s{font-size:12.5px;color:#666;margin:6px 0 14px;line-height:1.5;}
+.fld{display:block;margin-bottom:12px;}
+.fld span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:5px;}
+.fld input,.fld select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid #ddd;border-radius:10px;background:#fff;color:#1a1a1a;}
+.fld-row{display:flex;gap:10px;}
+.fld-row .fld{flex:1;}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:.5px solid #e0e0e0;border-radius:12px;font-size:13.5px;font-weight:600;cursor:pointer;margin-top:4px;}
+.tog small{display:block;font-size:11.5px;color:#999;font-weight:500;margin-top:2px;}
+.tog input{display:none;}
+.tog i{width:36px;height:21px;border-radius:11px;background:#ccc;position:relative;flex-shrink:0;transition:background .15s;}
+.tog i::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s;}
+.tog input:checked+i{background:#1a1a1a;}
+.tog input:checked+i::after{transform:translateX(15px);}
+.sheet .note{font-size:12px;color:#555;background:#f6f6f4;border-radius:10px;padding:10px 12px;line-height:1.5;margin:4px 0 14px;}
+.sheet .acts{display:flex;gap:8px;margin-top:16px;}
+.sheet .acts .btn{flex:1;}
+.sheet .msg{font-size:12px;color:#c0392b;min-height:16px;margin-top:8px;}
+</style>
+<script src="people.js"></script>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+
+<header class="sitebar">
+  <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
+  <div class="sb-title">🍺 Drinks</div>
+  <div class="sb-actions"></div>
+</header>
+
+<div class="hero">
+  <div class="hero-kicker">Everyone's log</div>
+  <h1 class="hero-title">Drinks</h1>
+  <p class="hero-sub">Log your drinks each day. Set a weekly line and put money on it if you want: miss it at check-in and you owe the group parlay.</p>
+</div>
+
+<div class="main">
+  <div id="logger" class="card logger"><div class="gy-skel"><i class="t"></i></div></div>
+
+  <div class="section-label">This week <span class="hint" id="board-hint"></span></div>
+  <div class="card board" id="board"><div class="gy-skel" style="padding:12px 16px"><i></i><i></i></div></div>
+
+  <div class="section-label" id="pv-label" style="display:none"></div>
+  <div class="card" id="person" style="display:none"></div>
+
+  <div class="section-label" id="pot-label" style="display:none">The pot <span class="hint">missed goals go to the group parlay</span></div>
+  <div class="card" id="pot" style="display:none"></div>
+</div>
+
+<div class="sheet-wrap" id="goal-sheet">
+  <div class="sheet-bg" data-close></div>
+  <div class="sheet" role="dialog" aria-label="Your goal">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h3>Your goal</h3>
+    <p class="s">Optional. Set a weekly line. At each check-in your average is measured against it, and if you put money on it, a miss goes to the group parlay.</p>
+    <div class="fld-row">
+      <label class="fld"><span>Line (drinks / week)</span><input id="g-goal" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 14"></label>
+      <label class="fld"><span>Stake per miss ($)</span><input id="g-stake" type="number" min="0" step="1" inputmode="numeric" placeholder="0 = no money"></label>
+    </div>
+    <label class="fld"><span>Check-in</span>
+      <select id="g-period">
+        <option value="week">Every week (Mon–Sun)</option>
+        <option value="month">Every month</option>
+        <option value="quarter">Every quarter</option>
+      </select>
+    </label>
+    <div class="note" id="g-note"></div>
+    <label class="tog"><div>Hide me from the board<small>Your numbers stay off the board and your page. Missed stakes still show in the pot.</small></div><input type="checkbox" id="g-hidden"><i></i></label>
+    <div class="acts">
+      <button class="btn ghost" id="g-off">Turn goal off</button>
+      <button class="btn" id="g-save">Save</button>
+    </div>
+    <div class="msg" id="g-msg"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  Drinks: every person's daily log, optional goals with stakes.
+//  Firebase RTDB (REST), separate from Matt's dunlap2026 log:
+//    drinks/people/{Name}/days/{yyyy-mm-dd} = { n, note, ts }
+//    drinks/people/{Name}/rules/{since}     = { goal, stake, period } | { goal:null }
+//                                             (a rule runs from `since` until the next one;
+//                                              changes always start at the next check-in)
+//    drinks/people/{Name}/paid/{checkKey}   = true
+//    drinks/people/{Name}/hidden            = true
+// ═══════════════════════════════════════════════════════════════════
+const FB = 'https://giesener-bets-default-rtdb.firebaseio.com/drinks';
+const ROLL_HOUR = 4;                 // until 4am, "today" is still last night
+const QKEY = 'gayi_drinks_q';        // writes waiting for a connection
+const PERIOD_NAME = { week:'week', month:'month', quarter:'quarter' };
+
+let PEOPLE_DATA = {};                // name -> { days, rules, paid, hidden }
+let loaded = false;
+let selDay = null;                   // the day the logger is editing
+let viewing = null;                  // whose page is open below the board
+
+// ── Dates (local, never UTC) ──────────────────────────────────────
+const pad = n => String(n).padStart(2,'0');
+const isoOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dateOf = iso => new Date(iso + 'T00:00:00');
+const addDays = (iso, n) => { const d = dateOf(iso); d.setDate(d.getDate() + n); return isoOf(d); };
+const today = () => isoOf(new Date(Date.now() - ROLL_HOUR * 3600e3));
+const dayDiff = (a, b) => Math.round((dateOf(b) - dateOf(a)) / 864e5);
+const fmtDay = (iso, o) => dateOf(iso).toLocaleDateString('en-US', o || { weekday:'short', month:'short', day:'numeric' });
+const monday = iso => addDays(iso, -((dateOf(iso).getDay() + 6) % 7));
+function periodOf(type, iso){
+  const d = dateOf(iso);
+  if(type === 'month'){
+    const s = new Date(d.getFullYear(), d.getMonth(), 1), e = new Date(d.getFullYear(), d.getMonth()+1, 0);
+    return { type, start:isoOf(s), end:isoOf(e), label:s.toLocaleDateString('en-US',{month:'long',year:'numeric'}) };
+  }
+  if(type === 'quarter'){
+    const q = Math.floor(d.getMonth()/3);
+    const s = new Date(d.getFullYear(), q*3, 1), e = new Date(d.getFullYear(), q*3+3, 0);
+    return { type, start:isoOf(s), end:isoOf(e), label:`Q${q+1} ${d.getFullYear()}` };
+  }
+  const s = monday(iso);
+  return { type:'week', start:s, end:addDays(s,6), label:'Week of ' + fmtDay(s,{month:'short',day:'numeric'}) };
+}
+// A new or changed goal starts at the next check-in (or today, if today is the first day of one).
+function startFor(type){ const t = today(), p = periodOf(type, t); return p.start === t ? t : addDays(p.end, 1); }
+
+// ── Data helpers ──────────────────────────────────────────────────
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P = name => PEOPLE_DATA[name] || (PEOPLE_DATA[name] = { days:{}, rules:{}, paid:{}, hidden:false });
+const dayOf = (name, iso) => { const x = P(name).days[iso]; return x && typeof x.n === 'number' ? x : null; };
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const num = n => (Math.round(n * 10) / 10).toString();
+const me = () => (window.GAYI && GAYI.me && GAYI.me()) || '';
+
+function rulesOf(name){
+  return Object.entries(P(name).rules || {}).filter(([k,v]) => v && /^\d{4}-\d\d-\d\d$/.test(k))
+    .map(([since, r]) => ({ since, goal: r.goal == null ? null : Number(r.goal), stake: Number(r.stake) || 0, period: PERIOD_NAME[r.period] ? r.period : 'week' }))
+    .sort((a, b) => a.since < b.since ? -1 : 1);
+}
+// The rule in force today, and one waiting to start (if any).
+function currentRule(name){
+  const t = today(), rs = rulesOf(name);
+  let cur = null, next = null;
+  rs.forEach(r => { if(r.since <= t) cur = r; else if(!next) next = r; });
+  return { cur: cur && cur.goal != null ? cur : null, next, raw: cur };
+}
+function sumDays(name, start, end){
+  let total = 0, logged = 0, n = 0;
+  for(let iso = start; iso <= end; iso = addDays(iso, 1)){
+    n++;
+    const x = dayOf(name, iso);
+    if(x){ total += x.n; logged++; }
+  }
+  return { total, logged, n };
+}
+// Every check-in under every rule, oldest first. A closed check-in passes when the
+// average over logged days is at or under the line; logging under half the days is a miss.
+function checksOf(name){
+  const t = today(), rs = rulesOf(name), out = [];
+  rs.forEach((r, i) => {
+    if(r.goal == null) return;
+    const until = rs[i+1] ? rs[i+1].since : '9999-12-31';
+    let p = periodOf(r.period, r.since);
+    if(p.start < r.since) p = periodOf(r.period, addDays(p.end, 1));
+    while(p.start <= t && p.start < until){
+      if(p.end >= until) break;                       // cut short by a new rule: not judged
+      const s = sumDays(name, p.start, p.end.localeCompare(t) > 0 ? t : p.end);
+      const closed = p.end < t;
+      const avg = s.logged ? s.total / s.logged * 7 : null;
+      const budget = r.goal * (dayDiff(p.start, p.end) + 1) / 7;
+      let status = 'live', why = '';
+      if(closed){
+        if(s.logged < Math.ceil(s.n / 2)){ status = 'miss'; why = `only ${s.logged} of ${s.n} days logged`; }
+        else if(avg <= r.goal + 1e-9) status = 'pass';
+        else { status = 'miss'; why = `${num(avg)}/wk over a ${num(r.goal)} line`; }
+      }
+      out.push({ key: r.period[0] + p.start, label: p.label, start: p.start, end: p.end, goal: r.goal, stake: r.stake, period: r.period,
+                 total: s.total, logged: s.logged, days: s.n, avg, budget, status, why, paid: !!(P(name).paid || {})[r.period[0] + p.start] });
+      p = periodOf(r.period, addDays(p.end, 1));
+    }
+  });
+  return out;
+}
+
+// ── Firebase + offline queue ──────────────────────────────────────
+const queue = () => { try { return JSON.parse(localStorage.getItem(QKEY) || '{}'); } catch(e){ return {}; } };
+const setQueue = q => localStorage.setItem(QKEY, JSON.stringify(q));
+const pathUrl = path => FB + '/' + path.split('/').map(encodeURIComponent).join('/') + '.json';
+function applyLocal(path, value){
+  const parts = path.split('/');        // people/Name/<section>/<key> or people/Name/hidden
+  const p = P(parts[1]);
+  if(parts.length === 3){ p[parts[2]] = value; return; }
+  const sec = p[parts[2]] = p[parts[2]] || {};
+  if(value == null) delete sec[parts[3]]; else sec[parts[3]] = value;
+}
+let flushing = false;
+async function flush(){
+  if(flushing) return;
+  flushing = true;
+  let ok = false;
+  try {
+    const q = queue();
+    for(const path of Object.keys(q)){
+      const r = await fetch(pathUrl(path), { method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(q[path]) });
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      const now = queue();
+      if(JSON.stringify(now[path]) === JSON.stringify(q[path])){ delete now[path]; setQueue(now); }
+    }
+    ok = true;
+  } catch(e){ saveState('offline'); }
+  finally { flushing = false; }
+  if(!ok) return;
+  if(Object.keys(queue()).length) return flush();   // taps made while this batch was sending
+  saveState('saved');
+}
+// Every write goes through the queue, so nothing is lost when the bar has no signal.
+function write(path, value){
+  applyLocal(path, value);
+  const q = queue(); q[path] = value; setQueue(q);
+  saveState('pending');
+  clearTimeout(write.t); write.t = setTimeout(flush, 500);
+}
+async function load(){
+  try {
+    const r = await fetch(FB + '/people.json', { cache:'no-store' });
+    if(!r.ok) throw new Error('HTTP ' + r.status);
+    const data = await r.json() || {};
+    PEOPLE_DATA = {};
+    Object.entries(data).forEach(([name, v]) => { PEOPLE_DATA[name] = Object.assign({ days:{}, rules:{}, paid:{}, hidden:false }, v); });
+  } catch(e){ saveState('offline'); }
+  const q = queue();                   // anything not yet sent still shows
+  Object.keys(q).forEach(path => applyLocal(path, q[path]));
+  loaded = true;
+  render();
+  if(Object.keys(q).length) flush();
+}
+
+// ── Logger ────────────────────────────────────────────────────────
+let saveMsg = '';
+function saveState(s){
+  saveMsg = s;
+  const el = document.getElementById('lg-save');
+  if(!el) return;
+  el.className = 'lg-save' + (s === 'offline' ? ' warn' : '');
+  el.textContent = s === 'pending' ? 'Saving…' : s === 'offline' ? 'No connection, saved on this phone' : s === 'saved' ? 'Saved ✓' : '';
+}
+function renderLogger(){
+  const host = document.getElementById('logger');
+  const name = me();
+  if(!name){
+    host.innerHTML = `<div class="who"><b style="font-size:17px">Who are you?</b><p>Pick your name to start logging. It's saved on this phone and used across the site.</p><button class="btn amber" id="pick-me">Pick your name</button></div>`;
+    document.getElementById('pick-me').onclick = () => GAYI.openYou ? GAYI.openYou() : (location.search = '?you=1');
+    return;
+  }
+  const t = today();
+  if(!selDay || selDay > t) selDay = t;
+  const x = dayOf(name, selDay);
+  const label = selDay === t ? 'Today' : selDay === addDays(t, -1) ? 'Yesterday' : fmtDay(selDay, { weekday:'long' });
+  const strip = [];
+  for(let i = 6; i >= 0; i--){
+    const iso = addDays(t, -i), d = dayOf(name, iso);
+    strip.push(`<button class="lg-chip${d ? '' : ' none'}${iso === selDay ? ' sel' : ''}" data-day="${iso}"><small>${fmtDay(iso,{weekday:'short'}).slice(0,2)}</small><b>${d ? d.n : '–'}</b></button>`);
+  }
+  const wk = sumDays(name, monday(t), t);
+  const { cur, next } = currentRule(name);
+  const live = cur ? checksOf(name).filter(c => c.status === 'live').pop() : null;
+  let goalLine;
+  if(live){
+    const left = live.budget - live.total;
+    goalLine = `${esc(live.label.replace('Week of','This week'))}: <b>${live.total}</b> of ${num(live.budget)} · ` +
+      (left >= 0 ? `<span class="pill p-live">${num(left)} left</span>` : `<span class="pill p-miss">${num(-left)} over</span>`) +
+      (cur.stake ? ` <span class="pill p-off">${money(cur.stake)} on it</span>` : '');
+  } else {
+    goalLine = `This week: <b>${wk.total}</b> drink${wk.total === 1 ? '' : 's'}` + (next && next.goal != null ? ` · goal starts ${fmtDay(next.since,{month:'short',day:'numeric'})}` : '');
+  }
+  host.innerHTML = `
+    <div class="lg-date">
+      <button class="arrow" id="lg-prev" aria-label="Day before">‹</button>
+      <div class="lg-day"><b>${label}</b><small>${fmtDay(selDay)}${selDay === t && new Date().getHours() < ROLL_HOUR ? ' · still counts as last night' : ''}</small></div>
+      <button class="arrow" id="lg-next" aria-label="Day after" ${selDay >= t ? 'disabled' : ''}>›</button>
+    </div>
+    <div class="lg-count">
+      <button class="lg-btn minus" id="lg-minus" aria-label="One less">−</button>
+      <div class="lg-n${x ? '' : ' empty'}" id="lg-n">${x ? x.n : '–'}</div>
+      <button class="lg-btn plus" id="lg-plus" aria-label="One more">+</button>
+    </div>
+    <div class="lg-unit" id="lg-unit">${x ? (x.n === 0 ? 'dry day 🌵 · <a id="lg-clear">clear</a>' : `drink${x.n === 1 ? '' : 's'} · <a id="lg-clear">clear</a>`) : 'not logged · <a id="lg-dry">dry day</a>'}</div>
+    <input class="lg-note" id="lg-note" placeholder="Note (optional): where, what, with who" value="${esc(x && x.note)}" ${x ? '' : 'disabled'} maxlength="140">
+    <div class="lg-strip">${strip.join('')}</div>
+    <div class="lg-foot"><div>${goalLine}</div><div><button class="linkbtn" id="lg-goal">${cur || next ? 'Goal' : 'Set a goal'}</button></div></div>
+    <div class="lg-foot" style="margin-top:4px"><span class="lg-save" id="lg-save"></span>${P(name).hidden ? '<span class="pill p-off">Hidden from the board</span>' : ''}</div>`;
+  saveState(saveMsg === 'saved' ? '' : saveMsg);
+  const setN = n => {
+    const cur = dayOf(name, selDay);
+    if(n == null) write(`people/${name}/days/${selDay}`, null);
+    else write(`people/${name}/days/${selDay}`, { n: Math.max(0, Math.min(60, n)), note: (cur && cur.note) || '', ts: Date.now() });
+    render();
+  };
+  document.getElementById('lg-plus').onclick = () => { const c = dayOf(name, selDay); setN(c ? c.n + 1 : 1); };
+  document.getElementById('lg-minus').onclick = () => { const c = dayOf(name, selDay); setN(c ? c.n - 1 : 0); };
+  const dry = document.getElementById('lg-dry'); if(dry) dry.onclick = () => setN(0);
+  const clr = document.getElementById('lg-clear'); if(clr) clr.onclick = () => setN(null);
+  document.getElementById('lg-prev').onclick = () => { selDay = addDays(selDay, -1); renderLogger(); };
+  document.getElementById('lg-next').onclick = () => { selDay = addDays(selDay, 1); renderLogger(); };
+  host.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { selDay = b.dataset.day; renderLogger(); });
+  document.getElementById('lg-goal').onclick = openGoal;
+  const note = document.getElementById('lg-note');
+  note.onchange = () => {
+    const c = dayOf(name, selDay); if(!c) return;
+    write(`people/${name}/days/${selDay}`, { n: c.n, note: note.value.trim().slice(0, 140), ts: Date.now() });
+    renderBoard(); renderPerson();
+  };
+}
+
+// ── Board ─────────────────────────────────────────────────────────
+function visible(name){ return name === me() || !P(name).hidden; }
+function renderBoard(){
+  const host = document.getElementById('board');
+  const t = today(), mon = monday(t), name0 = me();
+  const tracking = Object.keys(PEOPLE_DATA).filter(n => Object.keys(P(n).days || {}).length || rulesOf(n).length);
+  const rows = tracking.filter(visible).map(n => {
+    const s = sumDays(n, mon, t);
+    const { cur } = currentRule(n);
+    const live = cur ? checksOf(n).filter(c => c.status === 'live').pop() : null;
+    return { n, s, cur, live };
+  }).sort((a, b) => (b.s.logged ? 1 : 0) - (a.s.logged ? 1 : 0) || a.s.total - b.s.total || a.n.localeCompare(b.n));
+  document.getElementById('board-hint').textContent = `${fmtDay(mon,{month:'short',day:'numeric'})} – ${fmtDay(addDays(mon,6),{month:'short',day:'numeric'})} · fewest first`;
+  if(!rows.length){
+    host.innerHTML = `<div class="b-empty">Nobody's logged yet. ${name0 ? 'Be the first: tap + above.' : ''}</div>`;
+    return;
+  }
+  const max = Math.max(4, ...rows.flatMap(r => { const a = []; for(let i = 0; i < 7; i++){ const d = dayOf(r.n, addDays(mon, i)); a.push(d ? d.n : 0); } return a; }));
+  const html = rows.map(r => {
+    const bars = [];
+    for(let i = 0; i < 7; i++){
+      const iso = addDays(mon, i), d = dayOf(r.n, iso);
+      if(iso > t || !d){ bars.push(`<i style="height:2px;opacity:${iso > t ? .35 : 1}"></i>`); continue; }
+      bars.push(d.n === 0 ? '<i class="dry" style="height:4px"></i>' : `<i style="height:${Math.max(4, d.n / max * 26)}px;background:${gayiColor(r.n)}"></i>`);
+    }
+    let sub = `${r.s.logged} of ${dayDiff(mon, t) + 1} days logged`;
+    if(r.live){
+      const left = r.live.budget - r.live.total;
+      sub = (left >= 0 ? `${num(left)} left of ${num(r.live.budget)}` : `${num(-left)} over the line`) + (r.cur.stake ? ` · ${money(r.cur.stake)} on it` : '');
+    }
+    return `<div class="b-row${r.n === viewing ? ' sel' : ''}" data-p="${esc(r.n)}">
+      <div class="b-name"><span class="gy-p" style="--c:${gayiColor(r.n)}">${esc(r.n)}${r.n === name0 && P(r.n).hidden ? ' <span class="pill p-off">hidden</span>' : ''}</span><small>${esc(sub)}</small></div>
+      <div class="b-spark">${bars.join('')}</div>
+      <div class="b-tot">${r.s.logged ? r.s.total : '–'}<small>this wk</small></div>
+    </div>`;
+  }).join('');
+  const notYet = (GAYI.PEOPLE || []).filter(n => !tracking.includes(n));
+  host.innerHTML = html + (notYet.length ? `<div class="b-also">Not logging yet: ${notYet.map(esc).join(', ')}</div>` : '');
+  host.querySelectorAll('[data-p]').forEach(el => el.onclick = () => {
+    viewing = el.dataset.p; renderBoard(); renderPerson();
+    document.getElementById('pv-label').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+}
+
+// ── Person page ───────────────────────────────────────────────────
+function heatColor(n){
+  if(n === 0) return '#d7efdd';
+  if(n <= 2) return '#fff1bf';
+  if(n <= 4) return '#ffdb94';
+  if(n <= 6) return '#ffb877';
+  if(n <= 8) return '#f78d62';
+  return '#e65a44';
+}
+function weeklyChart(name, goal){
+  const t = today(), W = 12, out = [];
+  for(let i = W - 1; i >= 0; i--){
+    const s = addDays(monday(t), -7 * i), e = addDays(s, 6) > t ? t : addDays(s, 6);
+    out.push(Object.assign({ s }, sumDays(name, s, e)));
+  }
+  const vw = 600, vh = 170, padL = 26, padB = 22, padT = 10;
+  const maxV = Math.max(goal || 0, ...out.map(w => w.total), 5) * 1.12;
+  const bw = (vw - padL) / W, y = v => vh - padB - v / maxV * (vh - padB - padT);
+  let g = '';
+  [0, Math.round(maxV / 2), Math.floor(maxV)].forEach(v => { g += `<text x="${padL - 6}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="#bbb">${v}</text><line x1="${padL}" x2="${vw}" y1="${y(v)}" y2="${y(v)}" stroke="#f2f2f0"/>`; });
+  out.forEach((w, i) => {
+    const x = padL + i * bw + bw * .18, h = vh - padB - y(w.total);
+    const col = !w.logged ? '#eee' : goal == null ? gayiColor(name) : (w.total > goal ? '#e57361' : '#6cbf84');
+    g += `<rect x="${x}" y="${y(w.total)}" width="${bw * .64}" height="${Math.max(h, w.logged ? 1.5 : 0)}" rx="3" fill="${col}"><title>${fmtDay(w.s,{month:'short',day:'numeric'})}: ${w.total} drinks, ${w.logged}/${w.n} days logged</title></rect>`;
+    if(w.logged) g += `<text x="${x + bw * .32}" y="${y(w.total) - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#888">${w.total}</text>`;
+    if(i % 2 === (W - 1) % 2) g += `<text x="${x + bw * .32}" y="${vh - 6}" text-anchor="middle" font-size="9.5" fill="#aaa">${fmtDay(w.s,{month:'numeric',day:'numeric'})}</text>`;
+  });
+  if(goal != null) g += `<line x1="${padL}" x2="${vw}" y1="${y(goal)}" y2="${y(goal)}" stroke="#1a1a1a" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${vw - 2}" y="${y(goal) - 4}" text-anchor="end" font-size="10" font-weight="700" fill="#1a1a1a">line ${num(goal)}</text>`;
+  return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Drinks per week">${g}</svg>`;
+}
+function renderPerson(){
+  const label = document.getElementById('pv-label'), host = document.getElementById('person');
+  const name0 = me();
+  if(!viewing || !visible(viewing)) viewing = (name0 && (Object.keys(P(name0).days).length || rulesOf(name0).length)) ? name0 : null;
+  if(!viewing){ label.style.display = host.style.display = 'none'; return; }
+  label.style.display = ''; host.style.display = '';
+  const n = viewing, t = today(), mine = n === name0;
+  label.innerHTML = mine ? 'Your log' : `${esc(n)}'s log`;
+  const { cur, next } = currentRule(n);
+  const days = Object.keys(P(n).days).filter(iso => dayOf(n, iso)).sort();
+  const last28 = sumDays(n, addDays(t, -27), t);
+  const yr = sumDays(n, t.slice(0, 4) + '-01-01', t);
+  let dry30 = 0; for(let i = 0; i < 30; i++){ const d = dayOf(n, addDays(t, -i)); if(d && d.n === 0) dry30++; }
+  // 12-week heatmap, Monday rows
+  const start = addDays(monday(t), -7 * 11);
+  let cells = '';
+  for(let iso = start; iso <= addDays(monday(t), 6); iso = addDays(iso, 1)){
+    const d = dayOf(n, iso);
+    if(iso > t){ cells += '<div class="hc future"></div>'; continue; }
+    const tip = `${fmtDay(iso)}: ${d ? d.n + ' drink' + (d.n === 1 ? '' : 's') + (d.note ? ' · ' + d.note : '') : 'not logged'}`;
+    cells += `<button class="hc${mine ? ' mine' : ''}${iso === t ? ' today' : ''}" ${mine ? `data-day="${iso}"` : ''} title="${esc(tip)}" style="${d ? 'background:' + heatColor(d.n) : ''}">${d && d.n ? d.n : ''}</button>`;
+  }
+  const recent = days.slice().reverse().filter(iso => P(n).days[iso].note || P(n).days[iso].n).slice(0, 10).map(iso => {
+    const d = dayOf(n, iso);
+    return `<div class="rc"><span class="d">${fmtDay(iso)}</span><span class="n">${d.n}</span><span class="t">${esc(d.note) || '<span style="color:#ccc">—</span>'}</span></div>`;
+  }).join('');
+  const checks = checksOf(n).reverse();
+  const ckHtml = checks.slice(0, 12).map(c => {
+    const pill = c.status === 'live' ? '<span class="pill p-live">In progress</span>' : c.status === 'pass' ? '<span class="pill p-pass">Made it</span>' : `<span class="pill p-miss">Missed${c.stake ? ' · ' + money(c.stake) : ''}</span>`;
+    const detail = c.status === 'live' ? `${c.total} so far · ${num(c.budget)} allowed` : c.why || `${num(c.avg)}/wk vs ${num(c.goal)} line`;
+    return `<div class="ck"><div class="l">${esc(c.label)}<small>${esc(detail)} · ${c.logged}/${c.days} days logged</small></div>${pill}</div>`;
+  }).join('');
+  let goalText = cur ? `Line: <b>${num(cur.goal)}/wk</b>, checked every ${cur.period}${cur.stake ? `, <b>${money(cur.stake)}</b> per miss` : ', no money on it'}.` : 'No goal set.';
+  if(next) goalText += next.goal == null ? ` Goal turns off ${fmtDay(next.since,{month:'short',day:'numeric'})}.` : ` From ${fmtDay(next.since,{month:'short',day:'numeric'})}: ${num(next.goal)}/wk every ${next.period}${next.stake ? ', ' + money(next.stake) + ' per miss' : ''}.`;
+  host.innerHTML = `
+    <div class="pv-head"><span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span>${mine ? '<button class="linkbtn" id="pv-goal">Goal &amp; privacy</button>' : ''}</div>
+    <div class="muted" style="margin-top:6px">${goalText}</div>
+    <div class="stats">
+      <div class="stat"><b>${sumDays(n, monday(t), t).total}</b><small>This week</small></div>
+      <div class="stat"><b>${last28.logged ? num(last28.total / last28.logged * 7) : '–'}</b><small>Avg / wk (4 wk)</small></div>
+      <div class="stat"><b>${dry30}</b><small>Dry days (30)</small></div>
+      <div class="stat"><b>${yr.total}</b><small>${t.slice(0, 4)} total</small></div>
+    </div>
+    <div class="sub-h">Drinks per week <span>last 12 weeks</span></div>
+    <div class="chart">${weeklyChart(n, cur ? cur.goal : null)}</div>
+    <div class="sub-h">Every day <span>${mine ? 'tap a day to edit it' : 'darker = more'}</span></div>
+    <div class="heat-wrap"><div class="heat-dow"><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span>S</span></div><div class="heat">${cells}</div></div>
+    ${recent ? `<div class="sub-h">Recent days</div><div class="recent">${recent}</div>` : ''}
+    ${ckHtml ? `<div class="sub-h">Check-ins</div><div class="checks">${ckHtml}</div>` : ''}`;
+  const pg = document.getElementById('pv-goal'); if(pg) pg.onclick = openGoal;
+  host.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
+    selDay = b.dataset.day; renderLogger();
+    document.getElementById('logger').scrollIntoView({ behavior:'smooth', block:'start' });
+  });
+}
+
+// ── The pot: every missed check-in with money on it ──────────────
+let potAll = false;
+function renderPot(){
+  const label = document.getElementById('pot-label'), host = document.getElementById('pot');
+  const misses = [];
+  Object.keys(PEOPLE_DATA).forEach(n => checksOf(n).forEach(c => { if(c.status === 'miss' && c.stake > 0) misses.push(Object.assign({ n }, c)); }));
+  const anyStakes = Object.keys(PEOPLE_DATA).some(n => { const { cur, next } = currentRule(n); return (cur && cur.stake) || (next && next.stake); });
+  if(!misses.length && !anyStakes){ label.style.display = host.style.display = 'none'; return; }
+  label.style.display = ''; host.style.display = '';
+  misses.sort((a, b) => b.end.localeCompare(a.end) || a.n.localeCompare(b.n));
+  const owed = misses.filter(m => !m.paid).reduce((s, m) => s + m.stake, 0);
+  const paid = misses.filter(m => m.paid).reduce((s, m) => s + m.stake, 0);
+  const byPerson = {};
+  misses.filter(m => !m.paid).forEach(m => byPerson[m.n] = (byPerson[m.n] || 0) + m.stake);
+  const owes = Object.entries(byPerson).sort((a, b) => b[1] - a[1]);
+  const shown = potAll ? misses : misses.slice(0, 8);
+  const onLine = Object.keys(PEOPLE_DATA).map(n => ({ n, r: currentRule(n).cur })).filter(x => x.r && x.r.stake);
+  host.innerHTML = `
+    <div class="pot-top"><div><small>Owed</small><b>${money(owed)}</b></div><div><small>Paid in</small><b style="color:#2e7d32">${money(paid)}</b></div></div>
+    ${onLine.length ? `<div class="muted">Money on the line now: ${onLine.map(x => `${esc(x.n)} ${money(x.r.stake)}/${x.r.period}`).join(' · ')}</div>` : ''}
+    ${owes.length ? `<div class="muted">Owes: ${owes.map(([n, v]) => `<span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span> ${money(v)}`).join(' · ')}</div>` : ''}
+    ${misses.length ? `<div class="checks" style="margin-top:8px">${shown.map(m => `
+      <div class="ck"><div class="l"><span class="gy-p" style="--c:${gayiColor(m.n)}">${esc(m.n)}</span> · ${esc(m.label)}<small>${visible(m.n) ? esc(m.why) : 'missed the line'}</small></div>
+        <b>${money(m.stake)}</b><button class="paid-tog${m.paid ? ' on' : ''}" data-n="${esc(m.n)}" data-k="${m.key}">${m.paid ? 'Paid ✓' : 'Mark paid'}</button></div>`).join('')}</div>`
+      : '<div class="muted" style="margin-top:8px">No misses yet.</div>'}
+    ${misses.length > shown.length ? `<button class="linkbtn" id="pot-all" style="margin-top:10px">Show all ${misses.length}</button>` : ''}`;
+  const all = document.getElementById('pot-all'); if(all) all.onclick = () => { potAll = true; renderPot(); };
+  host.querySelectorAll('.paid-tog').forEach(b => b.onclick = () => {
+    const on = !b.classList.contains('on');
+    write(`people/${b.dataset.n}/paid/${b.dataset.k}`, on ? true : null);
+    renderPot();
+  });
+}
+
+// ── Goal sheet ────────────────────────────────────────────────────
+const sheet = document.getElementById('goal-sheet');
+function goalNote(){
+  const period = document.getElementById('g-period').value;
+  const s = startFor(period);
+  document.getElementById('g-note').innerHTML = (s === today() ? `Starts <b>today</b>: a new ${period} begins today. ` : `Starts <b>${fmtDay(s)}</b>, when the next ${period} begins, so nobody moves the line mid-${period}. `) +
+    `At each check-in, your average per week over the days you logged has to be at or under the line. Log fewer than half the days and it counts as a miss.`;
+}
+function openGoal(){
+  const name = me(); if(!name) return;
+  const { cur, next } = currentRule(name);
+  const r = next && next.goal != null ? next : cur;
+  document.getElementById('g-goal').value = r ? r.goal : '';
+  document.getElementById('g-stake').value = r && r.stake ? r.stake : '';
+  document.getElementById('g-period').value = r ? r.period : 'week';
+  document.getElementById('g-hidden').checked = !!P(name).hidden;
+  document.getElementById('g-off').style.display = cur || (next && next.goal != null) ? '' : 'none';
+  document.getElementById('g-msg').textContent = '';
+  goalNote();
+  sheet.classList.add('open'); document.body.style.overflow = 'hidden';
+}
+function closeGoal(){ sheet.classList.remove('open'); document.body.style.overflow = ''; }
+// Replace any rule that hasn't started yet, then add the new one.
+function setRule(rule){
+  const name = me(), t = today();
+  const since = startFor(rule.period || 'week');
+  Object.keys(P(name).rules || {}).forEach(k => { if(k > t && k !== since) write(`people/${name}/rules/${k}`, null); });
+  const { cur } = currentRule(name);
+  if(rule.goal == null && !cur){ write(`people/${name}/rules/${since}`, null); return; }   // nothing running: just cancel what's pending
+  if(cur && rule.goal != null && cur.goal === rule.goal && cur.stake === rule.stake && cur.period === rule.period){ write(`people/${name}/rules/${since}`, null); return; } // same as now
+  write(`people/${name}/rules/${since}`, rule);
+}
+document.getElementById('g-period').onchange = goalNote;
+document.getElementById('g-hidden').onchange = e => { write(`people/${me()}/hidden`, e.target.checked ? true : null); render(); };
+document.getElementById('g-save').onclick = () => {
+  const goal = parseFloat(document.getElementById('g-goal').value);
+  const stake = Math.max(0, Math.round(parseFloat(document.getElementById('g-stake').value) || 0));
+  const period = document.getElementById('g-period').value;
+  if(!(goal >= 0)){ document.getElementById('g-msg').textContent = 'Set a line (drinks per week), or close this to skip goals.'; return; }
+  setRule({ goal: Math.round(goal * 2) / 2, stake, period });
+  closeGoal(); render();
+};
+document.getElementById('g-off').onclick = () => { setRule({ goal: null, period: document.getElementById('g-period').value }); closeGoal(); render(); };
+sheet.querySelectorAll('[data-close]').forEach(el => el.onclick = closeGoal);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeGoal(); });
+
+// ── Boot ──────────────────────────────────────────────────────────
+function render(){ if(!loaded) return; renderLogger(); renderBoard(); renderPerson(); renderPot(); }
+document.addEventListener('DOMContentLoaded', () => {
+  load();
+  window.addEventListener('gayi-me', () => { viewing = null; render(); });
+  window.addEventListener('online', flush);
+  // Back in the app: fresh numbers, and a new day if midnight (well, 4am) passed.
+  let lastDay = today();
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState !== 'visible') return;
+    if(today() !== lastDay){ lastDay = today(); selDay = null; }
+    flush().then(load);
+  });
+});
+</script>
+</body>
+</html>

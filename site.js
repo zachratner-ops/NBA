@@ -11,6 +11,7 @@
   /* Menu metadata per homepage card id (index.html CARDS). Cards without
      a page yet are simply absent — add an entry when the page exists. */
   const MENU_CARDS = {
+    'drinks': { href: 'drinks.html', label: 'Drinks', icon: '🍺' },
     'dunlap-2026': { href: 'dunlap.html', label: "Matt's 2026 Goals", icon: '🦌' },
     'sunday-lines': { href: 'sunday-bets.html', label: 'Sunday Bets', icon: '🔥' },
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
@@ -244,7 +245,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '12';  // keep in step with sw.js CACHE (gayi-v12), so we can tell what a phone is running
+  const VERSION = '13';  // keep in step with sw.js CACHE (gayi-v13), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -260,6 +261,7 @@
     window.dispatchEvent(new CustomEvent('gayi-me', { detail: name }));
   };
   GAYI.api = API;
+  GAYI.openYou = () => openYou();
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
