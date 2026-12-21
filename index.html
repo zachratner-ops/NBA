@@ -7319,27 +7319,30 @@ function loadGolfLeader(elemId, slug) {
     .catch(() => {});
 }
 
-// Load card states + saved order from Firebase on page load
-fetch(`${FIREBASE_BASE}/site_config.json`)
-  .then(r => r.json())
-  .then(cfg => {
-    cfg = cfg || {};
-    cardStates = cfg.cards || {};
-    cardOrder = Array.isArray(cfg.cardOrder) ? cfg.cardOrder : [];
-    cardEdits = cfg.cardEdits || {};
-    customCards = cfg.customCards || {};
-    cardHidden = cfg.cardHidden || {};
-    cardDeleted = cfg.cardDeleted || {};
-    foldDupes();
-    renderAllCards();
-    if (isComm) cleanDupes().catch(() => {});
-  })
-  .catch(() => {
-    // Default all active bets to visible if Firebase fails
-    cardStates = {};
-    cardOrder = [];
-    renderAllCards();
-  });
+// Card switches, order and edits. Drawn at once from the last copy this phone
+// saw, then kept current by the dashboard's live /site_config stream (below),
+// so the sections never sit blank waiting on the network.
+let cardCfgLive = false;
+function applyCardConfig(cfg, live) {
+  cfg = cfg || {};
+  if (live) cardCfgLive = true;
+  cardStates = Object.assign({}, cfg.cards || {});
+  cardOrder = Array.isArray(cfg.cardOrder) ? cfg.cardOrder : [];
+  cardEdits = cfg.cardEdits || {};
+  customCards = cfg.customCards || {};
+  cardHidden = cfg.cardHidden || {};
+  cardDeleted = cfg.cardDeleted || {};
+  foldDupes();
+  renderAllCards();
+  if (isComm) { renderCommPanel(); if (live) cleanDupes().catch(() => {}); }
+  if (live) try { localStorage.setItem('gayi_cards_cfg', JSON.stringify(cfg)); } catch (e) {}
+}
+try { applyCardConfig(JSON.parse(localStorage.getItem('gayi_cards_cfg') || 'null')); } catch (e) { applyCardConfig(null); }
+// Backup in case the live stream is slow to connect.
+setTimeout(() => {
+  if (cardCfgLive) return;
+  fetch(`${FIREBASE_BASE}/site_config.json`).then(r => r.json()).then(cfg => { if (!cardCfgLive) applyCardConfig(cfg, true); }).catch(() => {});
+}, 2500);
 </script>
 <script>
 // ── Home dashboard ──────────────────────────────────────────────
@@ -7382,6 +7385,8 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     const poll = () => fetch(FB + path + '.json').then(r => r.json()).then(v => { tree = v; cb(tree); }).catch(() => cb(tree));
     if (!('EventSource' in window)) { poll(); setInterval(poll, 60000); return; }
     const es = new EventSource(FB + path + '.json');
+    // Hang up on the way out, so a refresh doesn't find the browser's connections still busy.
+    window.addEventListener('pagehide', () => es.close());
     let got = false;
     es.addEventListener('put', e => { got = true; const m = JSON.parse(e.data); setAt(m.path, m.data); cb(tree); });
     es.addEventListener('patch', e => { got = true; const m = JSON.parse(e.data); Object.entries(m.data || {}).forEach(([k, v]) => setAt(m.path + '/' + k, v)); cb(tree); });
@@ -7412,7 +7417,7 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
   let snapT = 0;
   const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday })); } catch (e) {} }, 1000); };
   stream('/dash', v => { reports = v || {}; update(); snap(); });
-  stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); });
+  stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
   if (window.BBQC) {
     const wpath = '/bbqc/' + BBQC.SEASON + '/weeks';
     stream(wpath, v => { if (v || !sunday) sunday = v || {}; update(); snap(); });
