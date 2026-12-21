@@ -274,6 +274,84 @@ const DEFAULTS = {
 const OWNER_COLORS = ['#1565C0', '#D32F2F', '#2E7D32', '#E65100', '#6A1B9A', '#00838F', '#AD1457', '#5D4037', '#455A64', '#F9A825'];
 const NFL_TEAMS = ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND','JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
 
+// Last year's (2025-26 season) draft, in pick order: [owner, ESPN id, name, pos, team]. Used by the test auto-draft.
+const LAST_YEAR_ORDER = ['Theo', 'Jake', 'Andrew', 'Zach', 'Lex', 'Evan'];
+const LAST_YEAR_TEAMS = ['BUF','CAR','CHI','DEN','GB','HOU','JAX','LAC','LAR','NE','PHI','PIT','SEA','SF'];
+const LAST_YEAR_PICKS = [
+  ["Theo", "4426515", "Puka Nacua", "WR", "LAR"],
+  ["Jake", "3117251", "Christian McCaffrey", "RB", "SF"],
+  ["Andrew", "3918298", "Josh Allen", "QB", "BUF"],
+  ["Zach", "12483", "Matthew Stafford", "QB", "LAR"],
+  ["Lex", "4379399", "James Cook III", "RB", "BUF"],
+  ["Evan", "3929630", "Saquon Barkley", "RB", "PHI"],
+  ["Evan", "4430878", "Jaxon Smith-Njigba", "WR", "SEA"],
+  ["Lex", "4431452", "Drake Maye", "QB", "NE"],
+  ["Zach", "4258173", "Nico Collins", "WR", "HOU"],
+  ["Andrew", "4047646", "A.J. Brown", "WR", "PHI"],
+  ["Jake", "16800", "Davante Adams", "WR", "LAR"],
+  ["Theo", "4239996", "Travis Etienne Jr.", "RB", "JAX"],
+  ["Theo", "4040715", "Jalen Hurts", "QB", "PHI"],
+  ["Jake", "3040151", "George Kittle", "TE", "SF"],
+  ["Andrew", "4430737", "Kyren Williams", "RB", "LAR"],
+  ["Zach", "4241478", "DeVonta Smith", "WR", "PHI"],
+  ["Lex", "4259545", "D'Andre Swift", "RB", "CHI"],
+  ["Evan", "4360310", "Trevor Lawrence", "QB", "JAX"],
+  ["Evan", "4248528", "Christian Watson", "WR", "GB"],
+  ["Lex", "3916433", "Jakobi Meyers", "WR", "JAX"],
+  ["Zach", "4432710", "TreVeyon Henderson", "RB", "NE"],
+  ["Andrew", "2976212", "Stefon Diggs", "WR", "NE"],
+  ["Jake", "4373678", "Khalil Shakir", "WR", "BUF"],
+  ["Theo", "3121023", "Dallas Goedert", "TE", "PHI"],
+  ["Theo", "4432773", "Brian Thomas Jr.", "WR", "JAX"],
+  ["Jake", "4685278", "Luther Burden III", "WR", "CHI"],
+  ["Andrew", "4568490", "RJ Harvey", "RB", "DEN"],
+  ["Zach", "3128429", "Courtland Sutton", "WR", "DEN"],
+  ["Lex", "3915416", "DJ Moore", "WR", "CHI"],
+  ["Evan", "4685472", "Tetairoa McMillan", "WR", "CAR"],
+  ["Evan", "4047650", "DK Metcalf", "WR", "PIT"],
+  ["Lex", "3046439", "Hunter Henry", "TE", "NE"],
+  ["Zach", "4047365", "Josh Jacobs", "RB", "GB"],
+  ["Andrew", "3886598", "Jauan Jennings", "WR", "SF"],
+  ["Jake", "4426338", "Bo Nix", "QB", "DEN"],
+  ["Theo", "4569173", "Rhamondre Stevenson", "RB", "NE"],
+  ["Theo", "3912547", "Sam Darnold", "QB", "SEA"],
+  ["Jake", "4361741", "Brock Purdy", "QB", "SF"],
+  ["Andrew", "4723086", "Colston Loveland", "TE", "CHI"],
+  ["Zach", "4432620", "Parker Washington", "WR", "JAX"],
+  ["Lex", "4038941", "Justin Herbert", "QB", "LAC"],
+  ["Evan", "4431611", "Caleb Williams", "QB", "CHI"],
+  ["Evan", "4036378", "Jordan Love", "QB", "GB"],
+  ["Lex", "4576297", "AJ Barner", "TE", "SEA"],
+  ["Zach", "4432577", "C.J. Stroud", "QB", "HOU"],
+  ["Andrew", "4612826", "Ladd McConkey", "WR", "LAC"],
+  ["Jake", null, "Troy Franklin", "WR", "DEN"],
+  ["Theo", "4242557", "Colby Parkinson", "TE", "LAR"],
+  ["Theo", "8439", "Aaron Rodgers", "QB", "PIT"],
+  ["Jake", "4567048", "Kenneth Walker III", "RB", "SEA"],
+  ["Andrew", "4385690", "Dalton Kincaid", "TE", "BUF"],
+  ["Zach", "4430539", "Brenton Strange", "TE", "JAX"],
+  ["Lex", "4429025", "Quentin Johnston", "WR", "LAC"],
+  ["Evan", "4431299", "Rome Odunze", "WR", "CHI"],
+  ["Evan", "4426385", "Zach Charbonnet", "RB", "SEA"],
+  ["Lex", "4686361", "Cam Little", "K", "JAX"],
+  ["Zach", "4429096", "Blake Corum", "RB", "LAR"],
+  ["Andrew", "4574716", "Harrison Mevis", "K", "LAR"],
+  ["Jake", "4608686", "Kyle Monangai", "RB", "CHI"],
+  ["Theo", "4362249", "Jayden Reed", "WR", "GB"],
+  ["Theo", "4569923", "Andy Borregales", "K", "NE"],
+  ["Jake", "2985659", "Wil Lutz", "K", "DEN"],
+  ["Andrew", "2473037", "Jason Myers", "K", "SEA"],
+  ["Zach", "2971573", "Ka'imi Fairbairn", "K", "HOU"],
+  ["Lex", "3050478", "Jake Elliott", "K", "PHI"],
+  ["Evan", "3117256", "Dalton Schultz", "TE", "HOU"],
+  ["Evan", "4362081", "Cameron Dicker", "K", "LAC"],
+  ["Lex", "4038815", "Rico Dowdle", "RB", "CAR"],
+  ["Zach", "2573401", "Tyler Higbee", "TE", "LAR"],
+  ["Andrew", "4361432", "Romeo Doubs", "WR", "GB"],
+  ["Jake", "3051876", "Evan Engram", "TE", "DEN"],
+  ["Theo", "11122", "Matt Prater", "K", "BUF"],
+];
+
 let S = { config: null, picks: [], pool: {}, adjustments: {}, elimOverrides: {}, forceComplete: {}, loaded: false };
 let espn = { weeks: {}, summaries: {}, lastFetch: null, error: null };
 let contest = null;
@@ -309,6 +387,7 @@ function startSync() {
     S.elimOverrides = d.elimOverrides || {};
     S.forceComplete = d.forceComplete || {};
     S.loaded = true;
+    if (espn.season !== cfg().espnSeason) { espn = { weeks: {}, summaries: {}, lastFetch: null, error: null, season: cfg().espnSeason }; }
     if (!tab) tab = cfg().status === 'complete' ? 'standings' : 'draft';
     recompute();
     render();
@@ -325,9 +404,15 @@ async function getJSON(url) {
   if (!r.ok) throw new Error('ESPN ' + r.status);
   return r.json();
 }
-async function refreshEspn() {
+let refreshing = null;
+function refreshEspn() {
+  if (!refreshing) refreshing = doRefreshEspn().finally(() => { refreshing = null; });
+  return refreshing;
+}
+async function doRefreshEspn() {
   if (cfg().status !== 'complete' && !S.picks.length) return;
   const season = cfg().espnSeason;
+  const target = espn;
   try {
     for (const rd of NFLP.ROUNDS) {
       const sb = await getJSON(`${NFLP.ESPN}/scoreboard?seasontype=3&week=${rd.week}&dates=${season}`);
@@ -335,21 +420,22 @@ async function refreshEspn() {
       const games = [];
       for (const g of schedule) {
         if (g.state === 'pre') continue;
-        const cached = espn.summaries[g.id];
+        const cached = target.summaries[g.id];
         if (cached && cached.state === 'post' && g.state === 'post') { games.push(cached); continue; }
         try {
           const parsed = NFLP.parseGame(await getJSON(`${NFLP.ESPN}/summary?event=${g.id}`));
-          espn.summaries[g.id] = parsed;
+          target.summaries[g.id] = parsed;
           games.push(parsed);
         } catch (e) { console.warn('summary', g.id, e); if (cached) games.push(cached); }
       }
+      if (target !== espn) return; // season changed mid-fetch; a fresh refresh will run
       espn.weeks[rd.week] = { schedule, games };
     }
     espn.lastFetch = new Date();
     espn.error = null;
   } catch (e) {
     console.error(e);
-    espn.error = e.message;
+    if (target === espn) espn.error = e.message;
   }
   recompute();
   render();
@@ -357,7 +443,7 @@ async function refreshEspn() {
 let refreshTimer = null;
 function scheduleRefresh(immediate) {
   clearTimeout(refreshTimer);
-  if (immediate && !espn.lastFetch) { refreshEspn().then(() => scheduleRefresh()); return; }
+  if (immediate && !espn.lastFetch) { refreshEspn().then(() => { if (!espn.lastFetch) refreshEspn(); scheduleRefresh(); }); return; }
   const live = Object.values(espn.weeks).some(w => w.schedule.some(g => g.state === 'in'));
   refreshTimer = setTimeout(() => { if (document.visibilityState === 'visible') refreshEspn().then(() => scheduleRefresh()); else scheduleRefresh(); }, live ? 45000 : 300000);
 }
@@ -684,6 +770,9 @@ function renderComm() {
       ${c.status === 'complete' ? `<button class="comm-bar-btn" onclick="fbSet('config/status','drafting')">Reopen draft</button>` : `<span class="comm-note">You can pick for whoever is on the clock.</span>`}
       <button class="comm-bar-btn danger" onclick="commResetDraft()">Reset draft to setup</button></div>`;
   }
+  h += `<div class="comm-row"><span class="comm-bar-label">Test</span>
+      <button class="comm-bar-btn" onclick="commAutoDraft()" ${autoDrafting ? 'disabled' : ''}>${autoDrafting ? '⏳ Auto-drafting…' : "🧪 Auto-draft last year's picks"}</button>
+      <span class="comm-note">${SLUG === 'nflp27' ? 'Only on a test link, e.g. ?slug=test' : 'Replays the 2025-26 draft with that season\'s real ESPN scores'}</span></div>`;
   h += `<div class="comm-row"><span class="comm-bar-label">Add player</span>
       <input class="comm-input" id="cm-pname" placeholder="Name" style="width:160px"><select class="comm-input" id="cm-ppos">${NFLP.POSITIONS.map(p => `<option>${p}</option>`).join('')}</select>
       <select class="comm-input" id="cm-pteam">${NFL_TEAMS.map(t => `<option>${t}</option>`).join('')}</select>
@@ -720,6 +809,35 @@ function commReadSetup() {
     order: keepOrder ? c.order : ownersIn,
     teams: commTeams,
   };
+}
+let autoDrafting = false;
+async function commAutoDraft() {
+  if (SLUG === 'nflp27') { toast('Open a test link first (nfl-playoffs.html?slug=test). This would overwrite the real league.', 5000); return; }
+  if (!confirm("Erase this test league's picks and replay last year's 72-pick draft?")) return;
+  autoDrafting = true;
+  await fbSet('picks', null);
+  await fbSet('config', {
+    ...DEFAULTS, title: 'Test: 2025-26 Playoffs Replay', owners: LAST_YEAR_ORDER.slice(), order: LAST_YEAR_ORDER.slice(),
+    rounds: 12, espnSeason: 2025, teams: LAST_YEAR_TEAMS.slice(), status: 'drafting',
+  });
+  tab = 'draft';
+  const { db, ref, runTransaction } = window.FB;
+  for (let i = 0; i < LAST_YEAR_PICKS.length; i++) {
+    const [owner, id, name, pos, team] = LAST_YEAR_PICKS[i];
+    const res = await runTransaction(ref(db, ROOT + '/picks'), cur => {
+      const arr = toArr(cur);
+      if (arr.length !== i) return;
+      arr.push({ owner, player: { id, name, pos, team }, at: Date.now() });
+      return arr;
+    });
+    if (!res.committed) { toast('Auto-draft stopped: someone else made a pick.', 4000); autoDrafting = false; render(); return; }
+    await new Promise(r => setTimeout(r, 400));
+  }
+  await fbSet('config/status', 'complete');
+  autoDrafting = false;
+  tab = 'standings';
+  toast('Auto-draft done. Scores are loading from ESPN.', 4000);
+  render();
 }
 async function commSaveSetup() { await fbSet('config', commReadSetup()); toast('Settings saved'); }
 async function commRandomize() {
