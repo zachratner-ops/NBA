@@ -1397,18 +1397,6 @@ function renderStandings() {
 
   html += `<div class="round-tabs">${contest.rounds.map((r, i) => `<button class="chip${i === ri ? ' active' : ''}" onclick="viewRound=${i};viewRoundPinned=${i}!==contest.currentRound;render()">${r.label}${r.schedule.some(g => g.state === 'in') ? ' 🔴' : r.complete ? ' ✓' : ''}</button>`).join('')}</div>`;
 
-  // Games
-  if (rd.schedule.length) {
-    html += `<div class="games">${rd.schedule.map(g => {
-      const away = g.teams.find(t => t.homeAway === 'away') || g.teams[0], home = g.teams.find(t => t.homeAway === 'home') || g.teams[1];
-      const row = t => `<div class="game-row${g.state === 'post' && !t.winner ? ' lost' : ''}"><span class="game-team">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}${esc(t.abbr)}</span><span>${g.state === 'pre' ? '' : esc(t.score)}</span></div>`;
-      const when = g.state === 'pre' && g.date ? new Date(g.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : g.detail;
-      return `<div class="game">${row(away)}${row(home)}<div class="game-status ${g.state}">${esc(when)}</div></div>`;
-    }).join('')}</div>`;
-  } else {
-    html += `<div class="card small muted" style="margin-bottom:14px">${rd.label} games aren't on ESPN's schedule yet.</div>`;
-  }
-
   // Leaderboard
   const outCount = rd.eliminated.length;
   const prevOut = c.owners.filter(o => rd.aliveAtStart.indexOf(o) === -1);
