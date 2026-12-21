@@ -1364,6 +1364,24 @@ setTimeout(() => {
     const rankIn = (obj, v) => ({ rk: Object.values(obj).filter(x => x > v).length + 1, tied: Object.values(obj).filter(x => x === v).length > 1 });
     if (name && typeof _nba !== 'undefined') { const x = _nba.find(v => v.p === name); if (x) { at.push({ k: 'NBA playoffs', v: `${x.w} win${x.w === 1 ? '' : 's'}`, s: `${x.a} seasons · ${money(x.net)}`, href: 'nba-history.html' }); pl.push({ k: 'NBA playoffs', v: x.net }); } }
     if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: money(x.net), href: 'golf.html' }); pl.push({ k: 'Golf majors', v: x.net }); } }
+    // NBA regular-season Over/Under, from the season spreadsheets (final points).
+    // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
+    const NBA_OU_HIST = {
+      '2022-23': { Zach: 67, Jared: 42, Max: 31, Andrew: 23, Mark: 22, Mike: -8, Adam: -13, Ben: -19 },
+      '2023-24': { Zach: 52, Ben: 35, Jared: 31, Andrew: 17, Max: 15, Mike: 8, Adam: -4 },
+      '2024-25': { Marc: 70, Jared: 51, Ben: 40, Max: 36, Andrew: 14, Zach: -19, Mike: -21, Matt: -22 },
+      '2025-26': { Mike: 65, Matt: 55, Jared: 35, Ben: 33, Zach: 24, Max: 12, Marc: -2, Andrew: -27, Adam: -30 },
+    };
+    if (name) {
+      let w = 0, n = 0, net = 0, best = 99;
+      Object.values(NBA_OU_HIST).forEach(t => {
+        if (!(name in t)) return;
+        const ppl = Object.keys(t).length, pot = 50 * ppl, rk = rankIn(t, t[name]).rk;
+        const pay = ppl >= 7 ? { 1: pot - 100, 2: 100 } : { 1: pot };
+        n++; net += (pay[rk] || 0) - 50; best = Math.min(best, rk); if (rk === 1) w++;
+      });
+      if (n) { at.push({ k: 'NBA Over/Under', v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${n} season${n === 1 ? '' : 's'} · ${cash(net)}`, href: 'nba-ous.html' }); pl.push({ k: 'NBA Over/Under', v: net }); }
+    }
     // Finished seasons kept in the code (nfl-9s.html?archive=9s26, nflp-archive/nflp26.json).
     const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
     if (name in N9_2526) { const v = N9_2526[name], r = rankIn(N9_2526, v); at.push({ k: 'NFL 9s 2025-26', v: place(r.rk, 7, r.tied), s: cash(v), href: 'nfl-9s.html?archive=9s26' }); pl.push({ k: 'NFL 9s 2025-26', v }); }
