@@ -218,7 +218,10 @@
   -webkit-mask: url(icons/giesener.svg) center / 100% 100% no-repeat;
           mask: url(icons/giesener.svg) center / 100% 100% no-repeat;
 }
-.sitebar .sb-coin:hover { box-shadow: inset 0 0 0 1.5px var(--gold); }
+/* Gold rim, drawn over the face like the app icon's */
+.sitebar .sb-coin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--gold); pointer-events: none; }
+.sitebar a.sb-coin:not(.sb-home)::after { box-shadow: inset 0 0 0 2.25px var(--gold); }
+.sitebar .sb-coin:hover::after { box-shadow: inset 0 0 0 2.5px #ffc24d; }
 .sitebar .sb-coin + .sb-word { margin-left: 0; }
 .sitebar a.sb-coin:not(.sb-home) { width: 40px; height: 40px; }
 .sitebar .sb-word { display: flex; flex-direction: column; line-height: 1; overflow: visible; }
