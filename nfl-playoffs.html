@@ -437,6 +437,44 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
 
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:10px;opacity:0;transition:all .2s;z-index:2000;pointer-events:none;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ── Spin-through additions ── */
+.cl-row{display:grid;grid-template-columns:70px minmax(150px,auto) 1fr;gap:2px 10px;align-items:baseline;}
+.cl-row strong{min-width:0;}
+.slot-logo{width:18px;height:18px;object-fit:contain;flex-shrink:0;}
+.slot-logo.ph{display:inline-block;}
+.oc-gone{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 14px;}
+.oc-gone .oc-name{font-size:14px;}
+.odds-table td:first-child{white-space:nowrap;}
+.root-card{padding:6px 14px 12px;margin-bottom:16px;}
+.root-row{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:.5px solid #f2f2f0;}
+.root-who{width:92px;flex-shrink:0;font-weight:800;font-size:13px;display:flex;align-items:center;gap:6px;padding-top:4px;white-space:nowrap;}
+.root-chips{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0;}
+.root-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;background:#f6f6f4;border-radius:16px;padding:3px 10px 3px 5px;white-space:nowrap;}
+.root-chip .muted{font-size:11px;}
+.expo-card{padding:4px 14px 12px;}
+.expo-row{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:.5px solid #f2f2f0;}
+.expo-team{width:96px;flex-shrink:0;display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap;padding-top:2px;}
+.expo-team .muted{font-size:10px;font-weight:600;}
+.expo-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:0;}
+.expo-chip{font-size:12px;border-left:3px solid var(--c);background:#f6f6f4;border-radius:6px;padding:3px 8px;line-height:1.35;}
+.expo-chip b{color:var(--c);margin-right:5px;}
+.expo-chip.gone{opacity:.4;}
+@media(max-width:760px){
+  body:not(.tab-rules) .hero-sub{display:none;}
+  body:not(.tab-rules) .hero{padding-top:18px;}
+  .lb .c-left,.lb .c-gap{display:none;}
+  .lb th,.lb td{padding-left:5px;padding-right:5px;}
+  .lb td.mgr{white-space:nowrap;}
+  .lb .badge{margin-left:4px;padding:2px 5px;font-size:9px;}
+  .round-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px 12px;padding:0 16px;}
+  .round-tabs::-webkit-scrollbar{display:none;}
+  .games{grid-template-columns:1fr 1fr;}
+  .cl-row{grid-template-columns:64px 1fr;}
+  .cl-row .cl-l{grid-column:2;font-size:11px;}
+  .root-row,.expo-row{flex-direction:column;gap:6px;}
+  .root-who,.expo-team{width:auto;padding-top:0;}
+}
 </style>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
@@ -757,7 +795,6 @@ function render() {
   const c = cfg();
   document.getElementById('hero-title').textContent = c.title;
   document.getElementById('hero-pay').textContent = c.payout || '';
-  document.title = c.title + ' · Giesener, Are You In?';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const anyLive = Object.values(espn.weeks).some(w => w.schedule.some(g => g.state === 'in'));
   if (c.status === 'setup') setStatus('Draft not started yet', false);
@@ -771,7 +808,8 @@ function render() {
   else if (tab === 'bracket') v.innerHTML = renderBracket();
   else v.innerHTML = renderStandings();
   if (isComm) renderComm();
-  document.body.classList.toggle('tab-draft', tab === 'draft');
+  ['standings', 'bracket', 'draft', 'rules'].forEach(t => document.body.classList.toggle('tab-' + t, tab === t));
+  turnAlert();
   if (sheetKey) paintSheet();
 }
 
@@ -835,13 +873,30 @@ function paintDraft(v) {
   root.className = 'pane-' + draftPane + (cfg().status === 'setup' ? ' is-setup' : '');
   const q = document.getElementById('pool-q');
   if (q && document.activeElement !== q && q.value !== poolFilter.q) q.value = poolFilter.q;
-  // Buzz the phone once when it becomes your pick.
-  const oc = cfg().status === 'drafting' ? onClock() : null;
-  if (oc && me && oc.owner === me && lastAlertIndex !== oc.index) {
-    if (lastAlertIndex !== null) { try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch (e) {} toast("🏈 You're on the clock"); }
+}
+// Runs on every render, whatever the tab: buzz once when it becomes your pick, badge the browser tab,
+// and keep the phone screen awake while the draft is live.
+let wakeLock = null;
+function turnAlert() {
+  const c = cfg();
+  const oc = c.status === 'drafting' ? onClock() : null;
+  const mine = !!(oc && me && oc.owner === me);
+  if (mine && lastAlertIndex !== oc.index) {
+    if (lastAlertIndex !== null) {
+      try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch (e) {}
+      toast("🏈 You're on the clock");
+      if (tab !== 'draft') { tab = 'draft'; draftPane = 'players'; setTimeout(render, 0); }
+    }
     lastAlertIndex = oc.index;
   } else if (oc && lastAlertIndex === null) lastAlertIndex = -1;
+  document.title = (mine ? '🔴 Your pick · ' : '') + c.title + ' · Giesener, Are You In?';
+  const want = c.status === 'drafting' && document.visibilityState === 'visible';
+  if (want && !wakeLock && navigator.wakeLock) {
+    wakeLock = 'pending';
+    navigator.wakeLock.request('screen').then(l => { wakeLock = l; l.addEventListener('release', () => { wakeLock = null; }); }).catch(() => { wakeLock = null; });
+  } else if (!want && wakeLock && wakeLock !== 'pending') { wakeLock.release().catch(() => {}); wakeLock = null; }
 }
+document.addEventListener('visibilitychange', () => { if (S.loaded) turnAlert(); });
 function draftRegions() {
   const c = cfg();
   const seq = pickSequence();
@@ -1090,7 +1145,7 @@ function renderStandings() {
   let html = '';
   if (espn.error) html += `<div class="warn">Couldn't reach ESPN (${esc(espn.error)}). Showing the last scores loaded.</div>`;
   if (c.status === 'drafting') html += `<div class="warn">The draft is still going. Rosters below are partial.</div>`;
-  if (rd.cutTie && rd.complete) html += `<div class="warn">Tie on the cut line this round. The commissioner should set the eliminations by hand (⚙ → Scoring).</div>`;
+  if (rd.cutTie && rd.complete) html += `<div class="warn">Tie on the cut line this round. The commissioner should open this round, then ⚙ → Set cuts by hand.</div>`;
 
   html += `<div class="round-tabs">${contest.rounds.map((r, i) => `<button class="chip${i === ri ? ' active' : ''}" onclick="viewRound=${i};viewRoundPinned=${i}!==contest.currentRound;render()">${r.label}${r.schedule.some(g => g.state === 'in') ? ' 🔴' : r.complete ? ' ✓' : ''}</button>`).join('')}</div>`;
 
@@ -1112,7 +1167,7 @@ function renderStandings() {
   const showOdds = simBase && ri === contest.currentRound && !rd.complete;
   const oddsHead = showOdds ? (ri < 3 ? '<th title="Odds of surviving this round\'s cut">Survive</th>' : '') + '<th title="Odds of winning it all">Title</th>' : '';
   const oddsCells = o => !showOdds ? '' : (ri < 3 ? `<td class="odds${simBase.owners[o].survive >= 0.9 ? ' hi' : ''}">${pct(simBase.owners[o].survive)}</td>` : '') + `<td class="odds">${pct(simBase.owners[o].champ)}</td>`;
-  html += `<div class="card"><table class="lb"><thead><tr><th></th><th>Manager</th><th>${rd.short}</th><th>Total</th><th>Left</th><th>Gap</th>${oddsHead}</tr></thead><tbody>`;
+  html += `<div class="card"><table class="lb"><thead><tr><th></th><th>Manager</th><th>${rd.short}</th><th>Total</th><th class="c-left">Left</th><th class="c-gap">Gap</th>${oddsHead}</tr></thead><tbody>`;
   rd.standings.forEach((s, i) => {
     const cut = outCount && i === rd.standings.length - outCount;
     const isOut = rd.eliminated.indexOf(s.owner) !== -1;
@@ -1120,10 +1175,10 @@ function renderStandings() {
     const gap = i === 0 ? (rd.standings[1] ? '+' + fmt(s.cum - rd.standings[1].cum) : '') : '−' + fmt(leader.cum - s.cum);
     const badge = ri === NFLP.ROUNDS.length - 1 && rd.complete && i === 0 ? '<span class="badge b-champ">🏆 CHAMP</span>'
       : isOut ? (rd.complete ? '<span class="badge b-out">CUT</span>' : '<span class="badge b-danger">CUT LINE</span>') : '';
-    html += `<tr class="${cut ? 'cut' : ''}"><td class="rank">${i + 1}</td><td><span class="swatch" style="background:${ownerColor(s.owner)};margin-right:7px"></span>${esc(s.owner)}${badge}</td><td>${fmt(s.week)}</td><td><strong>${fmt(s.cum)}</strong></td><td>${s.left || '–'}</td><td class="muted">${gap}</td>${oddsCells(s.owner)}</tr>`;
+    html += `<tr class="${cut ? 'cut' : ''}"><td class="rank">${i + 1}</td><td class="mgr"><span class="swatch" style="background:${ownerColor(s.owner)};margin-right:7px"></span>${esc(s.owner)}${badge}</td><td>${fmt(s.week)}</td><td><strong>${fmt(s.cum)}</strong></td><td class="c-left">${s.left || '–'}</td><td class="muted c-gap">${gap}</td>${oddsCells(s.owner)}</tr>`;
   });
   prevOut.forEach(o => {
-    html += `<tr class="out"><td class="rank">–</td><td>${esc(o)}<span class="badge b-out">OUT</span></td><td>–</td><td>${fmt(contest.cumulative[o])}</td><td>–</td><td></td>${showOdds ? (ri < 3 ? '<td></td>' : '') + '<td></td>' : ''}</tr>`;
+    html += `<tr class="out"><td class="rank">–</td><td>${esc(o)}<span class="badge b-out">OUT</span></td><td>–</td><td>${fmt(contest.cumulative[o])}</td><td class="c-left">–</td><td class="c-gap"></td>${showOdds ? (ri < 3 ? '<td></td>' : '') + '<td></td>' : ''}</tr>`;
   });
   html += `</tbody></table>
     <div class="small muted" style="margin-top:10px">${rd.complete ? (outCount ? `Final: ${rd.eliminated.map(esc).join(' and ')} ${outCount > 1 ? 'are' : 'is'} cut.` : '') : outCount ? `Bottom ${outCount} after ${rd.label} weekend get cut. "Left" = players who haven't finished playing this round.` : 'Highest cumulative total wins.'}</div>
@@ -1137,9 +1192,14 @@ function renderStandings() {
   ownerOrder.forEach(o => {
     const b = rd.byOwner[o];
     const out = !b.alive;
+    if (out) {
+      const when = contest.rounds.findIndex(r => r.complete && r.eliminated.includes(o));
+      html += `<div class="oc-card out"><div class="oc-stripe" style="background:${ownerColor(o)}"></div><div class="oc-body oc-gone"><div class="oc-name">${esc(o)}</div><div class="oc-sub">Cut after ${when >= 0 ? NFLP.ROUNDS[when].label : 'an earlier round'} · ${fmt(contest.cumulative[o])} pts</div></div></div>`;
+      return;
+    }
     const slotRow = s => {
       const e = s.entry;
-      if (!e) return `<div class="slot-row empty"><span class="slot-lbl">${s.slot}</span><span class="pos pos-${s.pos}">${s.pos}</span><span class="slot-name"><span class="nm">No ${s.pos} yet</span></span><span class="slot-pts muted">–</span></div>`;
+      if (!e) return `<div class="slot-row empty"><span class="slot-lbl">${s.slot}</span><span class="slot-logo ph"></span><span class="pos pos-${s.pos}">${s.pos}</span><span class="slot-name"><span class="nm">No ${s.pos} yet</span></span><span class="slot-pts muted">–</span></div>`;
       return playerRow(e, s.slot);
     };
     const benchPlayed = b.bench.filter(x => x.played).sort((a, b2) => b2.pts - a.pts);
@@ -1175,7 +1235,7 @@ function renderCutLine(rd) {
     else if (x.state === 'bubble') what = `<span>${x.lead > 0 ? '+' + fmt(x.lead) + ' over the cut line' : 'Tied with the cut line'}</span>`;
     else if (x.state === 'chasing') what = `<span class="cl-bad">Needs ${fmt(x.need)} more</span>`;
     else if (x.state === 'final') what = x.lead != null ? `<span>${x.lead > 0 ? 'Leads by ' + fmt(x.lead) : 'Tied for the lead'}</span>` : '<span></span>';
-    return `<div class="cl-row"><strong>${esc(s.owner)}</strong>${what}<span class="muted">· ${left}</span></div>`;
+    return `<div class="cl-row"><strong>${esc(s.owner)}</strong><span class="cl-w">${what}</span><span class="cl-l muted">${left}</span></div>`;
   }).join('');
   return `<div class="cl-list"><div class="section-label" style="margin:0 0 2px">${rd.eliminated.length ? 'Cut-line math' : 'Title race'}</div>${rows}</div>`;
 }
@@ -1232,7 +1292,7 @@ function playerRow(e, slot) {
   const tags = (e.live ? '<span class="tag tag-live">LIVE</span>' : '') + (e.yetToPlay ? '<span class="tag tag-ytp">YET TO PLAY</span>' : '') + (e.adjust ? `<span class="tag tag-adj" title="${esc(e.adjust.note || '')}">ADJ ${e.adjust.pts > 0 ? '+' : ''}${e.adjust.pts}</span>` : '');
   const gone = e.teamOut && !e.played;
   const sub = e.stat || (gone ? `${p.team} eliminated` : e.yetToPlay ? `${p.team} hasn't played` : e.played ? '' : `${p.team || ''} · didn't play`);
-  return `<div class="slot-row${gone ? ' gone' : ''}"><span class="slot-lbl">${slot}</span><span class="pos pos-${p.pos}">${p.pos}</span>
+  return `<div class="slot-row${gone ? ' gone' : ''}"><span class="slot-lbl">${slot}</span>${logoImg(p.team, 'slot-logo')}<span class="pos pos-${p.pos}">${p.pos}</span>
     <span class="slot-name"><span class="nm">${esc(p.name)}${tags}</span><span class="st">${esc(sub)}</span></span>
     <span class="slot-pts${e.played ? '' : ' muted'}">${e.played ? fmt(e.pts) : '–'}</span></div>`;
 }
@@ -1346,42 +1406,35 @@ function renderBracket() {
     <div class="small muted" style="margin-top:10px">Scores for games played; win odds (from the betting line, live win probability or team strength) for games to come.</div>
   </div>`;
 
-  // 3. Who to root for this round
+  // 3. Who to root for this round: one row per manager, one chip per game that matters to them
   if (simBase && simBase.rooting.length) {
     const cur = contest.currentRound;
     const guideOwners = c.owners.filter(o => contest.alive.indexOf(o) !== -1);
-    html += `<div class="section-label">Who to root for · ${NFLP.ROUNDS[cur].label}</div><div class="card" style="overflow-x:auto;margin-bottom:16px"><table class="odds-table"><thead><tr><th>Game</th>${guideOwners.map(o => `<th style="color:${ownerColor(o)}">${esc(o)}</th>`).join('')}</tr></thead><tbody>`;
-    simBase.rooting.forEach(r => {
-      html += `<tr><td><span class="team-cell">${logoImg(r.away, 'logo-sm')}${esc(r.away)} <span class="muted" style="font-weight:500">@</span> ${logoImg(r.home, 'logo-sm')}${esc(r.home)}</span></td>`;
-      guideOwners.forEach(o => {
+    html += `<div class="section-label">Who to root for · ${NFLP.ROUNDS[cur].label}</div><div class="card root-card">`;
+    guideOwners.forEach(o => {
+      const chips = simBase.rooting.map(r => {
         const a = r.byTeam[r.home].champ[o], b = r.byTeam[r.away].champ[o];
-        if (a == null || b == null) { html += '<td class="muted">–</td>'; return; }
-        const d = a - b;
-        if (Math.abs(d) < 0.02) { html += '<td class="muted root-cell">doesn\'t matter</td>'; return; }
-        const team = d > 0 ? r.home : r.away;
-        html += `<td class="root-cell">${logoImg(team, 'logo-sm')} <strong>${team}</strong> <span class="delta-up">+${Math.round(Math.abs(d) * 100)}%</span></td>`;
-      });
-      html += '</tr>';
+        if (a == null || b == null || Math.abs(a - b) < 0.02) return null;
+        const team = a > b ? r.home : r.away, opp = a > b ? r.away : r.home;
+        return { d: Math.abs(a - b), html: `<span class="root-chip" title="${esc(team)} over ${esc(opp)}">${logoImg(team, 'logo-sm')}<b>${team}</b><span class="muted">over ${opp}</span><span class="delta-up">+${Math.round(Math.abs(a - b) * 100)}%</span></span>` };
+      }).filter(Boolean).sort((x, y) => y.d - x.d);
+      html += `<div class="root-row"><span class="root-who"><span class="swatch" style="background:${ownerColor(o)}"></span>${esc(o)}${o === me ? ' <span class="muted">(you)</span>' : ''}</span><span class="root-chips">${chips.length ? chips.map(x => x.html).join('') : '<span class="muted small">No game this round moves your odds much.</span>'}</span></div>`;
     });
-    html += `</tbody></table><div class="small muted" style="margin-top:8px">The team each manager should root for, and how much a win raises their title odds.</div></div>`;
+    html += `<div class="small muted" style="margin-top:8px">Who each manager should root for in each game this round, and how much that win raises their title odds.</div></div>`;
   }
 
-  // 4. Players on each team still alive
+  // 4. Players on each team still alive: one row per team, a chip per manager with players there
   if (S.picks.length) {
     const ex = exposure();
     const out = contest ? contest.eliminatedTeams : {};
     const teams = Object.keys(seeds).filter(t => !(t in out)).sort((a, b) => (seeds[a].conf.localeCompare(seeds[b].conf)) || seeds[a].seed - seeds[b].seed);
     const gone = o => contest && contest.alive.indexOf(o) === -1;
-    html += `<div class="section-label">Players on each team still alive</div><div class="card" style="overflow-x:auto"><table class="odds-table"><thead><tr><th>Team</th>${c.owners.map(o => `<th style="color:${ownerColor(o)};text-align:left;${gone(o) ? 'opacity:.4' : ''}">${esc(o)}${gone(o) ? ' (out)' : ''}</th>`).join('')}</tr></thead><tbody>`;
+    html += `<div class="section-label">Players on each team still alive</div><div class="card expo-card">`;
     teams.forEach(t => {
-      html += `<tr><td><span class="team-cell">${logoImg(t)}${t}<span class="muted small" style="font-weight:500">#${seeds[t].seed}</span></span></td>`;
-      c.owners.forEach(o => {
-        const e = (ex[t] || []).find(x => x.owner === o);
-        html += e ? `<td class="expo-cell" style="${gone(o) ? 'opacity:.4' : ''}"><strong>${e.names.length}</strong>${e.names.map(n => esc(lastName(n))).join(', ')}</td>` : '<td class="expo-cell muted">–</td>';
-      });
-      html += '</tr>';
+      const list = c.owners.map(o => ({ o, e: (ex[t] || []).find(x => x.owner === o) })).filter(x => x.e).sort((x, y) => gone(x.o) - gone(y.o) || y.e.names.length - x.e.names.length);
+      html += `<div class="expo-row"><span class="expo-team">${logoImg(t)}<b>${t}</b><span class="muted">#${seeds[t].seed} ${seeds[t].conf}</span></span><span class="expo-chips">${list.length ? list.map(({ o, e }) => `<span class="expo-chip${gone(o) ? ' gone' : ''}" style="--c:${ownerColor(o)}"><b>${esc(o)} ${e.names.length}</b>${e.names.map(n => esc(lastName(n))).join(', ')}</span>`).join('') : '<span class="muted small">Nobody</span>'}</span></div>`;
     });
-    html += '</tbody></table></div>';
+    html += `<div class="small muted" style="margin-top:8px">Greyed-out managers are already cut.</div></div>`;
   }
   return html;
 }
@@ -1486,8 +1539,8 @@ function renderComm() {
       <span class="comm-note">${S.history[SLUG] ? 'Saved ' + new Date(S.history[SLUG].savedAt).toLocaleDateString() + ' (saving again overwrites)' : 'Shows under Rules → Past seasons'}</span></div>`;
   }
   h += `<div class="comm-row"><span class="comm-bar-label">Test</span>
-      <button class="comm-bar-btn" onclick="commAutoDraft()" ${autoDrafting ? 'disabled' : ''}>${autoDrafting ? '⏳ Auto-drafting…' : "🧪 Auto-draft last year's picks"}</button>
-      <span class="comm-note">${SLUG === 'nflp27' ? 'Only on a test link, e.g. ?slug=test' : 'Replays the 2025-26 draft with that season\'s real ESPN scores'}</span></div>`;
+      ${autoDrafting ? `<button class="comm-bar-btn" onclick="autoStop=true">⏹ Stop auto-draft</button>` : `<button class="comm-bar-btn" onclick="commAutoDraft()">🧪 Auto-draft last year's picks</button>`}
+      <span class="comm-note">${SLUG === 'nflp27' ? 'Only on a test link, e.g. ?slug=test' : autoDrafting ? 'Stop it to make the remaining picks yourself' : 'Replays the 2025-26 draft with that season\'s real ESPN scores. Stop it partway to practice drafting.'}</span></div>`;
   h += `<div class="comm-row"><span class="comm-bar-label">Add player</span>
       <input class="comm-input" id="cm-pname" placeholder="Name" style="width:160px"><select class="comm-input" id="cm-ppos">${NFLP.POSITIONS.map(p => `<option>${p}</option>`).join('')}</select>
       <select class="comm-input" id="cm-pteam">${NFL_TEAMS.map(t => `<option>${t}</option>`).join('')}</select>
@@ -1529,12 +1582,16 @@ function commReadSetup() {
     pickSeconds: Math.max(0, parseInt((document.getElementById('cm-timer') || {}).value, 10) || 0),
   };
 }
-let autoDrafting = false;
+let autoDrafting = false, autoStop = false;
 async function commAutoDraft() {
   if (SLUG === 'nflp27') { toast('Open a test link first (nfl-playoffs.html?slug=test). This would overwrite the real league.', 5000); return; }
   if (!confirm("Erase this test league's picks and replay last year's 72-pick draft?")) return;
-  autoDrafting = true;
+  autoDrafting = true; autoStop = false; render();
   await fbSet('picks', null);
+  // The pool is last year's 72 drafted players, so the Players tab works if you stop and draft yourself.
+  const pool = {};
+  LAST_YEAR_PICKS.forEach(([o, id, name, pos, team]) => { pool[fbKey(id || 'm_' + NFLP.normName(name).replace(/ /g, '_') + '_' + team)] = { id, name, pos, team }; });
+  await fbSet('pool', pool);
   let seeds = null, stats = {};
   try { seeds = await fetchSeeds(2025); } catch (e) { console.warn('seeds', e); }
   try { stats = await loadSeasonStats(2025, new Set(LAST_YEAR_PICKS.map(x => x[1]).filter(Boolean))); } catch (e) { console.warn('stats', e); }
@@ -1547,6 +1604,7 @@ async function commAutoDraft() {
   tab = 'draft';
   const { db, ref, runTransaction } = window.FB;
   for (let i = 0; i < LAST_YEAR_PICKS.length; i++) {
+    if (autoStop) { autoDrafting = false; toast(`Stopped at pick ${i + 1}. Make the rest yourself (pick your name on the Draft tab).`, 5000); render(); return; }
     const [owner, id, name, pos, team] = LAST_YEAR_PICKS[i];
     const res = await runTransaction(ref(db, ROOT + '/picks'), cur => {
       const arr = toArr(cur);
@@ -1701,8 +1759,9 @@ async function commAdjust() {
 }
 async function commForce(i) { await fbSet('forceComplete/' + i, S.forceComplete[i] ? null : true); }
 async function commElimOverride() {
-  const ri = contest.currentRound;
-  if (ri > 2) { toast('No cuts after the Super Bowl'); return; }
+  const tied = contest.rounds.findIndex((r, i) => i < 3 && r.complete && r.cutTie && !toArr(S.elimOverrides[i]).length);
+  const ri = tab === 'standings' && viewRound != null ? Math.min(viewRound, 3) : tied >= 0 ? tied : contest.currentRound;
+  if (ri > 2) { toast('No cuts after the Super Bowl. Pick a round on the Standings tab first.', 4000); return; }
   const rd = contest.rounds[ri];
   const v = prompt(`${rd.label}: who is cut? Comma-separated names. Leave empty to go back to automatic.`, (toArr(S.elimOverrides[ri]) || []).join(', '));
   if (v === null) return;
