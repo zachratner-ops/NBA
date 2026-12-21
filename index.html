@@ -139,9 +139,8 @@ a.hm-row:hover{background:#fafaf8;}
 .at-group span{color:#999;margin-left:2px;}
 .gat-wrap{position:fixed;inset:0;z-index:2000;background:#f5f5f3;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1);visibility:hidden;}
 .gat-wrap.open{transform:none;visibility:visible;}
-.gat-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#141414;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 18px 12px;}
-.gat-title{font-size:17px;font-weight:800;letter-spacing:-.01em;}
-.gat-x{width:34px;height:34px;border-radius:50%;border:0.5px solid #444;background:none;color:#fff;font-size:15px;cursor:pointer;}
+.gat-bar{z-index:2;}
+.gat-bar .sb-coin{border:0;cursor:pointer;}
 .gat-body{max-width:720px;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 40px);}
 .gat-body .section-label{margin:20px 0 8px;}
 .gat-hero{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:14px 16px;}
@@ -1358,7 +1357,8 @@ setTimeout(() => {
     const g = groupData(), me = (window.GAYI && GAYI.me && GAYI.me()) || '';
     const max = Math.max(...g.people.map(x => Math.abs(x.v)), 1);
     const W = Math.min(wrap.clientWidth || innerWidth, 720) - 36;
-    wrap.innerHTML = `<div class="gat-bar"><div class="gat-title">Group all-time</div><button class="gat-x" type="button" aria-label="Close">✕</button></div>
+    // Same top bar as every other page: the coin (back home), the title, and a round close button.
+    wrap.innerHTML = `<header class="sitebar gat-bar"><button class="sb-coin gat-x" type="button" aria-label="Back to home"></button><div class="sb-title">Group all-time</div><div class="sb-actions"><button class="sb-btn sb-icon gat-x" type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></header>
       <div class="gat-body">
         <div class="gat-hero"><div class="at-k">Money moved all-time</div><div class="gat-big">$${Math.round(g.moved).toLocaleString()}</div><div class="at-s">across ${g.L.length} seasons, majors and bets · ${g.people.length} people</div></div>
         <div class="section-label">Standings</div>
