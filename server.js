@@ -497,7 +497,9 @@ console.log('[cron] WC crons registered | server=' + new Date().toString() +
 // on Railway to go live; until then it dry-runs (logs instead of posts).
 const BBQC_GROUPME_BOT_ID = process.env.BBQC_GROUPME_BOT_ID || '';
 const BBQC_DRY_RUN = process.env.BBQC_DRY_RUN === 'true' || !BBQC_GROUPME_BOT_ID;
-const BBQC_SEASON = process.env.BBQC_SEASON || '2026';
+// Current Sunday Bets season: bbqc/meta/current (set from the page when the
+// commissioner starts a new season), else BBQC_SEASON, else '2026'.
+let BBQC_SEASON = process.env.BBQC_SEASON || '2026';
 const BBQC_MEMBERS = ['Adam','Andrew','Ben','Jared','Marc','Mark','Matt','Max','Mike','Zach'];
 const BBQC_LINE_IDS = ['l1','l2','l3','l4','l5'];
 const BBQC_PAGE = 'gyou.in/sunday-bets.html';
@@ -873,10 +875,21 @@ async function bbqcPostLive(weekId) {
 }
 
 if (firebaseReady) {
-  const weeksRef = bbqcRef('weeks');
-  weeksRef.on('child_added', function(snap) { bbqcHandleWeek(snap.key, snap.val()); });
-  weeksRef.on('child_changed', function(snap) { bbqcHandleWeek(snap.key, snap.val()); });
-  console.log('[BBQC] Sunday Bets listeners attached | dryRun=' + BBQC_DRY_RUN);
+  let weeksRef = null;
+  const onWeek = function(snap) { bbqcHandleWeek(snap.key, snap.val()); };
+  const attach = function() {
+    if (weeksRef) { weeksRef.off('child_added', onWeek); weeksRef.off('child_changed', onWeek); }
+    weeksRef = bbqcRef('weeks');
+    weeksRef.on('child_added', onWeek);
+    weeksRef.on('child_changed', onWeek);
+    console.log('[BBQC] Sunday Bets listeners attached for season ' + BBQC_SEASON + ' | dryRun=' + BBQC_DRY_RUN);
+  };
+  let attached = false;
+  admin.database().ref('bbqc/meta/current').on('value', function(snap) {
+    const k = snap.val();
+    if (k && k !== BBQC_SEASON) { BBQC_SEASON = String(k); attach(); attached = true; }
+    else if (!attached) { attach(); attached = true; }
+  }, function(e) { console.error('[BBQC] meta listen error:', e.message); if (!attached) { attach(); attached = true; } });
 }
 
 // ═══════════════════════════════════════════════════════════════════

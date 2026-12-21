@@ -7373,7 +7373,8 @@ setTimeout(() => {
   // changes the moment a summary, a Sunday board or a card does. Falls back
   // to polling every minute where streaming isn't available.
   function stream(path, cb) {
-    let tree = null;
+    let tree = null, stopped = false, es = null, iv = 0;
+    const stop = () => { stopped = true; if (es) es.close(); clearInterval(iv); };
     const setAt = (p, v) => {
       const ks = p.split('/').filter(Boolean);
       if (!ks.length) { tree = v; return; }
@@ -7382,18 +7383,19 @@ setTimeout(() => {
       ks.slice(0, -1).forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; n = n[k]; });
       if (v === null) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = v;
     };
-    const poll = () => fetch(FB + path + '.json').then(r => r.json()).then(v => { tree = v; cb(tree); }).catch(() => cb(tree));
-    if (!('EventSource' in window)) { poll(); setInterval(poll, 60000); return; }
-    const es = new EventSource(FB + path + '.json');
-    // Hang up on the way out, so a refresh doesn't find the browser's connections still busy.
-    window.addEventListener('pagehide', () => es.close());
+    const poll = () => fetch(FB + path + '.json').then(r => r.json()).then(v => { if (!stopped) { tree = v; cb(tree); } }).catch(() => { if (!stopped) cb(tree); });
+    const polling = () => { if (es) es.close(); if (stopped) return; poll(); iv = setInterval(poll, 60000); };
+    window.addEventListener('pagehide', stop); // hang up on the way out, so a refresh finds the connections free
+    if (!('EventSource' in window)) { polling(); return stop; }
+    es = new EventSource(FB + path + '.json');
     let got = false;
-    es.addEventListener('put', e => { got = true; const m = JSON.parse(e.data); setAt(m.path, m.data); cb(tree); });
-    es.addEventListener('patch', e => { got = true; const m = JSON.parse(e.data); Object.entries(m.data || {}).forEach(([k, v]) => setAt(m.path + '/' + k, v)); cb(tree); });
-    es.addEventListener('cancel', () => { es.close(); poll(); setInterval(poll, 60000); });
-    es.onerror = () => { if (!got) { es.close(); poll(); setInterval(poll, 60000); } }; // after a first event the browser reconnects by itself
+    es.addEventListener('put', e => { if (stopped) return; got = true; const m = JSON.parse(e.data); setAt(m.path, m.data); cb(tree); });
+    es.addEventListener('patch', e => { if (stopped) return; got = true; const m = JSON.parse(e.data); Object.entries(m.data || {}).forEach(([k, v]) => setAt(m.path + '/' + k, v)); cb(tree); });
+    es.addEventListener('cancel', polling);
+    es.onerror = () => { if (!got) polling(); }; // after a first event the browser reconnects by itself
+    return stop;
   }
-  let reports = null, sunday = null, queued = false;
+  let reports = null, sunday = null, sunMeta = null, queued = false;
   const update = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; merge(); paint(); }); };
   function merge() {
     if (reports === null || active === null) return;
@@ -7401,8 +7403,9 @@ setTimeout(() => {
     // Sunday Bets is worked out right here from the boards themselves, so it's never stale.
     // (If that ever fails, the summary the Sunday page last published stays.)
     let sm = null;
-    try { sm = sunday && window.BBQC ? BBQC.summary(sunday) : null; } catch (e) { console.error('Sunday summary failed', e); }
-    if (sm) dash['sunday-bets'] = Object.assign(sm, { live: true });
+    const sk = window.BBQC && BBQC.currentSeason(sunMeta);
+    try { sm = sunday && window.BBQC ? BBQC.summary(sunday, { closed: BBQC.isClosed(sk, sunMeta), label: BBQC.seasonLabel(sk, sunMeta) }) : null; } catch (e) { console.error('Sunday summary failed', e); }
+    if (sm) dash['sunday-bets'] = Object.assign(sm, { live: sm.status !== 'final' });
     // Card switched on but nothing to summarize yet (between boards): still list it.
     const sunOn = active['sunday-lines'] === true || Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === 'sunday-bets.html' && active[cid] === true);
     if (!dash['sunday-bets'] && sunOn)
@@ -7412,17 +7415,29 @@ setTimeout(() => {
   const SNAP = 'gayi_dash_snap';
   try {
     const sn = JSON.parse(localStorage.getItem(SNAP) || 'null');
-    if (sn) { reports = sn.reports || {}; cfgAll = sn.cfg || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; sunday = sn.sunday || null; merge(); paint(); }
+    if (sn) { reports = sn.reports || {}; cfgAll = sn.cfg || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; sunday = sn.sunday || null; sunMeta = sn.sunMeta || null; merge(); paint(); }
   } catch (e) {}
   let snapT = 0;
-  const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday })); } catch (e) {} }, 1000); };
+  const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday, sunMeta })); } catch (e) {} }, 1000); };
   stream('/dash', v => { reports = v || {}; update(); snap(); });
   stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
   if (window.BBQC) {
-    const wpath = '/bbqc/' + BBQC.SEASON + '/weeks';
-    stream(wpath, v => { if (v || !sunday) sunday = v || {}; update(); snap(); });
-    // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
-    setTimeout(() => { if (!sunday || !Object.keys(sunday).length) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v) { sunday = v; update(); } }).catch(() => {}); }, 4000);
+    // Which Sunday season is current (bbqc/meta) changes a few times a year: fetched, not streamed.
+    let wkey = null, stopWeeks = null;
+    const follow = () => {
+      const k = BBQC.currentSeason(sunMeta);
+      if (k === wkey) return;
+      wkey = k; if (stopWeeks) stopWeeks();
+      const wpath = '/bbqc/' + k + '/weeks';
+      sunday = null;
+      stopWeeks = stream(wpath, v => { if (k !== wkey) return; if (v || !sunday) sunday = v || {}; update(); snap(); });
+      // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
+      setTimeout(() => { if (k === wkey && (!sunday || !Object.keys(sunday).length)) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v && k === wkey) { sunday = v; update(); } }).catch(() => {}); }, 4000);
+    };
+    const getMeta = () => fetch(FB + '/bbqc/meta.json').then(r => r.json()).then(m => { sunMeta = m || {}; follow(); update(); snap(); }).catch(() => {});
+    follow(); getMeta();
+    setInterval(getMeta, 5 * 60000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') getMeta(); });
   }
   window.addEventListener('gayi-me', paint);
   setInterval(() => { if (dash) paint(); }, 60000);
@@ -7514,6 +7529,12 @@ setTimeout(() => {
     if (name in N9_2526) { const v = N9_2526[name], rk = Object.values(N9_2526).filter(x => x > v).length + 1; at.push({ k: 'NFL 9s 2025-26', v: ord(rk) + ' of 7', s: (v >= 0 ? '+$' : '−$') + Math.abs(v).toFixed(2), href: 'nfl-9s.html?archive=9s26' }); }
     const NFLP_2526 = { champion: 'Theo', owners: ['Theo', 'Jake', 'Andrew', 'Zach', 'Lex', 'Evan'] };
     if (NFLP_2526.owners.includes(name)) at.push({ k: 'NFL Fantasy 2025-26', v: name === NFLP_2526.champion ? 'Champion' : 'Played', s: name === NFLP_2526.champion ? 'won the title' : NFLP_2526.champion + ' won it', href: 'nfl-playoffs.html?archive=nflp26' });
+    // Sunday Bets seasons whose books are closed (the current one, if closed, comes through below).
+    if (name && window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
+      if (!si || si.status !== 'closed' || !si.final || k === BBQC.currentSeason(sunMeta) || !(name in si.final)) return;
+      const v = si.final[name], rk = Object.values(si.final).filter(x => x > v).length + 1, n = Object.keys(si.final).length;
+      at.push({ k: 'Sunday Bets ' + BBQC.seasonLabel(k, sunMeta), v: rk === 1 ? 'Won' : ord(rk) + ' of ' + n, s: money(v), href: 'sunday-bets.html' });
+    });
     // Any other finished bet that reported its final standings (World Cup, Midterms, later seasons).
     const isMe = r => r.name === name || String(r.name).split(' + ').includes(name);
     Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final').forEach(([id, e]) => {

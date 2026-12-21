@@ -4,7 +4,20 @@
 (function () {
 const MEMBERS = ['Adam','Andrew','Ben','Jared','Marc','Mark','Matt','Max','Mike','Zach'];
 const BASE = 10, SWEEP = 20;
-const SEASON = '2026';
+// Seasons. bbqc/meta = { current: '<key>', seasons: { <key>: { label, status:
+// 'active'|'closed', closedAt, final: {name: net} } } }. Boards live at
+// bbqc/<key>/weeks. The first season was keyed '2026' before seasons had
+// names; the group calls it the 2027 season, so that's its label.
+const SEASON = '2026';                        // fallback current season key
+const LABELS = { '2026': '2027' };
+const currentSeason = meta => (meta && meta.current) || SEASON;
+const seasonInfo = (key, meta) => (meta && meta.seasons && meta.seasons[key]) || {};
+const seasonLabel = (key, meta) => seasonInfo(key, meta).label || LABELS[key] || key;
+const isClosed = (key, meta) => seasonInfo(key, meta).status === 'closed';
+function seasonList(meta) {
+  const keys = new Set([SEASON, currentSeason(meta), ...Object.keys((meta && meta.seasons) || {})]);
+  return [...keys].sort((a, b) => (+seasonLabel(b, meta) || 0) - (+seasonLabel(a, meta) || 0));
+}
 const LINE_IDS = ['l1','l2','l3','l4','l5'];
 const OBF_KEY = 'bbqc-seal-v1';
 function deobf(b64, salt) {
@@ -98,7 +111,8 @@ function computeWeek(w) {
 
 
 // Dashboard summary: season net through finalized weeks + this week's board.
-function summary(weeks) {
+function summary(weeks, opt) {
+  opt = opt || {};
   const entries = Object.entries(weeks && typeof weeks === 'object' ? weeks : {}).filter(([, w]) => w && typeof w === 'object').map(([id, w]) => Object.assign({ id }, w))
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0));
   const active = entries.filter(w => w.status !== 'final'), finals = entries.filter(w => w.status === 'final');
@@ -109,11 +123,16 @@ function summary(weeks) {
   const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([n, v], i) => ({ name: n, rank: i + 1, net: v, value: money(v) }));
   const open = active.find(w => w.status === 'open'), live = active.find(w => w.status === 'locked');
   const last = finals[0];
+  if (opt.closed) {
+    const champ = rows[0];
+    return { title: 'Sunday Bets ' + (opt.label || ''), href: 'sunday-bets.html', status: 'final',
+      line: `Books closed${champ ? ' · ' + champ.name + ' won, ' + champ.value : ''}`, unit: 'season net', rows };
+  }
   return { title: 'Sunday Bets', href: 'sunday-bets.html', status: open ? 'open' : 'live',
     line: open ? `${open.title || 'This week'}: board is open, picks are blind`
       : live ? `${live.title || 'This week'}: board locked, games in progress`
       : `${last && last.title ? last.title + ' is final' : finals.length + ' weeks in the books'} · next board soon`,
     joined: open ? Object.keys(open.picks || {}) : null, unit: 'season net', rows };
 }
-window.BBQC = { MEMBERS, BASE, SWEEP, SEASON, LINE_IDS, OBF_KEY, deobf, decodedPicks, computeWeek, summary };
+window.BBQC = { MEMBERS, BASE, SWEEP, SEASON, LABELS, currentSeason, seasonInfo, seasonLabel, isClosed, seasonList, LINE_IDS, OBF_KEY, deobf, decodedPicks, computeWeek, summary };
 })();

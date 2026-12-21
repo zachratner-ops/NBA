@@ -197,3 +197,9 @@
 .gy-p::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #888); flex-shrink: 0; }
 .sitebar .sb-refresh.spin .sb-ic { animation: sb-spin .7s linear infinite; }
 @keyframes sb-spin { to { transform: rotate(360deg); } }
+
+/* Phones zoom in on any field under 16px when it's tapped (and stay zoomed).
+   16px on touch screens stops that everywhere: passwords, picks, forms. */
+@media (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+}

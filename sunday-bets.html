@@ -220,6 +220,14 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
 .comm-panel{background:#fffbeb;border:1px solid #f9a825;border-radius:12px;padding:12px 16px;margin-bottom:16px;}
 .comm-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#996c00;margin-bottom:8px;}
 .comm-actions{display:flex;gap:8px;flex-wrap:wrap;}
+#comm-season{display:contents;}
+.season-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
+.season-chip{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid #ddd;background:#fff;color:#555;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.season-chip.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.season-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.65;}
+.season-tag.live{color:#2E7D32;opacity:1;}
+.season-chip.on .season-tag.live{color:#8fe39a;}
+.books-closed{background:#fff8e1;border:1px solid #f0dca0;border-radius:12px;padding:10px 14px;font-size:13px;margin:0 0 12px;line-height:1.45;}
 .grade-seg{display:inline-flex;border:0.5px solid #ddd;border-radius:6px;overflow:hidden;flex-shrink:0;}
 .grade-seg button{border:none;background:#fff;font-size:10px;font-weight:700;padding:3px 8px;cursor:pointer;color:#999;max-width:110px;overflow:hidden;text-overflow:ellipsis;}
 .grade-seg button:not(:last-child){border-right:0.5px solid #eee;}
@@ -324,7 +332,7 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
   <div id="comm-panel" style="display:none;" class="comm-panel">
     <div class="comm-label">⚙ Commissioner Controls</div>
     <div class="comm-actions">
-      <button class="btn btn-sm btn-amber" onclick="openNewWeek()">+ New Board</button>
+      <span id="comm-season"></span>
     </div>
   </div>
 
@@ -429,12 +437,20 @@ const MEMBERS = BBQC.MEMBERS;
 const COLORS = Object.assign({}, GAYI_COLORS);
 const { BASE, SWEEP } = BBQC;
 const COMM_PW = 'golf';
-const SEASON = BBQC.SEASON;
+// Seasons: bbqc/meta says which one is current and which are closed (see bbqc-core.js).
+let meta = null;
+let SEASON = null;                 // the season being viewed (current unless picked)
+let seasonPicked = null;           // set when someone taps an older season
+const curKey = () => BBQC.currentSeason(meta);
+const label = k => BBQC.seasonLabel(k || SEASON, meta);
+const closed = k => BBQC.isClosed(k || SEASON, meta);
+// Past seasons and closed books are look-only.
+const readOnly = () => SEASON !== curKey() || closed();
+function guard() { if (!readOnly()) return false; showToast(`The ${label()} books are closed`); return true; }
 const LINE_IDS = BBQC.LINE_IDS;
 
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-const weeksRef = ref(db, `bbqc/${SEASON}/weeks`);
 
 let weeks = {};
 let isComm = false;
@@ -449,7 +465,20 @@ let cardSel = {};
 // Non-null while the New Board modal is editing an existing board.
 let editingWeekId = null;
 
-onValue(weeksRef, snap => { weeks = snap.val() || {}; render(); });
+let unWeeks = null;
+function viewSeason(k) {
+  if (k === SEASON) return;
+  SEASON = k; weeks = {}; expandedWeeks = new Set(); drafts = {};
+  if (unWeeks) unWeeks();
+  unWeeks = onValue(ref(db, `bbqc/${SEASON}/weeks`), snap => { weeks = snap.val() || {}; render(); });
+}
+onValue(ref(db, 'bbqc/meta'), snap => {
+  meta = snap.val() || {};
+  const keys = BBQC.seasonList(meta);
+  viewSeason(seasonPicked && keys.includes(seasonPicked) ? seasonPicked : curKey());
+  render();
+});
+window.pickSeason = function(k) { seasonPicked = k === curKey() ? null : k; viewSeason(k); render(); };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtMoney = n => n === 0 ? '$0' : (n > 0 ? '+$' : '-$') + Math.abs(n).toLocaleString();
@@ -500,9 +529,18 @@ function render() {
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0));
   const activeWeeks = entries.filter(w => w.status !== 'final');
   const finalWeeks = entries.filter(w => w.status === 'final');
+  if (!SEASON) return;
   reportDash(activeWeeks, finalWeeks);
+  renderComm(activeWeeks);
 
-  const tabsBar = `<div class="sb-tabs">
+  const keys = BBQC.seasonList(meta);
+  const seasonBar = `<div class="season-bar">${keys.map(k => `<button class="season-chip${k === SEASON ? ' on' : ''}" onclick="pickSeason('${esc(k)}')">${esc(label(k))}${closed(k) ? ' <span class="season-tag">final</span>' : k === curKey() ? ' <span class="season-tag live">now</span>' : ''}</button>`).join('')}</div>`;
+  const books = closed() ? (() => {
+    const sm = BBQC.summary(weeks, { closed: true, label: label() }), champ = sm && sm.rows[0];
+    return `<div class="books-closed">📕 <b>The ${esc(label())} books are closed.</b>${champ ? ` ${esc(champ.name)} won the season, ${esc(champ.value)}.` : ''}${SEASON === curKey() ? ' Next season starts when the commissioner opens it.' : ''}</div>`;
+  })() : '';
+
+  const tabsBar = seasonBar + books + `<div class="sb-tabs">
     <div class="sb-tab ${tab === 'week' ? 'active' : ''}" onclick="switchTab('week')">This Week${activeWeeks.some(w => w.status === 'open') ? ' <span class="live-dot"></span>' : ''}</div>
     <div class="sb-tab ${tab === 'standings' ? 'active' : ''}" onclick="switchTab('standings')">Standings</div>
     <div class="sb-tab ${tab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History${finalWeeks.length ? ` <span style="font-size:10px;color:#bbb;">${finalWeeks.length}</span>` : ''}</div>
@@ -512,8 +550,8 @@ function render() {
   if (tab === 'week') {
     body = activeWeeks.length ? activeWeeks.map(w => weekCard(w)).join('')
       : `<div class="empty"><div class="empty-icon">🔥</div>
-          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">No board up</div>
-          <div style="font-size:13px;">${finalWeeks.length ? 'Nothing to pick right now — check Standings or History.' : 'The first BBQC board will show up here when the season kicks off.'}</div></div>`;
+          <div style="font-size:16px;font-weight:700;margin-bottom:6px;">${readOnly() ? `${esc(label())} is in the books` : 'No board up'}</div>
+          <div style="font-size:13px;">${readOnly() ? 'Its standings and every week are under Standings and History.' : finalWeeks.length ? 'Nothing to pick right now — check Standings or History.' : `The first BBQC board of ${esc(label())} will show up here when the season kicks off.`}</div></div>`;
   } else if (tab === 'standings') {
     body = finalWeeks.length ? seasonStandingsHtml(finalWeeks) + seasonFlowHtml(finalWeeks)
       : `<div class="empty"><div class="empty-icon">📊</div>
@@ -536,8 +574,8 @@ window.setCardPlayer = function(id, name) { cardSel[id] = name; weekView[id] = '
 // Home dashboard summary (site.js GAYI.report); the home page also computes
 // it live from the same data with BBQC.summary.
 function reportDash() {
-  if (!window.GAYI || !GAYI.report) return;
-  const sm = BBQC.summary(weeks);
+  if (!window.GAYI || !GAYI.report || SEASON !== curKey()) return;
+  const sm = BBQC.summary(weeks, { closed: closed(), label: label() });
   if (sm) GAYI.report('sunday-bets', sm);
 }
 
@@ -1105,7 +1143,7 @@ function seasonStandingsHtml(finalWeeks) {
     </div>`;
   }).join('');
 
-  return `<div class="section-label">Season Standings</div><div class="lb-card">${hero}${rows}</div>`;
+  return `<div class="section-label">${esc(label())} Season Standings${closed() ? ' · Final' : ''}</div><div class="lb-card">${hero}${rows}</div>`;
 }
 
 
@@ -1129,6 +1167,7 @@ window.setMyName = function(name) {
 };
 
 window.pickSide = function(weekId, lineId, side) {
+  if (guard()) return;
   if (!canEditPicks(weekId)) return;
   const d = ensureDraft(weekId);
   if (d.sides[lineId] === side) {
@@ -1141,6 +1180,7 @@ window.pickSide = function(weekId, lineId, side) {
 };
 
 window.togglePress = function(weekId, lineId) {
+  if (guard()) return;
   if (!canEditPicks(weekId)) return;
   const d = ensureDraft(weekId);
   if (!d.sides[lineId]) return;
@@ -1155,6 +1195,7 @@ window.clearDraft = function(weekId) {
 
 let sealingWeekId = null;
 window.openSealModal = function(weekId) {
+  if (guard()) return;
   const d = drafts[weekId];
   const w = weeks[weekId];
   if (!canEditPicks(weekId) || !d || ![1, 3, 5].includes(Object.keys(d.sides).length)) return;
@@ -1171,6 +1212,7 @@ window.openSealModal = function(weekId) {
 };
 
 window.confirmSeal = async function() {
+  if (guard()) return;
   const weekId = sealingWeekId;
   const d = drafts[weekId];
   if (!canEditPicks(weekId) || !d) { closeModal('seal-modal'); return; }
@@ -1207,6 +1249,7 @@ window.viewSealed = async function(weekId) {
 };
 
 window.unlockMember = async function(weekId, name) {
+  if (guard()) return;
   if (!isComm) return;
   if (!confirm(`Unlock ${name}? Their sealed picks are WIPED and they pick again from scratch.`)) return;
   await remove(ref(db, `bbqc/${SEASON}/weeks/${weekId}/picks/${name}`));
@@ -1249,6 +1292,7 @@ function fillHouseSelect(val) {
 }
 
 window.openNewWeek = function() {
+  if (guard()) return;
   editingWeekId = null;
   document.getElementById('nw-modal-title').textContent = '🔥 New Sunday Board';
   document.getElementById('nw-save-btn').textContent = 'Post Board';
@@ -1266,6 +1310,7 @@ window.openNewWeek = function() {
 };
 
 window.openEditWeek = function(weekId) {
+  if (guard()) return;
   const w = weeks[weekId];
   if (!isComm || !w) return;
   editingWeekId = weekId;
@@ -1287,6 +1332,7 @@ window.openEditWeek = function(weekId) {
 };
 
 window.saveNewWeek = async function() {
+  if (guard()) return;
   const editing = editingWeekId;
   const prev = editing ? weeks[editing] : null;
   const title = document.getElementById('nw-title').value.trim();
@@ -1325,7 +1371,7 @@ window.saveNewWeek = async function() {
     return;
   }
 
-  await push(weeksRef, { title, date, poster, revealET, house, status: 'open', lines, picks: {}, created: Date.now() });
+  await push(ref(db, `bbqc/${SEASON}/weeks`), { title, date, poster, revealET, house, status: 'open', lines, picks: {}, created: Date.now() });
   for (let i = 1; i <= 5; i++) { document.getElementById(`nw-h${i}`).value = ''; document.getElementById(`nw-l${i}a`).value = ''; document.getElementById(`nw-l${i}b`).value = ''; }
   document.getElementById('nw-error').textContent = '';
   closeModal('new-week-modal');
@@ -1333,11 +1379,13 @@ window.saveNewWeek = async function() {
 };
 
 window.gradeLine = async function(weekId, lineId, result) {
+  if (guard()) return;
   const cur = weeks[weekId]?.lines?.[lineId]?.result;
   await set(ref(db, `bbqc/${SEASON}/weeks/${weekId}/lines/${lineId}/result`), cur === result ? null : result);
 };
 
 window.setWeekStatus = async function(weekId, status) {
+  if (guard()) return;
   if (status === 'final') {
     const w = weeks[weekId];
     const bad = Object.entries(w.picks || {}).filter(([, p]) => p && p.sides && ![1, 3, 5].includes(Object.keys(p.sides).length));
@@ -1351,10 +1399,60 @@ window.setWeekStatus = async function(weekId, status) {
 };
 
 window.deleteWeek = async function(weekId) {
+  if (guard()) return;
   const w = weeks[weekId];
   if (!confirm(`Delete "${w?.title}" and all its picks? This can't be undone.`)) return;
   await remove(ref(db, `bbqc/${SEASON}/weeks/${weekId}`));
   showToast('Board deleted');
+};
+
+// ── Seasons: close the books, open the next one ─────────────────────
+function nextLabel() {
+  const nums = BBQC.seasonList(meta).map(k => +label(k)).filter(n => n > 0);
+  return String((nums.length ? Math.max(...nums) : new Date().getFullYear()) + 1);
+}
+function renderComm(activeWeeks) {
+  const el = document.getElementById('comm-season');
+  if (!el) return;
+  const cur = curKey(), viewingCur = SEASON === cur;
+  let h = '';
+  if (viewingCur && !closed(cur)) {
+    h = `<button class="btn btn-sm btn-amber" onclick="openNewWeek()">+ New Board</button>
+      <button class="btn btn-sm" onclick="closeBooks()">📕 Close the ${esc(label(cur))} books</button>`;
+  } else if (viewingCur) {
+    h = `<button class="btn btn-sm btn-amber" onclick="startSeason()">+ Start the ${esc(nextLabel())} season</button>
+      <button class="btn btn-sm" onclick="reopenBooks()">Reopen ${esc(label(cur))}</button>`;
+  } else {
+    h = `<span style="font-size:12px;color:#888;">Viewing ${esc(label())}, a past season. Switch to ${esc(label(cur))} to run boards.</span>`;
+  }
+  el.innerHTML = h;
+}
+window.closeBooks = async function() {
+  const cur = curKey(), L = label(cur);
+  const live = Object.values(weeks).filter(w => w && w.status !== 'final');
+  if (live.length) { alert(`Finalize or delete ${live.length === 1 ? 'the open board' : 'the ' + live.length + ' open boards'} (${live.map(w => w.title || 'untitled').join(', ')}) before closing the books.`); return; }
+  const sm = BBQC.summary(weeks, { closed: true, label: L });
+  const champ = sm && sm.rows[0];
+  if (!confirm(`Close the books on the ${L} season?${champ ? `\n\n${champ.name} finishes first at ${champ.value}.` : ''}\n\nStandings get locked in and no more boards can go up in ${L}. You can reopen it if you need to.`)) return;
+  const final = {}; (sm ? sm.rows : []).forEach(r => final[r.name] = r.net);
+  await update(ref(db, `bbqc/meta/seasons/${cur}`), { label: L, status: 'closed', closedAt: Date.now(), final });
+  if (!(meta && meta.current)) await set(ref(db, 'bbqc/meta/current'), cur);
+  showToast(`${L} books closed`);
+};
+window.reopenBooks = async function() {
+  const cur = curKey();
+  if (!confirm(`Reopen the ${label(cur)} season? Boards can go up and change again.`)) return;
+  await update(ref(db, `bbqc/meta/seasons/${cur}`), { status: 'active', closedAt: null, final: null });
+  showToast(`${label(cur)} reopened`);
+};
+window.startSeason = async function() {
+  const L = nextLabel();
+  let key = L; while (meta && meta.seasons && meta.seasons[key] && meta.seasons[key].label !== L) key += 'b';
+  if (!confirm(`Start the ${L} season? It becomes the current one; ${label(curKey())} stays viewable from the season switcher.`)) return;
+  await update(ref(db, `bbqc/meta/seasons/${key}`), { label: L, status: 'active', startedAt: Date.now() });
+  await set(ref(db, 'bbqc/meta/current'), key);
+  seasonPicked = null;
+  showToast(`${L} season is live`);
 };
 
 window.closeModal = id => document.getElementById(id).classList.remove('open');
