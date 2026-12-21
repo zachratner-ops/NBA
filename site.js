@@ -92,10 +92,9 @@
     if (k) { el.innerHTML = ICONS[k]; el.classList.add('sb-icon'); }
   }
 
-  /* Pull to refresh (installed app only). Pull down past the line from the
-     top of the page, let go, and the page reloads fresh from the server.
-     Ignored while a sheet or modal is open, inside anything scrolled, and
-     for sideways swipes. */
+  /* Pull to refresh (installed app only; browsers have their own). Drag down
+     from the top of the page: the header slides down and a refresh icon turns
+     in the gap above it. Let go past the line and the page reloads fresh. */
   function hardRefresh() {
     return (async () => {
       try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
@@ -105,58 +104,48 @@
       location.reload();
     })();
   }
-  function pullToRefresh(bar) {
-    const TRIGGER = 72, MAX = 110;
-    const ind = document.createElement('div');
-    ind.className = 'sb-ptr';
-    ind.setAttribute('aria-hidden', 'true');
-    ind.innerHTML = ICONS.refresh;
-    document.body.appendChild(ind);
-    let y0 = null, x0 = 0, dist = 0, pulling = false, busy = false;
-    const blocked = el => {
-      if (document.body.style.overflow === 'hidden' || document.documentElement.style.overflow === 'hidden') return true;
-      if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
-      for (let n = el; n && n !== document.body; n = n.parentElement) {
-        if (n.scrollTop > 0) return true;
-        if (n.matches && n.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
-      }
+  function pullToRefresh() {
+    const root = document.documentElement;
+    root.classList.add('gy-standalone');
+    const ptr = document.createElement('div');
+    ptr.className = 'gy-ptr';
+    ptr.innerHTML = `<span class="gy-ptr-ic">${ICONS.refresh}</span>`;
+    document.body.prepend(ptr);
+    const LINE = 72, MAX = 120;
+    let y0 = null, x0 = 0, pull = 0, active = false, busy = false;
+    const set = px => { pull = px; root.style.setProperty('--ptr', px + 'px'); ptr.style.setProperty('--turn', (px * 3) + 'deg'); ptr.classList.toggle('ready', px >= LINE); };
+    const blocked = t => {
+      if (!(t instanceof Element)) return true;
+      if (document.body.style.overflow === 'hidden' || root.style.overflow === 'hidden') return true;
+      if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .sb-menu.open, .modal.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
+      if (t.closest('[role=dialog], input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
+      for (let el = t; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return true; // inside something scrolled
       return false;
     };
-    const paint = () => {
-      const p = Math.min(dist / TRIGGER, 1);
-      ind.style.top = bar.getBoundingClientRect().bottom + 'px';
-      ind.style.transform = `translate(-50%, ${Math.min(dist, MAX) - 44}px) rotate(${dist * 3}deg)`;
-      ind.style.opacity = Math.min(1, dist / 30);
-      ind.classList.toggle('ready', p >= 1);
-    };
-    const reset = () => { dist = 0; pulling = false; y0 = null; ind.classList.add('back'); paint(); setTimeout(() => ind.classList.remove('back'), 220); };
     document.addEventListener('touchstart', e => {
       if (busy || e.touches.length !== 1 || window.scrollY > 0 || blocked(e.target)) { y0 = null; return; }
-      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dist = 0; pulling = false;
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; active = false;
     }, { passive: true });
     document.addEventListener('touchmove', e => {
       if (y0 === null) return;
-      const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
-      if (!pulling) {
-        if (Math.abs(dx) > Math.abs(dy) || dy < 0 || window.scrollY > 0) { if (Math.abs(dx) > 8 || dy < -8) y0 = null; return; }
+      const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+      if (!active) {
+        if (dy < 0 || dx > Math.abs(dy)) { y0 = null; return; } // scrolling up or sideways
         if (dy < 8) return;
-        pulling = true;
+        active = true; root.classList.remove('gy-ptr-snap'); root.classList.add('gy-pulling');
       }
-      e.preventDefault();                          // stop the page bouncing under the pull
-      dist = Math.max(0, (dy - 8) * 0.55);         // a bit of resistance
-      paint();
+      e.preventDefault();
+      set(Math.min(MAX, (dy - 8) * 0.5));
     }, { passive: false });
     const end = () => {
-      if (!pulling) { y0 = null; return; }
-      if (dist >= TRIGGER) {
-        busy = true; dist = TRIGGER * 0.8; pulling = false; y0 = null;
-        ind.classList.add('back', 'spin'); paint();
-        if (navigator.vibrate) navigator.vibrate(10);
-        hardRefresh();
-      } else reset();
+      if (!active) { y0 = null; return; }
+      y0 = null; active = false;
+      root.classList.add('gy-ptr-snap');
+      if (pull >= LINE) { busy = true; set(56); ptr.classList.add('spin'); hardRefresh(); }
+      else { set(0); setTimeout(() => { if (!pull) root.classList.remove('gy-pulling'); }, 260); }
     };
-    document.addEventListener('touchend', end, { passive: true });
-    document.addEventListener('touchcancel', reset, { passive: true });
+    document.addEventListener('touchend', end);
+    document.addEventListener('touchcancel', end);
   }
 
   /* Large title: on subpages the bar repeats the page's big heading. Hide
@@ -246,7 +235,7 @@
     // In the installed app there's no browser reload button (and no pull to
     // refresh on iPhone), so give it one: pull down from the top of the page
     // to check for a new version, then reload.
-    if (standalone()) pullToRefresh(bar);
+    if (standalone()) pullToRefresh();
     if (standalone()) {
       // Coming back to the app after a while: start fresh.
       let hiddenAt = 0;
@@ -301,7 +290,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '14';  // keep in step with sw.js CACHE (gayi-v14), so we can tell what a phone is running
+  const VERSION = '15';  // keep in step with sw.js CACHE (gayi-v15), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
