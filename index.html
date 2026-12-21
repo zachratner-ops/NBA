@@ -102,6 +102,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .dl-empty{padding:22px 18px;font-size:13px;color:#888;line-height:1.5;}
 .dash-alltime{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
 .dash-alltime:empty{display:none;}
+.at-rot{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;transition:opacity .22s ease;}
+.at-rot.out{opacity:0;}
+.at-rot .at-tile{min-height:84px;}
+.at-dots{grid-column:1/-1;display:flex;justify-content:center;gap:2px;margin-top:-2px;}
+.at-dots:empty{display:none;}
+.at-dots button{width:22px;height:18px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.at-dots button::before{content:'';width:6px;height:6px;border-radius:50%;background:#d0d0d0;transition:background .2s,width .2s;}
+.at-dots button.on::before{background:#888;width:14px;border-radius:3px;}
 .at-tile{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit;}
 .at-k{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#999;}
 .at-v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;}
@@ -119,7 +127,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .at-pl-rows div{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:0.5px solid #f3f3f3;}
 .at-pl-rows div:last-child{border-bottom:none;}
 .at-pl-rows .miss b{font-weight:500;color:#aaa;font-size:12px;}
-@media(max-width:600px){.dash{padding-top:24px;}.dash-hi{font-size:30px;}.dash-alltime{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.dash{padding-top:24px;}.dash-hi{font-size:30px;}.dash-alltime{grid-template-columns:1fr 1fr;}.at-rot{grid-template-columns:1fr 1fr;}}
 
 /* All-time standings */
 .standings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
@@ -1379,7 +1387,32 @@ setTimeout(() => {
     const plTile = counted.length ? `<details class="at-pl"><summary><div class="at-k">All-time P&amp;L</div><div class="at-v ${total >= 0 ? 'up' : 'dn'}">${cash(Math.round(total * 100) / 100)}</div><div class="at-s">across ${counted.length} bet${counted.length === 1 ? '' : 's'}${missing.length ? ` · ${missing.length} not counted yet` : ''}</div><div class="at-pl-more">Breakdown</div></summary><div class="at-pl-rows">${
       counted.map(x => `<div><span>${esc(x.k)}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${cash(x.v)}</b></div>`).join('')}${
       missing.map(x => `<div class="miss"><span>${esc(x.k)}</span><b>buy-in not set</b></div>`).join('')}</div></details>` : '';
-    document.getElementById('dash-alltime').innerHTML = (at.length ? '<div class="section-label" style="grid-column:1/-1;margin:18px 0 0">Your all-time</div>' : '') + plTile + at.map(a => `<a class="at-tile" href="${a.href}"><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('');
+    // Highlights: four tiles at a time, rotating through the rest every few seconds.
+    const box = document.getElementById('dash-alltime');
+    const wasOpen = !!box.querySelector('.at-pl[open]');
+    const sig = JSON.stringify(at);
+    box.innerHTML = (at.length ? '<div class="section-label" style="grid-column:1/-1;margin:18px 0 0">Your all-time</div>' : '') + plTile.replace('<details class="at-pl">', `<details class="at-pl"${wasOpen ? ' open' : ''}>`) +
+      (at.length ? '<div class="at-rot" id="at-rot"></div><div class="at-dots" id="at-dots"></div>' : '');
+    const R = window.__atRot || (window.__atRot = { pg: 0, timer: 0 });
+    if (R.sig !== sig) { R.sig = sig; R.pg = 0; }
+    R.list = at;
+    const PER = 4, pages = () => Math.ceil(R.list.length / PER);
+    const tile = a => `<a class="at-tile" href="${a.href}"><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`;
+    const show = (fade) => {
+      const rot = document.getElementById('at-rot'), dots = document.getElementById('at-dots'); if (!rot) return;
+      const n = R.list.length, start = (R.pg % pages()) * PER;
+      // Always four: the last page tops up from the front.
+      const pick = n <= PER ? R.list : Array.from({ length: PER }, (_, i) => R.list[(start + i) % n]);
+      const put = () => { rot.innerHTML = pick.map(tile).join(''); rot.classList.remove('out'); };
+      if (fade) { rot.classList.add('out'); setTimeout(put, 220); } else put();
+      dots.innerHTML = pages() > 1 ? Array.from({ length: pages() }, (_, i) => `<button aria-label="Page ${i + 1}" class="${i === R.pg % pages() ? 'on' : ''}" data-pg="${i}"></button>`).join('') : '';
+    };
+    show(false);
+    document.getElementById('at-dots') && (document.getElementById('at-dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (!b) return; R.pg = +b.dataset.pg; R.held = Date.now(); show(true); });
+    if (!R.timer && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.timer = setInterval(() => {
+      if (document.hidden || pages() < 2 || Date.now() - (R.held || 0) < 12000) return;
+      R.pg = (R.pg + 1) % pages(); show(true);
+    }, 6000);
   }
 })();
 </script>
