@@ -1008,6 +1008,180 @@ if (firebaseReady) {
   console.log('[NFLP] draft pick listener attached | slug=' + NFLP_SLUG + ' | dryRun=' + NFLP_DRY_RUN);
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// NFL PLAYOFF 9s — GroupMe posts for every draft pick and every cash
+// State: nfl9s/<slug>/{config, picks, fixes}. While playoff games are on,
+// the server polls ESPN, runs nfl-9s-engine.js (the same engine the page
+// uses), and posts each new cash once (flags at nfl9s/<slug>/notify).
+// Posts go to the 9s group's bot: set N9_GROUPME_BOT_ID. Without it,
+// posts are only logged (dry run). Only the real pool slug posts.
+// ═══════════════════════════════════════════════════════════════════
+const NINES = require('./nfl-9s-engine.js');
+const NFLP_ENGINE = require('./nfl-playoffs-scoring.js');
+const N9_SLUG = process.env.N9_SLUG || '9s27';
+const N9_GROUPME_BOT_ID = process.env.N9_GROUPME_BOT_ID || '';
+const N9_DRY_RUN = process.env.N9_DRY_RUN === 'true' || !N9_GROUPME_BOT_ID;
+const N9_PAGE = 'gyou.in/nfl-9s.html';
+const n9Ref = (p) => admin.database().ref('nfl9s/' + N9_SLUG + '/' + p);
+const N9_NAMES = { ARI: 'Cardinals', ATL: 'Falcons', BAL: 'Ravens', BUF: 'Bills', CAR: 'Panthers', CHI: 'Bears', CIN: 'Bengals', CLE: 'Browns', DAL: 'Cowboys', DEN: 'Broncos', DET: 'Lions', GB: 'Packers', HOU: 'Texans', IND: 'Colts', JAX: 'Jaguars', KC: 'Chiefs', LAC: 'Chargers', LAR: 'Rams', LV: 'Raiders', MIA: 'Dolphins', MIN: 'Vikings', NE: 'Patriots', NO: 'Saints', NYG: 'Giants', NYJ: 'Jets', PHI: 'Eagles', PIT: 'Steelers', SEA: 'Seahawks', SF: '49ers', TB: 'Buccaneers', TEN: 'Titans', WSH: 'Commanders' };
+const n9Name = function(t) { return N9_NAMES[t] || t; };
+const n9Money = function(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); };
+const n9Key = function(id) { return String(id).replace(/[.#$/[\]]/g, '_'); };
+
+function n9Post(text) {
+  if (N9_DRY_RUN) { console.log('[N9] (dry run) would post:\n' + text); return Promise.resolve(); }
+  const body = JSON.stringify({ bot_id: N9_GROUPME_BOT_ID, text: text });
+  return new Promise(function(resolve) {
+    const req = https.request({ hostname: 'api.groupme.com', path: '/v3/bots/post', method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } }, function(res) { res.resume(); res.on('end', resolve); });
+    req.on('error', function(e) { console.error('[N9] GroupMe error:', e.message); resolve(); });
+    req.write(body); req.end();
+  });
+}
+const n9Arr = function(v) { if (!v) return []; if (Array.isArray(v)) return v.filter(Boolean); return Object.keys(v).sort(function(a, b) { return a - b; }).map(function(k) { return v[k]; }).filter(Boolean); };
+
+// ── Draft picks ──
+async function n9HandlePick(key, pick) {
+  if (!firebaseReady || !pick || !pick.team || (pick.at || 0) < BBQC_BOOT) return; // skip backfill on connect
+  try {
+    const flag = n9Ref('notify/picks/' + key);
+    if ((await flag.get()).exists()) return;
+    const cfg = (await n9Ref('config').get()).val() || {};
+    const order = (cfg.order && cfg.order.length ? cfg.order : cfg.owners) || [];
+    const seq = NINES.snake(order, (cfg.teams || []).length);
+    const i = parseInt(key, 10);
+    const lines = ['🏈 Pick ' + (i + 1) + ' (Rd ' + (seq[i] ? seq[i].round : '?') + '): ' + pick.owner + ' takes the ' + n9Name(pick.team)];
+    if (i + 1 >= seq.length) lines.push("That's the draft! Every 9 cashes from Wild Card kickoff.");
+    else {
+      lines.push('⏰ On the clock: ' + seq[i + 1].owner);
+      const next = seq.slice(i + 2, i + 4).map(function(x) { return x.owner; });
+      if (next.length) lines.push('Up next: ' + next.join(', '));
+    }
+    lines.push('🔗 ' + N9_PAGE);
+    await n9Post(lines.join('\n'));
+    await flag.set(true);
+  } catch (err) { console.error('[N9] pick post error:', err.message); }
+}
+if (firebaseReady) {
+  const n9Picks = n9Ref('picks');
+  n9Picks.on('child_added', function(snap) { n9HandlePick(snap.key, snap.val()); });
+  n9Picks.on('child_removed', function(snap) { n9Ref('notify/picks/' + snap.key).remove().catch(function() {}); });
+  console.log('[N9] draft pick listener attached | slug=' + N9_SLUG + ' | dryRun=' + N9_DRY_RUN);
+}
+
+// ── Scores ──
+const n9 = { summaries: {}, weeks: {}, season: null, lastFetch: 0, busy: false };
+async function n9Espn(path) {
+  const r = await httpsGet('site.api.espn.com', '/apis/site/v2/sports/football/nfl' + path, { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' });
+  if (r.status !== 200) throw new Error('ESPN ' + r.status + ' ' + path);
+  return JSON.parse(r.body);
+}
+async function n9FetchWeeks(season) {
+  if (n9.season !== season) { n9.summaries = {}; n9.weeks = {}; n9.season = season; }
+  for (const rd of NINES.ROUNDS) {
+    const schedule = NFLP_ENGINE.parseScoreboard(await n9Espn('/scoreboard?seasontype=3&week=' + rd.week + '&dates=' + season));
+    const games = [];
+    for (const g of schedule) {
+      if (g.state === 'pre') continue;
+      const cached = n9.summaries[g.id];
+      if (cached && cached.state === 'post' && g.state === 'post') { games.push(cached); continue; }
+      try {
+        const parsed = NFLP_ENGINE.parseGame(await n9Espn('/summary?event=' + g.id));
+        n9.summaries[g.id] = { id: parsed.id, state: parsed.state, teams: parsed.teams, feed: parsed.feed };
+        games.push(n9.summaries[g.id]);
+      } catch (e) { console.warn('[N9] summary', g.id, e.message); if (cached) games.push(cached); }
+    }
+    n9.weeks[rd.week] = { schedule: schedule, games: games };
+  }
+  n9.lastFetch = Date.now();
+  return n9.weeks;
+}
+function n9Compute(cfg, picks, fixes, weeks) {
+  const teamOwner = {}; picks.forEach(function(p) { teamOwner[p.team] = p.owner; });
+  const cash = NINES.allCashes(weeks, fixes || {});
+  const sb = weeks[5] && weeks[5].schedule;
+  const seasonOver = !!(sb && sb.length && sb.every(function(g) { return g.state === 'post'; }));
+  const L = NINES.ledger({ events: cash.events, owners: cfg.owners || [], teamOwner: teamOwner, buyIn: cfg.buyIn == null ? 25 : cfg.buyIn, pcts: cfg.pcts, seasonOver: seasonOver });
+  return { cash: cash, L: L, seasonOver: seasonOver };
+}
+function n9CashMsg(x, L, cfg) {
+  if (x.kind === 'sweep') return '🧹 That\'s the Super Bowl. ' + x.owner + ' cashed last, so takes the rest of pot ' + x.pot + ': ' + n9Money(x.amount) + '.';
+  const K = { easy: 'EASY WAY', hard: 'HARD WAY', final: 'FINAL WAY' };
+  const pct = (cfg.pcts && cfg.pcts[x.kind]) || NINES.KINDS[x.kind].pct;
+  const lines = [];
+  lines.push('💰 ' + K[x.kind] + ' · ' + n9Name(x.team) + (x.kind === 'final' ? ' finish on ' : ' on ') + x.score);
+  lines.push(x.team + ' ' + x.score + ', ' + x.opp + ' ' + x.oppScore + ' · ' + (x.kind === 'final' ? 'Final' : x.when) + ' · ' + (x.round ? x.round.label : '') + (x.how && x.kind !== 'final' ? '\n' + x.how : ''));
+  if (x.short) lines.push(x.owner + ' cashes ' + n9Money(x.amount) + ', the rest of pot ' + x.pot + ' (' + pct + '% would be ' + n9Money(x.want) + ')');
+  else lines.push(x.owner + ' cashes ' + n9Money(x.amount) + ' (' + pct + '%)');
+  const nextPot = L.pots[x.pot];   // pots are numbered from 1, so this is the one after x.pot
+  if (x.emptied && nextPot && nextPot.refunded) lines.push('🏁 That empties pot ' + x.pot + ', and the season\'s over: no re-buy.');
+  else if (x.emptied) lines.push('🔄 Pot ' + x.pot + ' is empty. Everyone re-buys $' + L.buyIn + ' for pot ' + (x.pot + 1) + '.');
+  else lines.push('🏦 Pot ' + x.pot + ': ' + n9Money(x.potLeft) + ' left');
+  lines.push('🔗 ' + N9_PAGE);
+  return lines.join('\n');
+}
+function n9StandingsMsg(L) {
+  const sgn = function(n) { return n === 0 ? '$0' : (n > 0 ? '+' : '-') + n9Money(Math.abs(n)); };
+  return ['🏁 Final 9s standings (' + L.charged + ' pot' + (L.charged === 1 ? '' : 's') + ' × $' + L.buyIn + ')']
+    .concat(L.standings.map(function(s, i) { return (i + 1) + '. ' + s.owner + ' ' + sgn(s.net) + ' (' + s.count + ' cash' + (s.count === 1 ? '' : 'es') + ')'; }))
+    .concat(['🔗 ' + N9_PAGE]).join('\n');
+}
+async function n9Tick(force) {
+  if (!firebaseReady || n9.busy) return { skipped: true };
+  n9.busy = true;
+  try {
+    const cfg = (await n9Ref('config').get()).val();
+    if (!cfg || cfg.status === 'setup') return { skipped: 'setup' };
+    // Only hit ESPN when something could be happening: a game live, one due to start, or every 15 minutes.
+    const now = Date.now();
+    const sched = [].concat.apply([], Object.values(n9.weeks).map(function(w) { return w.schedule || []; }));
+    const hot = sched.some(function(g) { return g.state === 'in' || (g.state === 'pre' && new Date(g.date).getTime() - now < 10 * 60 * 1000 && now - new Date(g.date).getTime() < 6 * 3600 * 1000); });
+    if (!force && !hot && now - n9.lastFetch < 15 * 60 * 1000) return { skipped: 'quiet' };
+    const weeks = await n9FetchWeeks(cfg.espnSeason || 2026);
+    const picks = n9Arr((await n9Ref('picks').get()).val());
+    if (!picks.length) return { skipped: 'no picks' };
+    const fixes = (await n9Ref('fixes').get()).val() || {};
+    const r = n9Compute(cfg, picks, fixes, weeks);
+    const notify = (await n9Ref('notify').get()).val() || {};
+    const flags = notify.cashes || {};
+    const due = r.L.cashes.filter(function(x) { return x.owner && (x.amount > 0 || x.kind === 'sweep') && !flags[n9Key(x.id)]; });
+    // First run for a pool: mark what's already happened as posted, so a deploy mid-playoffs doesn't replay it.
+    if (!notify.seeded) {
+      const upd = { seeded: true };
+      due.forEach(function(x) { upd['cashes/' + n9Key(x.id)] = true; });
+      if (r.seasonOver) upd.final = true;
+      await n9Ref('notify').update(upd);
+      return { seeded: due.length };
+    }
+    for (const x of due) {
+      await n9Post(n9CashMsg(x, r.L, cfg));
+      await n9Ref('notify/cashes/' + n9Key(x.id)).set(true);
+    }
+    if (r.seasonOver && !notify.final) { await n9Post(n9StandingsMsg(r.L)); await n9Ref('notify/final').set(true); }
+    return { posted: due.length, cashes: r.L.cashes.length };
+  } catch (e) {
+    console.error('[N9] tick error:', e.message);
+    return { error: e.message };
+  } finally { n9.busy = false; }
+}
+// Every minute in January and February (ET); quiet minutes cost nothing.
+cron.schedule('* * * * *', function() { const m = new Date().toLocaleString('en-US', { timeZone: 'America/New_York', month: 'numeric' }); if (m === '1' || m === '2') n9Tick(false); }, ET_TZ);
+app.post('/nfl9s/refresh', async function(req, res) { res.json(await n9Tick(true)); });
+// What the server sees: cashes, pot and standings (no posting).
+app.get('/nfl9s/status', async function(req, res) {
+  try {
+    if (!firebaseReady) return res.status(503).json({ error: 'Firebase not initialized' });
+    const cfg = (await n9Ref('config').get()).val() || {};
+    const picks = n9Arr((await n9Ref('picks').get()).val());
+    const fixes = (await n9Ref('fixes').get()).val() || {};
+    if (!n9.lastFetch || Date.now() - n9.lastFetch > 60 * 1000) await n9FetchWeeks(cfg.espnSeason || 2026);
+    const r = n9Compute(cfg, picks, fixes, n9.weeks);
+    res.json({ slug: N9_SLUG, dryRun: N9_DRY_RUN, seasonOver: r.seasonOver, pot: r.L.current, standings: r.L.standings,
+      cashes: r.L.cashes.map(function(x) { return { id: x.id, kind: x.kind, team: x.team, owner: x.owner, score: x.score, when: x.when, amount: x.amount, pot: x.pot, potLeft: x.potLeft }; }),
+      pending: r.cash.pending.map(function(p) { return { team: p.team, score: p.score, when: p.when }; }) });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
 // ── Standings: ESPN regular-season W-L → nba_ous/<season>/standings ─
 // Pulled every 15 min through the evening game window (pages subscribe, so
 // they update live), plus a 3am ET pull that also writes the finished day to

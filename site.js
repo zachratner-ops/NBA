@@ -18,11 +18,13 @@
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
     'midterms-2026': { href: 'midterms.html', label: '2026 Midterms', icon: '🗳️' },
     'nfl-playoffs': { href: 'nfl-playoffs.html', label: 'NFL Playoff Fantasy', icon: '🏈' },
+    'nfl-9s': { href: 'nfl-9s.html', label: 'NFL Playoff 9s', icon: '💰' },
   };
   const HISTORY = [
     { href: 'nba-history.html', label: 'NBA Playoff History', icon: '🏀' },
     { href: 'golf.html', label: 'Golf Major History', icon: '⛳' },
     { href: 'wc-draft.html?slug=wc2026', label: 'World Cup 2026', icon: '⚽' },
+    { href: 'nfl-9s.html?archive=9s26', label: 'NFL 9s 2025-26', icon: '💰' },
   ];
   /* Same fallback the homepage uses when Firebase is unreachable. */
   const DEFAULT_ACTIVE = ['oneoff-bets', 'bernie-bet'];
