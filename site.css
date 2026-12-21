@@ -203,3 +203,18 @@
 @media (pointer: coarse) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
 }
+
+/* ── Brand: the Giesener coin + wordmark ── */
+.sitebar .sb-coin {
+  flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%;
+  border: 1.5px solid #3a3a3a; background: #1d1d1d; color: #fff;
+  display: inline-flex; align-items: flex-start; justify-content: center;
+  overflow: hidden; text-decoration: none; margin-left: -4px; padding: 0;
+  transition: border-color .15s;
+}
+.sitebar .sb-coin:hover { border-color: var(--gold); }
+.sitebar .sb-coin .sb-face-svg { width: 36px; height: 36px; flex-shrink: 0; margin-top: 2px; }
+.sitebar .sb-word { font-size: 16px; letter-spacing: -0.02em; }
+.sitebar .sb-word b { font-weight: 800; }
+.sitebar .sb-word span { color: #8a8a8a; font-weight: 600; }
+.sitebar .sb-word i { font-style: normal; font-weight: 800; color: var(--gold); }
