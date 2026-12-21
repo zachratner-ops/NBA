@@ -114,6 +114,54 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .at-k{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#999;}
 .at-v{font-size:20px;font-weight:800;letter-spacing:-.02em;margin-top:4px;}
 .at-s{font-size:11px;color:#888;margin-top:1px;}
+.at-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin:18px 0 0;}
+.at-head .section-label{margin:0;}
+.at-group{font:inherit;font-size:12px;font-weight:700;color:#1a1a1a;background:#fff;border:0.5px solid #ddd;border-radius:999px;padding:6px 12px;cursor:pointer;}
+.at-group span{color:#999;margin-left:2px;}
+.gat-wrap{position:fixed;inset:0;z-index:300;background:#f5f5f3;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1);visibility:hidden;}
+.gat-wrap.open{transform:none;visibility:visible;}
+.gat-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#141414;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 18px 12px;}
+.gat-title{font-size:17px;font-weight:800;letter-spacing:-.01em;}
+.gat-x{width:34px;height:34px;border-radius:50%;border:0.5px solid #444;background:none;color:#fff;font-size:15px;cursor:pointer;}
+.gat-body{max-width:720px;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 40px);}
+.gat-body .section-label{margin:26px 0 10px;}
+.gat-hero{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:14px 16px;}
+.gat-big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0;}
+.gat-list{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;overflow:hidden;}
+.gat-row{border-bottom:0.5px solid #f0f0f0;cursor:pointer;}
+.gat-row:last-child{border-bottom:none;}
+.gat-row.me{background:#fafaf6;}
+.gat-line{display:flex;align-items:center;gap:8px;padding:11px 14px;}
+.gat-rk{width:18px;font-size:12px;font-weight:700;color:#bbb;}
+.gat-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:6px;}
+.gat-line .gat-dot{margin-right:0;}
+.gat-name{font-size:14px;font-weight:700;width:64px;}
+.gat-bar-w{flex:1;position:relative;height:6px;}
+.gat-bar-w::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#ddd;}
+.gat-bar-f{position:absolute;top:0;height:6px;border-radius:3px;}
+.gat-bar-f.up{left:50%;background:#2e7d32;} .gat-bar-f.dn{right:50%;background:#c62828;}
+.gat-v{width:72px;text-align:right;font-size:14px;}
+.gat-body .up{color:#2e7d32;} .gat-body .dn{color:#c62828;}
+.gat-bar-f.up{color:inherit;}
+.gat-more{display:none;padding:0 14px 10px 54px;}
+.gat-row.open .gat-more{display:block;}
+.gat-more div{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;color:#555;}
+.gat-card{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:14px;}
+.sk{display:block;overflow:visible;}
+.sk-r{opacity:.32;transition:opacity .15s;cursor:pointer;}
+.sk-r:hover,.sk-r.on{opacity:.75;}
+.sk.focus .sk-r:not(.on){opacity:.12;}
+.sk-t{font-size:12px;fill:#1a1a1a;}
+.sk-name{font-weight:700;} .sk-amt{font-size:10.5px;fill:#888;}
+.sk-h{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;fill:#999;}
+.sk-tip{text-align:center;font-size:13px;font-weight:600;min-height:18px;margin-top:6px;color:#1a1a1a;}
+.gat-note{font-size:11.5px;color:#999;margin-top:10px;line-height:1.45;}
+.gat-table{overflow-x:auto;padding:0;}
+.gat-table table{border-collapse:collapse;font-size:12px;white-space:nowrap;}
+.gat-table th,.gat-table td{padding:8px 10px;text-align:right;border-bottom:0.5px solid #f0f0f0;}
+.gat-table thead th{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.04em;white-space:normal;min-width:64px;vertical-align:bottom;}
+.gat-table tbody th{text-align:left;position:sticky;left:0;background:#fff;font-weight:700;}
+.gat-table td:last-child{border-left:0.5px solid #eee;}
 .at-pl{grid-column:1/-1;background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:12px 14px;}
 .at-pl summary{list-style:none;cursor:pointer;}
 .at-pl summary::-webkit-details-marker{display:none;}
@@ -413,11 +461,11 @@ const GOLF_COLORS = Object.assign({}, GAYI_COLORS);
 function computeGolf(majors) {
   return Object.entries(golfTotals(majors)).map(([o,t])=>({ o, w:t.wins, net:t.net }));
 }
-let _golf = computeGolf(golfMergeMajors([]));
+let _golf = computeGolf(window._golfMajors = golfMergeMajors([]));
 fetch('https://giesener-bets-default-rtdb.firebaseio.com/golf/history.json').then(r=>r.ok?r.json():null).then(h=>{
   if(!h) return;
   window.__golfReady = true;
-  _golf=computeGolf(golfMergeMajors(Object.values(h)));
+  _golf=computeGolf(window._golfMajors = golfMergeMajors(Object.values(h)));
   renderGolfAlltime(document.getElementById('golf-sort-net')?.classList.contains('active')?'net':'wins');
   window.dispatchEvent(new CustomEvent('gayi-me')); // repaint the dashboard's all-time tiles
 }).catch(()=>{}).finally(()=>{ if(!window.__golfReady){ window.__golfReady = true; window.dispatchEvent(new CustomEvent('gayi-me')); } });
@@ -1303,6 +1351,165 @@ setTimeout(() => {
       .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || META_IDS.indexOf(a.id) - META_IDS.indexOf(b.id));
   }
 
+  // ── All-time money: one ledger entry per season / major / bet, with everyone's net in dollars.
+  // Feeds your P&L, the group totals and the who-paid-whom flows, so they always agree.
+  const cash = n => (n >= 0 ? '+$' : '−$') + (Math.abs(n) % 1 ? Math.abs(n).toFixed(2) : Math.abs(n).toLocaleString());
+  const rankIn = (obj, v) => ({ rk: Object.values(obj).filter(x => x > v).length + 1, tied: Object.values(obj).filter(x => x === v).length > 1 });
+  // Teams that entered as one: their result is split evenly among the members.
+  const THROUPLE = ['Mike', 'Adam', 'Mark'];
+  const TEAMS = { Throuple: THROUPLE, Triplets: THROUPLE };
+  const members = n => TEAMS[n] || String(n).split(' + ');
+  // NBA regular-season Over/Under, from the season spreadsheets (final points).
+  // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
+  const NBA_OU_HIST = {
+    '2022-23': { Zach: 67, Jared: 42, Max: 31, Andrew: 23, Mark: 22, Mike: -8, Adam: -13, Ben: -19 },
+    '2023-24': { Zach: 52, Ben: 35, Jared: 31, Andrew: 17, Max: 15, Mike: 8, Adam: -4 },
+    '2024-25': { Marc: 70, Jared: 51, Ben: 40, Max: 36, Andrew: 14, Zach: -19, Mike: -21, Matt: -22 },
+    '2025-26': { Mike: 65, Matt: 55, Jared: 35, Ben: 33, Zach: 24, Max: 12, Marc: -2, Andrew: -27, Adam: -30 },
+  };
+  const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
+  // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
+  // $100 buy-in each; $500 to 1st, $100 to 2nd.
+  const NFLP_2526 = { Theo: 1, Andrew: 2, Lex: 3, Zach: 4, Jake: 5, Evan: 5 }, NFLP_PAY = { 1: 500, 2: 100 };
+  function ledgers() {
+    const L = [];
+    const add = (cat, label, raw) => {
+      const nets = {};
+      Object.entries(raw).forEach(([who, v]) => { if (typeof v !== 'number' || !v) return; const m = members(who); m.forEach(p => nets[p] = (nets[p] || 0) + v / m.length); });
+      if (Object.keys(nets).length) L.push({ cat, label, nets });
+    };
+    if (typeof NBA_HISTORY !== 'undefined') NBA_HISTORY.forEach(s => {
+      const raw = {}; s.players.forEach(p => raw[p] = -NBA_BUY_IN); raw[s.winner] = (raw[s.winner] || 0) + s.players.length * NBA_BUY_IN;
+      add('NBA playoffs', String(s.year), raw);
+    });
+    (window._golfMajors || []).forEach(m => {
+      const ws = typeof golfWinners === 'function' ? golfWinners(m) : []; if (!ws.length || !m.owners) return;
+      const paid = golfPaid(m), pot = Object.values(paid).reduce((a, b) => a + b, 0), raw = {};
+      Object.keys(m.owners).forEach(o => raw[o] = -(paid[o] || 0));
+      ws.forEach(o => raw[o] = (raw[o] || 0) + pot / ws.length);
+      add('Golf majors', [m.year, m.name || m.id].filter(Boolean).join(' '), raw);
+    });
+    Object.entries(NBA_OU_HIST).forEach(([yr, t]) => {
+      const ppl = Object.keys(t).length, pot = 50 * ppl, pay = ppl >= 7 ? { 1: pot - 100, 2: 100 } : { 1: pot }, raw = {};
+      Object.keys(t).forEach(p => raw[p] = (pay[rankIn(t, t[p]).rk] || 0) - 50);
+      add('NBA Over/Under', yr, raw);
+    });
+    add('NFL 9s 2025-26', '2025-26', N9_2526);
+    add('NFL Fantasy 2025-26', '2025-26', Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, (NFLP_PAY[rk] || 0) - 100])));
+    if (window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
+      if (si && si.status === 'closed' && si.final && k !== BBQC.currentSeason(sunMeta)) add('Sunday Bets ' + BBQC.seasonLabel(k, sunMeta), k, si.final);
+    });
+    // Finished bets that reported dollar standings (World Cup, a closed current Sunday season, later ones).
+    Object.entries(dash || {}).forEach(([id, e]) => {
+      if (!e || e.status !== 'final' || !(e.rows || []).some(r => typeof r.net === 'number')) return;
+      add(e.title, id, Object.fromEntries(e.rows.map(r => [r.name, r.net])));
+    });
+    // This Sunday Bets season so far (finished weeks).
+    const sb = dash && dash['sunday-bets'];
+    if (sb && sb.status !== 'final') add('Sunday Bets ' + (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) : '') + ' (so far)', 'current', Object.fromEntries((sb.rows || []).map(r => [r.name, r.net])));
+    add('Bernie Bet', 'bernie', { Andrew: 100, Max: -100 });
+    return L;
+  }
+  // One person's P&L by bet, in the order bets first appear.
+  function plFor(name, L) {
+    const by = new Map();
+    L.forEach(l => { if (name in l.nets) by.set(l.cat, (by.get(l.cat) || 0) + l.nets[name]); });
+    return [...by].map(([k, v]) => ({ k, v: Math.round(v * 100) / 100 }));
+  }
+
+  // ── Group all-time: everyone's totals and who has paid whom ──
+  function groupData() {
+    const L = ledgers(), tot = {}, flow = {};
+    L.forEach(l => {
+      Object.entries(l.nets).forEach(([p, v]) => tot[p] = (tot[p] || 0) + v);
+      // Within each bet, every loser's money goes to that bet's winners in proportion to what they won.
+      const win = Object.entries(l.nets).filter(([, v]) => v > 0), W = win.reduce((t, [, v]) => t + v, 0);
+      if (!W) return;
+      Object.entries(l.nets).filter(([, v]) => v < 0).forEach(([lp, lv]) => win.forEach(([wp, wv]) => {
+        const k = lp + '>' + wp; flow[k] = (flow[k] || 0) - lv * wv / W;
+      }));
+    });
+    // Net each pair: if A paid B $80 and B paid A $30, show A → B $50.
+    const pairs = [], seen = new Set();
+    Object.keys(flow).forEach(k => {
+      const [a, b] = k.split('>'), key = [a, b].sort().join('|'); if (seen.has(key)) return; seen.add(key);
+      const n = (flow[a + '>' + b] || 0) - (flow[b + '>' + a] || 0);
+      if (Math.abs(n) >= 0.5) pairs.push(n > 0 ? { from: a, to: b, v: n } : { from: b, to: a, v: -n });
+    });
+    const people = Object.keys(tot).map(p => ({ p, v: Math.round(tot[p] * 100) / 100, rows: plFor(p, L) })).sort((a, b) => b.v - a.v);
+    const moved = L.reduce((t, l) => t + Object.values(l.nets).filter(v => v > 0).reduce((a, b) => a + b, 0), 0);
+    return { L, people, pairs, moved, cats: [...new Set(L.map(l => l.cat))] };
+  }
+  function sankeySVG(pairs, W) {
+    if (!pairs.length) return '';
+    const outT = {}, inT = {};
+    pairs.forEach(f => { outT[f.from] = (outT[f.from] || 0) + f.v; inT[f.to] = (inT[f.to] || 0) + f.v; });
+    const left = Object.keys(outT).sort((a, b) => outT[b] - outT[a]), right = Object.keys(inT).sort((a, b) => inT[b] - inT[a]);
+    const total = pairs.reduce((t, f) => t + f.v, 0), GAP = 6, NW = 10, LAB = W < 500 ? 78 : 110, SLOT = 28;
+    const k = (W < 500 ? 300 : 380) / total, x0 = LAB, x1 = W - LAB - NW;
+    // Each name gets at least a label's height, so small amounts don't pile up on each other.
+    const place = (list, T) => { let y = 0; const o = {}; list.forEach(p => { const h = T[p] * k; o[p] = { y: y + Math.max(0, (SLOT - h) / 2) * (h < SLOT ? 1 : 0), h }; y += Math.max(h, SLOT) + GAP; }); o._H = y - GAP; return o; };
+    const L = place(left, outT), Rr = place(right, inT), H = Math.max(L._H, Rr._H);
+    const offL = {}, offR = {};
+    // Ribbons leave each payer in the receivers' order and arrive in the payers' order, so they don't cross needlessly.
+    const sorted = pairs.slice().sort((a, b) => left.indexOf(a.from) - left.indexOf(b.from) || right.indexOf(a.to) - right.indexOf(b.to));
+    const bands = sorted.map(f => {
+      const h = f.v * k, ya = L[f.from].y + (offL[f.from] || 0); offL[f.from] = (offL[f.from] || 0) + h;
+      return { f, h, ya };
+    });
+    bands.slice().sort((a, b) => right.indexOf(a.f.to) - right.indexOf(b.f.to) || left.indexOf(a.f.from) - left.indexOf(b.f.from)).forEach(b => {
+      b.yb = Rr[b.f.to].y + (offR[b.f.to] || 0); offR[b.f.to] = (offR[b.f.to] || 0) + b.h;
+    });
+    const xa = x0 + NW, xb = x1, mx = (xa + xb) / 2;
+    const ribbons = bands.map(b => {
+      const { f, h, ya, yb } = b, c = col(f.from);
+      const d = `M${xa},${ya} C${mx},${ya} ${mx},${yb} ${xb},${yb} L${xb},${yb + h} C${mx},${yb + h} ${mx},${ya + h} ${xa},${ya + h} Z`;
+      return `<path class="sk-r" d="${d}" fill="${c}" data-from="${esc(f.from)}" data-to="${esc(f.to)}" data-tip="${esc(f.from)} → ${esc(f.to)}: $${Math.round(f.v).toLocaleString()}"><title>${esc(f.from)} paid ${esc(f.to)} ${cash(Math.round(f.v)).slice(1)}</title></path>`;
+    }).join('');
+    const node = (p, o, x, side, T) => `<rect x="${x}" y="${o.y}" width="${NW}" height="${Math.max(o.h, 1.5)}" rx="2" fill="${col(p)}" data-p="${esc(p)}" class="sk-n"/>` +
+      `<text x="${side === 'l' ? x - 8 : x + NW + 8}" y="${o.y + o.h / 2}" text-anchor="${side === 'l' ? 'end' : 'start'}" dominant-baseline="central" class="sk-t"><tspan class="sk-name">${esc(p)}</tspan><tspan class="sk-amt" x="${side === 'l' ? x - 8 : x + NW + 8}" dy="1.15em">$${Math.round(T[p]).toLocaleString()}</tspan></text>`;
+    return `<svg class="sk" viewBox="0 -14 ${W} ${H + 28}" width="100%" role="img" aria-label="Who paid whom, all-time">` +
+      `<text x="${x0 + NW}" y="-4" class="sk-h" text-anchor="end">Paid</text><text x="${x1}" y="-4" class="sk-h">Received</text>` +
+      ribbons + left.map(p => node(p, L[p], x0, 'l', outT)).join('') + right.map(p => node(p, Rr[p], x1, 'r', inT)).join('') + '</svg>';
+  }
+  window.openGroupAllTime = () => {
+    let wrap = document.getElementById('gat');
+    if (!wrap) {
+      wrap = document.createElement('div'); wrap.id = 'gat'; wrap.className = 'gat-wrap'; wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-label', 'Group all-time');
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', e => {
+        if (e.target.closest('.gat-x')) return closeGroupAllTime();
+        const row = e.target.closest('.gat-row'); if (row) row.classList.toggle('open');
+        const r = e.target.closest('.sk-r'), tip = wrap.querySelector('.sk-tip');
+        wrap.querySelectorAll('.sk-r.on').forEach(x => x.classList.remove('on'));
+        if (r && tip) { r.classList.add('on'); wrap.querySelector('.sk').classList.add('focus'); tip.textContent = r.dataset.tip; }
+        else if (tip && !e.target.closest('.sk')) { wrap.querySelector('.sk')?.classList.remove('focus'); tip.textContent = 'Tap a band to see the amount.'; }
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('open')) closeGroupAllTime(); });
+    }
+    const g = groupData(), me = (window.GAYI && GAYI.me && GAYI.me()) || '';
+    const max = Math.max(...g.people.map(x => Math.abs(x.v)), 1);
+    const W = Math.min(wrap.clientWidth || innerWidth, 720) - 36;
+    wrap.innerHTML = `<div class="gat-bar"><div class="gat-title">Group all-time</div><button class="gat-x" type="button" aria-label="Close">✕</button></div>
+      <div class="gat-body">
+        <div class="gat-hero"><div class="at-k">Money moved</div><div class="gat-big">$${Math.round(g.moved).toLocaleString()}</div><div class="at-s">across ${g.L.length} seasons, majors and bets · ${g.people.length} people</div></div>
+        <div class="section-label">Standings</div>
+        <div class="gat-list">${g.people.map((x, i) => `<div class="gat-row${x.p === me ? ' me' : ''}">
+          <div class="gat-line"><span class="gat-rk">${i + 1}</span><span class="gat-dot" style="background:${col(x.p)}"></span><span class="gat-name">${esc(x.p)}</span>
+          <span class="gat-bar-w"><span class="gat-bar-f ${x.v >= 0 ? 'up' : 'dn'}" style="width:${Math.abs(x.v) / max * 50}%"></span></span>
+          <b class="gat-v ${x.v >= 0 ? 'up' : 'dn'}">${cash(Math.round(x.v))}</b></div>
+          <div class="gat-more">${x.rows.map(r => `<div><span>${esc(r.k)}</span><b class="${r.v >= 0 ? 'up' : 'dn'}">${cash(r.v)}</b></div>`).join('')}</div></div>`).join('')}</div>
+        <div class="section-label">Who paid whom</div>
+        <div class="gat-card">${sankeySVG(g.pairs, W)}<div class="sk-tip" aria-live="polite">Tap a band to see the amount.</div>
+          <div class="gat-note">Each bet's losing money is split across that bet's winners in proportion to what they won, then netted between each pair. Team entries are split evenly among their members.</div></div>
+        <div class="section-label">By bet</div>
+        <div class="gat-card gat-table"><table><thead><tr><th></th>${g.cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${
+          g.people.map(x => `<tr><th><span class="gat-dot" style="background:${col(x.p)}"></span>${esc(x.p)}</th>${g.cats.map(c => { const r = x.rows.find(r => r.k === c); return `<td class="${r ? (r.v >= 0 ? 'up' : 'dn') : ''}">${r ? cash(Math.round(r.v)) : '–'}</td>`; }).join('')}<td class="${x.v >= 0 ? 'up' : 'dn'}"><b>${cash(Math.round(x.v))}</b></td></tr>`).join('')}</tbody></table></div>
+      </div>`;
+    wrap.classList.add('open'); document.documentElement.style.overflow = 'hidden'; wrap.scrollTop = 0;
+  };
+  window.closeGroupAllTime = () => { const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; };
+
   function paint() {
     if (!dash) return;
     const name = me(), list = entries();
@@ -1367,11 +1574,8 @@ setTimeout(() => {
     // Each tile shows a win or where you finished; money goes in the line under it,
     // and into the all-time P&L (pl) when the bet paid out in dollars.
     const at = [], pl = [];
-    const cash = n => (n >= 0 ? '+$' : '−$') + (Math.abs(n) % 1 ? Math.abs(n).toFixed(2) : Math.abs(n).toLocaleString());
     const place = (rk, n, tied) => (tied ? 'T-' : '') + ord(rk) + ' of ' + n;
-    const rankIn = (obj, v) => ({ rk: Object.values(obj).filter(x => x > v).length + 1, tied: Object.values(obj).filter(x => x === v).length > 1 });
     // NBA playoffs. The Throuple (Triplets in 2023) was Mike, Adam and Mark on one $50 entry, split three ways.
-    const THROUPLE = ['Mike', 'Adam', 'Mark'];
     if (name && typeof _nba !== 'undefined') {
       const own = _nba.find(v => v.p === name), th = THROUPLE.includes(name) && _nba.find(v => v.p === 'Throuple');
       const w = (own ? own.w : 0) + (th ? th.w / 3 : 0), a = (own ? own.a : 0) + (th ? th.a : 0);
@@ -1381,12 +1585,6 @@ setTimeout(() => {
     if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: money(x.net), href: 'golf.html' }); pl.push({ k: 'Golf majors', v: x.net }); } }
     // NBA regular-season Over/Under, from the season spreadsheets (final points).
     // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
-    const NBA_OU_HIST = {
-      '2022-23': { Zach: 67, Jared: 42, Max: 31, Andrew: 23, Mark: 22, Mike: -8, Adam: -13, Ben: -19 },
-      '2023-24': { Zach: 52, Ben: 35, Jared: 31, Andrew: 17, Max: 15, Mike: 8, Adam: -4 },
-      '2024-25': { Marc: 70, Jared: 51, Ben: 40, Max: 36, Andrew: 14, Zach: -19, Mike: -21, Matt: -22 },
-      '2025-26': { Mike: 65, Matt: 55, Jared: 35, Ben: 33, Zach: 24, Max: 12, Marc: -2, Andrew: -27, Adam: -30 },
-    };
     if (name) {
       let w = 0, n = 0, net = 0, best = 99;
       Object.values(NBA_OU_HIST).forEach(t => {
@@ -1398,11 +1596,9 @@ setTimeout(() => {
       if (n) { at.push({ k: 'NBA Over/Under', v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${n} season${n === 1 ? '' : 's'} · ${cash(net)}`, href: 'nba-ous.html' }); pl.push({ k: 'NBA Over/Under', v: net }); }
     }
     // Finished seasons kept in the code (nfl-9s.html?archive=9s26, nflp-archive/nflp26.json).
-    const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
     if (name in N9_2526) { const v = N9_2526[name], r = rankIn(N9_2526, v); at.push({ k: 'NFL 9s 2025-26', v: place(r.rk, 7, r.tied), s: cash(v), href: 'nfl-9s.html?archive=9s26' }); pl.push({ k: 'NFL 9s 2025-26', v }); }
     // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
     // $100 buy-in each; $500 to 1st, $100 to 2nd.
-    const NFLP_2526 = { Theo: 1, Andrew: 2, Lex: 3, Zach: 4, Jake: 5, Evan: 5 }, NFLP_PAY = { 1: 500, 2: 100 };
     if (name in NFLP_2526) { const rk = NFLP_2526[name], v = (NFLP_PAY[rk] || 0) - 100; at.push({ k: 'NFL Fantasy 2025-26', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: cash(v) + (rk === 1 ? '' : ' · Theo won it'), href: 'nfl-playoffs.html?archive=nflp26' }); pl.push({ k: 'NFL Fantasy 2025-26', v }); }
     // Sunday Bets seasons whose books are closed (the current one, if closed, comes through below).
     if (name && window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
@@ -1417,13 +1613,15 @@ setTimeout(() => {
     Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final').forEach(([id, e]) => {
       const r = (e.rows || []).find(isMe); if (!r) return;
       const isCash = typeof r.net === 'number', tied = (e.rows || []).filter(x => x.rank === r.rank).length > 1;
-      at.push({ k: e.title, v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: isCash ? cash(r.net) : r.value, href: e.href });
+      const share = isCash ? Math.round(r.net / members(r.name).length * 100) / 100 : 0;
+      at.push({ k: e.title, v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: isCash ? cash(share) + (members(r.name).length > 1 ? ' (your share)' : '') : r.value, href: e.href });
       if (isCash) pl.push({ k: e.title, v: r.net });  // no-money bets (Midterms) stay out of the P&L
     });
     // This Sunday Bets season, through its finished weeks (closed seasons are counted above).
     const sb = dash && dash['sunday-bets'], sbr = sb && sb.status !== 'final' && (sb.rows || []).find(r => r.name === name);
     if (sbr && typeof sbr.net === 'number') pl.push({ k: 'Sunday Bets ' + (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) : '') + ' (so far)', v: sbr.net });
     if (name === 'Andrew' || name === 'Max') { const v = name === 'Andrew' ? 100 : -100; at.push({ k: 'Bernie Bet', v: v > 0 ? 'Won' : 'Lost', s: cash(v) + ' · he made it', href: 'bernie.html' }); pl.push({ k: 'Bernie Bet', v }); }
+    pl.length = 0; pl.push(...(name ? plFor(name, ledgers()) : []));
     const settled = (liveIn.dash && liveIn.cfg && window.__golfReady && (liveIn.sun || !window.BBQC)) || Date.now() - T0 > 6000;
     const AKEY = 'gayi_alltime_' + name;
     if (name) {
@@ -1439,7 +1637,7 @@ setTimeout(() => {
     const box = document.getElementById('dash-alltime');
     const wasOpen = !!box.querySelector('.at-pl[open]');
     const sig = JSON.stringify(at);
-    box.innerHTML = (at.length ? '<div class="section-label" style="grid-column:1/-1;margin:18px 0 0">Your all-time</div>' : '') + plTile.replace('<details class="at-pl">', `<details class="at-pl"${wasOpen ? ' open' : ''}>`) +
+    box.innerHTML = `<div class="at-head"><div class="section-label">${at.length ? 'Your all-time' : 'All-time'}</div><button class="at-group" type="button" onclick="openGroupAllTime()">Group all-time <span aria-hidden="true">›</span></button></div>` + plTile.replace('<details class="at-pl">', `<details class="at-pl"${wasOpen ? ' open' : ''}>`) +
       (at.length ? '<div class="at-rot" id="at-rot"></div><div class="at-dots" id="at-dots"></div>' : '');
     const R = window.__atRot || (window.__atRot = { pg: 0, timer: 0 });
     if (R.sig !== sig) { R.sig = sig; R.pg = 0; }
