@@ -109,7 +109,7 @@ function summary(weeks) {
   const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([n, v], i) => ({ name: n, rank: i + 1, net: v, value: money(v) }));
   const open = active.find(w => w.status === 'open'), live = active.find(w => w.status === 'locked');
   const last = finals[0];
-  return { title: 'BBQC Sunday Bets', href: 'sunday-bets.html', status: open ? 'open' : 'live',
+  return { title: 'Sunday Bets', href: 'sunday-bets.html', status: open ? 'open' : 'live',
     line: open ? `${open.title || 'This week'}: board is open, picks are blind`
       : live ? `${live.title || 'This week'}: board locked, games in progress`
       : `${last && last.title ? last.title + ' is final' : finals.length + ' weeks in the books'} · next board soon`,

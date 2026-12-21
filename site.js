@@ -12,7 +12,7 @@
      a page yet are simply absent — add an entry when the page exists. */
   const MENU_CARDS = {
     'dunlap-2026': { href: 'dunlap.html', label: "Matt's 2026 Goals", icon: '🦌' },
-    'sunday-lines': { href: 'sunday-bets.html', label: 'BBQC Sunday Bets', icon: '🔥' },
+    'sunday-lines': { href: 'sunday-bets.html', label: 'Sunday Bets', icon: '🔥' },
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
     'midterms-2026': { href: 'midterms.html', label: '2026 Midterms', icon: '🗳️' },
     'nfl-playoffs': { href: 'nfl-playoffs.html', label: 'NFL Playoff Fantasy', icon: '🏈' },
