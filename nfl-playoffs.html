@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GAYI">
 <title>NFL Playoff Fantasy · Giesener, Are You In?</title>
 <meta property="og:title" content="NFL Playoff Fantasy · Giesener, Are You In?">
 <meta property="og:description" content="Live snake draft + weekly best-ball scoring. Lowest cumulative score gets cut each round.">
@@ -716,7 +724,7 @@ let viewRound = null;
 let viewRoundPinned = false;   // true once someone taps a round; otherwise follow the live round
 let isComm = false;
 let poolFilter = { q: '', pos: 'ALL', team: 'ALL', hideTaken: true };
-let me = localStorage.getItem('nflp_me_' + SLUG) || '';
+let me = localStorage.getItem('nflp_me_' + SLUG) || localStorage.getItem('gayi_me') || '';  // falls back to the site-wide name
 
 // ── Helpers ────────────────────────────────────────────────────
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
@@ -1329,7 +1337,7 @@ function paintSheet() {
   w.classList.add('open'); document.body.classList.add('sheet-open');
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetKey) closeSheet(); });
-function setMe(v) { me = v; localStorage.setItem('nflp_me_' + SLUG, v); render(); }
+function setMe(v) { me = v; localStorage.setItem('nflp_me_' + SLUG, v); if (v && !localStorage.getItem('gayi_me')) localStorage.setItem('gayi_me', v); render(); }
 function ppgOf(p) { const st = p && p.id ? S.seasonStats[p.id] : null; return st ? st.ppg : 0; }
 // "#3 vs SF" in the Wild Card, or "#1 · bye" (bye teams can play at most 3 games).
 function seedInfo(team) {
@@ -2030,7 +2038,7 @@ async function commElimOverride() {
 const PW_KEY = 'srb_auth';
 const PW_CORRECT = 'rudy';
 (function () {
-  if (sessionStorage.getItem(PW_KEY) !== 'ok') {
+  if ((sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok')) {
     document.getElementById('pw-gate').classList.add('show');
     document.body.style.overflow = 'hidden';
     setTimeout(() => document.getElementById('pw-input').focus(), 50);
@@ -2039,7 +2047,7 @@ const PW_CORRECT = 'rudy';
 function pwCheck() {
   const input = document.getElementById('pw-input');
   if (input.value.trim().toLowerCase() === PW_CORRECT) {
-    sessionStorage.setItem(PW_KEY, 'ok');
+    sessionStorage.setItem(PW_KEY, 'ok'); localStorage.setItem(PW_KEY, 'ok');
     document.getElementById('pw-gate').classList.remove('show');
     document.body.style.overflow = '';
   } else {

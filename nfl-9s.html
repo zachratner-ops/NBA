@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GAYI">
 <title>NFL Playoff 9s · Giesener, Are You In?</title>
 <meta property="og:title" content="NFL Playoff 9s · Giesener, Are You In?">
 <meta property="og:description" content="Snake-draft the playoff teams. Every time one of yours lands on a score ending in 9, you cash a slice of the pot.">
@@ -467,7 +475,7 @@ let S = { config: null, picks: [], fixes: { exclude: {}, add: {} }, history: {},
 let espn = { weeks: {}, summaries: {}, lastFetch: null, error: null, season: null };
 let tab = null;
 let isComm = false;
-let me = localStorage.getItem('n9_me_' + SLUG) || '';
+let me = localStorage.getItem('n9_me_' + SLUG) || localStorage.getItem('gayi_me') || '';  // falls back to the site-wide name
 let gameRound = null, gameRoundPinned = false;
 let logOwner = '';
 let sheetTeam = null;
@@ -845,7 +853,7 @@ function turnAlert() {
   } else if (!want && wakeLock && wakeLock !== 'pending') { wakeLock.release().catch(() => {}); wakeLock = null; }
 }
 document.addEventListener('visibilitychange', () => { if (S.loaded) turnAlert(); });
-function setMe(v) { me = v; localStorage.setItem('n9_me_' + SLUG, v); render(); }
+function setMe(v) { me = v; localStorage.setItem('n9_me_' + SLUG, v); if (v && !localStorage.getItem('gayi_me')) localStorage.setItem('gayi_me', v); render(); }
 function renderDraft() {
   const c = cfg(), seq = pickSequence(), oc = c.status === 'drafting' ? onClock() : null;
   const owned = teamOwnerMap(), canPick = canPickNow(), mineTurn = !!(oc && me && oc.owner === me);
@@ -1167,7 +1175,7 @@ async function commArchive() {
 const PW_KEY = 'srb_auth';
 const PW_CORRECT = 'rudy';
 (function () {
-  if (sessionStorage.getItem(PW_KEY) !== 'ok') {
+  if ((sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok')) {
     document.getElementById('pw-gate').classList.add('show');
     document.body.style.overflow = 'hidden';
     setTimeout(() => document.getElementById('pw-input').focus(), 50);
@@ -1176,7 +1184,7 @@ const PW_CORRECT = 'rudy';
 function pwCheck() {
   const input = document.getElementById('pw-input');
   if (input.value.trim().toLowerCase() === PW_CORRECT) {
-    sessionStorage.setItem(PW_KEY, 'ok');
+    sessionStorage.setItem(PW_KEY, 'ok'); localStorage.setItem(PW_KEY, 'ok');
     document.getElementById('pw-gate').classList.remove('show');
     document.body.style.overflow = '';
   } else {

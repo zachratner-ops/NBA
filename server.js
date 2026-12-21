@@ -950,6 +950,74 @@ if (firebaseReady) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// PUSH NOTIFICATIONS — the installed app (sw.js) shows these
+// Subscriptions: push/subs/<sha1 of endpoint> = {name, sub, topics, ua, at}
+// Topics: clock (your draft pick), mine (your team cashes), all9s (every 9s cash).
+// Needs VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (npx web-push generate-vapid-keys).
+// Without them, sends are only logged.
+// ═══════════════════════════════════════════════════════════════════
+let webpush = null;
+try { webpush = require('web-push'); } catch (e) { console.warn('[PUSH] web-push not installed'); }
+const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || '';
+const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || '';
+const pushReady = !!(webpush && VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
+if (pushReady) webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://gyou.in', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+console.log('[PUSH] ' + (pushReady ? 'ready' : 'not configured (set VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)'));
+const pushKey = function(endpoint) { return require('crypto').createHash('sha1').update(String(endpoint)).digest('hex'); };
+const PUSH_TOPICS = ['clock', 'mine', 'all9s'];
+
+/* Send to everyone who wants this topic, optionally only these names.
+   msg = { title, body, url, tag } */
+async function sendPush(opts, msg) {
+  if (!firebaseReady) return { sent: 0 };
+  const subs = (await admin.database().ref('push/subs').get()).val() || {};
+  const targets = Object.entries(subs).filter(function(e) {
+    const s = e[1];
+    if (!s || !s.sub) return false;
+    if (opts.endpoint) return s.sub.endpoint === opts.endpoint;
+    if (opts.names && opts.names.indexOf(s.name) === -1) return false;
+    if (opts.topic && !(s.topics && s.topics[opts.topic])) return false;
+    return true;
+  });
+  if (!pushReady) { if (targets.length) console.log('[PUSH] (not configured) would send to ' + targets.map(function(t) { return t[1].name; }).join(', ') + ': ' + msg.title + ' · ' + msg.body); return { sent: 0, wouldSend: targets.length }; }
+  const payload = JSON.stringify(msg);
+  let sent = 0;
+  await Promise.all(targets.map(async function(e) {
+    try { await webpush.sendNotification(e[1].sub, payload, { TTL: 3600, urgency: 'high' }); sent++; }
+    catch (err) {
+      if (err.statusCode === 404 || err.statusCode === 410) await admin.database().ref('push/subs/' + e[0]).remove().catch(function() {});
+      else console.error('[PUSH] send error', err.statusCode || '', err.message);
+    }
+  }));
+  return { sent: sent };
+}
+app.get('/push/key', function(req, res) { res.json({ publicKey: VAPID_PUBLIC_KEY || null }); });
+app.post('/push/subscribe', async function(req, res) {
+  try {
+    const b = req.body || {};
+    if (!firebaseReady) return res.status(503).json({ error: 'Firebase not initialized' });
+    if (!b.sub || !b.sub.endpoint || !/^https:\/\//.test(b.sub.endpoint) || !b.sub.keys) return res.status(400).json({ error: 'bad subscription' });
+    const topics = {}; PUSH_TOPICS.forEach(function(t) { topics[t] = !!(b.topics && b.topics[t]); });
+    const name = String(b.name || '').slice(0, 40);
+    await admin.database().ref('push/subs/' + pushKey(b.sub.endpoint)).set({ name: name, sub: { endpoint: b.sub.endpoint, keys: { p256dh: String(b.sub.keys.p256dh || ''), auth: String(b.sub.keys.auth || '') } }, topics: topics, ua: String(b.ua || '').slice(0, 120), at: Date.now() });
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post('/push/unsubscribe', async function(req, res) {
+  try { if (firebaseReady && req.body && req.body.endpoint) await admin.database().ref('push/subs/' + pushKey(req.body.endpoint)).remove(); res.json({ ok: true }); }
+  catch (e) { res.status(500).json({ error: e.message }); }
+});
+app.post('/push/test', async function(req, res) {
+  try {
+    if (!req.body || !req.body.endpoint) return res.status(400).json({ error: 'endpoint required' });
+    const r = await sendPush({ endpoint: req.body.endpoint }, { title: '🔔 Notifications are on', body: "You'll hear about your picks and your cashes here.", url: 'index.html', tag: 'test' });
+    if (!pushReady) return res.status(503).json({ error: 'push is not set up on the server yet' });
+    if (!r.sent) return res.status(404).json({ error: 'this device is not subscribed' });
+    res.json(r);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// ═══════════════════════════════════════════════════════════════════
 // NFL PLAYOFF FANTASY — GroupMe post for every draft pick
 // Picks live at nflp/<slug>/picks/<index>. Posts go to the NFL group's own
 // bot: set NFLP_GROUPME_BOT_ID. Without it, posts are only logged (dry run).
@@ -998,6 +1066,7 @@ async function nflpHandlePick(key, pick) {
     lines.push('🔗 ' + NFLP_PAGE);
     await nflpPost(lines.join('\n'));
     await flag.set(true);
+    if (seq[i + 1]) sendPush({ topic: 'clock', names: [seq[i + 1].owner] }, { title: "🏈 You're on the clock", body: 'Pick ' + (i + 2) + ' in NFL Playoff Fantasy. ' + pick.owner + ' just took ' + p.name + '.', url: 'nfl-playoffs.html', tag: 'nflp-clock' }).catch(function() {});
   } catch (err) { console.error('[NFLP] pick post error:', err.message); }
 }
 
@@ -1060,6 +1129,7 @@ async function n9HandlePick(key, pick) {
     lines.push('🔗 ' + N9_PAGE);
     await n9Post(lines.join('\n'));
     await flag.set(true);
+    if (seq[i + 1]) sendPush({ topic: 'clock', names: [seq[i + 1].owner] }, { title: "🏈 You're on the clock", body: 'Pick ' + (i + 2) + ' in the NFL 9s. ' + pick.owner + ' just took the ' + n9Name(pick.team) + '.', url: 'nfl-9s.html?tab=draft', tag: 'n9-clock' }).catch(function() {});
   } catch (err) { console.error('[N9] pick post error:', err.message); }
 }
 if (firebaseReady) {
@@ -1126,6 +1196,15 @@ function n9StandingsMsg(L) {
     .concat(L.standings.map(function(s, i) { return (i + 1) + '. ' + s.owner + ' ' + sgn(s.net) + ' (' + s.count + ' cash' + (s.count === 1 ? '' : 'es') + ')'; }))
     .concat(['🔗 ' + N9_PAGE]).join('\n');
 }
+// Push: the casher hears "you cashed"; everyone else in the pool who wants every cash hears about it too.
+async function n9PushCash(x, cfg) {
+  const K = { easy: 'Easy Way', hard: 'Hard Way', final: 'Final Way' };
+  const what = x.kind === 'sweep' ? 'last to cash, the rest of pot ' + x.pot : n9Name(x.team) + ' ' + K[x.kind] + ' · ' + x.team + ' ' + x.score + ', ' + x.opp + ' ' + x.oppScore;
+  const tag = 'n9-' + n9Key(x.id);
+  await sendPush({ topic: 'mine', names: [x.owner] }, { title: '💰 You cashed ' + n9Money(x.amount), body: what, url: 'nfl-9s.html', tag: tag });
+  const others = (cfg.owners || []).filter(function(o) { return o !== x.owner; });
+  if (others.length) await sendPush({ topic: 'all9s', names: others }, { title: '💰 ' + x.owner + ' cashes ' + n9Money(x.amount), body: what, url: 'nfl-9s.html', tag: tag });
+}
 async function n9Tick(force) {
   if (!firebaseReady || n9.busy) return { skipped: true };
   n9.busy = true;
@@ -1156,6 +1235,7 @@ async function n9Tick(force) {
     for (const x of due) {
       await n9Post(n9CashMsg(x, r.L, cfg));
       await n9Ref('notify/cashes/' + n9Key(x.id)).set(true);
+      await n9PushCash(x, cfg).catch(function(e) { console.error('[N9] push error:', e.message); });
     }
     if (r.seasonOver && !notify.final) { await n9Post(n9StandingsMsg(r.L)); await n9Ref('notify/final').set(true); }
     return { posted: due.length, cashes: r.L.cashes.length };

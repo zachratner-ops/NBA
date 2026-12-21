@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GAYI">
 <title>One-Off Bets · Giesener, Are You In?</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -862,7 +870,7 @@ document.addEventListener('keydown', e => {
 const PW_KEY = 'srb_auth';
 const PW_CORRECT = 'rudy';
 (function() {
-  if (sessionStorage.getItem(PW_KEY) !== 'ok') {
+  if ((sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok')) {
     document.getElementById('pw-gate').classList.add('show');
     document.body.style.overflow = 'hidden';
     setTimeout(() => document.getElementById('pw-input').focus(), 50);
@@ -872,7 +880,7 @@ const PW_CORRECT = 'rudy';
 window.pwCheck = function() {
   const val = document.getElementById('pw-input').value.trim().toLowerCase();
   if (val === PW_CORRECT.toLowerCase()) {
-    sessionStorage.setItem(PW_KEY, 'ok');
+    sessionStorage.setItem(PW_KEY, 'ok'); localStorage.setItem(PW_KEY, 'ok');
     document.getElementById('pw-gate').classList.remove('show');
     document.body.style.overflow = '';
     init();
@@ -887,7 +895,7 @@ window.pwCheck = function() {
 };
 
 // Init (only runs if already authed)
-if (sessionStorage.getItem(PW_KEY) === 'ok') init();
+if (sessionStorage.getItem(PW_KEY) === 'ok' || localStorage.getItem(PW_KEY) === 'ok') init();
 
 </script>
 

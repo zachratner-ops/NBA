@@ -3,6 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GAYI">
 <title>BBQC Sunday Bets · Giesener, Are You In?</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -433,7 +441,7 @@ let weeks = {};
 let isComm = false;
 let tab = localStorage.getItem('bbqc_tab') || 'week';
 let expandedWeeks = new Set();
-let myName = localStorage.getItem('bbqc_name') || null;
+let myName = localStorage.getItem('bbqc_name') || (MEMBERS.includes(localStorage.getItem('gayi_me')) ? localStorage.getItem('gayi_me') : null);  // falls back to the site-wide name
 // Uncommitted claim edits per week: { sides: {lineId:'a'|'b'}, press: lineId|null }
 let drafts = {};
 // Per-week detail view switcher: weekView[id] = 'grid'|'player'|'matchups'; cardSel[id] = selected player
@@ -1194,6 +1202,7 @@ const canEditPicks = weekId => {
 window.setMyName = function(name) {
   myName = name;
   localStorage.setItem('bbqc_name', name);
+  if (name && !localStorage.getItem('gayi_me')) localStorage.setItem('gayi_me', name);
   drafts = {};
   render();
 };
@@ -1433,7 +1442,7 @@ window.closeModal = id => document.getElementById(id).classList.remove('open');
 const PW_KEY = 'srb_auth';
 const PW_CORRECT = 'rudy';
 (function() {
-  if (sessionStorage.getItem(PW_KEY) !== 'ok') {
+  if ((sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok')) {
     document.getElementById('pw-gate').classList.add('show');
     document.body.style.overflow = 'hidden';
     setTimeout(() => document.getElementById('pw-input').focus(), 50);
@@ -1442,7 +1451,7 @@ const PW_CORRECT = 'rudy';
 window.pwCheck = function() {
   const val = document.getElementById('pw-input').value.trim().toLowerCase();
   if (val === PW_CORRECT) {
-    sessionStorage.setItem(PW_KEY, 'ok');
+    sessionStorage.setItem(PW_KEY, 'ok'); localStorage.setItem(PW_KEY, 'ok');
     document.getElementById('pw-gate').classList.remove('show');
     document.body.style.overflow = '';
   } else {
