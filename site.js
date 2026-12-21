@@ -244,6 +244,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
+  const VERSION = '11';  // keep in step with sw.js CACHE (gayi-v11), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -381,8 +382,6 @@
     else if (notifyOn()) {
       const tp = topics();
       push = `<div class="gy-topics">${TOPICS.map(([k, l]) => `<label class="gy-tog"><span>${l}</span><input type="checkbox" data-topic="${k}" ${tp[k] ? 'checked' : ''}><i></i></label>`).join('')}</div>
-        <div class="gy-sec" style="margin-top:16px">Test · sends to this phone only</div>
-        <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}">${l}</button>`).join('')}</div>
         <div class="gy-row"><button class="gy-btn ghost" data-act="off">Turn off</button></div>`;
     } else push = `<button class="gy-btn" data-act="on" ${me ? '' : 'disabled'}>🔔 Turn on notifications</button>${me ? '' : '<div class="gy-note">Pick your name first, so the right alerts reach you.</div>'}`;
     let install = '';
@@ -397,8 +396,12 @@
       <div class="gy-names">${PEOPLE.map(n => `<button class="gy-name${n === me ? ' on' : ''}" data-act="name" data-v="${n}">${n}</button>`).join('')}</div>
       <div class="gy-sec">Notifications</div>
       ${push}
+      <div class="gy-sec">Test notifications</div>
+      <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}" ${notifyOn() ? '' : 'disabled'}>${l}</button>`).join('')}</div>
+      <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>
       ${install ? `<div class="gy-sec">App</div>${install}` : ''}
       <div class="gy-msg"></div>
+      <div class="gy-ver">Version ${VERSION}</div>
     </div>`;
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYou(); });

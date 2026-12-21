@@ -231,3 +231,5 @@
 
 .gy-tests{flex-wrap:wrap;}
 .gy-tests .gy-btn{flex:1 1 45%;}
+.gy-tests .gy-btn:disabled{opacity:.45;}
+.gy-ver{margin-top:14px;font-size:11px;color:#aaa;text-align:center;}
