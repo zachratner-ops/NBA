@@ -11,6 +11,7 @@
   /* Menu metadata per homepage card id (index.html CARDS). Cards without
      a page yet are simply absent — add an entry when the page exists. */
   const MENU_CARDS = {
+    'drinks': { href: 'drinks.html', label: 'Drinks', icon: '🍺' },
     'dunlap-2026': { href: 'dunlap.html', label: "Matt's 2026 Goals", icon: '🦌' },
     'sunday-lines': { href: 'sunday-bets.html', label: 'Sunday Bets', icon: '🔥' },
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
@@ -259,6 +260,7 @@
     window.dispatchEvent(new CustomEvent('gayi-me', { detail: name }));
   };
   GAYI.api = API;
+  GAYI.openYou = () => openYou();
 
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
