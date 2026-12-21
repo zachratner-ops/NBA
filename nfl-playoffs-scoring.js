@@ -417,7 +417,7 @@
       const outCount = ri < elimCounts.length ? Math.min(elimCounts[ri], Math.max(0, alive.length - 1)) : 0;
       let eliminated = standings.slice(standings.length - outCount).map(s => s.owner);
       const override = input.elimOverrides && input.elimOverrides[ri];
-      if (override && override.length) eliminated = override.filter(o => alive.indexOf(o) !== -1);
+      if (override && override.length && complete) eliminated = override.filter(o => alive.indexOf(o) !== -1);
       // Ties on the cut line are flagged for the commissioner.
       let cutTie = false;
       if (outCount && standings.length > outCount) {
