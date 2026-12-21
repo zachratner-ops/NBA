@@ -8,9 +8,11 @@
 //
 // Stakes in the sheet: 2017 Open $15. PGA and US Open 2020 $20 (subs $5/$10).
 // Masters 2020 on: $25, Thursday sub $5 (blue in the sheet), Friday sub $15 (green).
-// Estimated: 2018, 2019 and the 2020 Schwab have no stakes listed, so $20 and no
-// sub fees; the other 2017 majors use $15; and 2020-21 subs aren't marked
-// Thursday/Friday, so they go by whether the replacement led after round one.
+// 2018, 2019 and the 2020 Schwab: $20 (not in the sheet; confirmed by Zach).
+// Estimated: the 2019 PGA, 2019 Open and 2020 Schwab had subs with no fee listed,
+// so none is charged; the 2017 PGA and US Open use the 2017 Open's $15; and most
+// 2020-21 subs aren't marked Thursday/Friday, so they go by whether the
+// replacement led after round one.
 // As in the sheet, Zach's own subs aren't in the pots he won in 2025. Likewise
 // Jared's in the 2021 Open tie. Mark wasn't in the 2025 Open pot.
 const GOLF_MAJORS = [
@@ -5110,7 +5112,6 @@ const GOLF_MAJORS = [
     "year": 2019,
     "date": "2019-06",
     "pot": 120,
-    "potEstimated": true,
     "winner": "Ben",
     "paid": {
       "Matt": 20,
@@ -5460,7 +5461,6 @@ const GOLF_MAJORS = [
     "year": 2019,
     "date": "2019-04",
     "pot": 120,
-    "potEstimated": true,
     "winner": "Andrew",
     "paid": {
       "Zach": 20,
@@ -5632,7 +5632,6 @@ const GOLF_MAJORS = [
     "year": 2018,
     "date": "2018-08",
     "pot": 100,
-    "potEstimated": true,
     "winner": "Zach",
     "paid": {
       "Zach": 20,
@@ -5782,7 +5781,6 @@ const GOLF_MAJORS = [
     "year": 2018,
     "date": "2018-07",
     "pot": 100,
-    "potEstimated": true,
     "winner": "Ben",
     "paid": {
       "Matt": 20,
@@ -5932,7 +5930,6 @@ const GOLF_MAJORS = [
     "year": 2018,
     "date": "2018-06",
     "pot": 100,
-    "potEstimated": true,
     "winner": "Andrew",
     "paid": {
       "Marc": 20,
@@ -6067,7 +6064,6 @@ const GOLF_MAJORS = [
     "year": 2018,
     "date": "2018-04",
     "pot": 100,
-    "potEstimated": true,
     "winner": "TIE:Andrew:Marc",
     "paid": {
       "Marc": 20,
