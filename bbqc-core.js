@@ -4,7 +4,7 @@
 (function () {
 const MEMBERS = ['Adam','Andrew','Ben','Jared','Marc','Mark','Matt','Max','Mike','Zach'];
 const BASE = 10, SWEEP = 20;
-// Seasons. bbqc/meta = { current: '<key>', seasons: { <key>: { label, status:
+// Seasons. site_config/bbqcSeasons = { current: '<key>', seasons: { <key>: { label, status:
 // 'active'|'closed', closedAt, final: {name: net} } } }. Boards live at
 // bbqc/<key>/weeks. The first season was keyed '2026' before seasons had
 // names; the group calls it the 2027 season, so that's its label.

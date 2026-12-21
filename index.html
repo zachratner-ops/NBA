@@ -7420,9 +7420,9 @@ setTimeout(() => {
   let snapT = 0;
   const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday, sunMeta })); } catch (e) {} }, 1000); };
   stream('/dash', v => { reports = v || {}; update(); snap(); });
-  stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
+  stream('/site_config', v => { cfgAll = v || {}; if (v) { sunMeta = cfgAll.bbqcSeasons || {}; if (window.__sunFollow) __sunFollow(); } active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
   if (window.BBQC) {
-    // Which Sunday season is current (bbqc/meta) changes a few times a year: fetched, not streamed.
+    // Which Sunday season is current: site_config/bbqcSeasons, live with the card settings.
     let wkey = null, stopWeeks = null;
     const follow = () => {
       const k = BBQC.currentSeason(sunMeta);
@@ -7434,10 +7434,8 @@ setTimeout(() => {
       // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
       setTimeout(() => { if (k === wkey && (!sunday || !Object.keys(sunday).length)) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v && k === wkey) { sunday = v; update(); } }).catch(() => {}); }, 4000);
     };
-    const getMeta = () => fetch(FB + '/bbqc/meta.json').then(r => r.json()).then(m => { sunMeta = m || {}; follow(); update(); snap(); }).catch(() => {});
-    follow(); getMeta();
-    setInterval(getMeta, 5 * 60000);
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') getMeta(); });
+    window.__sunFollow = follow; // the season record rides along in the /site_config stream
+    follow();
   }
   window.addEventListener('gayi-me', paint);
   setInterval(() => { if (dash) paint(); }, 60000);
