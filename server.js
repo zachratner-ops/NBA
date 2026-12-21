@@ -1205,6 +1205,20 @@ async function n9PushCash(x, cfg) {
   const others = (cfg.owners || []).filter(function(o) { return o !== x.owner; });
   if (others.length) await sendPush({ topic: 'all9s', names: others }, { title: '💰 ' + x.owner + ' cashes ' + n9Money(x.amount), body: what, url: 'nfl-9s.html', tag: tag });
 }
+// Home dashboard summary (same shape nfl-9s.html sends via GAYI.report), so the
+// dashboard stays live through games even when nobody has the 9s page open.
+async function n9Dash(r) {
+  const L = r.L, over = r.seasonOver;
+  const m2 = function(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  const sum = { title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: over ? 'final' : 'live',
+    line: over ? 'Season over' : 'Pot ' + L.current.no + ': ' + m2(L.current.remaining) + ' left', unit: 'net',
+    rows: L.standings.map(function(x, i) { return { name: x.owner, rank: i + 1, net: x.net, value: (x.net >= 0 ? '+' : '-') + m2(Math.abs(x.net)), note: x.count ? x.count + ' cash' + (x.count === 1 ? '' : 'es') : '' }; }) };
+  const key = JSON.stringify(sum);
+  if (key === n9.dashKey) return;
+  sum.at = Date.now();
+  await admin.database().ref('dash/nfl-9s').set(sum);
+  n9.dashKey = key;
+}
 async function n9Tick(force) {
   if (!firebaseReady || n9.busy) return { skipped: true };
   n9.busy = true;
@@ -1221,6 +1235,7 @@ async function n9Tick(force) {
     if (!picks.length) return { skipped: 'no picks' };
     const fixes = (await n9Ref('fixes').get()).val() || {};
     const r = n9Compute(cfg, picks, fixes, weeks);
+    if (cfg.status !== 'drafting') await n9Dash(r).catch(function(e) { console.error('[N9] dash error:', e.message); });
     const notify = (await n9Ref('notify').get()).val() || {};
     const flags = notify.cashes || {};
     const due = r.L.cashes.filter(function(x) { return x.owner && (x.amount > 0 || x.kind === 'sweep') && !flags[n9Key(x.id)]; });

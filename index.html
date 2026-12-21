@@ -191,6 +191,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
 </style>
 <script src="people.js"></script>
+<script src="bbqc-core.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -7321,10 +7322,40 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
 
   document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
-  Promise.all([
-    fetch(FB + '/dash.json').then(r => r.json()).catch(() => null),
-    fetch(FB + '/site_config.json').then(r => r.json()).catch(() => null),
-  ]).then(([d, cfg]) => { dash = d || {}; active = (cfg && cfg.cards) || {}; paint(); });
+  // Live: Firebase's REST streaming (server-sent events), so the dashboard
+  // changes the moment a summary, a Sunday board or a card does. Falls back
+  // to polling every minute where streaming isn't available.
+  function stream(path, cb) {
+    let tree = null;
+    const setAt = (p, v) => {
+      const ks = p.split('/').filter(Boolean);
+      if (!ks.length) { tree = v; return; }
+      if (!tree || typeof tree !== 'object') tree = {};
+      let n = tree;
+      ks.slice(0, -1).forEach(k => { if (!n[k] || typeof n[k] !== 'object') n[k] = {}; n = n[k]; });
+      if (v === null) delete n[ks[ks.length - 1]]; else n[ks[ks.length - 1]] = v;
+    };
+    const poll = () => fetch(FB + path + '.json').then(r => r.json()).then(v => { tree = v; cb(tree); }).catch(() => cb(tree));
+    if (!('EventSource' in window)) { poll(); setInterval(poll, 60000); return; }
+    const es = new EventSource(FB + path + '.json');
+    let got = false;
+    es.addEventListener('put', e => { got = true; const m = JSON.parse(e.data); setAt(m.path, m.data); cb(tree); });
+    es.addEventListener('patch', e => { got = true; const m = JSON.parse(e.data); Object.entries(m.data || {}).forEach(([k, v]) => setAt(m.path + '/' + k, v)); cb(tree); });
+    es.addEventListener('cancel', () => { es.close(); poll(); setInterval(poll, 60000); });
+    es.onerror = () => { if (!got) { es.close(); poll(); setInterval(poll, 60000); } }; // after a first event the browser reconnects by itself
+  }
+  let reports = null, sunday = null, queued = false;
+  const update = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; merge(); paint(); }); };
+  function merge() {
+    if (reports === null || active === null) return;
+    dash = Object.assign({}, reports || {});
+    // Sunday Bets is worked out right here from the boards themselves, so it's never stale.
+    const sm = sunday && window.BBQC ? BBQC.summary(sunday) : null;
+    if (sm) dash['sunday-bets'] = Object.assign(sm, { live: true });
+  }
+  stream('/dash', v => { reports = v || {}; update(); });
+  stream('/site_config/cards', v => { active = v || {}; update(); });
+  if (window.BBQC) stream('/bbqc/' + BBQC.SEASON + '/weeks', v => { sunday = v || {}; update(); });
   window.addEventListener('gayi-me', paint);
   setInterval(() => { if (dash) paint(); }, 60000);
 
@@ -7389,7 +7420,7 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
       if (r && lead && lead.name !== name) sub.push(`${lead.name} leads, ${lead.value}`);
       else if (r && r.rank === 1 && e.status !== 'final') sub.push("You're leading");
       sub.push(e.line);
-      if (e.at) sub.push(ago(e.at));
+      if (e.live) sub.push('live'); else if (e.at) sub.push(ago(e.at));
       return `<a class="dl-row" href="${esc(e.href)}"><div class="dl-ic">${e.icon}</div><div class="dl-main"><div class="dl-t"><span class="st ${esc(e.status)}"></span>${esc(e.title)}</div><div class="dl-s">${esc(sub.filter(Boolean).join(' · '))}</div></div><div class="dl-me">${right}</div></a>`;
     });
     document.getElementById('dash-list').innerHTML = rows.join('') || `<div class="dl-empty">Nothing live yet. Once someone opens a bet's page, its standings show up here.</div>`;
