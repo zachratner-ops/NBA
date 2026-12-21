@@ -46,7 +46,12 @@
   let over = false, settle;
   window.GYIntro = new Promise(r => { settle = r; });
   function end() { if (over) return; over = true; el.remove(); style.remove(); settle(); }
-  const go = (node, frames, delay, duration, easing) => node.animate(frames, { delay, duration, easing: easing || 'ease-out', fill: 'both' });
+  const SPEED = .87;  // overall pace: 1 is the times written below, lower is slower
+  const go = (node, frames, delay, duration, easing) => {
+    const a = node.animate(frames, { delay, duration, easing: easing || 'ease-out', fill: 'both' });
+    a.playbackRate = SPEED;
+    return a;
+  };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   function fadeOut(ms) { go(el, [{ opacity: 1 }, { opacity: 0 }], 0, ms).onfinish = end; setTimeout(end, ms + 200); }
 
