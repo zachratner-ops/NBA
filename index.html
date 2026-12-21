@@ -6566,11 +6566,14 @@ const MAJORS = [
 ];
 
 // Pre-compute golf data once
-const _golf = (()=>{
+// Majors finalized from the live page are saved in Firebase golf/history
+// (golf-live.html → Finalize); golf.html merges them in, and so does this.
+function computeGolf(majors) {
   const wins={},earnings={},wagered={};
-  GOLF_ALL_OWNERS.forEach(o=>{wins[o]=0;earnings[o]=0;wagered[o]=0;});
-  MAJORS.forEach(m=>{
-    const w=m.winner; if(!w) return;
+  const owners=[...new Set([...GOLF_ALL_OWNERS, ...majors.flatMap(m=>Object.keys(m.owners||{}))])];
+  owners.forEach(o=>{wins[o]=0;earnings[o]=0;wagered[o]=0;});
+  majors.forEach(m=>{
+    const w=m.winner; if(!w||!m.owners) return;
     const participants=Object.keys(m.owners).length;
     const entryFee=m.pot?Math.round(m.pot/participants):25;
     Object.keys(m.owners).forEach(o=>{if(wagered[o]!==undefined)wagered[o]+=entryFee;});
@@ -6581,8 +6584,17 @@ const _golf = (()=>{
     if(w.startsWith('TIE:')){const names=w.replace('TIE:','').split(':');names.forEach(n=>handle(n,1/names.length));}
     else handle(w,1);
   });
-  return GOLF_ALL_OWNERS.filter(o=>wagered[o]>0).map(o=>({ o, w:wins[o], net:earnings[o]-wagered[o], entries:wagered[o] }));
-})();
+  return owners.filter(o=>wagered[o]>0).map(o=>({ o, w:wins[o], net:earnings[o]-wagered[o], entries:wagered[o] }));
+}
+let _golf = computeGolf(MAJORS);
+fetch('https://giesener-bets-default-rtdb.firebaseio.com/golf/history.json').then(r=>r.ok?r.json():null).then(h=>{
+  if(!h) return;
+  const saved=Object.values(h).filter(m=>m&&m.slug);
+  const slugs=new Set(saved.map(m=>m.slug));
+  _golf=computeGolf([...saved, ...MAJORS.filter(m=>!slugs.has(m.slug))]);
+  renderGolfAlltime(document.getElementById('golf-sort-net')?.classList.contains('active')?'net':'wins');
+  window.dispatchEvent(new CustomEvent('gayi-me')); // repaint the dashboard's all-time tiles
+}).catch(()=>{});
 
 function renderGolfAlltime(sortBy) {
   const sorted = _golf.slice().sort(sortBy==='net'
@@ -7316,7 +7328,7 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
   const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 2 ? 'just now' : m < 60 ? m + 'm ago' : m < 1440 ? Math.round(m / 60) + 'h ago' : Math.round(m / 1440) + 'd ago'; };
   const until = t => { const m = Math.round((t - Date.now()) / 6e4); return m < 60 ? m + 'm' : m < 1440 ? Math.floor(m / 60) + 'h ' + (m % 60) + 'm' : Math.floor(m / 1440) + 'd ' + Math.floor(m % 1440 / 60) + 'h'; };
   const ord = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
-  let dash = null, active = null, hidden = {};
+  let dash = null, active = null, hidden = {}, cfgAll = {};
 
   document.getElementById('dash-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -7352,14 +7364,25 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     if (sm) dash['sunday-bets'] = Object.assign(sm, { live: true });
   }
   stream('/dash', v => { reports = v || {}; update(); });
-  stream('/site_config', v => { active = (v && v.cards) || {}; hidden = (v && v.cardHidden) || {}; update(); });
+  stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); });
   if (window.BBQC) stream('/bbqc/' + BBQC.SEASON + '/weeks', v => { sunday = v || {}; update(); });
   window.addEventListener('gayi-me', paint);
   setInterval(() => { if (dash) paint(); }, 60000);
 
+  // Follows the commissioner's card switches. Hidden or deactivated: gone.
+  // Active (its own card, or a custom card that links to the same page): shown.
+  // Never switched either way: shown while it's live or open.
+  function betOn(id, e) {
+    const c = META[id].card, page = String(e.href || '').split('?')[0];
+    if (hidden[c]) return false;
+    if (active[c] === true) return true;
+    const custom = Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === page && active[cid] === true && !hidden[cid]);
+    if (custom) return true;
+    if (active[c] === false && !(cfgAll.cardDeleted || {})[c]) return false;
+    return e.status !== 'final';
+  }
   function entries() {
-    // Follows the commissioner's card switches: only active, unhidden bets show.
-    return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && active[META[id].card] === true && !hidden[META[id].card])
+    return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && betOn(id, e))
       .map(([id, e]) => Object.assign({ id }, META[id], e))
       .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || (b.at || 0) - (a.at || 0));
   }

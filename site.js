@@ -75,6 +75,7 @@
     menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
     gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     bulb: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/>'),
+    refresh: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
     book: svg('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 17v4H6"/>'),
   };
   const EMOJI_ICON = { '🏠': 'home', '☰': 'menu', '⚙': 'gear', '⚙️': 'gear', '💡': 'bulb', '📖': 'book' };
@@ -133,6 +134,26 @@
       }
     });
 
+    // In the installed app there's no browser reload button (and no pull to
+    // refresh on iPhone), so give it one: check for a new version, then reload.
+    if (standalone()) {
+      const rb = document.createElement('button');
+      rb.className = 'sb-btn sb-icon sb-refresh';
+      rb.setAttribute('aria-label', 'Refresh');
+      rb.innerHTML = ICONS.refresh;
+      rb.addEventListener('click', async () => {
+        rb.classList.add('spin');
+        try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+        location.reload();
+      });
+      actions.appendChild(rb);
+      // Coming back to the app after a while: start fresh.
+      let hiddenAt = 0;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') hiddenAt = Date.now();
+        else if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000) location.reload();
+      });
+    }
     actions.appendChild(btn);
     bar.appendChild(menu);
     menu.addEventListener('click', e => {
@@ -201,6 +222,13 @@
 
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+    // A new version took over: reload right away if nobody's looking, else on the next return.
+    let hadController = !!navigator.serviceWorker.controller, stale = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) { hadController = true; return; } // first install, not an update
+      if (document.visibilityState === 'hidden') location.reload(); else stale = true;
+    });
+    document.addEventListener('visibilitychange', () => { if (stale && document.visibilityState === 'visible') location.reload(); });
   }
 
   function topics() { try { return Object.assign({ clock: true, mine: true, all9s: false }, JSON.parse(localStorage.getItem('gayi_topics') || '{}')); } catch (e) { return { clock: true, mine: true, all9s: false }; } }

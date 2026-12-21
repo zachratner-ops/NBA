@@ -1,7 +1,7 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
    Network first, always: live bets must never show a stale page while online. */
-const CACHE = 'gayi-v3';
+const CACHE = 'gayi-v4';
 const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,11 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;          // ESPN, Firebase, fonts: straight to the network
   e.respondWith((async () => {
     try {
-      const res = await fetch(req);
+      // no-cache: always revalidate with the server (a cheap 304 when nothing
+      // changed), so the browser's own HTTP cache never serves an old page.
+      const res = req.mode === 'navigate'
+        ? await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
+        : await fetch(req, { cache: 'no-cache' });
       if (res.ok && (req.mode === 'navigate' || /\.(css|js|png|jpg|json|webmanifest)$/.test(url.pathname))) {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});

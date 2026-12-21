@@ -195,3 +195,5 @@
 /* ── Person chip: <span class="gy-p" style="--c:…">Zach</span> ── */
 .gy-p { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .gy-p::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #888); flex-shrink: 0; }
+.sitebar .sb-refresh.spin .sb-ic { animation: sb-spin .7s linear infinite; }
+@keyframes sb-spin { to { transform: rotate(360deg); } }
