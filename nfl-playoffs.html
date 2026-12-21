@@ -44,40 +44,198 @@ button{font-family:inherit;}
 .pos-QB{background:#c62828;}.pos-RB{background:#2e7d32;}.pos-WR{background:#1565c0;}.pos-TE{background:#e65100;}.pos-K{background:#6a1b9a;}
 
 /* ── Draft ── */
-.clock{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#1a1a1a;color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:16px;}
-.clock-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;}
-.clock-owner{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:2px;}
-.clock-next{font-size:12px;color:#aaa;margin-top:4px;}
-.clock.you{background:#D32F2F;}
-.clock.you .clock-label,.clock.you .clock-next{color:#ffd6d6;}
-.me-select{display:flex;align-items:center;gap:8px;font-size:12px;color:#aaa;}
-.me-select select{background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:6px;padding:6px 8px;font-size:13px;}
-.draft-layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start;}
-@media(max-width:860px){.draft-layout{grid-template-columns:1fr;}}
-.pool-controls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.d-sticky{position:sticky;top:var(--sitebar-h,48px);z-index:50;margin:0 -16px 12px;padding:0 16px;background:#f5f5f3;}
+.clk{background:#1a1a1a;color:#fff;border-radius:14px;padding:12px 14px 10px;position:relative;overflow:hidden;}
+.clk::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--oc);}
+.clk.you{background:#D32F2F;}
+.clk.you::before{background:#fff;}
+.clk.done::before{background:#2e7d32;}
+.clk-main{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.clk-l{min-width:0;}
+.clk-kick{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#999;}
+.clk.you .clk-kick{color:#ffd6d6;}
+.clk-who{font-size:20px;font-weight:800;letter-spacing:-.01em;margin-top:2px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.clk-dot{width:9px;height:9px;border-radius:50%;background:var(--oc);flex-shrink:0;animation:pulse 1.4s infinite;}
+.clk.you .clk-dot{background:#fff;}
+.clk.done .clk-dot{background:#4caf50;animation:none;}
+.clk-timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;flex-shrink:0;}
+.clk-timer.late{color:#ffcdd2;}
+.clk-strip{display:flex;gap:5px;overflow-x:auto;margin-top:10px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.clk-strip::-webkit-scrollbar{display:none;}
+.nx{flex-shrink:0;font-size:11px;font-weight:700;color:#ddd;background:rgba(255,255,255,.08);border-radius:20px;padding:3px 9px 3px 3px;display:inline-flex;align-items:center;gap:5px;}
+.nx::after{content:'';order:-1;width:7px;height:7px;border-radius:50%;background:var(--c);margin-left:4px;}
+.clk.you .nx{background:rgba(0,0,0,.18);color:#fff;}
+.nx b{font-size:10px;color:#999;background:rgba(255,255,255,.1);border-radius:10px;padding:1px 5px;}
+.nx.me{background:#fff;color:#1a1a1a;}
+.nx.me b{background:#eee;color:#666;}
+.clk-mine{flex-shrink:0;font-size:11px;font-weight:800;color:#1a1a1a;background:#ffd54f;border-radius:20px;padding:3px 10px;}
+.seg{display:none;}
+.whoami{margin-bottom:12px;}
+.whoami-t{font-size:16px;font-weight:800;}
+.whoami-s{font-size:12px;color:#888;margin:2px 0 10px;}
+.whoami-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.whoami-btns button{font:inherit;font-size:14px;font-weight:700;padding:9px 16px;border-radius:22px;border:1.5px solid var(--c);color:var(--c);background:#fff;cursor:pointer;}
+.draft-layout{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);grid-template-areas:"players board" "players teams";gap:4px 18px;align-items:start;}
+.draft-layout>*{min-width:0;}
+.d-players{grid-area:players;}.d-board{grid-area:board;}.d-teams{grid-area:teams;}
+.pool-card{padding:12px;}
+.pool-search{position:relative;margin-bottom:10px;}
+.pool-search .input{width:100%;padding-left:32px;font-size:14px;border-radius:10px;background:#f6f6f4;border-color:#f0f0ee;-webkit-appearance:none;}
+.pool-search .input:focus{background:#fff;}
+.ps-icon{position:absolute;left:11px;top:50%;transform:translateY(-52%);color:#aaa;font-size:17px;pointer-events:none;}
 .chips{display:flex;gap:5px;flex-wrap:wrap;}
-.chip{font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;border:1px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;}
+.chips.scroll{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px 2px;-webkit-overflow-scrolling:touch;}
+.chips.scroll::-webkit-scrollbar{display:none;}
+.chip{flex-shrink:0;font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px;border:1px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;}
 .chip.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.pool-list{max-height:620px;overflow-y:auto;border-top:.5px solid #f0f0f0;}
-.pool-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:.5px solid #f3f3f1;}
-.pool-row.taken{opacity:.4;}
-.pool-name{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.pool-team{font-size:11px;color:#999;width:34px;text-align:right;}
-.pool-row .btn{padding:4px 10px;font-size:12px;}
-.inj{font-size:10px;font-weight:700;color:#c62828;margin-left:4px;}
+.chip.q.active{background:#f9a825;border-color:#f9a825;}
+.tm-strip{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:8px -12px 6px;padding:2px 12px;-webkit-overflow-scrolling:touch;}
+.tm-strip::-webkit-scrollbar{display:none;}
+.tm{flex-shrink:0;width:46px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0 4px;border-radius:10px;border:1.5px solid transparent;background:none;cursor:pointer;font:inherit;}
+.tm.on{border-color:#1a1a1a;background:#fff;}
+.tm-logo{width:28px;height:28px;object-fit:contain;}
+.tm-all{width:28px;height:28px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#666;}
+.tm-l{font-size:9px;font-weight:700;color:#888;letter-spacing:.02em;}
+.tm.on .tm-l{color:#1a1a1a;}
+.pool-opts{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
+.mini-seg{display:inline-flex;background:#eeeeec;border-radius:8px;padding:2px;}
+.mini-seg button{font:inherit;font-size:12px;font-weight:700;border:none;background:none;color:#777;padding:5px 12px;border-radius:6px;cursor:pointer;}
+.mini-seg button.on{background:#fff;color:#1a1a1a;box-shadow:0 1px 2px rgba(0,0,0,.12);}
+.switch{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#666;cursor:pointer;user-select:none;}
+.switch input{display:none;}
+.switch span{width:32px;height:19px;border-radius:10px;background:#ccc;position:relative;transition:background .15s;}
+.switch span::after{content:'';position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2);}
+.switch input:checked+span{background:#2e7d32;}
+.switch input:checked+span::after{transform:translateX(13px);}
+.pool-list{max-height:640px;overflow-y:auto;margin:0 -12px;}
+.pr{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:.5px solid #f0f0ee;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pr:active{background:#f6f6f4;}
+.pr.taken{opacity:.45;}
+.pr-logo{width:32px;height:32px;object-fit:contain;flex-shrink:0;}
+.pr-mid{flex:1;min-width:0;}
+.pr-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pr-sub{font-size:11px;color:#888;margin-top:2px;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;}
+.pr-sub b{color:#555;}
+.pr-sub .pos{width:24px;font-size:9px;padding:1px 0;}
+.pr-ppg{width:40px;text-align:right;flex-shrink:0;line-height:1.1;}
+.pr-ppg b{display:block;font-size:14px;font-variant-numeric:tabular-nums;}
+.pr-ppg span{font-size:9px;color:#aaa;font-weight:600;}
+.pr-draft{flex-shrink:0;font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:18px;border:none;background:#D32F2F;color:#fff;cursor:pointer;}
+.pr-star{flex-shrink:0;width:34px;height:34px;border:none;background:none;font-size:19px;color:#ccc;cursor:pointer;}
+.pr-star.on{color:#f9a825;}
+.pr-by{flex-shrink:0;font-size:10px;font-weight:800;color:#fff;background:var(--c);border-radius:10px;padding:2px 8px;}
+.pool-foot{padding:10px 0 2px;}
+.inj{font-size:10px;font-weight:700;color:#c62828;margin-left:5px;}
 .board-wrap{overflow-x:auto;}
 .board{border-collapse:separate;border-spacing:4px;width:100%;min-width:640px;table-layout:fixed;}
 .board th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;border-radius:6px;color:#fff;}
-.board td{background:#fff;border:.5px solid #e6e6e3;border-radius:7px;padding:6px 7px;font-size:12px;vertical-align:top;height:44px;}
-.board td.rnd{background:none;border:none;font-size:11px;font-weight:700;color:#bbb;text-align:center;width:28px;vertical-align:middle;}
+.board td{background:#fff;border:.5px solid #e6e6e3;border-radius:7px;padding:6px 7px;font-size:12px;vertical-align:top;height:46px;}
+.board td.rnd{background:none;border:none;font-size:11px;font-weight:700;color:#bbb;text-align:center;vertical-align:middle;}
 .board td.oc{outline:2px solid #D32F2F;outline-offset:-1px;background:#fff5f5;}
 .board .bp-name{font-weight:700;line-height:1.2;}
-.board .bp-meta{font-size:10px;color:#999;margin-top:2px;display:flex;align-items:center;gap:4px;}
+.board .bp-meta{font-size:10px;color:#999;margin-top:3px;display:flex;align-items:center;gap:4px;}
 .board .bp-meta .pos{width:22px;font-size:9px;padding:1px 0;}
+.bp-logo{width:15px;height:15px;object-fit:contain;}
+.bl{display:none;}
+.bl-round{display:flex;justify-content:space-between;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#888;padding:14px 4px 6px;}
+.bl-round span{font-weight:600;text-transform:none;letter-spacing:0;color:#bbb;}
+.bl-row{display:flex;align-items:center;gap:10px;background:#fff;border:.5px solid #e6e6e3;border-radius:10px;padding:8px 10px;margin-bottom:5px;}
+.bl-row.open{background:transparent;border-style:dashed;}
+.bl-row.oc{border:2px solid #D32F2F;background:#fff5f5;}
+.bl-row.me .bl-n{background:#1a1a1a;color:#fff;}
+.bl-n{width:24px;height:24px;border-radius:50%;background:#f0f0ee;font-size:11px;font-weight:800;color:#888;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.bl-logo{width:28px;height:28px;object-fit:contain;flex-shrink:0;}
+.bl-logo.ph{border-radius:50%;background:#f0f0ee;}
+.bl-mid{flex:1;min-width:0;}
+.bl-name{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bl-name.ph{color:#bbb;font-weight:600;}
+.bl-row.oc .bl-name.ph{color:#D32F2F;}
+.bl-sub{font-size:11px;color:#888;display:flex;gap:5px;align-items:center;margin-top:1px;}
+.bl-sub .pos{width:24px;font-size:9px;padding:1px 0;}
+.bl-own{flex-shrink:0;font-size:11px;font-weight:800;color:var(--c);border:1.5px solid var(--c);border-radius:12px;padding:1px 8px;}
+.own-chips{margin:0 0 10px;padding:0 0 2px;}
+.chip.own{border-color:var(--c);color:var(--c);}
+.chip.own span{opacity:.6;margin-left:2px;}
+.chip.own.active{background:var(--c);color:#fff;}
+.tm-card{border-top:4px solid var(--c);padding:12px 14px;}
+.tm-head{display:flex;justify-content:space-between;align-items:baseline;}
+.tm-name{font-size:18px;font-weight:800;}
+.tm-cnt{font-size:12px;color:#999;font-weight:600;}
+.tm-needs{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 6px;font-size:13px;font-weight:800;}
+.tm-needs>span{display:inline-flex;align-items:center;gap:4px;}
+.tm-needs .pos{width:24px;font-size:9px;}
+.tm-needs .short{color:#c62828;}
+.tm-needs i{font-style:normal;color:#bbb;font-weight:600;}
+.tm-row{display:flex;align-items:center;gap:9px;padding:8px 0;border-top:.5px solid #f2f2f0;font-size:14px;cursor:pointer;}
+.tm-rlogo{width:24px;height:24px;object-fit:contain;flex-shrink:0;}
+.tm-pn{font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tm-pt{font-size:11px;color:#999;white-space:nowrap;}
+.tm-foot{margin-top:8px;}
+.notme{margin:8px 2px 0;}
+.notme a{color:#1565c0;}
 .needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px;}
-.need{background:#fff;border:.5px solid #e0e0e0;border-radius:10px;padding:9px 11px;font-size:12px;}
+.need{background:#fff;border:.5px solid #e0e0e0;border-radius:10px;padding:9px 11px;font-size:12px;cursor:pointer;}
 .need-name{font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
 .swatch{width:9px;height:9px;border-radius:50%;display:inline-block;}
+/* Player sheet */
+.sheet-wrap{position:fixed;inset:0;z-index:1500;pointer-events:none;}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .2s;}
+.sheet{position:absolute;left:50%;bottom:0;width:100%;max-width:480px;transform:translate(-50%,105%);background:#fff;border-radius:18px 18px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transition:transform .25s cubic-bezier(.2,.8,.2,1);box-shadow:0 -6px 30px rgba(0,0,0,.15);}
+.sheet-wrap.open{pointer-events:auto;}
+.sheet-wrap.open .sheet-bg{opacity:1;}
+.sheet-wrap.open .sheet{transform:translate(-50%,0);}
+@media(min-width:761px){.sheet{bottom:50%;border-radius:18px;transform:translate(-50%,60%) scale(.96);opacity:0;transition:all .2s;padding-bottom:18px;}.sheet-wrap.open .sheet{transform:translate(-50%,50%);opacity:1;}}
+.sheet-grab{width:38px;height:5px;border-radius:3px;background:#ddd;margin:0 auto 10px;}
+.sheet-x{position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;border:none;background:#f0f0ee;color:#666;font-size:13px;cursor:pointer;}
+.sh-head{display:flex;align-items:center;gap:14px;margin:4px 30px 14px 0;}
+.sh-logo{width:56px;height:56px;object-fit:contain;flex-shrink:0;}
+.sh-name{font-size:21px;font-weight:800;letter-spacing:-.01em;line-height:1.15;}
+.sh-sub{font-size:13px;color:#777;margin-top:4px;display:flex;align-items:center;gap:6px;}
+.sh-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;}
+.sh-stats>div{background:#f6f6f4;border-radius:10px;padding:9px 4px;text-align:center;}
+.sh-stats b{display:block;font-size:17px;font-variant-numeric:tabular-nums;}
+.sh-stats span{font-size:10px;color:#999;font-weight:600;}
+.sh-note{font-size:13px;color:#555;line-height:1.4;margin-bottom:8px;}
+.sh-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
+.sh-draft{font:inherit;font-size:17px;font-weight:800;padding:15px;border-radius:14px;border:none;background:#D32F2F;color:#fff;cursor:pointer;}
+.sh-draft:active{transform:scale(.98);}
+.sh-q{font:inherit;font-size:14px;font-weight:700;padding:12px;border-radius:12px;border:1px solid #e0e0e0;background:#fff;color:#444;cursor:pointer;}
+.sh-q.on{border-color:#f9a825;color:#b57900;background:#fffaf0;}
+.sh-taken{font-size:14px;padding:12px;border-radius:12px;background:#f6f6f4;text-align:center;border-left:4px solid var(--c);}
+.sh-wait{font-size:13px;color:#888;text-align:center;padding:6px;}
+body.sheet-open{overflow:hidden;}
+@media(max-width:760px){
+  .input,select,.pool-search .input{font-size:16px;}
+  body.tab-draft .hero{padding:16px 0 4px;}
+  body.tab-draft .hero-sub{display:none;}
+  body.tab-draft .hero-title{font-size:21px;}
+  body.tab-draft .tabs{margin:8px 0 10px;}
+  .d-sticky{padding-top:8px;padding-bottom:8px;margin-bottom:6px;box-shadow:0 6px 10px -8px rgba(0,0,0,.15);}
+  .clk-who{font-size:18px;}
+  .clk-timer{font-size:24px;}
+  .seg{display:flex;background:#e6e6e3;border-radius:10px;padding:3px;margin-top:8px;}
+  .seg button{flex:1;font:inherit;font-size:13px;font-weight:700;color:#666;background:none;border:none;border-radius:8px;padding:8px 4px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+  .seg button span{font-size:10px;color:#999;font-weight:700;}
+  .seg button.on{background:#fff;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.12);}
+  .draft-layout{display:block;}
+  #draft-root:not(.is-setup).pane-players .d-board,#draft-root:not(.is-setup).pane-players .d-teams,
+  #draft-root.pane-board .d-players,#draft-root.pane-board .d-teams,
+  #draft-root.pane-teams .d-players,#draft-root.pane-teams .d-board{display:none;}
+  .pool-card{background:none;border:none;padding:0;}
+  .chips.scroll,.tm-strip{margin-left:-16px;margin-right:-16px;padding-left:16px;padding-right:16px;}
+  .pool-list{max-height:none;overflow:visible;margin:0 -16px;background:#fff;border-top:.5px solid #e6e6e3;border-bottom:.5px solid #e6e6e3;}
+  .pr{padding:10px 16px;}
+  .board-wrap,.board-label,.teams-label{display:none;}
+  .bl{display:block;}
+  .bl-round:first-child{padding-top:4px;}
+  .main{padding-bottom:calc(60px + env(safe-area-inset-bottom));}
+  .needs{grid-template-columns:1fr;gap:6px;}
+  .need{display:flex;align-items:center;gap:10px;}
+  .need-name{margin:0;width:80px;flex-shrink:0;}
+  .need>span{white-space:nowrap;margin-right:4px !important;}
+  body .toast{bottom:auto;top:calc(var(--sitebar-h,48px) + 12px);transform:translateX(-50%) translateY(-20px);}
+  body .toast.show{transform:translateX(-50%) translateY(0);}
+}
 
 /* ── Standings ── */
 .round-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
@@ -271,8 +429,6 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
 /* ── Draft extras ── */
 .pool-sub{font-size:10px;color:#999;display:block;font-weight:500;}
 .pool-ppg{font-size:11px;font-weight:700;color:#555;width:34px;text-align:right;font-variant-numeric:tabular-nums;}
-.clock-timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
-.clock-timer.late{color:#ffcdd2;}
 .myteam{margin-bottom:12px;}
 .myteam-row{display:flex;align-items:center;gap:8px;font-size:12px;padding:4px 0;}
 .hero-pay{font-size:13px;font-weight:700;color:#1a1a1a;margin-top:8px;}
@@ -337,6 +493,7 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
   <div id="view"></div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="sheet-wrap" id="sheet"></div>
 
 <script src="nfl-playoffs-scoring.js"></script>
 
@@ -609,117 +766,266 @@ function render() {
   else if (anyLive) setStatus('Games live · scores update automatically', true);
   else setStatus(espn.lastFetch ? `${NFLP.ROUNDS[contest.currentRound].label} · updated ${espn.lastFetch.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Waiting for games', false);
   const v = document.getElementById('view');
-  if (tab === 'draft') v.innerHTML = renderDraft();
+  if (tab === 'draft') paintDraft(v);
   else if (tab === 'rules') v.innerHTML = renderRules();
   else if (tab === 'bracket') v.innerHTML = renderBracket();
   else v.innerHTML = renderStandings();
   if (isComm) renderComm();
-  if (tab === 'draft') restorePoolFocus();
+  document.body.classList.toggle('tab-draft', tab === 'draft');
+  if (sheetKey) paintSheet();
 }
 
 // ── Draft view ─────────────────────────────────────────────────
+// The draft tab is painted region by region: only regions whose HTML changed are replaced, so the
+// search box keeps focus (and the phone keyboard stays up) and lists keep their scroll position.
+let draftPane = 'players';           // phones: players | board | teams
+let teamsView = '';                  // manager shown in the Teams panel
+let sheetKey = null;                 // player open in the bottom sheet
+let lastAlertIndex = null;
+let queue = (() => { try { return JSON.parse(localStorage.getItem('nflp_q_' + SLUG) || '[]'); } catch (e) { return []; } })();
 function onClock() {
   const seq = pickSequence();
   const i = S.picks.length;
   return i < seq.length ? { index: i, ...seq[i], next: seq.slice(i + 1, i + 3) } : null;
 }
-function renderDraft() {
+function canPickNow() { const c = cfg(), oc = c.status === 'drafting' ? onClock() : null; return !!(oc && (isComm || (me && oc.owner === me))); }
+function poolPlayers() { return Object.values(S.pool || {}); }
+function findPlayer(key) { return poolPlayers().find(p => playerKey(p) === key); }
+// "WR3": rank at the position by points per game this season.
+function posRanks() {
+  const out = {};
+  NFLP.POSITIONS.forEach(pos => {
+    poolPlayers().filter(p => p.pos === pos && ppgOf(p) > 0).sort((a, b) => ppgOf(b) - ppgOf(a)).forEach((p, i) => { out[playerKey(p)] = pos + (i + 1); });
+  });
+  return out;
+}
+function teamOrder(teams) {
+  const seeds = cfg().seeds || {};
+  return teams.sort((a, b) => {
+    const sa = seeds[a], sb = seeds[b];
+    if (sa && sb) return (sa.conf || '').localeCompare(sb.conf || '') || sa.seed - sb.seed;
+    return a.localeCompare(b);
+  });
+}
+function draftShell() {
+  return `<div id="draft-root">
+    <div id="d-top"></div>
+    <div class="d-sticky"><div id="d-clock"></div><div id="d-seg"></div></div>
+    <div class="draft-layout">
+      <div class="d-pane d-players">
+        <div class="card pool-card">
+          <div class="pool-search"><span class="ps-icon">⌕</span><input class="input" id="pool-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search players" value="${esc(poolFilter.q)}" oninput="poolFilter.q=this.value;render()"></div>
+          <div id="d-filters"></div>
+          <div id="d-list"></div>
+        </div>
+      </div>
+      <div class="d-pane d-board"><div id="d-board"></div></div>
+      <div class="d-pane d-teams"><div id="d-teams"></div></div>
+    </div>
+  </div>`;
+}
+function paintDraft(v) {
+  if (!v.querySelector('#draft-root')) v.innerHTML = draftShell();
+  const R = draftRegions();
+  Object.entries(R).forEach(([k, h]) => {
+    const el = document.getElementById('d-' + k);
+    if (el && el._h !== h) { el.innerHTML = h; el._h = h; }
+  });
+  const root = document.getElementById('draft-root');
+  root.className = 'pane-' + draftPane + (cfg().status === 'setup' ? ' is-setup' : '');
+  const q = document.getElementById('pool-q');
+  if (q && document.activeElement !== q && q.value !== poolFilter.q) q.value = poolFilter.q;
+  // Buzz the phone once when it becomes your pick.
+  const oc = cfg().status === 'drafting' ? onClock() : null;
+  if (oc && me && oc.owner === me && lastAlertIndex !== oc.index) {
+    if (lastAlertIndex !== null) { try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch (e) {} toast("🏈 You're on the clock"); }
+    lastAlertIndex = oc.index;
+  } else if (oc && lastAlertIndex === null) lastAlertIndex = -1;
+}
+function draftRegions() {
   const c = cfg();
   const seq = pickSequence();
   const oc = c.status === 'drafting' ? onClock() : null;
   const taken = takenIds();
-  const poolArr = Object.values(S.pool || {});
-  let html = '';
+  const poolArr = poolPlayers();
+  const mineTurn = !!(oc && me && oc.owner === me);
+  const R = { top: '', clock: '', seg: '', filters: '', list: '', board: '', teams: '' };
 
   if (c.status === 'setup') {
-    html += `<div class="card empty">The draft hasn't started.<br><span class="small">The commissioner sets the managers, draft order and playoff teams, loads the player pool, then starts the draft (⚙ up top).</span></div>`;
-    if (!poolArr.length) return html;
+    R.top = `<div class="card empty">The draft hasn't started.<br><span class="small">The commissioner sets the managers, draft order and playoff teams, loads the player pool, then starts the draft (⚙ up top).</span>${poolArr.length ? '<br><span class="small">You can browse the player pool below.</span>' : ''}</div>`;
+  } else if (!me || !c.owners.includes(me)) {
+    R.top = `<div class="card whoami"><div class="whoami-t">Who are you?</div><div class="whoami-s">So we can tell you when it's your pick. Saved on this device.</div><div class="whoami-btns">${c.owners.map(o => `<button style="--c:${ownerColor(o)}" onclick="setMe('${esc(o)}')">${esc(o)}</button>`).join('')}</div></div>`;
   }
 
+  // Clock
   if (oc) {
-    const mine = me && oc.owner === me;
-    html += `<div class="clock${mine ? ' you' : ''}">
-      <div>
-        <div class="clock-label">Round ${oc.round} · Pick ${oc.index % c.owners.length + 1} · #${oc.index + 1} overall</div>
-        <div class="clock-owner">${mine ? "You're on the clock" : esc(oc.owner) + ' is on the clock'}</div>
-        <div class="clock-next">${oc.next.length ? 'Up next: ' + oc.next.map(n => esc(n.owner)).join(', ') : 'Last pick'}</div>
+    const upcoming = seq.slice(oc.index + 1, oc.index + 13).map((s, i) => ({ ...s, n: oc.index + 2 + i }));
+    let myNext = '';
+    if (me && !mineTurn) {
+      const j = seq.findIndex((s, i) => i > oc.index && s.owner === me);
+      if (j > 0) myNext = `<span class="clk-mine">Your pick in ${j - oc.index} · #${j + 1}</span>`;
+    }
+    R.clock = `<div class="clk${mineTurn ? ' you' : ''}" style="--oc:${ownerColor(oc.owner)}">
+      <div class="clk-main">
+        <div class="clk-l">
+          <div class="clk-kick">Round ${oc.round} · Pick ${oc.index % c.owners.length + 1} · #${oc.index + 1} of ${seq.length}</div>
+          <div class="clk-who"><span class="clk-dot"></span>${mineTurn ? "You're on the clock" : esc(oc.owner) + ' is picking'}</div>
+        </div>
+        ${c.pickSeconds ? `<div class="clk-timer" id="clock-timer">${timerText()}</div>` : ''}
       </div>
-      ${c.pickSeconds ? `<div class="clock-timer" id="clock-timer">${timerText()}</div>` : ''}
-      <label class="me-select">I am
-        <select onchange="setMe(this.value)"><option value="">— pick your name —</option>${c.owners.map(o => `<option${o === me ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
-      </label>
+      <div class="clk-strip">${myNext}${upcoming.map(s => `<span class="nx${s.owner === me ? ' me' : ''}" style="--c:${ownerColor(s.owner)}"><b>${s.n}</b>${esc(s.owner)}</span>`).join('')}</div>
     </div>`;
   } else if (c.status === 'complete') {
-    html += `<div class="card" style="margin-bottom:14px;"><strong>Draft complete.</strong> <span class="muted">${S.picks.length} picks made. Scores are on the Standings tab.</span></div>`;
+    R.clock = `<div class="clk done"><div class="clk-main"><div class="clk-l"><div class="clk-kick">${S.picks.length} picks made</div><div class="clk-who">Draft complete ✅</div></div></div></div>`;
   }
 
-  // Player pool
+  // Phone tabs
+  const meCount = me ? (rosters()[me] || []).length : 0;
+  R.seg = c.status === 'setup' && !S.picks.length ? '' : `<div class="seg">${[['players', 'Players', ''], ['board', 'Board', `${S.picks.length}/${seq.length}`], ['teams', me && c.owners.includes(me) ? 'My team' : 'Teams', me && c.owners.includes(me) ? `${meCount}/${c.rounds}` : '']].map(([k, l, n]) => `<button class="${draftPane === k ? 'on' : ''}" onclick="setDraftPane('${k}')">${l}${n ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
+
+  // Filters
   const f = poolFilter;
-  const teams = [...new Set(poolArr.map(p => p.team))].sort();
-  const q = NFLP.normName(f.q);
+  const teams = teamOrder([...new Set(poolArr.map(p => p.team).filter(Boolean))]);
+  const qn = queue.filter(k => !taken[k] && findPlayer(k)).length;
+  const posChips = ['ALL', ...NFLP.POSITIONS, 'Q'].map(p => `<button class="chip${f.pos === p ? ' active' : ''}${p === 'Q' ? ' q' : ''}" onclick="poolFilter.pos='${p}';render()">${p === 'ALL' ? 'All' : p === 'Q' ? `★ Queue${qn ? ' ' + qn : ''}` : p}</button>`).join('');
+  const teamStrip = `<button class="tm${f.team === 'ALL' ? ' on' : ''}" onclick="poolFilter.team='ALL';render()"><span class="tm-all">All</span><span class="tm-l">teams</span></button>` + teams.map(t => `<button class="tm${f.team === t ? ' on' : ''}" onclick="poolFilter.team=poolFilter.team==='${t}'?'ALL':'${t}';render()">${logoImg(t, 'tm-logo')}<span class="tm-l">${t}</span></button>`).join('');
+  R.filters = poolArr.length ? `<div class="chips scroll">${posChips}</div>
+    <div class="tm-strip">${teamStrip}</div>
+    <div class="pool-opts">
+      <div class="mini-seg"><button class="${poolSort === 'ppg' ? 'on' : ''}" onclick="poolSort='ppg';render()">Best</button><button class="${poolSort === 'az' ? 'on' : ''}" onclick="poolSort='az';render()">A–Z</button></div>
+      <label class="switch"><input type="checkbox" ${f.hideTaken ? 'checked' : ''} onchange="poolFilter.hideTaken=this.checked;render()"><span></span>Hide drafted</label>
+    </div>` : '';
+
+  // List
+  const qq = NFLP.normName(f.q);
+  const ranks = posRanks();
+  const canPick = canPickNow();
   const list = poolArr
-    .filter(p => f.pos === 'ALL' || p.pos === f.pos)
+    .filter(p => f.pos === 'ALL' || (f.pos === 'Q' ? queue.includes(playerKey(p)) : p.pos === f.pos))
     .filter(p => f.team === 'ALL' || p.team === f.team)
-    .filter(p => !q || NFLP.normName(p.name).includes(q))
+    .filter(p => !qq || NFLP.normName(p.name).includes(qq))
     .filter(p => !(f.hideTaken && taken[playerKey(p)]))
-    .sort(poolSort === 'ppg' ? ((a, b) => ppgOf(b) - ppgOf(a) || a.name.localeCompare(b.name)) : ((a, b) => a.name.localeCompare(b.name)));
-  const canPick = oc && (isComm || (me && oc.owner === me));
-  const myRoster = me ? (rosters()[me] || []) : [];
-  const myHtml = me && c.owners.includes(me) ? `<div class="card myteam"><div class="section-label" style="margin:0 0 6px">My team · ${esc(me)} (${myRoster.length}/${c.rounds})</div>${myRoster.length ? NFLP.POSITIONS.map(pos => myRoster.filter(p => p.pos === pos).map(p => `<div class="myteam-row"><span class="pos pos-${p.pos}">${p.pos}</span><span style="flex:1">${esc(p.name)}</span><span class="muted small">${esc(p.team)}${seedInfo(p.team) ? ' · ' + esc(seedInfo(p.team)) : ''}</span></div>`).join('')).join('') : '<div class="small muted">No picks yet.</div>'}</div>` : '';
-  const poolHtml = `${myHtml}<div class="card">
-    <div class="pool-controls">
-      <input class="input" id="pool-q" placeholder="Search players…" value="${esc(f.q)}" oninput="poolFilter.q=this.value;render()">
-      <div class="chips">${['ALL', ...NFLP.POSITIONS].map(p => `<button class="chip${f.pos === p ? ' active' : ''}" onclick="poolFilter.pos='${p}';render()">${p}</button>`).join('')}</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <select class="input" style="flex:1" onchange="poolFilter.team=this.value;render()"><option value="ALL">All teams</option>${teams.map(t => `<option${f.team === t ? ' selected' : ''}>${t}</option>`).join('')}</select>
-        <select class="input" onchange="poolSort=this.value;render()" title="Sort"><option value="ppg"${poolSort === 'ppg' ? ' selected' : ''}>Pts/game</option><option value="az"${poolSort === 'az' ? ' selected' : ''}>A–Z</option></select>
-        <label class="small muted" style="display:flex;gap:5px;align-items:center;white-space:nowrap;"><input type="checkbox" ${f.hideTaken ? 'checked' : ''} onchange="poolFilter.hideTaken=this.checked;render()"> Hide drafted</label>
-      </div>
-      ${Object.keys(S.seasonStats).length ? '<div class="small muted">Pts/game = this regular season, scored with our rules.</div>' : ''}
-      ${oc && !canPick ? `<div class="small muted">${me ? `Waiting on ${esc(oc.owner)}.` : 'Pick your name above to draft on your turn.'}</div>` : ''}
-    </div>
-    <div class="pool-list">${list.length ? list.slice(0, 300).map(p => {
-      const k = playerKey(p), by = taken[k];
-      return `<div class="pool-row${by ? ' taken' : ''}">
-        <span class="pos pos-${p.pos}">${p.pos}</span>
-        <span class="pool-name">${esc(p.name)}${p.inj ? `<span class="inj">${esc(p.inj)}</span>` : ''}<span class="pool-sub">${esc(p.team)}${seedInfo(p.team) ? ' · ' + esc(seedInfo(p.team)) : ''}</span></span>
-        <span class="pool-ppg" title="Fantasy points per game this season">${ppgOf(p) ? fmt(ppgOf(p)) : ''}</span>
-        ${by ? `<span class="small muted" style="width:52px;text-align:right">${esc(by)}</span>` : canPick ? `<button class="btn" onclick="draftPlayer('${esc(k)}')">Draft</button>` : ''}
-      </div>`;
-    }).join('') : `<div class="empty small">${poolArr.length ? 'No players match.' : 'Player pool not loaded yet.'}</div>`}</div>
-  </div>`;
+    .sort(f.pos === 'Q' ? ((a, b) => queue.indexOf(playerKey(a)) - queue.indexOf(playerKey(b))) : poolSort === 'ppg' ? ((a, b) => ppgOf(b) - ppgOf(a) || a.name.localeCompare(b.name)) : ((a, b) => a.name.localeCompare(b.name)));
+  R.list = list.length ? `<div class="pool-list">${list.slice(0, 250).map(p => {
+    const k = playerKey(p), by = taken[k], ppg = ppgOf(p), queued = queue.includes(k);
+    const act = by ? `<span class="pr-by" style="--c:${ownerColor(by)}">${esc(by)}</span>`
+      : canPick ? `<button class="pr-draft" onclick="event.stopPropagation();openSheet('${esc(k)}')">Draft</button>`
+      : `<button class="pr-star${queued ? ' on' : ''}" aria-label="Queue" onclick="event.stopPropagation();toggleQueue('${esc(k)}')">${queued ? '★' : '☆'}</button>`;
+    return `<div class="pr${by ? ' taken' : ''}" onclick="openSheet('${esc(k)}')">
+      ${logoImg(p.team, 'pr-logo')}
+      <div class="pr-mid"><div class="pr-name">${esc(p.name)}${p.inj ? `<span class="inj">${esc(p.inj)}</span>` : ''}</div>
+        <div class="pr-sub"><span class="pos pos-${p.pos}">${p.pos}</span>${ranks[k] ? `<b>${ranks[k]}</b> · ` : ''}${esc(p.team)}${seedInfo(p.team) ? ' · ' + esc(seedInfo(p.team)) : ''}</div></div>
+      <div class="pr-ppg">${ppg ? `<b>${fmt(ppg)}</b><span>pts/g</span>` : ''}</div>
+      ${act}
+    </div>`;
+  }).join('')}</div>${list.length > 250 ? '<div class="small muted" style="padding:10px 4px">Showing the top 250. Search or filter to see more.</div>' : ''}`
+    : `<div class="empty small">${poolArr.length ? (f.pos === 'Q' ? 'Your queue is empty. Tap ☆ on players you like; only you see it.' : 'No players match.') : 'Player pool not loaded yet.'}</div>`;
+  if (poolArr.length && Object.keys(S.seasonStats).length) R.list += '<div class="small muted pool-foot">Pts/g = this regular season, scored with our rules. Rank is by pts/g at the position.</div>';
 
-  // Board
-  const byIndex = S.picks;
+  // Board: a grid on wide screens, a pick-by-pick list on phones.
   const order = c.order && c.order.length ? c.order : c.owners;
-  let board = `<div class="board-wrap"><table class="board"><thead><tr><th style="background:none"></th>${order.map(o => `<th style="background:${ownerColor(o)}">${esc(o)}</th>`).join('')}</tr></thead><tbody>`;
-  for (let r = 0; r < c.rounds; r++) {
-    board += `<tr><td class="rnd">${r + 1}</td>`;
-    order.forEach(o => {
-      const idx = seq.findIndex((s, i) => s.round === r + 1 && s.owner === o);
-      const pk = byIndex[idx];
-      const isOc = oc && oc.index === idx;
-      board += `<td class="${isOc ? 'oc' : ''}">${pk ? `<div class="bp-name">${esc(pk.player.name)}</div><div class="bp-meta"><span class="pos pos-${pk.player.pos}">${pk.player.pos}</span>${esc(pk.player.team || '')} · #${idx + 1}</div>` : isOc ? '<div class="small" style="color:#D32F2F;font-weight:700">On the clock</div>' : ''}</td>`;
-    });
-    board += '</tr>';
+  if (S.picks.length || oc) {
+    let grid = `<div class="board-wrap"><table class="board"><thead><tr><th style="background:none;width:26px"></th>${order.map(o => `<th style="background:${ownerColor(o)}">${esc(o)}</th>`).join('')}</tr></thead><tbody>`;
+    let lst = '<div class="bl">';
+    for (let r = 0; r < c.rounds; r++) {
+      grid += `<tr><td class="rnd">${r + 1}</td>`;
+      order.forEach(o => {
+        const idx = seq.findIndex(s => s.round === r + 1 && s.owner === o);
+        const pk = S.picks[idx], isOc = oc && oc.index === idx;
+        grid += `<td class="${isOc ? 'oc' : ''}">${pk ? `<div class="bp-name">${esc(pk.player.name)}</div><div class="bp-meta">${logoImg(pk.player.team, 'bp-logo')}<span class="pos pos-${pk.player.pos}">${pk.player.pos}</span>#${idx + 1}</div>` : isOc ? '<div class="small" style="color:#D32F2F;font-weight:700">On the clock</div>' : ''}</td>`;
+      });
+      grid += '</tr>';
+      lst += `<div class="bl-round">Round ${r + 1}<span>${r % 2 ? '← snake back' : '→'}</span></div>`;
+      seq.forEach((s, idx) => {
+        if (s.round !== r + 1) return;
+        const pk = S.picks[idx], isOc = oc && oc.index === idx;
+        lst += `<div class="bl-row${isOc ? ' oc' : ''}${pk ? '' : ' open'}${s.owner === me ? ' me' : ''}" id="bl-${idx}" ${pk ? `onclick="openSheet('${esc(playerKey(pk.player))}')"` : ''}>
+          <span class="bl-n">${idx + 1}</span>
+          ${pk ? logoImg(pk.player.team, 'bl-logo') : '<span class="bl-logo ph"></span>'}
+          <div class="bl-mid">${pk ? `<div class="bl-name">${esc(pk.player.name)}</div><div class="bl-sub"><span class="pos pos-${pk.player.pos}">${pk.player.pos}</span>${esc(pk.player.team || '')}</div>` : `<div class="bl-name ph">${isOc ? 'On the clock…' : '—'}</div>`}</div>
+          <span class="bl-own" style="--c:${ownerColor(s.owner)}">${esc(s.owner)}</span>
+        </div>`;
+      });
+    }
+    grid += '</tbody></table></div>';
+    lst += '</div>';
+    R.board = `<div class="section-label board-label">Draft board</div>${grid}${lst}`;
   }
-  board += '</tbody></table></div>';
 
+  // Teams
   const r = rosters();
-  const needs = `<div class="needs">${c.owners.map(o => {
-    const counts = {}; NFLP.POSITIONS.forEach(p => { counts[p] = 0; });
-    (r[o] || []).forEach(p => { counts[p.pos] = (counts[p.pos] || 0) + 1; });
-    return `<div class="need"><div class="need-name"><span class="swatch" style="background:${ownerColor(o)}"></span>${esc(o)}</div>${NFLP.POSITIONS.map(p => `<span style="margin-right:7px;color:${counts[p] ? '#1a1a1a' : '#c62828'}"><strong>${counts[p]}</strong> ${p}</span>`).join('')}</div>`;
-  }).join('')}</div>`;
+  const who = c.owners.includes(teamsView) ? teamsView : (me && c.owners.includes(me) ? me : order[0]);
+  const ro = r[who] || [];
+  const need = { QB: 1, RB: 1, WR: 2, TE: 1, K: 1 };
+  const counts = o => { const n = {}; NFLP.POSITIONS.forEach(p => { n[p] = 0; }); (r[o] || []).forEach(p => { n[p.pos] = (n[p.pos] || 0) + 1; }); return n; };
+  const cw = counts(who);
+  R.teams = (S.picks.length || oc) ? `<div class="section-label teams-label">Teams</div>
+    <div class="chips scroll own-chips">${order.map(o => `<button class="chip own${o === who ? ' active' : ''}" style="--c:${ownerColor(o)}" onclick="teamsView='${esc(o)}';render()">${esc(o)}${o === me ? ' (you)' : ''} <span>${(r[o] || []).length}</span></button>`).join('')}</div>
+    <div class="card tm-card" style="--c:${ownerColor(who)}">
+      <div class="tm-head"><div class="tm-name">${esc(who)}</div><div class="tm-cnt">${ro.length}/${c.rounds} picks</div></div>
+      <div class="tm-needs">${NFLP.POSITIONS.map(p => `<span class="${cw[p] >= need[p] ? 'ok' : 'short'}"><span class="pos pos-${p}">${p}</span>${cw[p]}${cw[p] >= need[p] ? '' : `<i>/${need[p]}</i>`}</span>`).join('')}</div>
+      ${ro.length ? NFLP.POSITIONS.map(pos => ro.filter(p => p.pos === pos).map(p => `<div class="tm-row" onclick="openSheet('${esc(playerKey(p))}')">${logoImg(p.team, 'tm-rlogo')}<span class="pos pos-${p.pos}">${p.pos}</span><span class="tm-pn">${esc(p.name)}</span><span class="tm-pt">${esc(p.team)}${seedInfo(p.team) ? ' · ' + esc(seedInfo(p.team)) : ''}</span></div>`).join('')).join('') : '<div class="small muted" style="padding:8px 0">No picks yet.</div>'}
+      <div class="small muted tm-foot">Each round's lineup: 1 QB, 1 RB, 2 WR, 1 TE, 1 K. Red counts are still short of that.${me && who === me ? '' : me ? '' : ''}</div>
+    </div>
+    ${me && c.owners.includes(me) ? `<div class="small muted notme">Not ${esc(me)}? <a href="#" onclick="event.preventDefault();setMe('')">Switch</a></div>` : ''}
+    <div class="needs">${order.map(o => { const n = counts(o); return `<div class="need" onclick="teamsView='${esc(o)}';render()"><div class="need-name"><span class="swatch" style="background:${ownerColor(o)}"></span>${esc(o)}</div>${NFLP.POSITIONS.map(p => `<span style="margin-right:7px;color:${n[p] >= need[p] ? '#1a1a1a' : '#c62828'}"><strong>${n[p]}</strong> ${p}</span>`).join('')}</div>`; }).join('')}</div>` : '';
+  return R;
+}
+function setDraftPane(p) {
+  draftPane = p; render();
+  window.scrollTo({ top: Math.max(0, document.getElementById('draft-root').offsetTop - 60), behavior: 'auto' });
+  if (p === 'board') {
+    const oc = onClock(); const el = oc && document.getElementById('bl-' + oc.index);
+    if (el) el.scrollIntoView({ block: 'center' });
+  }
+}
+function toggleQueue(k) {
+  queue = queue.includes(k) ? queue.filter(x => x !== k) : [...queue, k];
+  localStorage.setItem('nflp_q_' + SLUG, JSON.stringify(queue));
+  render();
+}
 
-  html += `<div class="draft-layout"><div>${poolHtml}</div><div>${board}<div class="section-label">Roster counts</div>${needs}</div></div>`;
-  return html;
+// Player sheet: details, queue, and the Draft button (it doubles as the confirm step).
+function openSheet(k) { sheetKey = k; paintSheet(); }
+function closeSheet() { sheetKey = null; paintSheet(); }
+function paintSheet() {
+  const w = document.getElementById('sheet');
+  const p = sheetKey && findPlayer(sheetKey) || (sheetKey && S.picks.map(x => x.player).find(x => playerKey(x) === sheetKey));
+  if (!p) { w.classList.remove('open'); document.body.classList.remove('sheet-open'); return; }
+  const k = playerKey(p), taken = takenIds(), by = taken[k];
+  const oc = cfg().status === 'drafting' ? onClock() : null;
+  const st = p.id ? S.seasonStats[p.id] : null;
+  const rank = posRanks()[k];
+  const pickNo = S.picks.findIndex(x => playerKey(x.player) === k);
+  const mine = me ? (rosters()[me] || []).filter(x => x.pos === p.pos) : [];
+  const queued = queue.includes(k);
+  const seed = (cfg().seeds || {})[p.team];
+  const note = seed ? (seed.seed === 1 ? `${p.team} is the #1 seed in the ${seed.conf}: a bye, so at most 3 games.` : `${p.team} is the #${seed.seed} seed in the ${seed.conf} and plays in the Wild Card round: up to 4 games.`) : '';
+  let btn = '';
+  if (by) btn = `<div class="sh-taken" style="--c:${ownerColor(by)}">Drafted by <b>${esc(by)}</b>${pickNo >= 0 ? ` · pick #${pickNo + 1}` : ''}</div>`;
+  else if (canPickNow()) btn = `<button class="sh-draft" onclick="draftPlayer('${esc(k)}')">Draft ${esc(lastName(p.name))}${oc.owner !== me ? ` for ${esc(oc.owner)}` : ''}</button>`;
+  else if (oc) btn = `<div class="sh-wait">${esc(oc.owner)} is picking. ${me ? 'You can draft when it\'s your turn.' : ''}</div>`;
+  w.innerHTML = `<div class="sheet-bg" onclick="closeSheet()"></div>
+    <div class="sheet" role="dialog" aria-label="${esc(p.name)}">
+      <div class="sheet-grab"></div>
+      <button class="sheet-x" onclick="closeSheet()" aria-label="Close">✕</button>
+      <div class="sh-head">${logoImg(p.team, 'sh-logo')}<div><div class="sh-name">${esc(p.name)}${p.inj ? `<span class="inj">${esc(p.inj)}</span>` : ''}</div><div class="sh-sub"><span class="pos pos-${p.pos}">${p.pos}</span>${esc(p.team || '')}${seedInfo(p.team) ? ' · ' + esc(seedInfo(p.team)) : ''}</div></div></div>
+      <div class="sh-stats">
+        <div><b>${st ? fmt(st.ppg) : '–'}</b><span>Pts/game</span></div>
+        <div><b>${st ? fmt(st.pts) : '–'}</b><span>Season pts</span></div>
+        <div><b>${st ? st.gp : '–'}</b><span>Games</span></div>
+        <div><b>${rank || '–'}</b><span>Pos rank</span></div>
+      </div>
+      ${note ? `<div class="sh-note">${esc(note)}</div>` : ''}
+      ${me && cfg().owners.includes(me) && !by ? `<div class="sh-note">Your ${p.pos}s: ${mine.length ? mine.map(x => `${esc(x.name)} (${esc(x.team)})`).join(', ') : '<b>none yet</b>'}</div>` : ''}
+      <div class="sh-actions">
+        ${btn}
+        ${by ? '' : `<button class="sh-q${queued ? ' on' : ''}" onclick="toggleQueue('${esc(k)}');paintSheet()">${queued ? '★ In your queue' : '☆ Add to queue'}</button>`}
+      </div>
+    </div>`;
+  w.classList.add('open'); document.body.classList.add('sheet-open');
 }
-function restorePoolFocus() {
-  const el = document.getElementById('pool-q');
-  if (el && window._poolFocus) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-}
-document.addEventListener('focusin', e => { window._poolFocus = e.target && e.target.id === 'pool-q'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetKey) closeSheet(); });
 function setMe(v) { me = v; localStorage.setItem('nflp_me_' + SLUG, v); render(); }
 function ppgOf(p) { const st = p && p.id ? S.seasonStats[p.id] : null; return st ? st.ppg : 0; }
 // "#3 vs SF" in the Wild Card, or "#1 · bye" (bye teams can play at most 3 games).
@@ -754,7 +1060,6 @@ async function draftPlayer(key) {
   if (!oc) return;
   const player = Object.values(S.pool).find(p => playerKey(p) === key);
   if (!player) return;
-  if (!confirm(`Draft ${player.name} (${player.pos}, ${player.team}) for ${oc.owner}?`)) return;
   const { db, ref, runTransaction } = window.FB;
   const expected = oc.index;
   const clean = { id: player.id || null, name: player.name, pos: player.pos, team: player.team || '' };
@@ -769,7 +1074,8 @@ async function draftPlayer(key) {
     });
     if (!res.committed) { toast(reason || 'Pick not saved.'); return; }
     toast(`✅ ${oc.owner} takes ${player.name}`);
-    poolFilter.q = '';
+    poolFilter.q = ''; closeSheet();
+    queue = queue.filter(x => x !== key); localStorage.setItem('nflp_q_' + SLUG, JSON.stringify(queue));
     if (expected + 1 >= pickSequence().length) await fbSet('config/status', 'complete');
   } catch (e) { console.error(e); toast('Pick failed: ' + e.message, 4000); }
 }
