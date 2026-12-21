@@ -7360,12 +7360,31 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     if (reports === null || active === null) return;
     dash = Object.assign({}, reports || {});
     // Sunday Bets is worked out right here from the boards themselves, so it's never stale.
-    const sm = sunday && window.BBQC ? BBQC.summary(sunday) : null;
+    // (If that ever fails, the summary the Sunday page last published stays.)
+    let sm = null;
+    try { sm = sunday && window.BBQC ? BBQC.summary(sunday) : null; } catch (e) { console.error('Sunday summary failed', e); }
     if (sm) dash['sunday-bets'] = Object.assign(sm, { live: true });
+    // Card switched on but nothing to summarize yet (between boards): still list it.
+    const sunOn = active['sunday-lines'] === true || Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === 'sunday-bets.html' && active[cid] === true);
+    if (!dash['sunday-bets'] && sunOn)
+      dash['sunday-bets'] = { title: 'BBQC Sunday Bets', href: 'sunday-bets.html', status: 'live', line: 'Between boards · season in progress', rows: [], live: true };
   }
-  stream('/dash', v => { reports = v || {}; update(); });
-  stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); });
-  if (window.BBQC) stream('/bbqc/' + BBQC.SEASON + '/weeks', v => { sunday = v || {}; update(); });
+  // Paint the last standings this phone saw straight away; the live streams take over in a moment.
+  const SNAP = 'gayi_dash_snap';
+  try {
+    const sn = JSON.parse(localStorage.getItem(SNAP) || 'null');
+    if (sn) { reports = sn.reports || {}; cfgAll = sn.cfg || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; sunday = sn.sunday || null; merge(); paint(); }
+  } catch (e) {}
+  let snapT = 0;
+  const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday })); } catch (e) {} }, 1000); };
+  stream('/dash', v => { reports = v || {}; update(); snap(); });
+  stream('/site_config', v => { cfgAll = v || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); });
+  if (window.BBQC) {
+    const wpath = '/bbqc/' + BBQC.SEASON + '/weeks';
+    stream(wpath, v => { if (v || !sunday) sunday = v || {}; update(); snap(); });
+    // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
+    setTimeout(() => { if (!sunday || !Object.keys(sunday).length) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v) { sunday = v; update(); } }).catch(() => {}); }, 4000);
+  }
   window.addEventListener('gayi-me', paint);
   setInterval(() => { if (dash) paint(); }, 60000);
 

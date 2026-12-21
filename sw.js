@@ -1,7 +1,7 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
-   Network first, always: live bets must never show a stale page while online. */
-const CACHE = 'gayi-v4';
+   Live bet data never comes from this cache: pages read it from Firebase. */
+const CACHE = 'gayi-v6';
 const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
 
 self.addEventListener('install', e => {
@@ -11,29 +11,40 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+// Speed and freshness, both:
+//  • Pages, CSS, JS, icons: shown from the saved copy at once, then quietly
+//    re-checked with the server (the bet data itself always comes live from
+//    Firebase, never from here). First visit or nothing saved: the network.
+//  • Either way, if the re-check finds a newer file, open tabs are told, and
+//    site.js reloads at the next good moment. Nobody stays on an old version.
+const STATIC = /\.(css|js|png|jpg|svg|webmanifest)$/;
+const sig = r => r && [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|');
+async function refresh(req, key, old) {
+  const res = await fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' }));
+  if (res.ok) {
+    const c = await caches.open(CACHE);
+    await c.put(key, res.clone());
+    if (old && sig(old) !== sig(res)) {
+      const wins = await self.clients.matchAll({ type: 'window' });
+      wins.forEach(w => w.postMessage({ type: 'gayi-updated', url: req.url }));
+    }
+  }
+  return res;
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;          // ESPN, Firebase, fonts: straight to the network
+  const nav = req.mode === 'navigate';
+  if (!nav && !STATIC.test(url.pathname)) return;      // anything else: plain network
   e.respondWith((async () => {
-    try {
-      // no-cache: always revalidate with the server (a cheap 304 when nothing
-      // changed), so the browser's own HTTP cache never serves an old page.
-      const res = req.mode === 'navigate'
-        ? await fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' })
-        : await fetch(req, { cache: 'no-cache' });
-      if (res.ok && (req.mode === 'navigate' || /\.(css|js|png|jpg|json|webmanifest)$/.test(url.pathname))) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
-      }
-      return res;
-    } catch (err) {
-      const hit = await caches.match(req, { ignoreSearch: req.mode === 'navigate' });
-      if (hit) return hit;
-      if (req.mode === 'navigate') return caches.match('offline.html');
-      throw err;
-    }
+    const key = nav ? new Request(url.origin + url.pathname) : req;
+    const old = await caches.match(key, { ignoreSearch: nav });
+    const net = refresh(req, key, old);
+    e.waitUntil(net.catch(() => {}));
+    if (old) return old;
+    return nav ? net.catch(async () => (await caches.match('offline.html')) || Response.error()) : net;
   })());
 });
 

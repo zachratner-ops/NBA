@@ -144,6 +144,9 @@
       rb.addEventListener('click', async () => {
         rb.classList.add('spin');
         try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+        // Drop the saved copies (all but the offline page) so this load comes straight from the server.
+        try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (!/offline\.html$/.test(r.url)) await c.delete(r); } } catch (e) {}
+        sessionStorage.setItem('gayi_upd', Date.now());
         location.reload();
       });
       actions.appendChild(rb);
@@ -229,6 +232,16 @@
       if (document.visibilityState === 'hidden') location.reload(); else stale = true;
     });
     document.addEventListener('visibilitychange', () => { if (stale && document.visibilityState === 'visible') location.reload(); });
+    // The worker found a newer copy of this page or its files: reload now if the
+    // page only just opened, otherwise as soon as it's out of sight or refocused.
+    const opened = Date.now();
+    navigator.serviceWorker.addEventListener('message', e => {
+      if (!e.data || e.data.type !== 'gayi-updated') return;
+      const last = +sessionStorage.getItem('gayi_upd') || 0;
+      if (Date.now() - last < 30000) return; // at most one automatic reload every 30s
+      const go = () => { sessionStorage.setItem('gayi_upd', Date.now()); location.reload(); };
+      if (Date.now() - opened < 4000 || document.visibilityState === 'hidden') go(); else stale = true;
+    });
   }
 
   function topics() { try { return Object.assign({ clock: true, mine: true, all9s: false }, JSON.parse(localStorage.getItem('gayi_topics') || '{}')); } catch (e) { return { clock: true, mine: true, all9s: false }; } }

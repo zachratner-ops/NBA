@@ -99,12 +99,12 @@ function computeWeek(w) {
 
 // Dashboard summary: season net through finalized weeks + this week's board.
 function summary(weeks) {
-  const entries = Object.entries(weeks || {}).map(([id, w]) => Object.assign({ id }, w))
+  const entries = Object.entries(weeks && typeof weeks === 'object' ? weeks : {}).filter(([, w]) => w && typeof w === 'object').map(([id, w]) => Object.assign({ id }, w))
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0));
   const active = entries.filter(w => w.status !== 'final'), finals = entries.filter(w => w.status === 'final');
   if (!entries.length) return null;
   const tot = {};
-  finals.forEach(w => Object.entries(computeWeek(w).per).forEach(([n, r]) => tot[n] = (tot[n] || 0) + r.net));
+  finals.forEach(w => { let per = {}; try { per = computeWeek(w).per; } catch (e) { console.error('BBQC week', w.id, e); } Object.entries(per).forEach(([n, r]) => tot[n] = (tot[n] || 0) + r.net); });
   const money = n => n === 0 ? '$0' : (n > 0 ? '+$' : '-$') + Math.abs(n).toLocaleString();
   const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([n, v], i) => ({ name: n, rank: i + 1, net: v, value: money(v) }));
   const open = active.find(w => w.status === 'open'), live = active.find(w => w.status === 'locked');
