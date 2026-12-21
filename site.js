@@ -244,7 +244,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '11';  // keep in step with sw.js CACHE (gayi-v11), so we can tell what a phone is running
+  const VERSION = '12';  // keep in step with sw.js CACHE (gayi-v12), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -312,20 +312,30 @@
     if (!notifyOn()) return;
     try { const sub = await currentSub(); if (sub) await post('/push/subscribe', { name: GAYI.me(), sub: sub.toJSON(), topics: topics(), ua: navigator.userAgent.slice(0, 120) }); } catch (e) {}
   }
+  // Every step has a time limit and a plain reason, so the button never just sits there.
+  const within = (p, ms, why) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error(why)), ms))]);
+  let busy = false;
   async function enablePush() {
     if (!GAYI.me()) { toastYou('Pick your name first.'); return; }
+    if (busy) return;
+    busy = true; paintYou(); toastYou('Turning on…');
     try {
       const perm = await Notification.requestPermission();
-      if (perm !== 'granted') { toastYou(perm === 'denied' ? 'Notifications are blocked. Allow them for this site in Settings.' : 'Notifications not turned on.'); paintYou(); return; }
-      const { publicKey } = await (await fetch(API + '/push/key')).json();
-      if (!publicKey) throw new Error('the server has no push key yet');
-      const reg = await navigator.serviceWorker.ready;
+      if (perm !== 'granted') throw new Error(perm === 'denied' ? 'notifications are blocked for this app. Turn them on in Settings → Notifications, then try again.' : 'you didn\'t allow notifications.');
+      let keyRes;
+      try { keyRes = await within(fetch(API + '/push/key'), 10000, 'timeout'); }
+      catch (e) { throw new Error("the notification server isn't answering. Try again in a minute."); }
+      const { publicKey } = await keyRes.json().catch(() => ({}));
+      if (!publicKey) throw new Error('the server has no push key set yet (VAPID keys in Railway).');
+      if (!navigator.serviceWorker.controller) await navigator.serviceWorker.register('sw.js').catch(() => {});
+      const reg = await within(navigator.serviceWorker.ready, 10000, "the app's background service isn't running. Close the app fully, reopen it and try again.");
       let sub = await reg.pushManager.getSubscription();
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) });
+      if (!sub) sub = await within(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) }), 15000, "your phone didn't hand back a notification address. Try again.");
+      await within(post('/push/subscribe', { name: GAYI.me(), sub: sub.toJSON(), topics: topics(), ua: navigator.userAgent.slice(0, 120) }), 10000, "the notification server isn't answering. Try again in a minute.");
       localStorage.setItem('gayi_push', 'on');
-      await post('/push/subscribe', { name: GAYI.me(), sub: sub.toJSON(), topics: topics(), ua: navigator.userAgent.slice(0, 120) });
-      toastYou('🔔 Notifications on');
-    } catch (e) { localStorage.removeItem('gayi_push'); toastYou("Couldn't turn on notifications: " + e.message); }
+      youMsg = '🔔 Notifications on. Try a test below.';
+    } catch (e) { localStorage.removeItem('gayi_push'); youMsg = "Couldn't turn on notifications: " + e.message; }
+    busy = false;
     paintYou(); loadActiveCards();
   }
   async function disablePush() {
@@ -368,8 +378,9 @@
     paintYou();
     requestAnimationFrame(() => you.classList.add('open'));
   }
-  function closeYou() { if (you) you.classList.remove('open'); }
-  function toastYou(msg) { const el = you && you.querySelector('.gy-msg'); if (el) { el.textContent = msg; el.classList.add('show'); } }
+  function closeYou() { if (you) you.classList.remove('open'); if (!busy) youMsg = ''; }
+  let youMsg = '';
+  function toastYou(msg) { youMsg = msg; const el = you && you.querySelector('.gy-msg'); if (el) { el.textContent = msg; el.classList.add('show'); } }
   function paintYou() {
     if (!you) return;
     const me = GAYI.me();
@@ -383,7 +394,7 @@
       const tp = topics();
       push = `<div class="gy-topics">${TOPICS.map(([k, l]) => `<label class="gy-tog"><span>${l}</span><input type="checkbox" data-topic="${k}" ${tp[k] ? 'checked' : ''}><i></i></label>`).join('')}</div>
         <div class="gy-row"><button class="gy-btn ghost" data-act="off">Turn off</button></div>`;
-    } else push = `<button class="gy-btn" data-act="on" ${me ? '' : 'disabled'}>🔔 Turn on notifications</button>${me ? '' : '<div class="gy-note">Pick your name first, so the right alerts reach you.</div>'}`;
+    } else push = `<button class="gy-btn" data-act="on" ${me && !busy ? '' : 'disabled'}>${busy ? 'Turning on…' : '🔔 Turn on notifications'}</button>${me ? '' : '<div class="gy-note">Pick your name first, so the right alerts reach you.</div>'}`;
     let install = '';
     if (!standalone()) {
       if (deferredInstall) install = `<button class="gy-btn ghost" data-act="install">📲 Install the app</button>`;
@@ -400,7 +411,7 @@
       <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}" ${notifyOn() ? '' : 'disabled'}>${l}</button>`).join('')}</div>
       <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>
       ${install ? `<div class="gy-sec">App</div>${install}` : ''}
-      <div class="gy-msg"></div>
+      <div class="gy-msg${youMsg ? ' show' : ''}">${youMsg.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>
       <div class="gy-ver">Version ${VERSION}</div>
     </div>`;
   }
