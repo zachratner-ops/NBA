@@ -12,19 +12,24 @@
      a page yet are simply absent — add an entry when the page exists. */
   const MENU_CARDS = {
     'drinks': { href: 'drinks.html', label: 'Drinks', icon: '🍺' },
-    'dunlap-2026': { href: 'dunlap.html', label: "Matt's 2026 Goals", icon: '🦌' },
+    'dunlap-2026': { href: 'dunlap.html', label: "Matt's Goals", icon: '🦌' },
     'sunday-lines': { href: 'sunday-bets.html', label: 'Sunday Bets', icon: '🔥' },
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
-    'midterms-2026': { href: 'midterms.html', label: '2026 Midterms', icon: '🗳️' },
+    'midterms-2026': { href: 'midterms.html', label: 'Midterms', icon: '🗳️' },
     'nfl-playoffs': { href: 'nfl-playoffs.html', label: 'NFL Playoff Fantasy', icon: '🏈' },
     'nfl-9s': { href: 'nfl-9s.html', label: 'NFL Playoff 9s', icon: '💰' },
   };
-  const HISTORY = [
-    { href: 'bernie.html', label: 'The Bernie Bet', icon: '☠️' },
-    { href: 'nba-history.html', label: 'NBA Playoff History', icon: '🏀' },
-    { href: 'golf.html', label: 'Golf Major History', icon: '⛳' },
-    { href: 'wc-draft.html?slug=wc2026', label: 'World Cup 2026', icon: '⚽' },
-    { href: 'nfl-9s.html?archive=9s26', label: 'NFL 9s 2025-26', icon: '💰' },
+  // Events not on right now, each once, opening its latest finished season (events.js).
+  const EV = window.gayiEvent;
+  const lastDone = e => e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || {}).href || e.href;
+  const HISTORY_ALL = EV ? EV.all.filter(e => !['drinks', 'matt-goals'].includes(e.id) && (e.oneOff || e.allPage || (e.seasons || []).some(x => !x.upcoming && !x.live)))
+    .map(e => ({ href: lastDone(e), label: e.name, icon: e.icon, cards: e.cards }))
+    : [
+    { href: 'bernie.html', label: 'The Bernie Bet', icon: '☠️', cards: [] },
+    { href: 'nba-history.html', label: 'NBA Playoff Points', icon: '🏀', cards: [] },
+    { href: 'golf.html', label: 'Golf Majors', icon: '⛳', cards: [] },
+    { href: 'wc-draft.html?slug=wc2026', label: 'World Cup', icon: '⚽', cards: [] },
+    { href: 'nfl-9s.html?archive=9s26', label: 'NFL Playoff 9s', icon: '💰', cards: ['nfl-9s'] },
   ];
   /* Same fallback the homepage uses when Firebase is unreachable. */
   const DEFAULT_ACTIVE = [];
@@ -52,8 +57,8 @@
       itemHtml({ href: 'index.html', label: 'Home', icon: '🏠' }, here),
       active.length ? '<div class="sb-group">Active</div>' : '',
       ...active.map(i => itemHtml(i, here)),
-      '<div class="sb-group">History</div>',
-      ...HISTORY.map(i => itemHtml(i, here)),
+      '<div class="sb-group">Archive</div>',
+      ...HISTORY_ALL.filter(i => !i.cards.some(c => activeIds.includes(c))).map(i => itemHtml(i, here)),
       TOOLS.length ? '<div class="sb-group">This page</div>' : '',
       ...TOOLS.map((b, i) => { const l = b.getAttribute('aria-label'); return `<a href="#" data-tool="${i}"><span>${TOOL_ICON[l] || '•'}</span>${l}${b.classList.contains('active') ? '<em class="sb-you-sub">On</em>' : ''}</a>`; }),
     ].join('');
@@ -323,6 +328,48 @@
   }
 
 
+  /* Season picker under an event page's title (events.js): every event recurs,
+     so its page shows one season at a time and can switch to any other. */
+  function seasonPicker() {
+    const EV = window.gayiEvent; if (!EV) return;
+    const file = location.pathname.split('/').pop() || 'index.html';
+    const ev = EV.byPage(file);
+    if (!ev || ev.oneOff || ev.id === 'sunday' || ev.id === 'drinks') return;   // Sunday Bets has its own switcher
+    const title = document.querySelector('h1.hero-title, h1.page-title') || document.querySelector('.hero-title, .main > .page-title'); if (!title) return;
+    const norm = h => { const u = new URL(h, location.href); return u.pathname.split('/').pop() + u.search; };
+    const here = file + location.search;
+    const opts = [];
+    if (ev.allPage) opts.push({ label: 'All seasons', href: ev.allPage, sel: here === ev.allPage && !/^#year-/.test(location.hash) });
+    (ev.seasons || []).forEach(x => opts.push({ label: x.label + (x.upcoming ? ' · up next' : x.live ? ' · now' : ''), href: x.href, year: x.label, sel: !ev.allPage || x.href !== ev.allPage ? norm(x.href) === here : false }));
+    if (ev.allPage && file === ev.allPage) document.querySelectorAll('[id^="year-"]').forEach(el => {
+      const y = el.id.slice(5); if (opts.some(o => o.year === y)) return;
+      opts.push({ label: y, href: ev.allPage + '#year-' + y, year: y, sel: location.hash === '#year-' + y });
+    });
+    opts.sort((a, b) => (a.year ? 1 : 0) - (b.year ? 1 : 0) || String(b.year).localeCompare(String(a.year)));
+    if (!opts.length) return;
+    if (!opts.some(o => o.sel)) {
+      const m = opts.find(o => o.year && file !== ev.allPage && norm(o.href).split('?')[0] === file);
+      if (!m && file !== ev.allPage) return;   // a page of the event that isn't a season view (golf-live, wc.html)
+      (m || opts[0]).sel = true;
+    }
+    let box = document.querySelector('.gy-season');
+    if (!box) { box = document.createElement('div'); box.className = 'gy-season'; title.insertAdjacentElement('afterend', box); }
+    const cur = opts.find(o => o.sel);
+    box.innerHTML = opts.length < 2 ? `<span class="gy-season-pill">${cur.label}</span>`
+      : `<label class="gy-season-pill"><span>${cur.label}</span><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+         <select aria-label="Season">${opts.map((o, i) => `<option value="${i}"${o.sel ? ' selected' : ''}>${o.label}</option>`).join('')}</select></label>`;
+    const sel = box.querySelector('select');
+    if (sel) sel.onchange = () => {
+      const o = opts[+sel.value], u = new URL(o.href, location.href);
+      if (u.pathname === location.pathname && u.search === location.search && u.hash) {
+        const t = document.getElementById(u.hash.slice(1)); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', u.hash); }
+        box.querySelector('span').textContent = o.label;
+      } else location.href = o.href;
+    };
+  }
+  const runPicker = () => { seasonPicker(); setTimeout(seasonPicker, 800); setTimeout(seasonPicker, 2500); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runPicker); else runPicker();
+
   /* A page still showing loading placeholders after 8s says so, with a Retry,
      rather than shimmering forever. Clears itself if the data shows up late. */
   function watchLoading() {
@@ -376,7 +423,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '28';  // keep in step with sw.js CACHE (gayi-v28), so we can tell what a phone is running
+  const VERSION = '29';  // keep in step with sw.js CACHE (gayi-v29), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

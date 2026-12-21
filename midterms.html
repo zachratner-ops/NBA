@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="GAYI">
-<title>2026 Midterms · Giesener, Are You In?</title>
+<title>Midterms · Giesener, Are You In?</title>
 <meta property="og:title" content="2026 Midterms · Giesener, Are You In?">
 <meta property="og:description" content="Call the margin in the 14 competitive Senate races, plus over/under on Democratic House seats. Picks lock at 7am ET on Election Day.">
 <meta property="og:url" content="https://gyou.in/midterms.html">
@@ -193,6 +193,7 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -209,15 +210,15 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
 
 <header class="sitebar">
   <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
-  <div class="sb-title">🗳️ 2026 Midterms</div>
+  <div class="sb-title">🗳️ Midterms</div>
   <div class="sb-actions">
     <button class="sb-btn" id="comm-toggle" onclick="toggleComm()" aria-label="Commissioner mode">⚙</button>
   </div>
 </header>
 
 <div class="hero">
-  <div class="hero-kicker">🗳️ Politics · November 2026</div>
-  <h1 class="hero-title">2026 Midterms</h1>
+  <div class="hero-kicker">🗳️ Politics · Every two years</div>
+  <h1 class="hero-title">Midterms</h1>
   <div class="hero-sub">Slide each competitive Senate race to the margin you think it finishes at, then take the over or under on Democratic House seats. Closest to the real numbers wins. Picks lock at 7am ET on Election Day.</div>
   <details class="rules-card">
     <summary>📖 Full rules</summary>
@@ -514,7 +515,7 @@ function reportDash(ph) {
   const scored = players.map(m => ({ m, ...scorePlayer(picks[m]) }))
     .sort((a, b) => (a.total - b.total) || ((a.house.off ?? 0) - (b.house.off ?? 0)));
   if (!scored[0].n) return;
-  GAYI.report('midterms-2026', { title: '2026 Midterms', href: 'midterms.html', status: ph === 'final' ? 'final' : 'live',
+  GAYI.report('midterms-2026', { title: 'Midterms', season: '2026', href: 'midterms.html', status: ph === 'final' ? 'final' : 'live',
     line: ph === 'final' ? `${scored[0].m} wins` : `${scored[0].n} of ${RACES.length} races called`, unit: 'points off (lower wins)',
     rows: scored.map((x, i) => ({ name: x.m, rank: i + 1, value: (Math.round(x.total * 10) / 10) + ' off', note: `${x.called}/${x.n} called` })) });
 }

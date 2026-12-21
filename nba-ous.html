@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="GAYI">
-<title>NBA Over/Under 2026-27 · Giesener, Are You In?</title>
+<title>NBA Over/Under · Giesener, Are You In?</title>
 <meta property="og:title" content="NBA Over/Under 2026-27 · Giesener, Are You In?">
 <meta property="og:description" content="10 season win totals, over or under. $50 in, picks lock at opening tip.">
 <meta property="og:url" content="https://gyou.in/nba-ous.html">
@@ -36,6 +36,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .live-dot{width:7px;height:7px;border-radius:50%;background:#2e7d32;display:inline-block;}
 
 .card{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;overflow:hidden;margin-bottom:14px;}
+.past-row{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:0.5px solid #f0f0f0;font-size:14px;}
+.past-rk{width:18px;color:#999;font-weight:700;font-size:12px;}
+.past-dot{width:8px;height:8px;border-radius:50%;}
+.past-name{flex:1;font-weight:600;}
+.past-pts{font-weight:700;width:44px;text-align:right;}
+.past-net{width:56px;text-align:right;font-weight:700;font-size:13px;}
+.past-net.up{color:#2e7d32;}.past-net.dn{color:#c62828;}
+.past-note{font-size:12px;color:#888;padding:12px 16px;border-top:0.5px solid #f0f0f0;}
 .card-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:0.5px solid #f0f0f0;}
 .card-title{font-size:15px;font-weight:800;}
 .card-sub{font-size:12px;color:#999;}
@@ -224,6 +232,7 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -240,14 +249,14 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
 
 <header class="sitebar">
   <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
-  <div class="sb-title">🏀 NBA Over/Under 2026-27</div>
+  <div class="sb-title">🏀 NBA Over/Under</div>
   <div class="sb-actions">
     <button class="sb-btn" id="comm-toggle" onclick="toggleComm()" aria-label="Commissioner mode">⚙</button>
   </div>
 </header>
 
 <div class="hero">
-  <div class="hero-kicker">🏀 NBA · 2026-27 season</div>
+  <div class="hero-kicker">🏀 NBA · Regular season</div>
   <h1 class="hero-title">NBA Over/Under</h1>
   <div class="hero-sub">Pick 10 teams over or under their season win total. Every win past the line counts in your favor, and every win short of it counts against you. $50 in, and picks lock at opening tip.</div>
   <details class="rules-card">
@@ -327,6 +336,26 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
 
 <div class="toast" id="toast"></div>
 
+<script>
+// A past season (?season=2024-25) shows its final standings, which ran in a spreadsheet
+// before this page existed. Plain script, so it shows even if Firebase doesn't load.
+(function () {
+  const q = new URLSearchParams(location.search).get('season'), ev = window.gayiEvent && gayiEvent.byId('nba-ous');
+  const t = q && ev && ev.finals && ev.finals[q]; if (!t) return;
+  window.__ouPast = q;
+  const ENTRY = 50, SECOND = 100, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const rows = Object.entries(t).sort((a, b) => b[1] - a[1]), n = rows.length, pot = ENTRY * n;
+  const pay = n >= 7 ? { 1: pot - SECOND, 2: SECOND } : { 1: pot }, rk = v => 1 + rows.filter(([, x]) => x > v).length;
+  document.getElementById('content').innerHTML = `<div class="card">
+    <div class="card-head"><span class="card-title">${esc(q)} final standings</span>
+      <span class="card-sub">${n} players · pot $${pot.toLocaleString()}${pay[2] ? ` · 1st $${pay[1]} / 2nd $${pay[2]}` : ''}</span></div>
+    ${rows.map(([who, pts]) => { const r = rk(pts), won = (pay[r] || 0) - ENTRY;
+      return `<div class="past-row"><span class="past-rk">${r}</span><span class="past-dot" style="background:${(window.gayiColor && gayiColor(who)) || '#999'}"></span><span class="past-name">${esc(who)}</span>
+        <span class="past-pts">${pts > 0 ? '+' : ''}${pts}</span><span class="past-net ${won >= 0 ? 'up' : 'dn'}">${won >= 0 ? '+' : '−'}$${Math.abs(won)}</span></div>`; }).join('')}
+    <div class="past-note">Scored in the group's spreadsheet: wins past the line in your direction, minus wins short of it.</div>
+  </div>`;
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getDatabase, ref, set, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
@@ -429,7 +458,7 @@ let draft = {}; // abbr → 'O'|'U'
 let standings = {}; // abbr → {w, l}
 let standingsAt = null;
 
-store.subscribe(() => { useNewestStandings(); render(); });
+if (!window.__ouPast) store.subscribe(() => { useNewestStandings(); render(); });   // a past season was drawn by the plain script above
 
 const toStandings = snap => Object.fromEntries(Object.entries(snap).map(([a, [w, l]]) => [a, { w, l }]));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

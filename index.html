@@ -149,6 +149,8 @@ a.hm-row:hover{background:#fafaf8;}
 .ss-w .up{margin-left:5px;font-weight:700;}
 .ss-w .gat-dot{margin-right:5px;}
 .ss-out{color:#ccc;}
+.ss-link{color:inherit;text-decoration:none;}
+.ss-open{display:block;margin:12px 0 0;padding:12px 14px;background:#fff;border:.5px solid #e0e0e0;border-radius:12px;color:#1a1a1a;font-weight:700;font-size:14px;text-decoration:none;}
 .gat-bar .sb-coin{border:0;cursor:pointer;}
 .gat-body{max-width:720px;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 40px);}
 .gat-body .section-label{margin:20px 0 8px;}
@@ -287,6 +289,7 @@ a.hm-row:hover{background:#fafaf8;}
 <link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="icons/giesener.svg" as="image">
 <link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -657,7 +660,7 @@ const CARDS = [
     id: 'nba-playoff-2027',
     sport: '🏀 NBA',
     color: '#1565C0',
-    name: '2027 Playoff Points',
+    name: 'NBA Playoff Points',
     desc: 'Pick 8 players. Your score is their total playoff points. Last team standing wins.',
     href: null,
     comingSoonLabel: '🔜 Spring 2027',
@@ -678,7 +681,7 @@ const CARDS = [
     id: 'dunlap-2026',
     sport: '🦌 Dunlap',
     color: '#AD1457',
-    name: "Matt's 2026 Goals",
+    name: "Matt's Goals",
     desc: '18.5 drinks/wk, 50% wild game, church monthly + more. Miss a goal at the quarterly check-in, $1,000 to the group parlay.',
     href: 'dunlap.html',
     activeLabel: '🟢 Active',
@@ -688,7 +691,7 @@ const CARDS = [
     id: 'masters-27',
     sport: '⛳ Golf',
     color: '#2E7D32',
-    name: '2027 Masters',
+    name: 'Golf Majors',
     desc: 'Snake draft of the 2027 Masters field. Lowest combined score to par wins.',
     href: null,
     comingSoonLabel: '🔜 Spring 2027',
@@ -698,7 +701,7 @@ const CARDS = [
     id: 'nba-ous',
     sport: '🏀 NBA',
     color: '#1565C0',
-    name: 'Regular Season Over/Under',
+    name: 'NBA Over/Under',
     desc: 'Pick 10 teams over or under their DraftKings win totals. $50 in, and picks lock at opening tip.',
     href: 'nba-ous.html',
     comingSoonLabel: '🔜 Fall 2026',
@@ -709,7 +712,7 @@ const CARDS = [
     id: 'midterms-2026',
     sport: '🗳️ Politics',
     color: '#37474F',
-    name: '2026 Midterms',
+    name: 'Midterms',
     desc: 'Slide the 14 competitive Senate races to your final margin, plus over/under on Democratic House seats. Closest total wins. Picks lock 7am ET on Election Day.',
     href: 'midterms.html',
     comingSoonLabel: '🔜 Nov 2026',
@@ -1234,16 +1237,14 @@ setTimeout(() => {
   const members = n => TEAMS[n] || String(n).split(' + ');
   // NBA regular-season Over/Under, from the season spreadsheets (final points).
   // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
-  const NBA_OU_HIST = {
-    '2022-23': { Zach: 67, Jared: 42, Max: 31, Andrew: 23, Mark: 22, Mike: -8, Adam: -13, Ben: -19 },
-    '2023-24': { Zach: 52, Ben: 35, Jared: 31, Andrew: 17, Max: 15, Mike: 8, Adam: -4 },
-    '2024-25': { Marc: 70, Jared: 51, Ben: 40, Max: 36, Andrew: 14, Zach: -19, Mike: -21, Matt: -22 },
-    '2025-26': { Mike: 65, Matt: 55, Jared: 35, Ben: 33, Zach: 24, Max: 12, Marc: -2, Andrew: -27, Adam: -30 },
-  };
+  const NBA_OU_HIST = ((window.gayiEvent && gayiEvent.byId('nba-ous')) || {}).finals || {};
   const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
   // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
   // $100 buy-in each; $500 to 1st, $100 to 2nd.
   const NFLP_2526 = { Theo: 1, Andrew: 2, Lex: 3, Zach: 4, Jake: 5, Evan: 5 }, NFLP_PAY = { 1: 500, 2: 100 };
+  // A reported bet's season: its own field, else the year in its title or id.
+  const seasonOf = (e, id) => e.season || (String(e.title || '').match(/\d{4}(-\d{2})?/) || String(id).match(/\d{4}|\d{2}$/) || [''])[0];
+  const evName = (id, fallback) => { const ev = window.gayiEvent && gayiEvent.byDash(id); return ev ? ev.name : String(fallback || '').replace(/\s*\b\d{4}(-\d{2})?\b\s*/g, ' ').trim(); };
   function ledgers() {
     const L = [];
     const add = (cat, label, raw) => {
@@ -1253,33 +1254,34 @@ setTimeout(() => {
     };
     if (typeof NBA_HISTORY !== 'undefined') NBA_HISTORY.forEach(s => {
       const raw = {}; s.players.forEach(p => raw[p] = -NBA_BUY_IN); raw[s.winner] = (raw[s.winner] || 0) + s.players.length * NBA_BUY_IN;
-      add('NBA playoffs', String(s.year), raw);
+      add('NBA Playoff Points', String(s.year), raw);
     });
     (window._golfMajors || []).forEach(m => {
       const ws = typeof golfWinners === 'function' ? golfWinners(m) : []; if (!ws.length || !m.owners) return;
       const paid = golfPaid(m), pot = Object.values(paid).reduce((a, b) => a + b, 0), raw = {};
       Object.keys(m.owners).forEach(o => raw[o] = -(paid[o] || 0));
       ws.forEach(o => raw[o] = (raw[o] || 0) + pot / ws.length);
-      add('Golf majors', [m.year, m.name || m.id].filter(Boolean).join(' '), raw);
+      add('Golf Majors', [m.year, m.name || m.id].filter(Boolean).join(' '), raw);
     });
     Object.entries(NBA_OU_HIST).forEach(([yr, t]) => {
       const ppl = Object.keys(t).length, pot = 50 * ppl, pay = ppl >= 7 ? { 1: pot - 100, 2: 100 } : { 1: pot }, raw = {};
       Object.keys(t).forEach(p => raw[p] = (pay[rankIn(t, t[p]).rk] || 0) - 50);
       add('NBA Over/Under', yr, raw);
     });
-    add('NFL 9s 2025-26', '2025-26', N9_2526);
-    add('NFL Fantasy 2025-26', '2025-26', Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, (NFLP_PAY[rk] || 0) - 100])));
+    add('NFL Playoff 9s', '2025-26', N9_2526);
+    add('NFL Playoff Fantasy', '2025-26', Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, (NFLP_PAY[rk] || 0) - 100])));
     if (window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
-      if (si && si.status === 'closed' && si.final && k !== BBQC.currentSeason(sunMeta)) add('Sunday Bets ' + BBQC.seasonLabel(k, sunMeta), k, si.final);
+      if (si && si.status === 'closed' && si.final && k !== BBQC.currentSeason(sunMeta)) add('Sunday Bets', BBQC.seasonLabel(k, sunMeta), si.final);
     });
     // Finished bets that reported dollar standings (World Cup, a closed current Sunday season, later ones).
     Object.entries(dash || {}).forEach(([id, e]) => {
       if (!e || e.status !== 'final' || !(e.rows || []).some(r => typeof r.net === 'number')) return;
-      add(e.title, id, Object.fromEntries(e.rows.map(r => [r.name, r.net])));
+      const ev = window.gayiEvent && gayiEvent.byDash(id);
+      add(ev ? ev.ledger : e.title, seasonOf(e, id), Object.fromEntries(e.rows.map(r => [r.name, r.net])));
     });
     // This Sunday Bets season so far (finished weeks).
     const sb = dash && dash['sunday-bets'];
-    if (sb && sb.status !== 'final') add('Sunday Bets ' + (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) : '') + ' (so far)', 'current', Object.fromEntries((sb.rows || []).map(r => [r.name, r.net])));
+    if (sb && sb.status !== 'final') add('Sunday Bets', (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) + ' ' : '') + '(so far)', Object.fromEntries((sb.rows || []).map(r => [r.name, r.net])));
     add('Bernie Bet', 'bernie', { Andrew: 100, Max: -100 });
     return L;
   }
@@ -1377,47 +1379,53 @@ setTimeout(() => {
   // Season by season for one game (NBA Over/Under, Sunday Bets...): winner and your result each time.
   window.openSeasons = cat => {
     const me = (window.GAYI && GAYI.me && GAYI.me()) || '';
-    const L = ledgers().filter(l => l.cat === cat || l.cat.startsWith(cat + ' ')).reverse();
+    const L = ledgers().filter(l => l.cat === cat).reverse(), ev = window.gayiEvent && gayiEvent.byLedger(cat);
+    const seasonHref = lbl => { const x = ev && (ev.seasons || []).find(z => z.label === lbl); return x ? x.href : ev && ev.allPage ? ev.allPage + '#year-' + lbl : ev ? ev.href : ''; };
     if (!L.length) return;
     const mineTot = L.reduce((t, l) => t + (l.nets[me] || 0), 0), wins = {};
     const rows = L.map(l => {
       const ranked = Object.entries(l.nets).sort((a, b) => b[1] - a[1]), [w, wv] = ranked[0];
       wins[w] = (wins[w] || 0) + 1;
       const mine = me in l.nets ? l.nets[me] : null, rk = ranked.findIndex(([p]) => p === me) + 1;
-      const label = l.cat === cat ? l.label : l.cat.slice(cat.length + 1);
-      return `<div class="gat-row"><div class="gat-line"><span class="gat-name" style="width:auto;flex:1">${esc(label)}</span>
+      const label = l.label, href = seasonHref(String(label).replace(' (so far)', ''));
+      return `<div class="gat-row"><div class="gat-line"><span class="gat-name" style="width:auto;flex:1">${href ? `<a class="ss-link" href="${href}">${esc(label)} ›</a>` : esc(label)}</span>
         <span class="ss-w"><span class="gat-dot" style="background:${col(w)}"></span>${esc(w)} <span class="up">${cash(Math.round(wv))}</span></span>
         <b class="gat-v ${mine == null ? '' : mine >= 0 ? 'up' : 'dn'}">${mine == null ? '<span class="ss-out">—</span>' : cash(Math.round(mine))}</b></div>
         ${mine == null ? '' : `<div class="gat-more"><div><span>You finished</span><b>${ord(rk)} of ${ranked.length}</b></div></div>`}</div>`;
     }).join('');
     const top = Object.entries(wins).sort((a, b) => b[1] - a[1])[0];
-    showPanel(panelWrap(), cat, `
+    showPanel(panelWrap(), ev ? ev.name : cat, `
       <div class="gat-hero"><div class="at-k">${L.length} season${L.length === 1 ? '' : 's'}</div><div class="gat-big">${esc(top[0])} · ${top[1]} win${top[1] === 1 ? '' : 's'}</div><div class="at-s">${me ? `You: ${cash(Math.round(mineTot))} all-time` : 'Most wins'}</div></div>
+      ${ev ? `<a class="ss-open" href="${ev.href}">${ev.icon} Open ${esc(ev.name)} ›</a>` : ''}
       <div class="section-label">Season by season</div>
       <div class="gat-list"><div class="ss-head"><span>Season</span><span>Winner</span><span>${me ? 'You' : ''}</span></div>${rows}</div>`);
   };
   // Archive: every finished game the all-time numbers count, so each number has a home.
   function renderArchive() {
-    const el = document.getElementById('archive-list'); if (!el) return;
-    const L = ledgers(), byCat = c => L.filter(l => l.cat === c);
-    const top = l => Object.entries(l.nets).sort((a, b) => b[1] - a[1])[0][0];
-    const mostWins = c => { const w = {}; byCat(c).forEach(l => { const t = top(l); w[t] = (w[t] || 0) + 1; }); const best = Math.max(...Object.values(w)); return [Object.keys(w).filter(k => w[k] === best).join(' & '), best]; };
-    const leaderOf = list => { if (!list || !list.length) return ['', 0]; const best = Math.max(...list.map(x => x[1])); return [list.filter(x => x[1] === best).map(x => x[0]).join(' & '), best]; };
-    const rows = [];
-    const row = (ic, t, right, attrs) => rows.push(`<a class="hm-row" ${attrs}><span class="hm-ic">${ic}</span><span class="hm-main"><span class="hm-t">${esc(t)}</span></span><span class="hm-r">${right}</span></a>`);
-    const lead = ([n, w], word) => n ? `<span>${word}</span> ${esc(n)} · ${+(+w).toFixed(1)}W` : '';
-    if (typeof _nba !== 'undefined') row('🏀', 'NBA Playoff Points', lead(leaderOf(_nba.map(x => [x.p, x.w])), 'Leader'), 'href="nba-history.html"');
-    if (typeof _golf !== 'undefined') row('⛳', 'Golf Majors', lead(leaderOf(_golf.map(x => [x.o, x.w])), 'Leader'), 'href="golf.html"');
-    if (byCat('NBA Over/Under').length) row('🏀', 'NBA Over/Under', lead(mostWins('NBA Over/Under'), 'Leader'), 'href="#" data-open="NBA Over/Under"');
-    if (window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
-      if (si && si.status === 'closed' && si.final) { const w = Object.entries(si.final).sort((a, b) => b[1] - a[1])[0]; row('🔥', 'Sunday Bets ' + BBQC.seasonLabel(k, sunMeta), w ? `<span>Winner</span> ${esc(w[0])}` : '', 'href="sunday-bets.html"'); }
+    const el = document.getElementById('archive-list'); if (!el || !window.gayiEvent) return;
+    const L = ledgers();
+    const leaderOf = list => { if (!list || !list.length) return null; const best = Math.max(...list.map(x => x[1])); return [list.filter(x => x[1] === best).map(x => x[0]).join(' & '), best]; };
+    const seasonWins = cat => { const w = {}; L.filter(l => l.cat === cat && !/so far/.test(l.label)).forEach(l => { const t = Object.entries(l.nets).sort((a, b) => b[1] - a[1])[0][0]; w[t] = (w[t] || 0) + 1; }); return leaderOf(Object.entries(w)); };
+    // Finished seasons per event: from the money ledger, or for no-money ones (Midterms) from their final report.
+    const finals = id => Object.entries(dash || {}).filter(([k, e]) => e && e.status === 'final' && gayiEvent.byDash(k) === gayiEvent.byId(id));
+    const KNOWN = { 'world-cup': 'Jared' };   // seasons run before reports existed
+    const rows = gayiEvent.all.filter(e => !['drinks', 'matt-goals'].includes(e.id)).map(e => {
+      const ledg = L.filter(l => l.cat === e.ledger && !/so far/.test(l.label));
+      let n = new Set(ledg.map(l => String(l.label).split(' ')[0])).size, lead = null, unit = 'W';  // W = seasons won (majors won, for golf)
+      if (e.id === 'nba-playoffs' && typeof _nba !== 'undefined') lead = leaderOf(_nba.filter(x => x.p !== 'Throuple').map(x => [x.p, x.w]));
+      else if (e.id === 'golf' && typeof _golf !== 'undefined') lead = leaderOf(_golf.map(x => [x.o, x.w]));
+      else if (ledg.length) lead = seasonWins(e.ledger);
+      if (!n) { const f = finals(e.id); n = f.length; if (f.length === 1) { const top = (f[0][1].rows || []).find(r => r.rank === 1); if (top) lead = [top.name, 0]; } }
+      if (!n && KNOWN[e.id]) { n = 1; lead = [KNOWN[e.id], 0]; }
+      if (!n) return '';
+      const right = e.oneOff ? `<span>Winner</span> ${esc(lead ? lead[0] : '')}`
+        : n === 1 ? `<span>Winner</span> ${esc(lead ? lead[0] : '')}`
+        : `<span>${n} seasons${lead ? ' ·' : ''}</span>${lead ? ` ${esc(lead[0])} ${+(+lead[1]).toFixed(1)}${unit}` : ''}`;
+      const multi = n > 1 && ledg.length && e.id !== 'golf';
+      return `<a class="hm-row" href="${multi ? '#' : (e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || e).href)}"${multi ? ` data-open="${esc(e.ledger)}"` : ''}><span class="hm-ic">${e.icon}</span><span class="hm-main"><span class="hm-t">${esc(e.name)}</span></span><span class="hm-r">${right}</span></a>`;
     });
-    row('⚽', 'World Cup 2026', '<span>Winner</span> Jared', 'href="wc-draft.html?slug=wc2026"');
-    row('🏈', 'NFL Fantasy 2025-26', '<span>Champion</span> Theo', 'href="nfl-playoffs.html?archive=nflp26"');
-    row('💰', 'NFL 9s 2025-26', '<span>Winner</span> Zach', 'href="nfl-9s.html?archive=9s26"');
-    row('☠️', 'The Bernie Bet', '<span>Winner</span> Andrew', 'href="bernie.html"');
     el.innerHTML = rows.join('');
-    el.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); } };
+    el.onclick = ev => { const t = ev.target.closest('[data-open]'); if (t) { ev.preventDefault(); openSeasons(t.dataset.open); } };
   }
   window.openGroupAllTime = () => {
     const wrap = panelWrap();
@@ -1483,7 +1491,7 @@ setTimeout(() => {
   }
   function entries() {
     return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && betOn(id, e))
-      .map(([id, e]) => Object.assign({ id }, META[id], e))
+      .map(([id, e]) => Object.assign({ id }, META[id], e, { title: evName(id, e.title) }))
       // Fixed order within each status (not by last update), so rows never swap places as data streams in.
       .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || META_IDS.indexOf(a.id) - META_IDS.indexOf(b.id));
   }
@@ -1567,9 +1575,9 @@ setTimeout(() => {
       const own = _nba.find(v => v.p === name), th = THROUPLE.includes(name) && _nba.find(v => v.p === 'Throuple');
       const w = (own ? own.w : 0) + (th ? th.w / 3 : 0), a = (own ? own.a : 0) + (th ? th.a : 0);
       const net = Math.round(((own ? own.net : 0) + (th ? th.net / 3 : 0)) * 100) / 100;
-      if (a) { at.push({ k: 'NBA playoffs', v: `${+w.toFixed(1)} win${w === 1 ? '' : 's'}`, s: `${a} seasons${th ? ' (Throuple)' : ''} · ${cash(net)}`, href: 'nba-history.html' }); pl.push({ k: 'NBA playoffs', v: net }); }
+      if (a) { at.push({ k: 'NBA Playoff Points', v: `${+w.toFixed(1)} win${w === 1 ? '' : 's'}`, s: `${a} seasons${th ? ' (Throuple)' : ''} · ${cash(net)}`, href: '#', open: 'NBA Playoff Points' }); }
     }
-    if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: money(x.net), href: 'golf.html' }); pl.push({ k: 'Golf majors', v: x.net }); } }
+    if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf Majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: `${x.a ? x.a + ' majors · ' : ''}${money(x.net)}`, href: 'golf.html' }); } }
     // NBA regular-season Over/Under, from the season spreadsheets (final points).
     // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
     if (name) {
@@ -1583,31 +1591,32 @@ setTimeout(() => {
       if (n) { at.push({ k: 'NBA Over/Under', v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${n} season${n === 1 ? '' : 's'} · ${cash(net)}`, href: '#', open: 'NBA Over/Under' }); pl.push({ k: 'NBA Over/Under', v: net }); }
     }
     // Finished seasons kept in the code (nfl-9s.html?archive=9s26, nflp-archive/nflp26.json).
-    if (name in N9_2526) { const v = N9_2526[name], r = rankIn(N9_2526, v); at.push({ k: 'NFL 9s 2025-26', v: place(r.rk, 7, r.tied), s: cash(v), href: 'nfl-9s.html?archive=9s26' }); pl.push({ k: 'NFL 9s 2025-26', v }); }
+    if (name in N9_2526) { const v = N9_2526[name], r = rankIn(N9_2526, v); at.push({ k: 'NFL Playoff 9s', v: place(r.rk, 7, r.tied), s: '2025-26 · ' + cash(v), href: 'nfl-9s.html?archive=9s26' }); }
     // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
     // $100 buy-in each; $500 to 1st, $100 to 2nd.
-    if (name in NFLP_2526) { const rk = NFLP_2526[name], v = (NFLP_PAY[rk] || 0) - 100; at.push({ k: 'NFL Fantasy 2025-26', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: cash(v) + (rk === 1 ? '' : ' · Theo won it'), href: 'nfl-playoffs.html?archive=nflp26' }); pl.push({ k: 'NFL Fantasy 2025-26', v }); }
-    // Sunday Bets seasons whose books are closed (the current one, if closed, comes through below).
-    if (name && window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
-      if (!si || si.status !== 'closed' || !si.final || k === BBQC.currentSeason(sunMeta) || !(name in si.final)) return;
-      const v = si.final[name], r = rankIn(si.final, v), lbl = 'Sunday Bets ' + BBQC.seasonLabel(k, sunMeta);
-      at.push({ k: lbl, v: place(r.rk, Object.keys(si.final).length, r.tied), s: cash(v), href: 'sunday-bets.html' });
-      pl.push({ k: lbl, v });
-    });
+    if (name in NFLP_2526) { const rk = NFLP_2526[name], v = (NFLP_PAY[rk] || 0) - 100; at.push({ k: 'NFL Playoff Fantasy', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: '2025-26 · ' + cash(v), href: 'nfl-playoffs.html?archive=nflp26' }); }
+    // Sunday Bets: one tile for every season whose books are closed.
+    if (name && window.BBQC && sunMeta) {
+      let n = 0, w = 0, best = 99, net = 0;
+      Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
+        if (!si || si.status !== 'closed' || !si.final || !(name in si.final)) return;
+        const r = rankIn(si.final, si.final[name]); n++; net += si.final[name]; best = Math.min(best, r.rk); if (r.rk === 1 && !r.tied) w++;
+      });
+      if (n) at.push({ k: 'Sunday Bets', v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${n} season${n === 1 ? '' : 's'} · ${cash(Math.round(net * 100) / 100)}`, href: '#', open: 'Sunday Bets' });
+    }
     // Any other finished bet that reported its final standings (World Cup, Midterms, later seasons).
     // Money games (ranked by dollars) show your place; winner-take-all ones show Won or your place.
     const isMe = r => r.name === name || String(r.name).split(' + ').includes(name);
-    Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final').forEach(([id, e]) => {
+    Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final' && id !== 'sunday-bets').forEach(([id, e]) => {
       const r = (e.rows || []).find(isMe); if (!r) return;
       const isCash = typeof r.net === 'number', tied = (e.rows || []).filter(x => x.rank === r.rank).length > 1;
       const share = isCash ? Math.round(r.net / members(r.name).length * 100) / 100 : 0;
-      at.push({ k: e.title, v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: isCash ? cash(share) + (members(r.name).length > 1 ? ' (your share)' : '') : r.value, href: e.href });
-      if (isCash) pl.push({ k: e.title, v: r.net });  // no-money bets (Midterms) stay out of the P&L
+      const yr = seasonOf(e, id);
+      at.push({ k: evName(id, e.title), v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: (yr ? yr + ' · ' : '') + (isCash ? cash(share) + (members(r.name).length > 1 ? ' (your share)' : '') : r.value), href: e.href });
     });
     // This Sunday Bets season, through its finished weeks (closed seasons are counted above).
     const sb = dash && dash['sunday-bets'], sbr = sb && sb.status !== 'final' && (sb.rows || []).find(r => r.name === name);
-    if (sbr && typeof sbr.net === 'number') pl.push({ k: 'Sunday Bets ' + (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) : '') + ' (so far)', v: sbr.net });
-    if (name === 'Andrew' || name === 'Max') { const v = name === 'Andrew' ? 100 : -100; at.push({ k: 'Bernie Bet', v: v > 0 ? 'Won' : 'Lost', s: cash(v) + ' · he made it', href: 'bernie.html' }); pl.push({ k: 'Bernie Bet', v }); }
+    if (name === 'Andrew' || name === 'Max') { const v = name === 'Andrew' ? 100 : -100; at.push({ k: 'Bernie Bet', v: v > 0 ? 'Won' : 'Lost', s: cash(v) + ' · he made it', href: 'bernie.html' }); }
     const LL = ledgers();
     pl.length = 0; pl.push(...(name ? plFor(name, LL) : []));
     let events = LL.filter(l => name in l.nets).length;

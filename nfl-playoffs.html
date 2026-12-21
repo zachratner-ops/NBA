@@ -539,6 +539,7 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -1049,7 +1050,7 @@ function setStatus(text, live) {
 function render() {
   if (!S.loaded) return;
   const c = cfg();
-  document.getElementById('hero-title').textContent = c.title;
+  document.getElementById('hero-title').textContent = String(c.title || '').replace(/\s*\b\d{4}(-\d{2})?\b\s*/g, ' ').trim() || 'NFL Playoff Fantasy';
   document.getElementById('hero-pay').textContent = c.payout || '';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   const anyLive = Object.values(W()).some(w => w.schedule.some(g => g.state === 'in'));
@@ -1164,7 +1165,7 @@ function turnAlert() {
     }
     lastAlertIndex = oc.index;
   } else if (oc && lastAlertIndex === null) lastAlertIndex = -1;
-  document.title = (mine ? '🔴 Your pick · ' : '') + c.title + ' · Giesener, Are You In?';
+  document.title = (mine ? '🔴 Your pick · ' : '') + (String(c.title || '').replace(/\s*\b\d{4}(-\d{2})?\b\s*/g, ' ').trim() || 'NFL Playoff Fantasy') + ' · Giesener, Are You In?';
   const want = c.status === 'drafting' && document.visibilityState === 'visible';
   if (want && !wakeLock && navigator.wakeLock) {
     wakeLock = 'pending';

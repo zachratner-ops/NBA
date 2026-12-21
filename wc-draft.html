@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="GAYI">
-<title>World Cup 2026 Draft</title>
+<title>World Cup · Giesener, Are You In?</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;}
@@ -346,6 +346,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
 <script src="site.js" defer></script>
 </head>
 <body>
@@ -459,7 +460,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <header class="sitebar">
   <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
-  <div class="sb-title" id="tb-title">⚽ WC2026 Draft</div>
+  <div class="sb-title" id="tb-title">⚽ World Cup</div>
   <div class="sb-actions">
     <button class="sb-btn" id="comm-toggle" onclick="toggleCommMode()" aria-label="Commissioner mode">⚙</button>
     <a class="sb-btn" href="#" onclick="event.preventDefault();openRulesModal()" aria-label="Rules">📖</a>
@@ -653,7 +654,7 @@ window.checkCommPw = function() {
 // ── Render router ──────────────────────────────────────────────────
 function renderScreen() {
   if (!draft) return;
-  document.getElementById('tb-title').textContent = '⚽ ' + (draft.name || 'WC2026 Draft').replace(/world cup/i,'WC');
+  document.getElementById('tb-title').textContent = '⚽ ' + 'World Cup';
   const status = draft.status || 'setup';
   if (status === 'setup') renderSetup();
   else if (status === 'lobby') renderLobby();
@@ -1440,7 +1441,7 @@ function phraseScenario(buckets, RW) {
 
 // ── TRACKER (shown when finalized) ────────────────────────────────
 function renderTracker() {
-  document.getElementById('tb-title').textContent = '⚽ ' + (draft?.name || 'WC2026').replace(/world cup/i,'WC');
+  document.getElementById('tb-title').textContent = '⚽ ' + 'World Cup';
   const el = document.getElementById('screen');
   if (!wcLiveData) {
     el.innerHTML = `<div class="tracker-wrap"><div style="text-align:center;padding:60px 20px;color:#888;">
@@ -1460,7 +1461,7 @@ function renderTracker() {
   // Home dashboard summary (site.js GAYI.report).
   if (window.GAYI && GAYI.report && Object.keys(matches).length) {
     const ms = Object.values(matches), done = ms.every(m => m.status === 'final');
-    GAYI.report('wc-' + SLUG, { title: 'World Cup 2026', href: 'wc-draft.html?slug=' + SLUG, status: done ? 'final' : 'live',
+    GAYI.report('wc-' + SLUG, { title: 'World Cup', season: '2026', href: 'wc-draft.html?slug=' + SLUG, status: done ? 'final' : 'live',
       line: done ? 'Final' : `${ms.filter(m => m.status === 'final').length} of ${ms.length} matches played`, unit: 'net',
       rows: participants.slice().sort((a, b) => (fin.net[b] || 0) - (fin.net[a] || 0)).map((p, i) => ({ name: p, rank: i + 1, net: fin.net[p] || 0, value: fmtMoney(fin.net[p] || 0) })) });
   }

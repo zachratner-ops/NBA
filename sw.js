@@ -1,8 +1,8 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
    Live bet data never comes from this cache: pages read it from Firebase. */
-const CACHE = 'gayi-v28';
-const SHELL = ['index.html', 'drinks.html', 'offline.html', 'site.css', 'site.js', 'intro.js', 'people.js', 'golf-history.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/badge-72.png', 'icons/giesener.svg', 'fonts/fraunces-latin-600-italic.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2'];
+const CACHE = 'gayi-v29';
+const SHELL = ['index.html', 'drinks.html', 'offline.html', 'site.css', 'site.js', 'events.js', 'intro.js', 'people.js', 'golf-history.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/badge-72.png', 'icons/giesener.svg', 'fonts/fraunces-latin-600-italic.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
