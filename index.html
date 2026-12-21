@@ -109,6 +109,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .at-pl{grid-column:1/-1;background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:12px 14px;}
 .at-pl summary{list-style:none;cursor:pointer;}
 .at-pl summary::-webkit-details-marker{display:none;}
+.at-pl summary{position:relative;}
+.at-pl-more{position:absolute;right:0;top:0;font-size:12px;font-weight:600;color:#888;display:flex;align-items:center;gap:4px;}
+.at-pl-more::after{content:'';width:7px;height:7px;border:solid #999;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .2s;}
+.at-pl[open] .at-pl-more::after{transform:translateY(2px) rotate(-135deg);}
 .at-pl .at-v{font-size:26px;}
 .at-pl .up{color:#2e7d32;} .at-pl .dn{color:#c62828;}
 .at-pl-rows{margin-top:10px;border-top:0.5px solid #eee;}
@@ -1350,8 +1354,9 @@ setTimeout(() => {
     const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
     if (name in N9_2526) { const v = N9_2526[name], r = rankIn(N9_2526, v); at.push({ k: 'NFL 9s 2025-26', v: place(r.rk, 7, r.tied), s: cash(v), href: 'nfl-9s.html?archive=9s26' }); pl.push({ k: 'NFL 9s 2025-26', v }); }
     // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
-    const NFLP_2526 = { Theo: 1, Andrew: 2, Lex: 3, Zach: 4, Jake: 5, Evan: 5 };
-    if (name in NFLP_2526) { const rk = NFLP_2526[name]; at.push({ k: 'NFL Fantasy 2025-26', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: rk === 1 ? 'won the title' : 'Theo won it', href: 'nfl-playoffs.html?archive=nflp26' }); pl.push({ k: 'NFL Fantasy 2025-26', v: null }); }
+    // $100 buy-in each; $500 to 1st, $100 to 2nd.
+    const NFLP_2526 = { Theo: 1, Andrew: 2, Lex: 3, Zach: 4, Jake: 5, Evan: 5 }, NFLP_PAY = { 1: 500, 2: 100 };
+    if (name in NFLP_2526) { const rk = NFLP_2526[name], v = (NFLP_PAY[rk] || 0) - 100; at.push({ k: 'NFL Fantasy 2025-26', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: cash(v) + (rk === 1 ? '' : ' · Theo won it'), href: 'nfl-playoffs.html?archive=nflp26' }); pl.push({ k: 'NFL Fantasy 2025-26', v }); }
     // Sunday Bets seasons whose books are closed (the current one, if closed, comes through below).
     if (name && window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
       if (!si || si.status !== 'closed' || !si.final || k === BBQC.currentSeason(sunMeta) || !(name in si.final)) return;
@@ -1366,15 +1371,12 @@ setTimeout(() => {
       const r = (e.rows || []).find(isMe); if (!r) return;
       const isCash = typeof r.net === 'number', tied = (e.rows || []).filter(x => x.rank === r.rank).length > 1;
       at.push({ k: e.title, v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: isCash ? cash(r.net) : r.value, href: e.href });
-      pl.push({ k: e.title, v: isCash ? r.net : null });
+      if (isCash) pl.push({ k: e.title, v: r.net });  // no-money bets (Midterms) stay out of the P&L
     });
-    // One-off bets: settled ones only count once graded.
-    const oo = dash && dash['oneoff-bets'], oor = oo && (oo.rows || []).find(r => r.name === name);
-    if (oor && typeof oor.net === 'number' && oor.net) pl.push({ k: 'One-off bets', v: oor.net });
     if (name === 'Andrew' || name === 'Max') { const v = name === 'Andrew' ? 100 : -100; at.push({ k: 'Bernie Bet', v: v > 0 ? 'Won' : 'Lost', s: cash(v) + ' · he made it', href: 'bernie.html' }); pl.push({ k: 'Bernie Bet', v }); }
     const counted = pl.filter(x => typeof x.v === 'number'), missing = pl.filter(x => x.v == null);
     const total = counted.reduce((t, x) => t + x.v, 0);
-    const plTile = counted.length ? `<details class="at-pl"><summary><div class="at-k">All-time P&amp;L</div><div class="at-v ${total >= 0 ? 'up' : 'dn'}">${cash(Math.round(total * 100) / 100)}</div><div class="at-s">across ${counted.length} bet${counted.length === 1 ? '' : 's'}${missing.length ? ` · ${missing.length} not counted yet` : ''} · tap for the breakdown</div></summary><div class="at-pl-rows">${
+    const plTile = counted.length ? `<details class="at-pl"><summary><div class="at-k">All-time P&amp;L</div><div class="at-v ${total >= 0 ? 'up' : 'dn'}">${cash(Math.round(total * 100) / 100)}</div><div class="at-s">across ${counted.length} bet${counted.length === 1 ? '' : 's'}${missing.length ? ` · ${missing.length} not counted yet` : ''}</div><div class="at-pl-more">Breakdown</div></summary><div class="at-pl-rows">${
       counted.map(x => `<div><span>${esc(x.k)}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${cash(x.v)}</b></div>`).join('')}${
       missing.map(x => `<div class="miss"><span>${esc(x.k)}</span><b>buy-in not set</b></div>`).join('')}</div></details>` : '';
     document.getElementById('dash-alltime').innerHTML = (at.length ? '<div class="section-label" style="grid-column:1/-1;margin:18px 0 0">Your all-time</div>' : '') + plTile + at.map(a => `<a class="at-tile" href="${a.href}"><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('');
