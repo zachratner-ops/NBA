@@ -1303,54 +1303,6 @@ setTimeout(() => {
       dash['sunday-bets'] = { title: 'Sunday Bets', href: 'sunday-bets.html', status: 'live', line: 'Between boards · season in progress', rows: [], live: true };
   }
   // Paint the last standings this phone saw straight away; the live streams take over in a moment.
-  const SNAP = 'gayi_dash_snap';
-  try {
-    const sn = JSON.parse(localStorage.getItem(SNAP) || 'null');
-    if (sn) { reports = sn.reports || {}; cfgAll = sn.cfg || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; sunday = sn.sunday || null; sunMeta = sn.sunMeta || null; merge(); paint(); }
-  } catch (e) {}
-  let snapT = 0;
-  const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday, sunMeta })); } catch (e) {} }, 1000); };
-  stream('/dash', v => { liveIn.dash = 1; reports = v || {}; update(); snap(); });
-  stream('/site_config', v => { liveIn.cfg = 1; cfgAll = v || {}; if (v) { sunMeta = cfgAll.bbqcSeasons || {}; if (window.__sunFollow) __sunFollow(); } active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
-  if (window.BBQC) {
-    // Which Sunday season is current: site_config/bbqcSeasons, live with the card settings.
-    let wkey = null, stopWeeks = null;
-    const follow = () => {
-      const k = BBQC.currentSeason(sunMeta);
-      if (k === wkey) return;
-      const first = wkey === null;
-      wkey = k; if (stopWeeks) stopWeeks();
-      const wpath = '/bbqc/' + k + '/weeks';
-      if (!first) sunday = null;  // a new season; on first load keep the saved boards until the live ones arrive
-      stopWeeks = stream(wpath, v => { if (k !== wkey) return; liveIn.sun = 1; if (v || !sunday) sunday = v || {}; update(); snap(); });
-      // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
-      setTimeout(() => { if (k === wkey && (!sunday || !Object.keys(sunday).length)) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v && k === wkey) { sunday = v; update(); } }).catch(() => {}); }, 4000);
-    };
-    window.__sunFollow = follow; // the season record rides along in the /site_config stream
-    follow();
-  }
-  window.addEventListener('gayi-me', paint);
-  setInterval(() => { if (dash) paint(); }, 60000);
-
-  // Follows the commissioner's card switches. Hidden or deactivated: gone.
-  // Active (its own card, or a custom card that links to the same page): shown.
-  // Never switched either way: shown while it's live or open.
-  function betOn(id, e) {
-    const c = META[id].card, page = String(e.href || '').split('?')[0];
-    if (hidden[c]) return false;
-    if (active[c] === true) return true;
-    const custom = Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === page && active[cid] === true && !hidden[cid]);
-    if (custom) return true;
-    if (active[c] === false && !(cfgAll.cardDeleted || {})[c]) return false;
-    return e.status !== 'final';
-  }
-  function entries() {
-    return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && betOn(id, e))
-      .map(([id, e]) => Object.assign({ id }, META[id], e))
-      // Fixed order within each status (not by last update), so rows never swap places as data streams in.
-      .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || META_IDS.indexOf(a.id) - META_IDS.indexOf(b.id));
-  }
-
   // ── All-time money: one ledger entry per season / major / bet, with everyone's net in dollars.
   // Feeds your P&L, the group totals and the who-paid-whom flows, so they always agree.
   const cash = n => (n >= 0 ? '+$' : '−$') + (Math.abs(n) % 1 ? Math.abs(n).toFixed(2) : Math.abs(n).toLocaleString());
@@ -1509,6 +1461,54 @@ setTimeout(() => {
     wrap.classList.add('open'); document.documentElement.style.overflow = 'hidden'; wrap.scrollTop = 0;
   };
   window.closeGroupAllTime = () => { const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; };
+
+  const SNAP = 'gayi_dash_snap';
+  try {
+    const sn = JSON.parse(localStorage.getItem(SNAP) || 'null');
+    if (sn) { reports = sn.reports || {}; cfgAll = sn.cfg || {}; active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; sunday = sn.sunday || null; sunMeta = sn.sunMeta || null; merge(); paint(); }
+  } catch (e) {}
+  let snapT = 0;
+  const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday, sunMeta })); } catch (e) {} }, 1000); };
+  stream('/dash', v => { liveIn.dash = 1; reports = v || {}; update(); snap(); });
+  stream('/site_config', v => { liveIn.cfg = 1; cfgAll = v || {}; if (v) { sunMeta = cfgAll.bbqcSeasons || {}; if (window.__sunFollow) __sunFollow(); } active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
+  if (window.BBQC) {
+    // Which Sunday season is current: site_config/bbqcSeasons, live with the card settings.
+    let wkey = null, stopWeeks = null;
+    const follow = () => {
+      const k = BBQC.currentSeason(sunMeta);
+      if (k === wkey) return;
+      const first = wkey === null;
+      wkey = k; if (stopWeeks) stopWeeks();
+      const wpath = '/bbqc/' + k + '/weeks';
+      if (!first) sunday = null;  // a new season; on first load keep the saved boards until the live ones arrive
+      stopWeeks = stream(wpath, v => { if (k !== wkey) return; liveIn.sun = 1; if (v || !sunday) sunday = v || {}; update(); snap(); });
+      // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
+      setTimeout(() => { if (k === wkey && (!sunday || !Object.keys(sunday).length)) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v && k === wkey) { sunday = v; update(); } }).catch(() => {}); }, 4000);
+    };
+    window.__sunFollow = follow; // the season record rides along in the /site_config stream
+    follow();
+  }
+  window.addEventListener('gayi-me', paint);
+  setInterval(() => { if (dash) paint(); }, 60000);
+
+  // Follows the commissioner's card switches. Hidden or deactivated: gone.
+  // Active (its own card, or a custom card that links to the same page): shown.
+  // Never switched either way: shown while it's live or open.
+  function betOn(id, e) {
+    const c = META[id].card, page = String(e.href || '').split('?')[0];
+    if (hidden[c]) return false;
+    if (active[c] === true) return true;
+    const custom = Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === page && active[cid] === true && !hidden[cid]);
+    if (custom) return true;
+    if (active[c] === false && !(cfgAll.cardDeleted || {})[c]) return false;
+    return e.status !== 'final';
+  }
+  function entries() {
+    return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && betOn(id, e))
+      .map(([id, e]) => Object.assign({ id }, META[id], e))
+      // Fixed order within each status (not by last update), so rows never swap places as data streams in.
+      .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || META_IDS.indexOf(a.id) - META_IDS.indexOf(b.id));
+  }
 
   function paint() {
     if (!dash) return;
