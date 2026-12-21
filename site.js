@@ -201,16 +201,19 @@
      scrolls away, like an iOS app. */
   function collapseTitle(bar) {
     const t = bar.querySelector('.sb-title');
-    if (!t || !bar.querySelector('.sb-home') || !('IntersectionObserver' in window)) return;
+    if (!t || !bar.querySelector('.sb-home')) return true;
+    if (t.classList.contains('sb-collapsible')) return true;
+    if (!('IntersectionObserver' in window)) { t.classList.add('sb-static'); return true; }
     const words = s => (s.toLowerCase().match(/[a-z0-9]{3,}/g) || []);
     const mine = new Set(words(t.textContent));
     const h = [...document.querySelectorAll('h1, [class*="title"]')].find(el => {
       if (bar.contains(el) || el.closest('.pw-gate, .modal, .modal-bg, .gy-wrap, [id*="modal"], [class*="modal"]') || !el.offsetParent) return false;
       return parseFloat(getComputedStyle(el).fontSize) >= 22 && words(el.textContent).some(w => mine.has(w));
     });
-    if (!h) return;
+    if (!h) return false;
     t.classList.add('sb-collapsible');
     new IntersectionObserver(([e]) => t.classList.toggle('sb-shown', !e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` }).observe(h);
+    return true;
   }
 
   // iPhone/iPad zoom in when a text box is tapped and stay zoomed. A viewport
@@ -255,7 +258,8 @@
     bar.querySelectorAll('.sb-home, .sb-btn').forEach(iconify);
     brand(bar);
     // Wait a beat: most pages paint their heading from script after load.
-    setTimeout(() => collapseTitle(bar), 600);
+    // Try now (heading in the markup); else again once scripts have painted it; else just show the title.
+    if (!collapseTitle(bar)) setTimeout(() => { if (!collapseTitle(bar)) { const t = bar.querySelector('.sb-title'); t && t.classList.add('sb-static'); } }, 600);
 
     const btn = document.createElement('button');
     btn.className = 'sb-btn sb-icon';
@@ -339,7 +343,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '19';  // keep in step with sw.js CACHE (gayi-v19), so we can tell what a phone is running
+  const VERSION = '21';  // keep in step with sw.js CACHE (gayi-v21), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

@@ -1362,7 +1362,14 @@ setTimeout(() => {
     const cash = n => (n >= 0 ? '+$' : '−$') + (Math.abs(n) % 1 ? Math.abs(n).toFixed(2) : Math.abs(n).toLocaleString());
     const place = (rk, n, tied) => (tied ? 'T-' : '') + ord(rk) + ' of ' + n;
     const rankIn = (obj, v) => ({ rk: Object.values(obj).filter(x => x > v).length + 1, tied: Object.values(obj).filter(x => x === v).length > 1 });
-    if (name && typeof _nba !== 'undefined') { const x = _nba.find(v => v.p === name); if (x) { at.push({ k: 'NBA playoffs', v: `${x.w} win${x.w === 1 ? '' : 's'}`, s: `${x.a} seasons · ${money(x.net)}`, href: 'nba-history.html' }); pl.push({ k: 'NBA playoffs', v: x.net }); } }
+    // NBA playoffs. The Throuple (Triplets in 2023) was Mike, Adam and Mark on one $50 entry, split three ways.
+    const THROUPLE = ['Mike', 'Adam', 'Mark'];
+    if (name && typeof _nba !== 'undefined') {
+      const own = _nba.find(v => v.p === name), th = THROUPLE.includes(name) && _nba.find(v => v.p === 'Throuple');
+      const w = (own ? own.w : 0) + (th ? th.w / 3 : 0), a = (own ? own.a : 0) + (th ? th.a : 0);
+      const net = Math.round(((own ? own.net : 0) + (th ? th.net / 3 : 0)) * 100) / 100;
+      if (a) { at.push({ k: 'NBA playoffs', v: `${+w.toFixed(1)} win${w === 1 ? '' : 's'}`, s: `${a} seasons${th ? ' (Throuple)' : ''} · ${cash(net)}`, href: 'nba-history.html' }); pl.push({ k: 'NBA playoffs', v: net }); }
+    }
     if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: money(x.net), href: 'golf.html' }); pl.push({ k: 'Golf majors', v: x.net }); } }
     // NBA regular-season Over/Under, from the season spreadsheets (final points).
     // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
