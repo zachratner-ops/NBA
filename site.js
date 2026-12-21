@@ -92,6 +92,73 @@
     if (k) { el.innerHTML = ICONS[k]; el.classList.add('sb-icon'); }
   }
 
+  /* Pull to refresh (installed app only). Pull down past the line from the
+     top of the page, let go, and the page reloads fresh from the server.
+     Ignored while a sheet or modal is open, inside anything scrolled, and
+     for sideways swipes. */
+  function hardRefresh() {
+    return (async () => {
+      try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+      // Drop the saved copies (all but the offline page) so this load comes straight from the server.
+      try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (!/offline\.html$/.test(r.url)) await c.delete(r); } } catch (e) {}
+      sessionStorage.setItem('gayi_upd', Date.now());
+      location.reload();
+    })();
+  }
+  function pullToRefresh(bar) {
+    const TRIGGER = 72, MAX = 110;
+    const ind = document.createElement('div');
+    ind.className = 'sb-ptr';
+    ind.setAttribute('aria-hidden', 'true');
+    ind.innerHTML = ICONS.refresh;
+    document.body.appendChild(ind);
+    let y0 = null, x0 = 0, dist = 0, pulling = false, busy = false;
+    const blocked = el => {
+      if (document.body.style.overflow === 'hidden' || document.documentElement.style.overflow === 'hidden') return true;
+      if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
+      for (let n = el; n && n !== document.body; n = n.parentElement) {
+        if (n.scrollTop > 0) return true;
+        if (n.matches && n.matches('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
+      }
+      return false;
+    };
+    const paint = () => {
+      const p = Math.min(dist / TRIGGER, 1);
+      ind.style.top = bar.getBoundingClientRect().bottom + 'px';
+      ind.style.transform = `translate(-50%, ${Math.min(dist, MAX) - 44}px) rotate(${dist * 3}deg)`;
+      ind.style.opacity = Math.min(1, dist / 30);
+      ind.classList.toggle('ready', p >= 1);
+    };
+    const reset = () => { dist = 0; pulling = false; y0 = null; ind.classList.add('back'); paint(); setTimeout(() => ind.classList.remove('back'), 220); };
+    document.addEventListener('touchstart', e => {
+      if (busy || e.touches.length !== 1 || window.scrollY > 0 || blocked(e.target)) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dist = 0; pulling = false;
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+      if (!pulling) {
+        if (Math.abs(dx) > Math.abs(dy) || dy < 0 || window.scrollY > 0) { if (Math.abs(dx) > 8 || dy < -8) y0 = null; return; }
+        if (dy < 8) return;
+        pulling = true;
+      }
+      e.preventDefault();                          // stop the page bouncing under the pull
+      dist = Math.max(0, (dy - 8) * 0.55);         // a bit of resistance
+      paint();
+    }, { passive: false });
+    const end = () => {
+      if (!pulling) { y0 = null; return; }
+      if (dist >= TRIGGER) {
+        busy = true; dist = TRIGGER * 0.8; pulling = false; y0 = null;
+        ind.classList.add('back', 'spin'); paint();
+        if (navigator.vibrate) navigator.vibrate(10);
+        hardRefresh();
+      } else reset();
+    };
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', reset, { passive: true });
+  }
+
   /* Large title: on subpages the bar repeats the page's big heading. Hide
      the bar copy while that heading is on screen and fade it in once it
      scrolls away, like an iOS app. */
@@ -177,21 +244,10 @@
     });
 
     // In the installed app there's no browser reload button (and no pull to
-    // refresh on iPhone), so give it one: check for a new version, then reload.
+    // refresh on iPhone), so give it one: pull down from the top of the page
+    // to check for a new version, then reload.
+    if (standalone()) pullToRefresh(bar);
     if (standalone()) {
-      const rb = document.createElement('button');
-      rb.className = 'sb-btn sb-icon sb-refresh';
-      rb.setAttribute('aria-label', 'Refresh');
-      rb.innerHTML = ICONS.refresh;
-      rb.addEventListener('click', async () => {
-        rb.classList.add('spin');
-        try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
-        // Drop the saved copies (all but the offline page) so this load comes straight from the server.
-        try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (!/offline\.html$/.test(r.url)) await c.delete(r); } } catch (e) {}
-        sessionStorage.setItem('gayi_upd', Date.now());
-        location.reload();
-      });
-      actions.appendChild(rb);
       // Coming back to the app after a while: start fresh.
       let hiddenAt = 0;
       document.addEventListener('visibilitychange', () => {
@@ -245,7 +301,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '13';  // keep in step with sw.js CACHE (gayi-v13), so we can tell what a phone is running
+  const VERSION = '14';  // keep in step with sw.js CACHE (gayi-v14), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
