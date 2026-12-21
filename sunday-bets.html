@@ -472,12 +472,17 @@ function viewSeason(k) {
   if (unWeeks) unWeeks();
   unWeeks = onValue(ref(db, `bbqc/${SEASON}/weeks`), snap => { weeks = snap.val() || {}; render(); });
 }
+// Don't wait on the season record: start on the last current season this phone
+// knew (or the default) right away, and switch if bbqc/meta says otherwise.
+try { meta = JSON.parse(localStorage.getItem('bbqc_meta') || 'null'); } catch (e) {}
+viewSeason(curKey());
 onValue(ref(db, 'bbqc/meta'), snap => {
   meta = snap.val() || {};
+  try { localStorage.setItem('bbqc_meta', JSON.stringify(meta)); } catch (e) {}
   const keys = BBQC.seasonList(meta);
   viewSeason(seasonPicked && keys.includes(seasonPicked) ? seasonPicked : curKey());
   render();
-});
+}, err => console.warn('Season record unreadable; staying on', SEASON, err && err.message));
 window.pickSeason = function(k) { seasonPicked = k === curKey() ? null : k; viewSeason(k); render(); };
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
