@@ -192,6 +192,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </style>
 <script src="people.js"></script>
 <script src="bbqc-core.js"></script>
+<link rel="preload" href="fonts/fraunces-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="icons/giesener.svg" as="image">
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -208,7 +211,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </div>
 
 <header class="sitebar">
-  <div class="sb-title">Giesener, Are You In?</div>
+  <a class="sb-coin" href="index.html" aria-label="Giesener, are you in?"></a>
+  <div class="sb-title sb-word"><span class="sb-w1">Giesener,</span><span class="sb-w2">Are you in<i>?</i></span></div>
   <div class="sb-actions">
     <a class="sb-btn" href="#" onclick="event.preventDefault();openFeedback()" aria-label="Suggest a bet">💡</a>
     <button class="sb-btn" id="comm-toggle" onclick="toggleComm()" aria-label="Commissioner mode">⚙</button>
@@ -218,6 +222,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <section class="dash" id="dash">
   <div class="dash-date" id="dash-date"></div>
   <h1 class="dash-hi" id="dash-hi">The Official Scoreboard of the GroupMe</h1>
+  <script>(function(){try{var n=localStorage.getItem('gayi_me');document.getElementById('dash-hi').textContent=n?'Hey, '+n+'.':'Giesener, are you in?';}catch(e){}})()</script>
   <div class="dash-sum" id="dash-sum"></div>
   <div class="dash-who" id="dash-who"></div>
   <div class="dash-next" id="dash-next"></div>

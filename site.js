@@ -98,8 +98,22 @@
   function hardRefresh() {
     return (async () => {
       try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
-      // Drop the saved copies (all but the offline page) so this load comes straight from the server.
-      try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (!/offline\.html$/.test(r.url)) await c.delete(r); } } catch (e) {}
+      // Fetch fresh copies of the pages and code into the saved set, then reload from it.
+      // Fonts and the logo stay as saved, so the new page paints whole in one go
+      // instead of in stages (no backup font, no empty coin).
+      try {
+        const keys = (await caches.keys()).filter(k => /^gayi-/.test(k));
+        const c = keys.length && await caches.open(keys[keys.length - 1]);
+        if (c) {
+          const here = location.href.split('#')[0];
+          const reqs = (await c.keys()).filter(r => !/\.(png|jpe?g|svg|woff2)(\?|$)/.test(r.url));
+          if (!reqs.some(r => r.url === here)) reqs.push(new Request(here));
+          await Promise.race([
+            Promise.all(reqs.map(r => fetch(r.url, { cache: 'no-store' }).then(res => res.ok && c.put(r, res)).catch(() => {}))),
+            new Promise(r => setTimeout(r, 4000)),
+          ]);
+        }
+      } catch (e) {}
       sessionStorage.setItem('gayi_upd', Date.now());
       location.reload();
     })();
@@ -223,6 +237,7 @@
       home.setAttribute('aria-label', 'Home');
       return;
     }
+    if (bar.querySelector('.sb-coin')) return;  // already in the page's markup
     const t = bar.querySelector('.sb-title');
     if (!t || !/giesener/i.test(t.textContent)) return;
     const a = document.createElement('a');
@@ -324,7 +339,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '18';  // keep in step with sw.js CACHE (gayi-v18), so we can tell what a phone is running
+  const VERSION = '19';  // keep in step with sw.js CACHE (gayi-v19), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -333,6 +348,7 @@
   ];
   GAYI.PEOPLE = PEOPLE;
   GAYI.me = () => localStorage.getItem('gayi_me') || '';
+  GAYI.hardRefresh = hardRefresh;
   GAYI.setMe = function (name) {
     if (name) localStorage.setItem('gayi_me', name); else localStorage.removeItem('gayi_me');
     syncSub();
