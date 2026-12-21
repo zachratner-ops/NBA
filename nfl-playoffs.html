@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Playoff Fantasy · Giesener, Are You In?</title>
+<meta property="og:title" content="NFL Playoff Fantasy · Giesener, Are You In?">
+<meta property="og:description" content="Live snake draft + weekly best-ball scoring. Lowest cumulative score gets cut each round.">
+<meta property="og:url" content="https://gyou.in/nfl-playoffs.html">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;min-height:100vh;}
+button{font-family:inherit;}
+.main{max-width:1100px;margin:0 auto;padding:0 16px 60px;}
+.hero{padding:28px 0 14px;}
+.hero-kicker{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#D32F2F;margin-bottom:6px;}
+.hero-title{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px;}
+.hero-sub{font-size:13px;color:#666;max-width:620px;line-height:1.45;}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#fff;border:.5px solid #e0e0e0;margin-top:10px;}
+.dot{width:8px;height:8px;border-radius:50%;background:#bbb;display:inline-block;}
+.dot.live{background:#e53935;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.tabs{display:flex;gap:6px;margin:14px 0 18px;border-bottom:1px solid #e6e6e3;}
+.tab{background:none;border:none;font-size:14px;font-weight:700;color:#999;padding:10px 12px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;}
+.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;margin:22px 0 10px;}
+.card{background:#fff;border-radius:12px;border:.5px solid #e0e0e0;padding:16px;}
+.muted{color:#999;}
+.small{font-size:12px;}
+.btn{font-size:13px;font-weight:700;padding:8px 14px;border-radius:8px;border:1px solid #1a1a1a;background:#1a1a1a;color:#fff;cursor:pointer;}
+.btn:hover{background:#333;}
+.btn.outline{background:#fff;color:#1a1a1a;border-color:#ccc;}
+.btn.outline:hover{border-color:#1a1a1a;}
+.btn.red{background:#c62828;border-color:#c62828;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.input{border:1px solid #ddd;border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;background:#fff;color:#1a1a1a;}
+.input:focus{outline:none;border-color:#1a1a1a;}
+.empty{padding:40px 20px;text-align:center;color:#888;font-size:14px;line-height:1.5;}
+
+/* Position badges */
+.pos{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.03em;padding:2px 0;border-radius:4px;width:28px;text-align:center;color:#fff;flex-shrink:0;}
+.pos-QB{background:#c62828;}.pos-RB{background:#2e7d32;}.pos-WR{background:#1565c0;}.pos-TE{background:#e65100;}.pos-K{background:#6a1b9a;}
+
+/* ── Draft ── */
+.clock{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#1a1a1a;color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:16px;}
+.clock-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;}
+.clock-owner{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-top:2px;}
+.clock-next{font-size:12px;color:#aaa;margin-top:4px;}
+.clock.you{background:#D32F2F;}
+.clock.you .clock-label,.clock.you .clock-next{color:#ffd6d6;}
+.me-select{display:flex;align-items:center;gap:8px;font-size:12px;color:#aaa;}
+.me-select select{background:#2a2a2a;color:#fff;border:1px solid #444;border-radius:6px;padding:6px 8px;font-size:13px;}
+.draft-layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start;}
+@media(max-width:860px){.draft-layout{grid-template-columns:1fr;}}
+.pool-controls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;border:1px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;}
+.chip.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
+.pool-list{max-height:620px;overflow-y:auto;border-top:.5px solid #f0f0f0;}
+.pool-row{display:flex;align-items:center;gap:9px;padding:8px 2px;border-bottom:.5px solid #f3f3f1;}
+.pool-row.taken{opacity:.4;}
+.pool-name{flex:1;min-width:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pool-team{font-size:11px;color:#999;width:34px;text-align:right;}
+.pool-row .btn{padding:4px 10px;font-size:12px;}
+.inj{font-size:10px;font-weight:700;color:#c62828;margin-left:4px;}
+.board-wrap{overflow-x:auto;}
+.board{border-collapse:separate;border-spacing:4px;width:100%;min-width:640px;table-layout:fixed;}
+.board th{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:6px 4px;border-radius:6px;color:#fff;}
+.board td{background:#fff;border:.5px solid #e6e6e3;border-radius:7px;padding:6px 7px;font-size:12px;vertical-align:top;height:44px;}
+.board td.rnd{background:none;border:none;font-size:11px;font-weight:700;color:#bbb;text-align:center;width:28px;vertical-align:middle;}
+.board td.oc{outline:2px solid #D32F2F;outline-offset:-1px;background:#fff5f5;}
+.board .bp-name{font-weight:700;line-height:1.2;}
+.board .bp-meta{font-size:10px;color:#999;margin-top:2px;display:flex;align-items:center;gap:4px;}
+.board .bp-meta .pos{width:22px;font-size:9px;padding:1px 0;}
+.needs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px;}
+.need{background:#fff;border:.5px solid #e0e0e0;border-radius:10px;padding:9px 11px;font-size:12px;}
+.need-name{font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+.swatch{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+/* ── Standings ── */
+.round-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:16px;}
+.game{background:#fff;border:.5px solid #e0e0e0;border-radius:10px;padding:9px 11px;font-size:12px;}
+.game-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:2px 0;}
+.game-row img{width:18px;height:18px;}
+.game-team{display:flex;align-items:center;gap:6px;font-weight:700;}
+.game-row.lost{color:#aaa;}
+.game-status{font-size:10px;font-weight:700;color:#999;margin-top:4px;text-transform:uppercase;letter-spacing:.04em;}
+.game-status.in{color:#e53935;}
+.lb{width:100%;border-collapse:collapse;}
+.lb th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;text-align:right;padding:0 8px 8px;border-bottom:.5px solid #e8e8e8;}
+.lb th:nth-child(2){text-align:left;}
+.lb td{padding:10px 8px;border-bottom:.5px solid #f2f2f0;text-align:right;font-size:13px;}
+.lb td:nth-child(2){text-align:left;font-weight:700;}
+.lb tr.cut td{border-top:2px dashed #e57373;}
+.lb tr.out td{color:#bbb;}
+.lb .rank{color:#bbb;font-weight:700;width:26px;}
+.badge{white-space:nowrap;font-size:10px;font-weight:800;padding:2px 7px;border-radius:10px;margin-left:6px;letter-spacing:.03em;}
+.b-out{background:#fdecea;color:#c62828;}
+.b-danger{background:#fff3e0;color:#e65100;}
+.b-champ{background:#fff8e1;color:#f57f17;}
+.owner-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;}
+.oc-card{background:#fff;border-radius:12px;border:.5px solid #e0e0e0;overflow:hidden;}
+.oc-card.out{opacity:.55;}
+.oc-stripe{height:4px;}
+.oc-body{padding:12px 14px;}
+.oc-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+.oc-name{font-size:16px;font-weight:800;}
+.oc-total{font-size:18px;font-weight:800;}
+.oc-sub{font-size:11px;color:#999;}
+.slot-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:.5px solid #f3f3f1;font-size:13px;}
+.slot-row:last-child{border-bottom:none;}
+.slot-lbl{font-size:10px;font-weight:700;color:#bbb;width:30px;flex-shrink:0;}
+.slot-name{flex:1;min-width:0;}
+.slot-name .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
+.slot-name .st{font-size:10px;color:#999;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.slot-pts{font-weight:800;width:48px;text-align:right;}
+.slot-row.empty .nm{color:#ccc;font-weight:500;}
+.slot-row.gone .nm{text-decoration:line-through;color:#bbb;}
+.tag{font-size:9px;font-weight:800;padding:1px 5px;border-radius:4px;margin-left:4px;vertical-align:1px;}
+.tag-live{background:#e53935;color:#fff;}
+.tag-ytp{background:#e3f2fd;color:#1565c0;}
+.tag-adj{background:#f3e5f5;color:#6a1b9a;}
+details.bench{margin-top:8px;}
+details.bench summary{font-size:11px;font-weight:700;color:#999;cursor:pointer;list-style:none;}
+details.bench summary::-webkit-details-marker{display:none;}
+.matrix{width:100%;border-collapse:collapse;font-size:13px;}
+.matrix th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:6px 8px;text-align:right;border-bottom:.5px solid #e8e8e8;}
+.matrix th:first-child,.matrix td:first-child{text-align:left;}
+.matrix td{padding:8px;text-align:right;border-bottom:.5px solid #f2f2f0;}
+.matrix td.x{color:#ddd;}
+.warn{background:#fff8e1;border:.5px solid #ffe082;border-radius:10px;padding:10px 14px;font-size:12px;line-height:1.45;margin-bottom:14px;color:#6d4c00;}
+
+/* ── Rules ── */
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;}
+.rules h3{font-size:13px;font-weight:800;margin-bottom:8px;}
+.rules li{font-size:13px;line-height:1.6;margin-left:16px;color:#444;}
+
+/* ── Commissioner ── */
+.comm-toggle{font-size:12px;}
+.comm-bar{background:#111;border-bottom:1px solid #2a2a2a;padding:14px 20px;display:none;}
+.comm-bar.open{display:block;}
+.comm-inner{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.comm-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.comm-bar-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#777;min-width:90px;}
+.comm-bar-btn{font-size:12px;font-weight:700;padding:6px 12px;border-radius:8px;border:1px solid #333;color:#ccc;background:#1a1a1a;cursor:pointer;}
+.comm-bar-btn:hover{border-color:#888;color:#fff;}
+.comm-bar-btn.danger{color:#ef9a9a;border-color:#5a2a2a;}
+.comm-bar-btn:disabled{opacity:.4;cursor:not-allowed;}
+.comm-input{background:#222;border:1px solid #333;border-radius:7px;padding:6px 9px;font-size:12px;color:#fff;font-family:inherit;}
+.comm-note{font-size:11px;color:#777;}
+.team-picker{display:flex;flex-wrap:wrap;gap:4px;}
+.team-chip{font-size:11px;font-weight:700;padding:4px 7px;border-radius:6px;border:1px solid #333;background:#1a1a1a;color:#777;cursor:pointer;}
+.team-chip.on{background:#D32F2F;border-color:#D32F2F;color:#fff;}
+.comm-pw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.comm-pw-modal.open{display:flex;}
+.comm-pw-box{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:28px;width:100%;max-width:340px;}
+.comm-pw-box h2{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;}
+.comm-pw-box p{font-size:13px;color:#666;margin-bottom:16px;}
+.comm-pw-box input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:8px;padding:10px 12px;font-size:14px;color:#fff;font-family:inherit;}
+.comm-pw-btns{display:flex;gap:8px;margin-top:12px;}
+.comm-pw-btns button{flex:1;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;}
+.comm-pw-cancel{background:#2a2a2a;color:#aaa;}
+.comm-pw-confirm{background:#fff;color:#1a1a1a;}
+.comm-pw-err{font-size:12px;color:#e53935;margin-top:8px;min-height:14px;}
+
+/* Password gate */
+.pw-gate{display:none;position:fixed;inset:0;background:#1a1a1a;z-index:9999;align-items:center;justify-content:center;}
+.pw-gate.show{display:flex;}
+.pw-box{text-align:center;padding:40px 20px;max-width:340px;width:100%;}
+.pw-title{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px;}
+.pw-sub{font-size:14px;color:#666;margin-bottom:32px;}
+.pw-input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:10px;padding:13px 16px;font-size:16px;color:#fff;font-family:inherit;text-align:center;letter-spacing:.08em;}
+.pw-input:focus{outline:none;border-color:#555;}
+.pw-btn{margin-top:12px;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;}
+.pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:10px;opacity:0;transition:all .2s;z-index:2000;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<!-- Password gate -->
+<div class="pw-gate" id="pw-gate">
+  <div class="pw-box">
+    <div class="pw-title">Giesener...<br>Are you In?</div>
+    <div class="pw-sub">Enter the password to continue</div>
+    <input class="pw-input" id="pw-input" type="password" placeholder="password" onkeydown="if(event.key==='Enter')pwCheck()">
+    <button class="pw-btn" onclick="pwCheck()">Enter →</button>
+    <div class="pw-error" id="pw-error"></div>
+  </div>
+</div>
+
+<header class="sitebar">
+  <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
+  <div class="sb-title">🏈 NFL Playoff Fantasy</div>
+  <div class="sb-actions">
+    <button class="sb-btn" id="comm-toggle" onclick="toggleComm()" aria-label="Commissioner mode">⚙</button>
+  </div>
+</header>
+
+<div class="comm-bar" id="comm-bar"><div class="comm-inner" id="comm-inner"></div></div>
+
+<div class="comm-pw-modal" id="comm-pw-modal">
+  <div class="comm-pw-box">
+    <h2>Commissioner Only</h2>
+    <p>Enter the commissioner password to unlock setup, draft and scoring controls.</p>
+    <input type="password" id="comm-pw-input" placeholder="password" onkeydown="if(event.key==='Enter')commishConfirm();if(event.key==='Escape')commishClose()">
+    <div class="comm-pw-err" id="comm-pw-err"></div>
+    <div class="comm-pw-btns">
+      <button class="comm-pw-cancel" onclick="commishClose()">Cancel</button>
+      <button class="comm-pw-confirm" onclick="commishConfirm()">Unlock →</button>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-kicker" id="hero-kicker">🏈 NFL Playoffs</div>
+    <div class="hero-title" id="hero-title">NFL Playoff Fantasy</div>
+    <div class="hero-sub">Snake draft from the playoff teams, then weekly best-ball: your top QB, RB, 2 WR, TE and K score each round. Points carry over, and the lowest cumulative scores get cut after every round until two are left for the Super Bowl.</div>
+    <div class="status-pill" id="status-pill"><span class="dot"></span><span>Loading…</span></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-tab="standings" onclick="setTab('standings')">Standings</button>
+    <button class="tab" data-tab="draft" onclick="setTab('draft')">Draft</button>
+    <button class="tab" data-tab="rules" onclick="setTab('rules')">Rules</button>
+  </div>
+  <div id="view"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="nfl-playoffs-scoring.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, onValue, set, update, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyArXeMh4hCEyo2DqXfig3yD03R6oCPZIyk",
+  authDomain: "giesener-bets.firebaseapp.com",
+  databaseURL: "https://giesener-bets-default-rtdb.firebaseio.com",
+  projectId: "giesener-bets",
+  storageBucket: "giesener-bets.firebasestorage.app",
+  messagingSenderId: "728665249382",
+  appId: "1:728665249382:web:ec1635941b04d3aba7ffa7"
+};
+const db = getDatabase(initializeApp(firebaseConfig));
+window.FB = { db, ref, onValue, set, update, runTransaction };
+window.dispatchEvent(new Event('fb-ready'));
+</script>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  NFL Playoff Fantasy
+//  Firebase: nflp/<slug>/{config, picks, pool, adjustments, elimOverrides, forceComplete}
+//  ESPN box scores are fetched in the browser and scored by nfl-playoffs-scoring.js
+// ═══════════════════════════════════════════════════════════════
+const P = new URLSearchParams(location.search);
+const SLUG = (P.get('slug') || 'nflp27').replace(/[^a-z0-9_-]/gi, '');
+const ROOT = 'nflp/' + SLUG;
+const DEFAULTS = {
+  title: '2027 NFL Playoff Fantasy',
+  owners: ['Theo', 'Jake', 'Andrew', 'Zach', 'Lex', 'Evan'],
+  rounds: 12,
+  espnSeason: 2026,          // ESPN "season" year: Jan/Feb 2027 games belong to the 2026 season
+  elimCounts: [2, 1, 1],     // cut after Wild Card, Divisional, Conference
+  teams: [],
+  status: 'setup',           // setup | drafting | complete
+};
+const OWNER_COLORS = ['#1565C0', '#D32F2F', '#2E7D32', '#E65100', '#6A1B9A', '#00838F', '#AD1457', '#5D4037', '#455A64', '#F9A825'];
+const NFL_TEAMS = ['ARI','ATL','BAL','BUF','CAR','CHI','CIN','CLE','DAL','DEN','DET','GB','HOU','IND','JAX','KC','LAC','LAR','LV','MIA','MIN','NE','NO','NYG','NYJ','PHI','PIT','SEA','SF','TB','TEN','WSH'];
+
+let S = { config: null, picks: [], pool: {}, adjustments: {}, elimOverrides: {}, forceComplete: {}, loaded: false };
+let espn = { weeks: {}, summaries: {}, lastFetch: null, error: null };
+let contest = null;
+let tab = null;
+let viewRound = null;
+let isComm = false;
+let poolFilter = { q: '', pos: 'ALL', team: 'ALL', hideTaken: true };
+let me = localStorage.getItem('nflp_me_' + SLUG) || '';
+
+// ── Helpers ────────────────────────────────────────────────────
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function cfg() { return Object.assign({}, DEFAULTS, S.config || {}); }
+function owners() { return cfg().owners; }
+function ownerColor(o) { const i = owners().indexOf(o); return OWNER_COLORS[(i < 0 ? 0 : i) % OWNER_COLORS.length]; }
+function fmt(n) { return (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1'); }
+function toast(msg, ms) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2500); }
+function toArr(v) { if (!v) return []; if (Array.isArray(v)) return v.filter(Boolean); return Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(Boolean); }
+function fbKey(s) { return String(s).replace(/[.#$/[\]]/g, '_'); }
+function pickSequence() { const c = cfg(); return NFLP.snakeOrder(c.order && c.order.length ? c.order : c.owners, c.rounds); }
+function takenIds() { const m = {}; S.picks.forEach(p => { m[playerKey(p.player)] = p.owner; }); return m; }
+function playerKey(pl) { return pl.id ? 'id:' + pl.id : 'n:' + NFLP.normName(pl.name) + ':' + (pl.team || ''); }
+function rosters() { const r = {}; owners().forEach(o => { r[o] = []; }); S.picks.forEach(p => { (r[p.owner] = r[p.owner] || []).push(p.player); }); return r; }
+
+// ── Firebase sync ──────────────────────────────────────────────
+function startSync() {
+  const { db, ref, onValue } = window.FB;
+  onValue(ref(db, ROOT), snap => {
+    const d = snap.val() || {};
+    S.config = d.config || null;
+    S.picks = toArr(d.picks);
+    S.pool = d.pool || {};
+    S.adjustments = d.adjustments || {};
+    S.elimOverrides = d.elimOverrides || {};
+    S.forceComplete = d.forceComplete || {};
+    S.loaded = true;
+    if (!tab) tab = cfg().status === 'complete' ? 'standings' : 'draft';
+    recompute();
+    render();
+    scheduleRefresh(true);
+  }, err => { console.error(err); setStatus('Firebase error: ' + err.message, false); });
+}
+if (window.FB) startSync(); else window.addEventListener('fb-ready', startSync, { once: true });
+
+function fbSet(path, val) { const { db, ref, set } = window.FB; return set(ref(db, ROOT + (path ? '/' + path : '')), val); }
+
+// ── ESPN ───────────────────────────────────────────────────────
+async function getJSON(url) {
+  const r = await fetch(url, { cache: 'no-store' });
+  if (!r.ok) throw new Error('ESPN ' + r.status);
+  return r.json();
+}
+async function refreshEspn() {
+  if (cfg().status !== 'complete' && !S.picks.length) return;
+  const season = cfg().espnSeason;
+  try {
+    for (const rd of NFLP.ROUNDS) {
+      const sb = await getJSON(`${NFLP.ESPN}/scoreboard?seasontype=3&week=${rd.week}&dates=${season}`);
+      const schedule = NFLP.parseScoreboard(sb);
+      const games = [];
+      for (const g of schedule) {
+        if (g.state === 'pre') continue;
+        const cached = espn.summaries[g.id];
+        if (cached && cached.state === 'post' && g.state === 'post') { games.push(cached); continue; }
+        try {
+          const parsed = NFLP.parseGame(await getJSON(`${NFLP.ESPN}/summary?event=${g.id}`));
+          espn.summaries[g.id] = parsed;
+          games.push(parsed);
+        } catch (e) { console.warn('summary', g.id, e); if (cached) games.push(cached); }
+      }
+      espn.weeks[rd.week] = { schedule, games };
+    }
+    espn.lastFetch = new Date();
+    espn.error = null;
+  } catch (e) {
+    console.error(e);
+    espn.error = e.message;
+  }
+  recompute();
+  render();
+}
+let refreshTimer = null;
+function scheduleRefresh(immediate) {
+  clearTimeout(refreshTimer);
+  if (immediate && !espn.lastFetch) { refreshEspn().then(() => scheduleRefresh()); return; }
+  const live = Object.values(espn.weeks).some(w => w.schedule.some(g => g.state === 'in'));
+  refreshTimer = setTimeout(() => { if (document.visibilityState === 'visible') refreshEspn().then(() => scheduleRefresh()); else scheduleRefresh(); }, live ? 45000 : 300000);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && espn.lastFetch && Date.now() - espn.lastFetch > 45000) refreshEspn().then(() => scheduleRefresh()); });
+
+function recompute() {
+  const c = cfg();
+  contest = NFLP.computeContest({
+    owners: c.owners,
+    rosters: rosters(),
+    weeks: espn.weeks,
+    elimCounts: c.elimCounts,
+    adjustments: S.adjustments,
+    elimOverrides: Object.fromEntries(Object.entries(S.elimOverrides).map(([k, v]) => [k, toArr(v)])),
+    forceComplete: S.forceComplete,
+  });
+  if (viewRound === null || viewRound === undefined) viewRound = contest.currentRound;
+}
+
+// ── Render ─────────────────────────────────────────────────────
+function setTab(t) { tab = t; render(); }
+function setStatus(text, live) {
+  document.getElementById('status-pill').innerHTML = `<span class="dot${live ? ' live' : ''}"></span><span>${esc(text)}</span>`;
+}
+function render() {
+  if (!S.loaded) return;
+  const c = cfg();
+  document.getElementById('hero-title').textContent = c.title;
+  document.title = c.title + ' · Giesener, Are You In?';
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const anyLive = Object.values(espn.weeks).some(w => w.schedule.some(g => g.state === 'in'));
+  if (c.status === 'setup') setStatus('Draft not started yet', false);
+  else if (c.status === 'drafting') setStatus(`Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, true);
+  else if (contest && contest.champion) setStatus(`🏆 ${contest.champion} wins`, false);
+  else if (anyLive) setStatus('Games live · scores update automatically', true);
+  else setStatus(espn.lastFetch ? `${NFLP.ROUNDS[contest.currentRound].label} · updated ${espn.lastFetch.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Waiting for games', false);
+  const v = document.getElementById('view');
+  if (tab === 'draft') v.innerHTML = renderDraft();
+  else if (tab === 'rules') v.innerHTML = renderRules();
+  else v.innerHTML = renderStandings();
+  if (isComm) renderComm();
+  if (tab === 'draft') restorePoolFocus();
+}
+
+// ── Draft view ─────────────────────────────────────────────────
+function onClock() {
+  const seq = pickSequence();
+  const i = S.picks.length;
+  return i < seq.length ? { index: i, ...seq[i], next: seq.slice(i + 1, i + 3) } : null;
+}
+function renderDraft() {
+  const c = cfg();
+  const seq = pickSequence();
+  const oc = c.status === 'drafting' ? onClock() : null;
+  const taken = takenIds();
+  const poolArr = Object.values(S.pool || {});
+  let html = '';
+
+  if (c.status === 'setup') {
+    html += `<div class="card empty">The draft hasn't started.<br><span class="small">The commissioner sets the managers, draft order and playoff teams, loads the player pool, then starts the draft (⚙ up top).</span></div>`;
+    if (!poolArr.length) return html;
+  }
+
+  if (oc) {
+    const mine = me && oc.owner === me;
+    html += `<div class="clock${mine ? ' you' : ''}">
+      <div>
+        <div class="clock-label">Round ${oc.round} · Pick ${oc.index % c.owners.length + 1} · #${oc.index + 1} overall</div>
+        <div class="clock-owner">${mine ? "You're on the clock" : esc(oc.owner) + ' is on the clock'}</div>
+        <div class="clock-next">${oc.next.length ? 'Up next: ' + oc.next.map(n => esc(n.owner)).join(', ') : 'Last pick'}</div>
+      </div>
+      <label class="me-select">I am
+        <select onchange="setMe(this.value)"><option value="">— pick your name —</option>${c.owners.map(o => `<option${o === me ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>
+      </label>
+    </div>`;
+  } else if (c.status === 'complete') {
+    html += `<div class="card" style="margin-bottom:14px;"><strong>Draft complete.</strong> <span class="muted">${S.picks.length} picks made. Scores are on the Standings tab.</span></div>`;
+  }
+
+  // Player pool
+  const f = poolFilter;
+  const teams = [...new Set(poolArr.map(p => p.team))].sort();
+  const q = NFLP.normName(f.q);
+  const list = poolArr
+    .filter(p => f.pos === 'ALL' || p.pos === f.pos)
+    .filter(p => f.team === 'ALL' || p.team === f.team)
+    .filter(p => !q || NFLP.normName(p.name).includes(q))
+    .filter(p => !(f.hideTaken && taken[playerKey(p)]))
+    .sort((a, b) => (a.rank || 999) - (b.rank || 999) || a.name.localeCompare(b.name));
+  const canPick = oc && (isComm || (me && oc.owner === me));
+  const poolHtml = `<div class="card">
+    <div class="pool-controls">
+      <input class="input" id="pool-q" placeholder="Search players…" value="${esc(f.q)}" oninput="poolFilter.q=this.value;render()">
+      <div class="chips">${['ALL', ...NFLP.POSITIONS].map(p => `<button class="chip${f.pos === p ? ' active' : ''}" onclick="poolFilter.pos='${p}';render()">${p}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <select class="input" style="flex:1" onchange="poolFilter.team=this.value;render()"><option value="ALL">All teams</option>${teams.map(t => `<option${f.team === t ? ' selected' : ''}>${t}</option>`).join('')}</select>
+        <label class="small muted" style="display:flex;gap:5px;align-items:center;white-space:nowrap;"><input type="checkbox" ${f.hideTaken ? 'checked' : ''} onchange="poolFilter.hideTaken=this.checked;render()"> Hide drafted</label>
+      </div>
+      ${oc && !canPick ? `<div class="small muted">${me ? `Waiting on ${esc(oc.owner)}.` : 'Pick your name above to draft on your turn.'}</div>` : ''}
+    </div>
+    <div class="pool-list">${list.length ? list.slice(0, 300).map(p => {
+      const k = playerKey(p), by = taken[k];
+      return `<div class="pool-row${by ? ' taken' : ''}">
+        <span class="pos pos-${p.pos}">${p.pos}</span>
+        <span class="pool-name">${esc(p.name)}${p.inj ? `<span class="inj">${esc(p.inj)}</span>` : ''}</span>
+        <span class="pool-team">${esc(p.team)}</span>
+        ${by ? `<span class="small muted" style="width:52px;text-align:right">${esc(by)}</span>` : canPick ? `<button class="btn" onclick="draftPlayer('${esc(k)}')">Draft</button>` : ''}
+      </div>`;
+    }).join('') : `<div class="empty small">${poolArr.length ? 'No players match.' : 'Player pool not loaded yet.'}</div>`}</div>
+  </div>`;
+
+  // Board
+  const byIndex = S.picks;
+  const order = c.order && c.order.length ? c.order : c.owners;
+  let board = `<div class="board-wrap"><table class="board"><thead><tr><th style="background:none"></th>${order.map(o => `<th style="background:${ownerColor(o)}">${esc(o)}</th>`).join('')}</tr></thead><tbody>`;
+  for (let r = 0; r < c.rounds; r++) {
+    board += `<tr><td class="rnd">${r + 1}</td>`;
+    order.forEach(o => {
+      const idx = seq.findIndex((s, i) => s.round === r + 1 && s.owner === o);
+      const pk = byIndex[idx];
+      const isOc = oc && oc.index === idx;
+      board += `<td class="${isOc ? 'oc' : ''}">${pk ? `<div class="bp-name">${esc(pk.player.name)}</div><div class="bp-meta"><span class="pos pos-${pk.player.pos}">${pk.player.pos}</span>${esc(pk.player.team || '')} · #${idx + 1}</div>` : isOc ? '<div class="small" style="color:#D32F2F;font-weight:700">On the clock</div>' : ''}</td>`;
+    });
+    board += '</tr>';
+  }
+  board += '</tbody></table></div>';
+
+  const r = rosters();
+  const needs = `<div class="needs">${c.owners.map(o => {
+    const counts = {}; NFLP.POSITIONS.forEach(p => { counts[p] = 0; });
+    (r[o] || []).forEach(p => { counts[p.pos] = (counts[p.pos] || 0) + 1; });
+    return `<div class="need"><div class="need-name"><span class="swatch" style="background:${ownerColor(o)}"></span>${esc(o)}</div>${NFLP.POSITIONS.map(p => `<span style="margin-right:7px;color:${counts[p] ? '#1a1a1a' : '#c62828'}"><strong>${counts[p]}</strong> ${p}</span>`).join('')}</div>`;
+  }).join('')}</div>`;
+
+  html += `<div class="draft-layout"><div>${poolHtml}</div><div>${board}<div class="section-label">Roster counts</div>${needs}</div></div>`;
+  return html;
+}
+function restorePoolFocus() {
+  const el = document.getElementById('pool-q');
+  if (el && window._poolFocus) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+document.addEventListener('focusin', e => { window._poolFocus = e.target && e.target.id === 'pool-q'; });
+function setMe(v) { me = v; localStorage.setItem('nflp_me_' + SLUG, v); render(); }
+
+async function draftPlayer(key) {
+  const oc = onClock();
+  if (!oc) return;
+  const player = Object.values(S.pool).find(p => playerKey(p) === key);
+  if (!player) return;
+  if (!confirm(`Draft ${player.name} (${player.pos}, ${player.team}) for ${oc.owner}?`)) return;
+  const { db, ref, runTransaction } = window.FB;
+  const expected = oc.index;
+  const clean = { id: player.id || null, name: player.name, pos: player.pos, team: player.team || '' };
+  let reason = '';
+  try {
+    const res = await runTransaction(ref(db, ROOT + '/picks'), cur => {
+      const arr = toArr(cur);
+      if (arr.length !== expected) { reason = 'Someone else just picked — try again.'; return; }
+      if (arr.some(p => playerKey(p.player) === key)) { reason = player.name + ' is already taken.'; return; }
+      arr.push({ owner: oc.owner, player: clean, at: Date.now() });
+      return arr;
+    });
+    if (!res.committed) { toast(reason || 'Pick not saved.'); return; }
+    toast(`✅ ${oc.owner} takes ${player.name}`);
+    poolFilter.q = '';
+    if (expected + 1 >= pickSequence().length) await fbSet('config/status', 'complete');
+  } catch (e) { console.error(e); toast('Pick failed: ' + e.message, 4000); }
+}
+
+// ── Standings view ─────────────────────────────────────────────
+function renderStandings() {
+  const c = cfg();
+  if (!S.picks.length) return `<div class="card empty">Standings appear once the draft is underway.</div>`;
+  if (!contest) return '';
+  const ri = Math.min(viewRound, NFLP.ROUNDS.length - 1);
+  const rd = contest.rounds[ri];
+  let html = '';
+  if (espn.error) html += `<div class="warn">Couldn't reach ESPN (${esc(espn.error)}). Showing the last scores loaded.</div>`;
+  if (c.status === 'drafting') html += `<div class="warn">The draft is still going. Rosters below are partial.</div>`;
+  if (rd.cutTie && rd.complete) html += `<div class="warn">Tie on the cut line this round. The commissioner should set the eliminations by hand (⚙ → Scoring).</div>`;
+
+  html += `<div class="round-tabs">${contest.rounds.map((r, i) => `<button class="chip${i === ri ? ' active' : ''}" onclick="viewRound=${i};render()">${r.label}${r.schedule.some(g => g.state === 'in') ? ' 🔴' : r.complete ? ' ✓' : ''}</button>`).join('')}</div>`;
+
+  // Games
+  if (rd.schedule.length) {
+    html += `<div class="games">${rd.schedule.map(g => {
+      const away = g.teams.find(t => t.homeAway === 'away') || g.teams[0], home = g.teams.find(t => t.homeAway === 'home') || g.teams[1];
+      const row = t => `<div class="game-row${g.state === 'post' && !t.winner ? ' lost' : ''}"><span class="game-team">${t.logo ? `<img src="${esc(t.logo)}" alt="">` : ''}${esc(t.abbr)}</span><span>${g.state === 'pre' ? '' : esc(t.score)}</span></div>`;
+      const when = g.state === 'pre' && g.date ? new Date(g.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : g.detail;
+      return `<div class="game">${row(away)}${row(home)}<div class="game-status ${g.state}">${esc(when)}</div></div>`;
+    }).join('')}</div>`;
+  } else {
+    html += `<div class="card small muted" style="margin-bottom:14px">${rd.label} games aren't on ESPN's schedule yet.</div>`;
+  }
+
+  // Leaderboard
+  const outCount = rd.eliminated.length;
+  const prevOut = c.owners.filter(o => rd.aliveAtStart.indexOf(o) === -1);
+  html += `<div class="card"><table class="lb"><thead><tr><th></th><th>Manager</th><th>${rd.short}</th><th>Total</th><th>Left</th><th>Gap</th></tr></thead><tbody>`;
+  rd.standings.forEach((s, i) => {
+    const cut = outCount && i === rd.standings.length - outCount;
+    const isOut = rd.eliminated.indexOf(s.owner) !== -1;
+    const leader = rd.standings[0];
+    const gap = i === 0 ? (rd.standings[1] ? '+' + fmt(s.cum - rd.standings[1].cum) : '') : '−' + fmt(leader.cum - s.cum);
+    const badge = ri === NFLP.ROUNDS.length - 1 && rd.complete && i === 0 ? '<span class="badge b-champ">🏆 CHAMP</span>'
+      : isOut ? (rd.complete ? '<span class="badge b-out">CUT</span>' : '<span class="badge b-danger">CUT LINE</span>') : '';
+    html += `<tr class="${cut ? 'cut' : ''}"><td class="rank">${i + 1}</td><td><span class="swatch" style="background:${ownerColor(s.owner)};margin-right:7px"></span>${esc(s.owner)}${badge}</td><td>${fmt(s.week)}</td><td><strong>${fmt(s.cum)}</strong></td><td>${s.left || '–'}</td><td class="muted">${gap}</td></tr>`;
+  });
+  prevOut.forEach(o => {
+    html += `<tr class="out"><td class="rank">–</td><td>${esc(o)}<span class="badge b-out">OUT</span></td><td>–</td><td>${fmt(contest.cumulative[o])}</td><td>–</td><td></td></tr>`;
+  });
+  html += `</tbody></table>
+    <div class="small muted" style="margin-top:10px">${rd.complete ? (outCount ? `Final: ${rd.eliminated.map(esc).join(' and ')} ${outCount > 1 ? 'are' : 'is'} cut.` : '') : outCount ? `Bottom ${outCount} after ${rd.label} weekend get cut. "Left" = players who haven't finished playing this round.` : 'Highest cumulative total wins.'}</div></div>`;
+
+  // Owner cards
+  html += `<div class="section-label">${rd.label} lineups</div><div class="owner-grid">`;
+  const ownerOrder = rd.standings.map(s => s.owner).concat(prevOut);
+  ownerOrder.forEach(o => {
+    const b = rd.byOwner[o];
+    const out = !b.alive;
+    const slotRow = s => {
+      const e = s.entry;
+      if (!e) return `<div class="slot-row empty"><span class="slot-lbl">${s.slot}</span><span class="pos pos-${s.pos}">${s.pos}</span><span class="slot-name"><span class="nm">No ${s.pos} yet</span></span><span class="slot-pts muted">–</span></div>`;
+      return playerRow(e, s.slot);
+    };
+    const benchPlayed = b.bench.filter(x => x.played).sort((a, b2) => b2.pts - a.pts);
+    const benchRest = b.bench.filter(x => !x.played).sort((a, b2) => (a.teamOut - b2.teamOut) || (b2.yetToPlay - a.yetToPlay));
+    html += `<div class="oc-card${out ? ' out' : ''}"><div class="oc-stripe" style="background:${ownerColor(o)}"></div><div class="oc-body">
+      <div class="oc-head"><div><div class="oc-name">${esc(o)}</div><div class="oc-sub">${out ? 'Eliminated' : `Total ${fmt(contest.rounds.slice(0, ri + 1).reduce((t, r) => t + (r.byOwner[o].alive ? r.byOwner[o].total : 0), 0))}${b.left ? ` · ${b.left} left to play` : ''}`}</div></div>
+        <div style="text-align:right"><div class="oc-total">${out ? '–' : fmt(b.total)}</div><div class="oc-sub">${rd.short} pts</div></div></div>
+      ${b.starters.map(slotRow).join('')}
+      <details class="bench"><summary>Bench (${b.bench.length}) ▾</summary>${benchPlayed.concat(benchRest).map(e => playerRow(e, '')).join('')}</details>
+    </div></div>`;
+  });
+  html += '</div>';
+
+  // Round-by-round
+  html += `<div class="section-label">Round by round</div><div class="card" style="overflow-x:auto"><table class="matrix"><thead><tr><th>Manager</th>${contest.rounds.map(r => `<th>${r.short}</th>`).join('')}<th>Total</th></tr></thead><tbody>`;
+  c.owners.slice().sort((a, b) => contest.cumulative[b] - contest.cumulative[a]).forEach(o => {
+    html += `<tr><td><span class="swatch" style="background:${ownerColor(o)};margin-right:7px"></span>${esc(o)}</td>${contest.rounds.map(r => r.byOwner[o].alive && (r.started || r.complete) ? `<td>${fmt(r.byOwner[o].total)}</td>` : `<td class="x">–</td>`).join('')}<td><strong>${fmt(contest.cumulative[o])}</strong></td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  return html;
+}
+function playerRow(e, slot) {
+  const p = e.player;
+  const tags = (e.live ? '<span class="tag tag-live">LIVE</span>' : '') + (e.yetToPlay ? '<span class="tag tag-ytp">YET TO PLAY</span>' : '') + (e.adjust ? `<span class="tag tag-adj" title="${esc(e.adjust.note || '')}">ADJ ${e.adjust.pts > 0 ? '+' : ''}${e.adjust.pts}</span>` : '');
+  const gone = e.teamOut && !e.played;
+  const sub = e.stat || (gone ? `${p.team} eliminated` : e.yetToPlay ? `${p.team} hasn't played` : e.played ? '' : `${p.team || ''} · didn't play`);
+  return `<div class="slot-row${gone ? ' gone' : ''}"><span class="slot-lbl">${slot}</span><span class="pos pos-${p.pos}">${p.pos}</span>
+    <span class="slot-name"><span class="nm">${esc(p.name)}${tags}</span><span class="st">${esc(sub)}</span></span>
+    <span class="slot-pts${e.played ? '' : ' muted'}">${e.played ? fmt(e.pts) : '–'}</span></div>`;
+}
+
+// ── Rules ──────────────────────────────────────────────────────
+function renderRules() {
+  const c = cfg();
+  const ec = c.elimCounts;
+  return `<div class="rules">
+    <div class="card"><h3>Draft</h3><ul>
+      <li>${c.owners.length} managers, ${c.rounds}-round snake draft.</li>
+      <li>Players come from the 14 playoff teams.</li>
+      <li>Draft anyone at any position. Make sure you have a K and a TE.</li></ul></div>
+    <div class="card"><h3>Weekly best-ball</h3><ul>
+      <li>Each round your best <strong>1 QB, 1 RB, 2 WR, 1 TE, 1 K</strong> count automatically.</li>
+      <li>No lineups to set. If your team loses, those players are done.</li>
+      <li>Points are cumulative across rounds.</li></ul></div>
+    <div class="card"><h3>Eliminations</h3><ul>
+      <li>Wild Card: bottom ${ec[0]} cut</li>
+      <li>Divisional: bottom ${ec[1]} cut</li>
+      <li>Conference: bottom ${ec[2]} cut</li>
+      <li>Super Bowl: highest cumulative total wins</li></ul></div>
+    <div class="card"><h3>Passing</h3><ul>
+      <li>0.04 per passing yard (1 per 25)</li><li>4 per passing TD</li><li>−2 per INT</li><li>2 per 2-pt pass</li></ul></div>
+    <div class="card"><h3>Rushing / receiving</h3><ul>
+      <li>0.1 per rushing or receiving yard</li><li>1 per reception (PPR)</li><li>6 per TD</li><li>2 per 2-pt run or catch</li><li>−2 per fumble lost</li><li>6 per kick or punt return TD</li></ul></div>
+    <div class="card"><h3>Kicking</h3><ul>
+      <li>FG 0–39 yds: 3</li><li>FG 40–49: 4</li><li>FG 50–59: 5</li><li>FG 60+: 6</li><li>Missed FG under 50: −1</li><li>PAT: 1 · Missed PAT: −1</li></ul></div>
+  </div>
+  <p class="small muted" style="margin-top:14px">Stats come from ESPN box scores and refresh about every 45 seconds while games are live. If ESPN misses something (say a 2-pt conversion), the commissioner can add an adjustment.</p>`;
+}
+
+// ── Commissioner ───────────────────────────────────────────────
+const COMMISH_PW = 'nfl';
+function toggleComm() {
+  if (isComm) { isComm = false; document.getElementById('comm-toggle').classList.remove('active'); document.getElementById('comm-bar').classList.remove('open'); render(); return; }
+  document.getElementById('comm-pw-modal').classList.add('open');
+  setTimeout(() => document.getElementById('comm-pw-input').focus(), 50);
+}
+function commishClose() { document.getElementById('comm-pw-modal').classList.remove('open'); document.getElementById('comm-pw-input').value = ''; document.getElementById('comm-pw-err').textContent = ''; }
+function commishConfirm() {
+  if (document.getElementById('comm-pw-input').value.trim().toLowerCase() === COMMISH_PW) {
+    isComm = true; commishClose();
+    document.getElementById('comm-toggle').classList.add('active');
+    document.getElementById('comm-bar').classList.add('open');
+    render();
+  } else document.getElementById('comm-pw-err').textContent = 'Wrong password.';
+}
+let commTeams = null;
+function renderComm() {
+  const c = cfg();
+  if (commTeams === null) commTeams = (c.teams || []).slice();
+  const order = c.order && c.order.length ? c.order : c.owners;
+  const poolN = Object.keys(S.pool || {}).length;
+  let h = '';
+  if (c.status === 'setup') {
+    h += `<div class="comm-row"><span class="comm-bar-label">Title</span><input class="comm-input" id="cm-title" style="width:260px" value="${esc(c.title)}">
+      <span class="comm-bar-label" style="min-width:0">ESPN season</span><input class="comm-input" id="cm-season" style="width:70px" value="${esc(c.espnSeason)}">
+      <span class="comm-bar-label" style="min-width:0">Rounds</span><input class="comm-input" id="cm-rounds" style="width:50px" value="${esc(c.rounds)}">
+      <span class="comm-bar-label" style="min-width:0">Cuts (WC,DIV,CONF)</span><input class="comm-input" id="cm-elim" style="width:70px" value="${esc(c.elimCounts.join(','))}"></div>
+    <div class="comm-row"><span class="comm-bar-label">Managers</span><input class="comm-input" id="cm-owners" style="width:420px" value="${esc(c.owners.join(', '))}" title="Comma-separated, in draft order">
+      <button class="comm-bar-btn" onclick="commRandomize()">🎲 Randomize order</button></div>
+    <div class="comm-row"><span class="comm-bar-label">Draft order</span><span class="comm-note" style="color:#ccc">${order.map((o, i) => `${i + 1}. ${esc(o)}`).join(' &nbsp; ')}</span></div>
+    <div class="comm-row"><span class="comm-bar-label">Playoff teams</span><div class="team-picker">${NFL_TEAMS.map(t => `<button class="team-chip${commTeams.includes(t) ? ' on' : ''}" onclick="commToggleTeam('${t}')">${t}</button>`).join('')}</div>
+      <button class="comm-bar-btn" onclick="commLoadSeeds()">📥 Load seeds from ESPN</button><span class="comm-note">${commTeams.length} selected</span></div>
+    <div class="comm-row"><span class="comm-bar-label">Player pool</span><button class="comm-bar-btn" onclick="commSaveSetup()">💾 Save settings</button>
+      <button class="comm-bar-btn" onclick="commLoadPool()">📥 Load rosters from ESPN</button>
+      <span class="comm-note">${poolN ? poolN + ' players loaded' : 'Not loaded'}</span>
+      <button class="comm-bar-btn" onclick="commStartDraft()" ${poolN ? '' : 'disabled'}>🚀 Start draft</button></div>`;
+  }
+  if (c.status !== 'setup') {
+    h += `<div class="comm-row"><span class="comm-bar-label">Draft</span>
+      <button class="comm-bar-btn" onclick="commUndo()" ${S.picks.length ? '' : 'disabled'}>↩ Undo last pick</button>
+      ${c.status === 'complete' ? `<button class="comm-bar-btn" onclick="fbSet('config/status','drafting')">Reopen draft</button>` : `<span class="comm-note">You can pick for whoever is on the clock.</span>`}
+      <button class="comm-bar-btn danger" onclick="commResetDraft()">Reset draft to setup</button></div>`;
+  }
+  h += `<div class="comm-row"><span class="comm-bar-label">Add player</span>
+      <input class="comm-input" id="cm-pname" placeholder="Name" style="width:160px"><select class="comm-input" id="cm-ppos">${NFLP.POSITIONS.map(p => `<option>${p}</option>`).join('')}</select>
+      <select class="comm-input" id="cm-pteam">${NFL_TEAMS.map(t => `<option>${t}</option>`).join('')}</select>
+      <button class="comm-bar-btn" onclick="commAddPlayer()">＋ Add to pool</button><span class="comm-note">For anyone missing from ESPN rosters. Scored by name match.</span></div>`;
+  if (S.picks.length) {
+    const rds = NFLP.ROUNDS;
+    const players = S.picks.map(p => p.player).sort((a, b) => a.name.localeCompare(b.name));
+    h += `<div class="comm-row"><span class="comm-bar-label">Scoring adj.</span>
+      <select class="comm-input" id="cm-aweek">${rds.map(r => `<option value="${r.week}">${r.label}</option>`).join('')}</select>
+      <select class="comm-input" id="cm-aplayer">${players.map(p => `<option value="${esc(p.id ? 'id:' + p.id : 'n:' + NFLP.normName(p.name))}">${esc(p.name)} (${p.pos})</option>`).join('')}</select>
+      <input class="comm-input" id="cm-apts" placeholder="± pts" style="width:60px"><input class="comm-input" id="cm-anote" placeholder="Reason" style="width:160px">
+      <button class="comm-bar-btn" onclick="commAdjust()">Save</button><span class="comm-note">Enter 0 to clear.</span></div>
+    <div class="comm-row"><span class="comm-bar-label">Rounds</span>${rds.slice(0, 3).map((r, i) => `<button class="comm-bar-btn" onclick="commForce(${i})">${S.forceComplete[i] ? '✓ ' : ''}Mark ${r.short} final</button>`).join('')}
+      <button class="comm-bar-btn" onclick="commElimOverride()">✂ Set cuts by hand</button><button class="comm-bar-btn" onclick="refreshEspn()">↻ Refresh ESPN</button></div>`;
+  }
+  // Keep anything typed but not yet saved across re-renders.
+  const box = document.getElementById('comm-inner');
+  const typed = {};
+  box.querySelectorAll('input[id],select[id]').forEach(el => { typed[el.id] = el.value; });
+  box.innerHTML = h;
+  Object.entries(typed).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+}
+function commReadSetup() {
+  const c = cfg();
+  const ownersIn = document.getElementById('cm-owners').value.split(',').map(s => s.trim()).filter(Boolean);
+  const keepOrder = c.order && c.order.length && c.order.length === ownersIn.length && c.order.every(o => ownersIn.includes(o));
+  return {
+    ...c,
+    title: document.getElementById('cm-title').value.trim() || DEFAULTS.title,
+    espnSeason: parseInt(document.getElementById('cm-season').value, 10) || DEFAULTS.espnSeason,
+    rounds: Math.max(1, parseInt(document.getElementById('cm-rounds').value, 10) || DEFAULTS.rounds),
+    elimCounts: document.getElementById('cm-elim').value.split(',').map(n => parseInt(n, 10) || 0).slice(0, 3),
+    owners: ownersIn,
+    order: keepOrder ? c.order : ownersIn,
+    teams: commTeams,
+  };
+}
+async function commSaveSetup() { await fbSet('config', commReadSetup()); toast('Settings saved'); }
+async function commRandomize() {
+  const c = commReadSetup();
+  const o = c.owners.slice();
+  for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  c.order = o;
+  await fbSet('config', c);
+  toast('Draft order: ' + o.join(', '), 4000);
+}
+function commToggleTeam(t) { const i = commTeams.indexOf(t); if (i < 0) commTeams.push(t); else commTeams.splice(i, 1); renderComm(); }
+async function commLoadSeeds() {
+  const season = parseInt(document.getElementById('cm-season').value, 10) || cfg().espnSeason;
+  try {
+    const d = await getJSON(`https://site.api.espn.com/apis/v2/sports/football/nfl/standings?season=${season}&seasontype=2`);
+    const picked = [];
+    (d.children || []).forEach(conf => {
+      (conf.standings && conf.standings.entries || []).forEach(e => {
+        const seed = (e.stats || []).find(s => s.name === 'playoffSeed');
+        if (seed && seed.value >= 1 && seed.value <= 7) picked.push(e.team.abbreviation);
+      });
+    });
+    if (picked.length < 2) { toast('ESPN has no playoff seeds yet. Pick the teams by hand.', 4000); return; }
+    commTeams = picked;
+    renderComm();
+    toast(`Loaded ${picked.length} seeded teams. Check them, then save.`, 4000);
+  } catch (e) { toast('Could not load standings: ' + e.message, 4000); }
+}
+async function commLoadPool() {
+  await commSaveSetup();
+  const teams = commTeams;
+  if (!teams.length) { toast('Pick the playoff teams first.'); return; }
+  toast('Loading rosters…', 8000);
+  const pool = {};
+  const posMap = { QB: 'QB', RB: 'RB', FB: 'RB', WR: 'WR', TE: 'TE', K: 'K', PK: 'K' };
+  let failed = [];
+  for (const t of teams) {
+    try {
+      const d = await getJSON(`${NFLP.ESPN}/teams/${t.toLowerCase()}/roster`);
+      (d.athletes || []).forEach(group => (group.items || []).forEach(a => {
+        const pos = posMap[a.position && a.position.abbreviation];
+        if (!pos) return;
+        const inj = a.injuries && a.injuries[0] ? (a.injuries[0].status || '').replace('Injured Reserve', 'IR') : '';
+        pool[fbKey(a.id)] = { id: String(a.id), name: a.fullName || a.displayName, pos, team: t, ...(inj ? { inj } : {}) };
+      }));
+    } catch (e) { failed.push(t); }
+  }
+  // Keep manually added players.
+  Object.entries(S.pool || {}).forEach(([k, p]) => { if (!p.id) pool[k] = p; });
+  await fbSet('pool', pool);
+  toast(`${Object.keys(pool).length} players loaded${failed.length ? ' · failed: ' + failed.join(', ') : ''}`, 4000);
+}
+async function commAddPlayer() {
+  const name = document.getElementById('cm-pname').value.trim();
+  if (!name) return;
+  const pos = document.getElementById('cm-ppos').value, team = document.getElementById('cm-pteam').value;
+  await fbSet('pool/' + fbKey('m_' + NFLP.normName(name).replace(/ /g, '_') + '_' + team), { id: null, name, pos, team });
+  toast(name + ' added');
+}
+async function commStartDraft() {
+  const c = commReadSetup();
+  if (!confirm(`Start the draft? Order: ${c.order.join(', ')}`)) return;
+  c.status = 'drafting';
+  await fbSet('config', c);
+  tab = 'draft';
+}
+async function commUndo() {
+  const last = S.picks[S.picks.length - 1];
+  if (!last || !confirm(`Undo ${last.owner}'s pick of ${last.player.name}?`)) return;
+  const { db, ref, runTransaction } = window.FB;
+  await runTransaction(ref(db, ROOT + '/picks'), cur => { const a = toArr(cur); a.pop(); return a; });
+  if (cfg().status === 'complete') await fbSet('config/status', 'drafting');
+}
+async function commResetDraft() {
+  if (!confirm('Delete every pick and go back to setup? This cannot be undone.')) return;
+  if (!confirm('Really? All picks will be erased.')) return;
+  await fbSet('picks', null);
+  await fbSet('config/status', 'setup');
+}
+async function commAdjust() {
+  const week = document.getElementById('cm-aweek').value, key = document.getElementById('cm-aplayer').value;
+  const pts = parseFloat(document.getElementById('cm-apts').value);
+  const note = document.getElementById('cm-anote').value.trim();
+  if (isNaN(pts)) { toast('Enter points'); return; }
+  await fbSet(`adjustments/${week}/${fbKey(key)}`, pts === 0 ? null : { pts, note });
+  toast('Adjustment saved');
+}
+async function commForce(i) { await fbSet('forceComplete/' + i, S.forceComplete[i] ? null : true); }
+async function commElimOverride() {
+  const ri = contest.currentRound;
+  if (ri > 2) { toast('No cuts after the Super Bowl'); return; }
+  const rd = contest.rounds[ri];
+  const v = prompt(`${rd.label}: who is cut? Comma-separated names. Leave empty to go back to automatic.`, (toArr(S.elimOverrides[ri]) || []).join(', '));
+  if (v === null) return;
+  const names = v.split(',').map(s => s.trim()).filter(Boolean);
+  const bad = names.filter(n => !cfg().owners.includes(n));
+  if (bad.length) { toast('Unknown: ' + bad.join(', ')); return; }
+  await fbSet('elimOverrides/' + ri, names.length ? names : null);
+}
+</script>
+
+<script>
+// ── Password gate ──────────────────────────────────────────────
+const PW_KEY = 'srb_auth';
+const PW_CORRECT = 'rudy';
+(function () {
+  if (sessionStorage.getItem(PW_KEY) !== 'ok') {
+    document.getElementById('pw-gate').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('pw-input').focus(), 50);
+  }
+})();
+function pwCheck() {
+  const input = document.getElementById('pw-input');
+  if (input.value.trim().toLowerCase() === PW_CORRECT) {
+    sessionStorage.setItem(PW_KEY, 'ok');
+    document.getElementById('pw-gate').classList.remove('show');
+    document.body.style.overflow = '';
+  } else {
+    document.getElementById('pw-error').textContent = 'Wrong password — try again.';
+    input.value = ''; input.focus();
+  }
+}
+</script>
+</body>
+</html>
