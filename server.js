@@ -949,6 +949,65 @@ if (firebaseReady) {
   console.log('[Midterms] lock-in listener attached | dryRun=' + BBQC_DRY_RUN);
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// NFL PLAYOFF FANTASY — GroupMe post for every draft pick
+// Picks live at nflp/<slug>/picks/<index>. Posts go to the NFL group's own
+// bot: set NFLP_GROUPME_BOT_ID. Without it, posts are only logged (dry run).
+// Only the real league slug posts; ?slug=test leagues never do.
+// ═══════════════════════════════════════════════════════════════════
+const NFLP_SLUG = process.env.NFLP_SLUG || 'nflp27';
+const NFLP_GROUPME_BOT_ID = process.env.NFLP_GROUPME_BOT_ID || '';
+const NFLP_DRY_RUN = process.env.NFLP_DRY_RUN === 'true' || !NFLP_GROUPME_BOT_ID;
+const NFLP_PAGE = 'gyou.in/nfl-playoffs.html';
+const nflpRef = (p) => admin.database().ref('nflp/' + NFLP_SLUG + '/' + p);
+
+function nflpPost(text) {
+  if (NFLP_DRY_RUN) { console.log('[NFLP] (dry run) would post:\n' + text); return Promise.resolve(); }
+  const body = JSON.stringify({ bot_id: NFLP_GROUPME_BOT_ID, text: text });
+  return new Promise(function(resolve) {
+    const req = https.request({ hostname: 'api.groupme.com', path: '/v3/bots/post', method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) } }, function(res) { res.resume(); res.on('end', resolve); });
+    req.on('error', function(e) { console.error('[NFLP] GroupMe error:', e.message); resolve(); });
+    req.write(body); req.end();
+  });
+}
+
+function nflpSnake(order, rounds) {
+  const seq = [];
+  for (let r = 0; r < rounds; r++) (r % 2 === 0 ? order : order.slice().reverse()).forEach(function(o) { seq.push({ round: r + 1, owner: o }); });
+  return seq;
+}
+
+async function nflpHandlePick(key, pick) {
+  if (!firebaseReady || !pick || !pick.player || (pick.at || 0) < BBQC_BOOT) return; // skip backfill on connect
+  try {
+    const flag = nflpRef('notify/picks/' + key);
+    if ((await flag.get()).exists()) return;
+    const cfg = (await nflpRef('config').get()).val() || {};
+    const order = (cfg.order && cfg.order.length ? cfg.order : cfg.owners) || [];
+    const seq = nflpSnake(order, cfg.rounds || 12);
+    const i = parseInt(key, 10);
+    const p = pick.player;
+    const lines = ['🏈 Pick ' + (i + 1) + ' (Rd ' + (seq[i] ? seq[i].round : '?') + '): ' + pick.owner + ' takes ' + p.name + ' (' + p.pos + ', ' + p.team + ')'];
+    if (i + 1 >= seq.length) lines.push('That\'s the draft! Standings go live at Wild Card kickoff.');
+    else {
+      lines.push('⏰ On the clock: ' + seq[i + 1].owner);
+      const next = seq.slice(i + 2, i + 4).map(function(x) { return x.owner; });
+      if (next.length) lines.push('Up next: ' + next.join(', '));
+    }
+    lines.push('🔗 ' + NFLP_PAGE);
+    await nflpPost(lines.join('\n'));
+    await flag.set(true);
+  } catch (err) { console.error('[NFLP] pick post error:', err.message); }
+}
+
+if (firebaseReady) {
+  const picksRef = nflpRef('picks');
+  picksRef.on('child_added', function(snap) { nflpHandlePick(snap.key, snap.val()); });
+  picksRef.on('child_removed', function(snap) { nflpRef('notify/picks/' + snap.key).remove().catch(function() {}); });
+  console.log('[NFLP] draft pick listener attached | slug=' + NFLP_SLUG + ' | dryRun=' + NFLP_DRY_RUN);
+}
+
 // ── Standings: ESPN regular-season W-L → nba_ous/<season>/standings ─
 // Pulled every 15 min through the evening game window (pages subscribe, so
 // they update live), plus a 3am ET pull that also writes the finished day to

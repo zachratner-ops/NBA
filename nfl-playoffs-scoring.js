@@ -292,6 +292,15 @@
     });
 
     Object.values(game.players).forEach(p => { p.pts = points(p.stats); });
+
+    // Live win probability (last data point) and scoring plays for the feed.
+    const wp = summary.winprobability;
+    if (wp && wp.length && game.state === 'in') game.homeWinPct = wp[wp.length - 1].homeWinPercentage;
+    game.feed = (summary.scoringPlays || []).map((sp, i) => ({
+      id: sp.id, seq: i, text: sp.text || '', type: sp.type ? sp.type.abbreviation || sp.type.text : '',
+      period: sp.period ? sp.period.number : 0, clock: sp.clock ? sp.clock.displayValue : '',
+      team: sp.team ? sp.team.abbreviation : '', away: sp.awayScore, home: sp.homeScore,
+    }));
     return game;
   }
 
@@ -303,7 +312,13 @@
       const state = comp.status.type.state;
       const w = state === 'post' ? teams.find(t => t.winner) : null;
       const l = state === 'post' ? teams.find(t => !t.winner) : null;
-      return { id: ev.id, date: ev.date, state, detail: comp.status.type.shortDetail, teams, winner: w ? w.abbr : null, loser: l ? l.abbr : null };
+      const home = teams.find(t => t.homeAway === 'home'), away = teams.find(t => t.homeAway === 'away');
+      const o = comp.odds && comp.odds[0];
+      return {
+        id: ev.id, date: ev.date, state, detail: comp.status.type.shortDetail, teams, winner: w ? w.abbr : null, loser: l ? l.abbr : null,
+        period: comp.status.period || 0, clock: comp.status.clock || 0, neutral: !!comp.neutralSite,
+        odds: o && home && away ? parseOdds(o.details, home.abbr, away.abbr) : null,
+      };
     });
   }
 
@@ -361,7 +376,6 @@
       const schedule = wk.schedule && wk.schedule.length ? wk.schedule : games.map(g => ({ id: g.id, state: g.state, teams: g.teams, winner: g.winner, loser: g.loser }));
       const started = schedule.some(g => g.state !== 'pre');
       const complete = !!(input.forceComplete && input.forceComplete[ri]) || (schedule.length > 0 && schedule.every(g => g.state === 'post'));
-      if (started || complete) currentRound = ri;
       const playingTeams = {}; schedule.forEach(g => g.teams.forEach(t => { playingTeams[t.abbr] = g.state; }));
       const adj = (input.adjustments && input.adjustments[rd.week]) || {};
 
@@ -414,6 +428,9 @@
       if (complete) alive = alive.filter(o => eliminated.indexOf(o) === -1);
     });
 
+    // Current round = the first one not finished yet (the Super Bowl once everything is final).
+    const firstOpen = rounds.findIndex(r => !r.complete);
+    currentRound = firstOpen === -1 ? rounds.length - 1 : firstOpen;
     const last = rounds[rounds.length - 1];
     const champion = last.complete && last.standings.length ? last.standings[0].owner : null;
     return { rounds, currentRound, cumulative: cum, alive, champion, eliminatedTeams };
@@ -429,10 +446,307 @@
     return seq;
   }
 
+  // ═══════════════════════════════════════════════════════════════
+  //  Bracket, win odds, projections, simulation, cut-line math
+  // ═══════════════════════════════════════════════════════════════
+  const SPREAD_SD = 13.45;   // NFL final margin vs. spread, in points
+  const HOME_EDGE = 1.5;     // points
+  const POS_DEFAULT_PPG = { QB: 16, RB: 10, WR: 9, TE: 6.5, K: 7.5 };
+
+  function normCdf(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const d = 0.3989423 * Math.exp(-x * x / 2);
+    const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return x > 0 ? 1 - p : p;
+  }
+
+  // "KC -10.5" → expected home margin. "EVEN"/"PK" → 0.
+  function parseOdds(details, home, away) {
+    if (!details) return null;
+    if (/^(even|pk|pick)/i.test(details.trim())) return { homeMargin: 0, details };
+    const m = String(details).match(/^([A-Z]{2,4})\s*([+-]?\d+(?:\.\d+)?)/);
+    if (!m) return null;
+    const line = Math.abs(parseFloat(m[2]));
+    if (m[1] === home) return { homeMargin: line, details };
+    if (m[1] === away) return { homeMargin: -line, details };
+    return null;
+  }
+
+  function matchKey(week, a, b) { return week + ':' + [a, b].sort().join('-'); }
+
+  // Probability the home team wins: final result → live ESPN win % → betting line → team ratings.
+  function winProb(home, away, ctx) {
+    const g = ctx.game;
+    if (g && g.state === 'post' && g.winner) return g.winner === home ? 1 : 0;
+    if (g && g.state === 'in' && typeof g.homeWinPct === 'number') {
+      const homeIsHome = !g.teams || (g.teams.find(t => t.homeAway === 'home') || {}).abbr === home;
+      return homeIsHome ? g.homeWinPct : 1 - g.homeWinPct;
+    }
+    if (g && g.odds && typeof g.odds.homeMargin === 'number') {
+      const realHome = g.teams && (g.teams.find(t => t.homeAway === 'home') || {}).abbr;
+      const margin = realHome && realHome !== home ? -g.odds.homeMargin : g.odds.homeMargin;
+      return normCdf(margin / SPREAD_SD);
+    }
+    const r = ctx.seeds || {};
+    const rh = r[home] ? r[home].rating || 0 : 0, ra = r[away] ? r[away].rating || 0 : 0;
+    return normCdf((rh - ra + (ctx.neutral ? 0 : HOME_EDGE)) / SPREAD_SD);
+  }
+
+  // Seeds from ESPN standings → {ABBR: {seed, conf, rating}}; rating = point differential per game.
+  function parseSeeds(standings) {
+    const out = {};
+    (standings.children || []).forEach(conf => {
+      const confName = conf.abbreviation || (/american/i.test(conf.name) ? 'AFC' : 'NFC');
+      ((conf.standings && conf.standings.entries) || []).forEach(e => {
+        const st = {}; (e.stats || []).forEach(x => { st[x.name] = x.value; });
+        const games = (st.wins || 0) + (st.losses || 0) + (st.ties || 0);
+        if (st.playoffSeed >= 1 && st.playoffSeed <= 7) {
+          out[e.team.abbreviation] = { seed: st.playoffSeed, conf: confName, rating: games ? round1((st.pointDifferential || 0) / games) : 0 };
+        }
+      });
+    });
+    return out;
+  }
+
+  /* Build the bracket. decide(roundIndex, home, away) returns the winner's abbr or null (undecided).
+     Wild Card: 2v7, 3v6, 4v5 (1 seed has a bye). Divisional: 1 seed hosts the lowest remaining seed.
+     Higher seed hosts through the conference final; the Super Bowl is neutral. */
+  function buildBracket(seeds, decide) {
+    const rounds = [[], [], [], []];
+    const mk = (ri, conf, home, away) => {
+      const g = { round: ri, week: ROUNDS[ri].week, conf, home: home || null, away: away || null, winner: null, neutral: ri === 3 };
+      if (home && away) g.winner = decide(ri, home, away) || null;
+      rounds[ri].push(g);
+      return g;
+    };
+    const champs = {};
+    ['AFC', 'NFC'].forEach(conf => {
+      const bySeed = {};
+      Object.entries(seeds || {}).forEach(([t, s]) => { if (s.conf === conf) bySeed[s.seed] = t; });
+      const seedOf = t => (seeds[t] ? seeds[t].seed : 99);
+      const wc = [[2, 7], [3, 6], [4, 5]].map(([h, a]) => mk(0, conf, bySeed[h], bySeed[a]));
+      const wcW = wc.map(g => g.winner);
+      let div;
+      if (wcW.every(Boolean)) {
+        const rem = wcW.slice().sort((x, y) => seedOf(x) - seedOf(y));
+        div = [mk(1, conf, bySeed[1], rem[2]), mk(1, conf, rem[0], rem[1])];
+      } else {
+        div = [mk(1, conf, bySeed[1], null), mk(1, conf, null, null)];
+      }
+      const dW = div.map(g => g.winner);
+      const cf = dW.every(Boolean) ? (seedOf(dW[0]) < seedOf(dW[1]) ? mk(2, conf, dW[0], dW[1]) : mk(2, conf, dW[1], dW[0])) : mk(2, conf, null, null);
+      champs[conf] = cf.winner;
+    });
+    mk(3, 'SB', champs.AFC, champs.NFC);
+    return { rounds, champion: rounds[3][0].winner };
+  }
+
+  // Find a real scheduled game between two teams in a week.
+  function findGame(weeks, week, a, b) {
+    const w = weeks && weeks[week];
+    if (!w) return null;
+    return (w.schedule || []).find(g => g.teams.some(t => t.abbr === a) && g.teams.some(t => t.abbr === b)) || null;
+  }
+
+  // Season fantasy points per game from ESPN's statistics/byathlete feed (one page).
+  function parseSeasonStats(json) {
+    const names = {}; (json.categories || []).forEach(c => { names[c.name] = c.names || []; });
+    const out = {};
+    (json.athletes || []).forEach(a => {
+      const cat = {};
+      (a.categories || []).forEach(c => {
+        const nm = names[c.name] || [];
+        const vals = {}; nm.forEach((n, i) => { vals[n] = num(String((c.totals || [])[i]).replace(/,/g, '')); });
+        cat[c.name] = vals;
+      });
+      const g = n => (k) => (cat[n] && cat[n][k]) || 0;
+      const pa = g('passing'), ru = g('rushing'), re = g('receiving'), sc = g('scoring'), ki = g('kicking'), gen = g('general'), rt = g('returning');
+      let pts = pa('passingYards') * PTS.passYd + pa('passingTouchdowns') * PTS.passTd + pa('interceptions') * PTS.int
+        + ru('rushingYards') * PTS.rushYd + re('receptions') * PTS.rec + re('receivingYards') * PTS.recYd
+        + (ru('rushingTouchdowns') + re('receivingTouchdowns')) * PTS.td
+        + (ru('rushingFumblesLost') + re('receivingFumblesLost')) * PTS.fumLost
+        + sc('totalTwoPointConvs') * PTS.two2pt + (rt('kickReturnTouchdowns') + rt('puntReturnTouchdowns')) * PTS.retTd;
+      const made39 = ki('fieldGoalsMade1_19') + ki('fieldGoalsMade20_29') + ki('fieldGoalsMade30_39');
+      const att49 = ki('fieldGoalAttempts1_19') + ki('fieldGoalAttempts20_29') + ki('fieldGoalAttempts30_39') + ki('fieldGoalAttempts40_49');
+      pts += made39 * PTS.fgUnder40 + ki('fieldGoalsMade40_49') * PTS.fg40s + ki('fieldGoalsMade50') * PTS.fg50s;
+      pts += (att49 - made39 - ki('fieldGoalsMade40_49')) * PTS.fgMissUnder50;
+      pts += ki('extraPointsMade') * PTS.xp + (ki('extraPointAttempts') - ki('extraPointsMade')) * PTS.xpMiss;
+      const gp = gen('gamesPlayed');
+      if (!gp) return;
+      out[String(a.athlete.id)] = { gp, pts: round1(pts), ppg: round1(pts / gp) };
+    });
+    return out;
+  }
+
+  /* Expected points per game for a drafted player: season PPG (or a position default), blended with
+     playoff games already played so recent form counts. */
+  function projectPlayer(pl, seasonStats, playoffPts) {
+    const st = pl.id && seasonStats ? seasonStats[String(pl.id)] : null;
+    const base = st && st.gp >= 3 ? st.ppg : POS_DEFAULT_PPG[pl.pos] || 8;
+    const n = playoffPts.length;
+    return (base * 2 + playoffPts.reduce((t, x) => t + x, 0)) / (2 + n);
+  }
+
+  // Seeded random so the same inputs give the same odds on every screen.
+  function rng(seed) {
+    let a = seed >>> 0;
+    return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+
+  /* Monte Carlo over the rest of the playoffs.
+     opts = { input (computeContest input), contest (its output), seeds, seasonStats, picks: {matchKey: winnerAbbr}, n }
+     Returns per-owner odds to survive the current round, make the Super Bowl round and win, plus, for each
+     undecided game this round, how much each owner's title odds move with each winner. */
+  function simulate(opts) {
+    const { input, contest, seeds = {}, seasonStats = {}, picks = {}, n = 2000 } = opts;
+    const owners = input.owners;
+    const rand = rng(opts.seed || 12345);
+    const gauss = () => { let u = 0, v = 0; while (!u) u = rand(); while (!v) v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const cur = contest.currentRound;
+    const elimCounts = input.elimCounts || [2, 1, 1];
+
+    // Projection per player (by roster key).
+    const means = {};
+    owners.forEach(o => (contest.rounds[0].byOwner[o].scored || []).forEach(e => {
+      const played = [];
+      contest.rounds.forEach(r => { const x = r.byOwner[o].scored.find(y => y.key === e.key); if (x && x.played && x.gameState === 'post') played.push(x.pts); });
+      means[e.key] = projectPlayer(e.player, seasonStats, played);
+    }));
+    const sample = mean => Math.max(-4, mean + gauss() * Math.max(3, mean * 0.6));
+    const elapsedFrac = g => {
+      if (!g || g.state !== 'in') return 0;
+      if (g.period > 4) return 0.97;
+      return Math.min(1, ((Math.max(1, g.period) - 1) * 900 + (900 - (g.clock || 0))) / 3600);
+    };
+
+    const res = {}; owners.forEach(o => { res[o] = { survive: 0, final: 0, champ: 0, cum: 0 }; });
+    const swing = {}; // gameKey -> {teams:[a,b], wins:{abbr: count}, champ:{abbr:{owner:count}}}
+
+    for (let it = 0; it < n; it++) {
+      const memo = {};
+      const decide = (ri, h, a) => {
+        const k = matchKey(ROUNDS[ri].week, h, a);
+        if (k in memo) return memo[k];
+        const g = findGame(input.weeks, ROUNDS[ri].week, h, a);
+        let w;
+        if (g && g.state === 'post' && g.winner) w = g.winner;
+        else if (picks[k]) w = picks[k];
+        else w = rand() < winProb(h, a, { game: g, seeds, neutral: ri === 3 }) ? h : a;
+        memo[k] = w;
+        return w;
+      };
+      const br = buildBracket(seeds, decide);
+      let alive = owners.slice();
+      const cum = {}; owners.forEach(o => { cum[o] = 0; });
+      let survivedCur = null;
+      for (let ri = 0; ri < ROUNDS.length; ri++) {
+        const real = contest.rounds[ri];
+        if (real.complete) {
+          alive.forEach(o => { cum[o] = round1(cum[o] + real.byOwner[o].total); });
+          alive = alive.filter(o => real.eliminated.indexOf(o) === -1);
+          continue;
+        }
+        // Who plays this round, and in what state.
+        const games = br.rounds[ri].filter(g => g.home && g.away);
+        const teamGame = {};
+        games.forEach(g => {
+          const real = findGame(input.weeks, ROUNDS[ri].week, g.home, g.away);
+          [g.home, g.away].forEach(t => { teamGame[t] = real || { state: 'pre' }; });
+        });
+        // Real schedule games not in our bracket (e.g. seeds missing) still count.
+        ((input.weeks && input.weeks[ROUNDS[ri].week] && input.weeks[ROUNDS[ri].week].schedule) || []).forEach(g => g.teams.forEach(t => { if (!teamGame[t.abbr]) teamGame[t.abbr] = g; }));
+        const week = {};
+        alive.forEach(o => {
+          const scored = real.byOwner[o].scored.map(e => {
+            const g = teamGame[e.player.team];
+            if (!g) return { ...e, played: false, pts: 0 };
+            if (g.state === 'post') return e;
+            if (g.state === 'in') return { ...e, played: true, pts: (e.played ? e.pts : 0) + sample(means[e.key] * (1 - elapsedFrac(g))) };
+            return { ...e, played: true, pts: sample(means[e.key]) };
+          });
+          week[o] = bestBall(scored).total;
+          cum[o] += week[o];
+        });
+        const order = alive.slice().sort((a, b) => (cum[b] - cum[a]) || (rand() - 0.5));
+        const outN = ri < elimCounts.length ? Math.min(elimCounts[ri], Math.max(0, alive.length - 1)) : 0;
+        const out = order.slice(order.length - outN);
+        if (ri === cur) survivedCur = order.slice(0, order.length - outN);
+        if (ri === 3) {
+          const champ = order[0];
+          res[champ].champ++;
+          order.forEach(o => { res[o].final++; });
+          // Rooting interest: current-round games still undecided.
+          br.rounds[cur].forEach(g => {
+            if (!g.home || !g.away) return;
+            const real = findGame(input.weeks, ROUNDS[cur].week, g.home, g.away);
+            if (real && real.state === 'post') return;
+            const k = matchKey(ROUNDS[cur].week, g.home, g.away);
+            const sw = swing[k] = swing[k] || { home: g.home, away: g.away, wins: {}, champ: {} };
+            sw.wins[g.winner] = (sw.wins[g.winner] || 0) + 1;
+            const c = sw.champ[g.winner] = sw.champ[g.winner] || {};
+            c[champ] = (c[champ] || 0) + 1;
+          });
+        }
+        alive = alive.filter(o => out.indexOf(o) === -1);
+      }
+      if (survivedCur) survivedCur.forEach(o => { res[o].survive++; });
+      owners.forEach(o => { res[o].cum += cum[o]; });
+    }
+    owners.forEach(o => {
+      const r = res[o];
+      r.survive /= n; r.final /= n; r.champ /= n; r.cum = round1(r.cum / n);
+      if (contest.rounds[cur] && contest.rounds[cur].aliveAtStart.indexOf(o) === -1) r.survive = 0;
+    });
+    // Title odds if each team wins, per owner.
+    const rooting = Object.entries(swing).map(([k, sw]) => {
+      const byTeam = {};
+      [sw.home, sw.away].forEach(t => {
+        const w = sw.wins[t] || 0;
+        byTeam[t] = { p: w / n, champ: {} };
+        owners.forEach(o => { byTeam[t].champ[o] = w ? ((sw.champ[t] || {})[o] || 0) / w : null; });
+      });
+      return { key: k, home: sw.home, away: sw.away, byTeam };
+    });
+    return { owners: res, rooting, round: cur, n, means };
+  }
+
+  /* Cut-line math for a round in progress (ignores the rare negative score).
+     Returns owner → {state: clinched|safe|bubble|chasing|out|done, need, lead, left: [names]} */
+  function cutLine(round) {
+    const st = round.standings;
+    const outN = round.eliminated.length;
+    const res = {};
+    if (!round.started && !round.complete) return res;
+    if (!outN) {
+      st.forEach((s, i) => { res[s.owner] = { state: 'final', lead: i ? null : round1(s.cum - (st[1] ? st[1].cum : 0)), left: leftNames(round, s.owner) }; });
+      return res;
+    }
+    const safeN = st.length - outN;
+    const lastSafe = st[safeN - 1], firstOut = st[safeN];
+    st.forEach((s, i) => {
+      const left = leftNames(round, s.owner);
+      const ahead = st.filter(x => x.owner !== s.owner && x.cum > s.cum).length;
+      const behindDone = st.filter(x => x.owner !== s.owner && x.cum < s.cum && x.left === 0).length;
+      const r = { left };
+      if (round.complete) r.state = i < safeN ? 'safe' : 'out';
+      else if (behindDone >= outN) r.state = 'clinched';
+      else if (s.left === 0 && ahead >= safeN) r.state = 'out';
+      else if (i < safeN) { r.state = 'bubble'; r.lead = round1(s.cum - firstOut.cum); }
+      else { r.state = 'chasing'; r.need = round1(lastSafe.cum - s.cum + 0.1); }
+      res[s.owner] = r;
+    });
+    return res;
+  }
+  function leftNames(round, owner) {
+    return round.byOwner[owner].scored.filter(e => e.yetToPlay || e.live).map(e => e.player.name);
+  }
+
   const API = {
     ESPN, ROUNDS, SLOTS, POSITIONS, PTS,
     emptyStats, points, statLine, normName, initialKey,
     parseGame, parseScoreboard, bestBall, computeContest, snakeOrder, round1,
+    normCdf, parseOdds, matchKey, winProb, parseSeeds, buildBracket, findGame, parseSeasonStats,
+    projectPlayer, simulate, cutLine, POS_DEFAULT_PPG,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.NFLP = API;
