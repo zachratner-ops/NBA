@@ -128,7 +128,7 @@ function summary(weeks, opt) {
     return { title: 'Sunday Bets ' + (opt.label || ''), href: 'sunday-bets.html', status: 'final',
       line: `Books closed${champ ? ' · ' + champ.name + ' won, ' + champ.value : ''}`, unit: 'season net', rows };
   }
-  return { title: 'Sunday Bets', href: 'sunday-bets.html', status: open ? 'open' : 'live',
+  return { title: 'Sunday Bets', href: 'sunday-bets.html', status: open ? 'open' : live ? 'live' : 'idle',  // idle: in season, between boards
     line: open ? `${open.title || 'This week'}: board is open, picks are blind`
       : live ? `${live.title || 'This week'}: board locked, games in progress`
       : `${last && last.title ? last.title + ' is final' : finals.length + ' weeks in the books'} · next board soon`,
