@@ -121,12 +121,33 @@
     m.content = c + ', maximum-scale=1';
   })();
 
+  /* The mark: Giesener in white line (icons/giesener.svg, drawn as a CSS mask
+     so it's cached once and takes any color). Home page: coin + wordmark.
+     Every other page: the coin is the home button. */
+  function brand(bar) {
+    const home = bar.querySelector('.sb-home');
+    if (home) {
+      home.classList.add('sb-coin'); home.classList.remove('sb-icon');
+      home.innerHTML = '';
+      home.setAttribute('aria-label', 'Home');
+      return;
+    }
+    const t = bar.querySelector('.sb-title');
+    if (!t || !/giesener/i.test(t.textContent)) return;
+    const a = document.createElement('a');
+    a.className = 'sb-coin'; a.href = 'index.html'; a.setAttribute('aria-label', 'Giesener, are you in?');
+    bar.insertBefore(a, t);
+    t.classList.add('sb-word');
+    t.innerHTML = '<span class="sb-w1">Giesener,</span><span class="sb-w2">Are you in<i>?</i></span>';
+  }
+
   function init() {
     const bar = document.querySelector('.sitebar');
     if (!bar) return;
     const actions = bar.querySelector('.sb-actions');
     if (!actions) return;
     bar.querySelectorAll('.sb-home, .sb-btn').forEach(iconify);
+    brand(bar);
     // Wait a beat: most pages paint their heading from script after load.
     setTimeout(() => collapseTitle(bar), 600);
 

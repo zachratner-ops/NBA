@@ -1,8 +1,8 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
    Live bet data never comes from this cache: pages read it from Firebase. */
-const CACHE = 'gayi-v7';
-const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
+const CACHE = 'gayi-v8';
+const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png', 'icons/giesener.svg', 'fonts/fraunces-latin-600-italic.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,7 +17,7 @@ self.addEventListener('activate', e => {
 //    Firebase, never from here). First visit or nothing saved: the network.
 //  • Either way, if the re-check finds a newer file, open tabs are told, and
 //    site.js reloads at the next good moment. Nobody stays on an old version.
-const STATIC = /\.(css|js|png|jpg|svg|webmanifest)$/;
+const STATIC = /\.(css|js|png|jpg|svg|woff2|webmanifest)$/;
 const sig = r => r && [r.headers.get('etag'), r.headers.get('last-modified'), r.headers.get('content-length')].join('|');
 async function refresh(req, key, old) {
   const res = await fetch(req.mode === 'navigate' ? new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : new Request(req, { cache: 'no-cache' }));
