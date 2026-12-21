@@ -258,3 +258,14 @@ html.gy-standalone, html.gy-standalone body { overscroll-behavior-y: none; }
 html.gy-pulling body { will-change: transform; position: relative; z-index: 1; }  /* page above the spinner: it's uncovered, not drawn on top */
 html.gy-ptr-anim body, html.gy-ptr-anim .gy-ptr-fill { transition: transform .32s cubic-bezier(.2,.9,.25,1); }
 html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
+
+/* One page heading everywhere: small label, title, one-line description. */
+.hero { padding-top: 28px; }
+.hero-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #767676; margin: 0 0 6px; }
+.hero-title, .main > .page-title { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 6px; color: var(--text); }
+.hero-sub, .main > .page-sub { font-size: 14px; color: #666; line-height: 1.5; margin-top: 0; max-width: 600px; }
+@media (max-width: 600px) { .hero-title, .main > .page-title { font-size: 26px; } }
+
+/* "Couldn't load" note (site.js watchLoading) */
+.gy-stuck { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1500; display: flex; align-items: center; gap: 12px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 10px 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.25); white-space: nowrap; }
+.gy-stuck button { font: inherit; background: #fff; color: #1a1a1a; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }

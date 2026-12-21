@@ -54,8 +54,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .alltime-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 
 /* Results */
-.year-group{margin-bottom:36px;}
-.year-label{font-size:18px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #eee;scroll-margin-top:20px;}
+.year-group{margin-bottom:10px;}
+.year-group[open]{margin-bottom:28px;}
+.year-label{font-size:18px;font-weight:700;padding:10px 0 8px;border-bottom:2px solid #eee;scroll-margin-top:70px;cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:12px;}
+.year-label::-webkit-details-marker{display:none;}
+.year-label::after{content:'';width:7px;height:7px;border-right:2px solid #aaa;border-bottom:2px solid #aaa;transform:rotate(45deg);margin-left:auto;align-self:center;transition:transform .2s;}
+.year-group[open] .year-label{margin-bottom:14px;}
+.year-group[open] .year-label::after{transform:rotate(-135deg);}
+.year-wins{font-size:13px;font-weight:500;color:#777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .major-card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;margin-bottom:16px;overflow:hidden;}
 .major-header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:0.5px solid #eee;flex-wrap:wrap;gap:8px;}
 .major-name{font-size:16px;font-weight:700;}
@@ -180,7 +186,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
 </header>
 <div class="main">
-  <div class="page-title">Major History</div>
+  <div class="hero-kicker">⛳ Golf · The four majors</div>
+  <h1 class="page-title">Major History</h1>
   <div class="page-sub" id="page-sub">Loading...</div>
 
   <div class="tab-row">
@@ -745,10 +752,16 @@ function buildMajors() {
   const years=Object.keys(byYear).sort((a,b)=>b-a);
   buildJumpNav(years);
   document.getElementById('majors-container').innerHTML=years.map(year=>`
-    <div class="year-group" id="year-${year}">
-      <div class="year-label">${year}</div>
+    <details class="year-group" id="year-${year}"${year === years[0] ? ' open' : ''}>
+      <summary class="year-label"><span>${year}</span><span class="year-wins">${byYear[year].map(m => {
+        const w = !m.winner ? '—' : m.winner.startsWith('TIE:') ? m.winner.slice(4).split(':').join(' & ') : m.winner;
+        return `<span title="${m.name}">${w}</span>`; }).join(' · ')}</span></summary>
       ${byYear[year].map(buildMajorCard).join('')}
-    </div>`).join('');
+    </details>`).join('');
+  // Jumping to a year opens it.
+  const openYear = id => { const d = document.getElementById(id); if (d && d.tagName === 'DETAILS') d.open = true; };
+  document.getElementById('jump-years').addEventListener('click', e => { const a = e.target.closest('a[href^="#year-"]'); if (a) openYear(a.getAttribute('href').slice(1)); });
+  if (location.hash.startsWith('#year-')) openYear(location.hash.slice(1));
 }
 
 function buildMajorCard(m) {

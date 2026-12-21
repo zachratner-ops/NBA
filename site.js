@@ -30,6 +30,11 @@
   const DEFAULT_ACTIVE = [];
 
   let menu = null;
+  // Page tools (suggest a bet, commissioner mode, rules) live in the menu, not the bar,
+  // so every page's bar is the same: coin, title, menu. The original buttons stay in the
+  // page (hidden) and the menu items press them, so each page's own handlers still run.
+  let TOOLS = [], lastActive = [];
+  const TOOL_ICON = { 'Suggest a bet': '💡', 'Commissioner mode': '⚙️', 'Rules': '📖' };
 
   function itemHtml(item, here) {
     const current = item.href.split('?')[0] === here ? ' class="current"' : '';
@@ -38,6 +43,7 @@
 
   function setMenu(activeIds) {
     if (!menu) return;
+    lastActive = activeIds;
     const here = (location.pathname.split('/').pop() || 'index.html');
     const active = activeIds.filter(id => MENU_CARDS[id]).map(id => MENU_CARDS[id]);
     const meName = window.GAYI && GAYI.me();
@@ -48,6 +54,8 @@
       ...active.map(i => itemHtml(i, here)),
       '<div class="sb-group">History</div>',
       ...HISTORY.map(i => itemHtml(i, here)),
+      TOOLS.length ? '<div class="sb-group">This page</div>' : '',
+      ...TOOLS.map((b, i) => { const l = b.getAttribute('aria-label'); return `<a href="#" data-tool="${i}"><span>${TOOL_ICON[l] || '•'}</span>${l}${b.classList.contains('active') ? '<em class="sb-you-sub">On</em>' : ''}</a>`; }),
     ].join('');
   }
 
@@ -261,6 +269,8 @@
     // Try now (heading in the markup); else again once scripts have painted it; else just show the title.
     if (!collapseTitle(bar)) setTimeout(() => { if (!collapseTitle(bar)) { const t = bar.querySelector('.sb-title'); t && t.classList.add('sb-static'); } }, 600);
 
+    TOOLS = [...actions.querySelectorAll('.sb-btn')].filter(b => TOOL_ICON[b.getAttribute('aria-label') || '']);
+    TOOLS.forEach(b => { b.style.display = 'none'; });
     const btn = document.createElement('button');
     btn.className = 'sb-btn sb-icon';
     btn.setAttribute('aria-label', 'Site menu');
@@ -275,6 +285,7 @@
 
     btn.addEventListener('click', e => {
       e.stopPropagation();
+      if (!menu.classList.contains('open') && TOOLS.length) setMenu(lastActive);  // fresh "On" state
       const open = menu.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
     });
@@ -300,6 +311,8 @@
     actions.appendChild(btn);
     bar.appendChild(menu);
     menu.addEventListener('click', e => {
+      const tool = e.target.closest('[data-tool]');
+      if (tool) { e.preventDefault(); e.stopPropagation(); menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); TOOLS[+tool.dataset.tool].click(); return; }
       const you = e.target.closest('[data-you]');
       if (!you) return;
       e.preventDefault();
@@ -309,6 +322,26 @@
     if (new URLSearchParams(location.search).get('you') === '1') openYou();
   }
 
+
+  /* A page still showing loading placeholders after 8s says so, with a Retry,
+     rather than shimmering forever. Clears itself if the data shows up late. */
+  function watchLoading() {
+    const stuck = () => [...document.querySelectorAll('.gy-skel, .status-pill, .page-sub, .empty, .pol-loading, p')]
+      .some(el => el.offsetParent && (el.classList.contains('gy-skel') || /^Loading(…|\.\.\.)$/.test(el.textContent.trim())));
+    let note = null;
+    const check = () => {
+      const bad = stuck();
+      if (bad && !note) {
+        note = document.createElement('div');
+        note.className = 'gy-stuck'; note.setAttribute('role', 'status');
+        note.innerHTML = `<span>${navigator.onLine === false ? "You're offline." : "Couldn't load this page's data."}</span><button type="button">Retry</button>`;
+        note.querySelector('button').onclick = () => { note.querySelector('button').textContent = 'Retrying…'; (GAYI.hardRefresh || (() => location.reload()))(); };
+        document.body.appendChild(note);
+      } else if (!bad && note) { note.remove(); note = null; }
+    };
+    setTimeout(() => { check(); setInterval(check, 3000); }, 8000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchLoading); else watchLoading();
 
   /* Shared helpers — adopt in pages as they get touched. */
   window.GAYI = window.GAYI || {};
@@ -343,7 +376,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '27';  // keep in step with sw.js CACHE (gayi-v27), so we can tell what a phone is running
+  const VERSION = '28';  // keep in step with sw.js CACHE (gayi-v28), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
