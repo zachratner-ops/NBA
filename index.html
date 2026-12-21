@@ -118,6 +118,9 @@ a.hm-row:hover{background:#fafaf8;}
 .st.live{background:#e53935;box-shadow:0 0 0 3px rgba(229,57,53,.15);animation:st-pulse 2s ease-in-out infinite;}
 .st.open{background:#2e7d32;}
 @keyframes st-pulse{50%{box-shadow:0 0 0 6px rgba(229,57,53,0);}}
+.also-box .dl-row, .also-box .hm-row{border-bottom:0.5px solid #f0f0f0;padding:14px 16px;}
+.also-box .hm-ic{font-size:20px;}
+.also-box .is-last{border-bottom:none;}
 .dl-empty{padding:22px 18px;font-size:13px;color:#888;line-height:1.5;}
 .dash-alltime{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
 .dash-alltime:empty{display:none;}
@@ -309,11 +312,13 @@ a.hm-row:hover{background:#fafaf8;}
   <div class="dash-sum" id="dash-sum"></div>
   <div class="dash-who" id="dash-who"></div>
   <div class="dash-next" id="dash-next"></div>
-  <div class="section-label" id="dash-list-label">Where you stand</div>
+  <div class="section-label" id="dash-list-label">Your bets</div>
   <div class="dash-list" id="dash-list"><div class="gy-skel"><i></i><i></i><i></i></div></div>
   <!-- Active bets that don't report standings yet (e.g. Drink Log); ones already listed above are left out (see syncActive). -->
-  <div class="section-label" id="active-label">Also active</div>
-  <div class="hm-list" id="active-bets-grid"></div>
+  <!-- The group's other live bets (with their leaders), then active bets that don't
+       report standings yet (e.g. Drink Log). See syncActive. -->
+  <div class="section-label" id="active-label">Also going on</div>
+  <div class="dash-list also-box" id="also-box"><div id="dash-others"></div><div id="active-bets-grid"></div></div>
   <div class="dash-alltime" id="dash-alltime"></div>
 </section>
 
@@ -1089,13 +1094,15 @@ function renderAllCards() {
   soonList.style.display = soon.length ? '' : 'none';
   syncActive();
 }
-// Active bets already listed under "Where you stand" aren't repeated below it.
+// "Also going on": the dashboard's other bets, then active cards it doesn't already list.
 function syncActive() {
   const list = document.getElementById('active-bets-grid'), shown = window.__shownCards || new Set();
-  let n = 0;
-  list.querySelectorAll('[data-card-id]').forEach(el => { const dup = shown.has(el.dataset.cardId); el.style.display = dup ? 'none' : ''; if (!dup) n++; });
-  list.style.display = n ? '' : 'none';
-  document.getElementById('active-label').style.display = n ? '' : 'none';
+  list.querySelectorAll('[data-card-id]').forEach(el => { el.style.display = shown.has(el.dataset.cardId) ? 'none' : ''; });
+  const box = document.getElementById('also-box');
+  const rows = [...box.querySelectorAll('.dl-row, .hm-row')].filter(el => el.style.display !== 'none');
+  rows.forEach((el, i) => el.classList.toggle('is-last', i === rows.length - 1));
+  box.style.display = rows.length ? '' : 'none';
+  document.getElementById('active-label').style.display = rows.length ? '' : 'none';
 }
 
 function loadGolfLeader(elemId, slug) {
@@ -1465,9 +1472,9 @@ setTimeout(() => {
     document.getElementById('dash-next').innerHTML = next.sort((a, b) => (b.hot || 0) - (a.hot || 0)).slice(0, 3).map(n =>
       `<a class="nx-card${n.hot ? ' hot' : ''}" href="${esc(n.href)}"><div class="nx-ic">${n.icon}</div><div><div class="nx-t">${esc(n.t)}</div><div class="nx-s">${esc(n.s || '')}</div></div><div class="nx-go">→</div></a>`).join('');
 
-    // Where you stand (or, signed out, who's leading)
-    document.getElementById('dash-list-label').textContent = name ? 'Where you stand' : "Who's leading";
-    const rows = list.map(e => {
+    // Your bets, then the group's other live bets under "Also going on" (signed out: one list, who's leading)
+    const yours = [], others = [];
+    list.forEach(e => {
       const r = name && mine(e), lead = (e.rows || [])[0], n = (e.rows || []).length;
       let right = '';
       if (r) right = `<div class="dl-rank">${ord(r.rank)}<small> of ${n}</small></div><div class="dl-val${typeof r.net === 'number' ? (r.net >= 0 ? ' up' : ' dn') : ''}">${esc(r.value)}</div>`;
@@ -1479,11 +1486,17 @@ setTimeout(() => {
       else if (r && r.rank === 1 && e.status !== 'final') sub.push("You're leading");
       sub.push(e.line);
       if (e.live) sub.push('live'); else if (e.at) sub.push(ago(e.at));
-      return `<a class="dl-row" href="${esc(e.href)}"><div class="dl-ic">${e.icon}</div><div class="dl-main"><div class="dl-t"><span class="st ${esc(e.status)}"></span>${esc(e.title)}</div><div class="dl-s">${esc(sub.filter(Boolean).join(' · '))}</div></div><div class="dl-me">${right}</div></a>`;
+      const html = `<a class="dl-row" href="${esc(e.href)}"><div class="dl-ic">${e.icon}</div><div class="dl-main"><div class="dl-t"><span class="st ${esc(e.status)}"></span>${esc(e.title)}</div><div class="dl-s">${esc(sub.filter(Boolean).join(' · '))}</div></div><div class="dl-me">${right}</div></a>`;
+      (!name || inIt(e) ? yours : others).push(html);
     });
+    const mineEl = document.getElementById('dash-list'), mineLbl = document.getElementById('dash-list-label');
+    mineLbl.textContent = name ? 'Your bets' : "Who's leading";
+    mineEl.innerHTML = yours.join('') || (others.length ? '' : `<div class="dl-empty">Nothing live yet. Once someone opens a bet's page, its standings show up here.</div>`);
+    // In nothing live yourself: skip straight to what the group has going.
+    mineEl.style.display = mineLbl.style.display = mineEl.innerHTML ? '' : 'none';
+    document.getElementById('dash-others').innerHTML = others.join('');
     window.__shownCards = new Set(list.map(e => e.card));
     if (typeof syncActive === 'function') syncActive();
-    document.getElementById('dash-list').innerHTML = rows.join('') || `<div class="dl-empty">Nothing live yet. Once someone opens a bet's page, its standings show up here.</div>`;
 
     // All-time, from the history already on this page.
     // Each tile shows a win or where you finished; money goes in the line under it,
