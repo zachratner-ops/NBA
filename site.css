@@ -235,10 +235,17 @@
 
 /* ── Pull to refresh (home-screen app) ── */
 html.gy-standalone, html.gy-standalone body { overscroll-behavior-y: none; }
-.gy-ptr { position: fixed; left: 0; right: 0; top: 0; height: var(--ptr, 0px); background: #141414; z-index: 999; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }
-.gy-ptr-ic { color: #8a8a8a; display: block; transform: rotate(var(--turn, 0deg)); opacity: min(1, calc(var(--ptr, 0px) / 40px)); transition: color .15s; }
-.gy-ptr-ic .sb-ic { width: 22px; height: 22px; }
-.gy-ptr.ready .gy-ptr-ic { color: var(--gold); }
-.gy-ptr.spin .gy-ptr-ic { color: var(--gold); animation: sb-spin .7s linear infinite; }
-html.gy-pulling body > *:not(.gy-ptr) { transform: translateY(var(--ptr, 0px)); }
-html.gy-ptr-snap .gy-ptr, html.gy-ptr-snap body > *:not(.gy-ptr) { transition: height .25s ease, transform .25s ease; }
+.gy-ptr-fill { position: fixed; left: 0; right: 0; top: 0; height: 240px; background: #141414; z-index: 0; pointer-events: none; transform: translate3d(0,-240px,0); will-change: transform; }
+.gy-ptr { position: fixed; left: 0; right: 0; top: 14px; height: 28px; z-index: 0; display: flex; justify-content: center; pointer-events: none; }
+.gy-ptr-ic { display: block; opacity: 0; will-change: opacity; }
+.gy-ptr-ic svg { display: block; }
+.gy-ptr-ic line { stroke: #9a9a9f; stroke-width: 2.6; stroke-linecap: round; opacity: 0; }
+/* Past the line: a tiny settle, like the iOS haptic tick */
+.gy-ptr.ready .gy-ptr-ic svg { animation: gy-ptr-pop .2s ease-out; }
+@keyframes gy-ptr-pop { 50% { transform: scale(1.12); } }
+/* Refreshing: each spoke fades in turn, which reads as the iOS spinner turning */
+.gy-ptr.spin .gy-ptr-ic line { opacity: .25; animation: gy-ptr-spoke .8s linear infinite; animation-delay: calc(var(--i) * .1s - .8s); }
+@keyframes gy-ptr-spoke { 0% { opacity: 1; } 100% { opacity: .25; } }
+html.gy-pulling body { will-change: transform; position: relative; z-index: 1; }  /* page above the spinner: it's uncovered, not drawn on top */
+html.gy-ptr-anim body, html.gy-ptr-anim .gy-ptr-fill { transition: transform .32s cubic-bezier(.2,.9,.25,1); }
+html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }

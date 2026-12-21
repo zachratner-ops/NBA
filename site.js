@@ -105,21 +105,45 @@
     })();
   }
   function pullToRefresh() {
-    const root = document.documentElement;
+    const root = document.documentElement, body = document.body;
     root.classList.add('gy-standalone');
+    // The gap and icon live outside <body>, so moving the page is one transform on <body>.
+    const fill = document.createElement('div');
+    fill.className = 'gy-ptr-fill';
+    root.appendChild(fill);
     const ptr = document.createElement('div');
     ptr.className = 'gy-ptr';
-    ptr.innerHTML = `<span class="gy-ptr-ic">${ICONS.refresh}</span>`;
-    document.body.prepend(ptr);
-    const LINE = 72, MAX = 120;
-    let y0 = null, x0 = 0, pull = 0, active = false, busy = false;
-    const set = px => { pull = px; root.style.setProperty('--ptr', px + 'px'); ptr.style.setProperty('--turn', (px * 3) + 'deg'); ptr.classList.toggle('ready', px >= LINE); };
+    // iOS activity spinner: 8 spokes that appear one by one as you pull, then spin.
+    ptr.innerHTML = `<span class="gy-ptr-ic"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">${
+      Array.from({ length: 8 }, (_, i) => `<line x1="14" y1="3.5" x2="14" y2="8.5" transform="rotate(${i * 45} 14 14)" style="--i:${i}"/>`).join('')}</svg></span>`;
+    root.appendChild(ptr);
+    const ic = ptr.firstChild, spokes = [...ic.querySelectorAll('line')];
+    const LINE = 70, MAX = 130, HOLD = 56;
+    let y0 = null, x0 = 0, pull = 0, active = false, busy = false, ready = false, raf = 0;
+    // Rubber band: follows the finger at first, then stiffens smoothly toward MAX.
+    const band = d => MAX * (1 - Math.exp(-d / (MAX * 1.5)));
+    const draw = () => {
+      raf = 0;
+      const p = Math.min(1, pull / LINE);
+      const y = Math.round(pull);                       // whole pixels: no seam between gap and header
+      body.style.transform = y ? `translate3d(0,${y}px,0)` : '';
+      fill.style.transform = `translate3d(0,${y - 240}px,0)`;  // dark fill; its bottom edge rides on the header
+      // Like Safari: the spinner stays put near the top and the page pulls away to reveal it.
+      if (!busy) {
+        // Spokes fill in clockwise from 12 o'clock as the pull nears the line.
+        const shown = p * 8;
+        spokes.forEach((l, i) => { l.style.opacity = Math.max(0, Math.min(1, shown - i)); });
+        ic.style.opacity = Math.min(1, pull / 20);
+      }
+    };
+    const set = px => { pull = px; if (!raf) raf = requestAnimationFrame(draw); };
+    const animate = on => root.classList.toggle('gy-ptr-anim', on);
     const blocked = t => {
       if (!(t instanceof Element)) return true;
-      if (document.body.style.overflow === 'hidden' || root.style.overflow === 'hidden') return true;
+      if (body.style.overflow === 'hidden' || root.style.overflow === 'hidden') return true;
       if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .sb-menu.open, .modal.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
       if (t.closest('[role=dialog], input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
-      for (let el = t; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return true; // inside something scrolled
+      for (let el = t; el && el !== body; el = el.parentElement) if (el.scrollTop > 0) return true; // inside something scrolled
       return false;
     };
     document.addEventListener('touchstart', e => {
@@ -131,18 +155,28 @@
       const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
       if (!active) {
         if (dy < 0 || dx > Math.abs(dy)) { y0 = null; return; } // scrolling up or sideways
-        if (dy < 8) return;
-        active = true; root.classList.remove('gy-ptr-snap'); root.classList.add('gy-pulling');
+        if (dy < 6) return;
+        active = true; animate(false); root.classList.add('gy-pulling'); ready = false;
       }
       e.preventDefault();
-      set(Math.min(MAX, (dy - 8) * 0.5));
+      set(band(dy - 6));
+      if ((pull >= LINE) !== ready) { ready = pull >= LINE; ptr.classList.toggle('ready', ready); }
     }, { passive: false });
     const end = () => {
       if (!active) { y0 = null; return; }
       y0 = null; active = false;
-      root.classList.add('gy-ptr-snap');
-      if (pull >= LINE) { busy = true; set(56); ptr.classList.add('spin'); hardRefresh(); }
-      else { set(0); setTimeout(() => { if (!pull) root.classList.remove('gy-pulling'); }, 260); }
+      animate(true);
+      if (pull >= LINE) {
+        busy = true;
+        spokes.forEach(l => { l.style.opacity = ''; });  // hand over to the spinning fade
+        ic.style.opacity = 1;
+        ptr.classList.add('spin');
+        set(HOLD);
+        setTimeout(hardRefresh, 300);                    // let it settle before the reload
+      } else {
+        set(0);
+        setTimeout(() => { if (!active && !pull) { animate(false); root.classList.remove('gy-pulling'); ptr.classList.remove('ready'); } }, 320);
+      }
     };
     document.addEventListener('touchend', end);
     document.addEventListener('touchcancel', end);
@@ -290,7 +324,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '15';  // keep in step with sw.js CACHE (gayi-v15), so we can tell what a phone is running
+  const VERSION = '17';  // keep in step with sw.js CACHE (gayi-v17), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
