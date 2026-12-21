@@ -94,6 +94,17 @@ body{
 .timeline-pct{text-align:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-top:8px;}
 
 /* ── Countdown ── */
+.verdict{background:var(--ink);color:#fff;border-radius:10px;padding:30px 28px 26px;margin-bottom:28px;text-align:center;}
+.verdict-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:12px;}
+.verdict-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,44px);font-weight:900;letter-spacing:-.01em;line-height:1.05;}
+.verdict-sub{font-size:14px;color:#c8bca4;margin:10px auto 22px;max-width:440px;line-height:1.5;}
+.verdict-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:0 auto;}
+.vs-side{border-radius:8px;padding:14px 12px;background:rgba(255,255,255,.06);}
+.vs-side.win{background:#f1c40f;color:var(--ink);}
+.vs-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;}
+.vs-pick{font-size:12px;opacity:.75;margin-top:2px;}
+.vs-res{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-top:10px;}
+.vs-side.lose .vs-res{color:#e8a39b;}
 .countdown-card{background:var(--ink);border-radius:10px;padding:28px;margin-bottom:28px;text-align:center;}
 .countdown-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7a6f5a;margin-bottom:20px;}
 .countdown-grid{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
@@ -197,24 +208,20 @@ body{
 
 <div class="page">
 
-  <div class="page-eyebrow">Est. October 22, 2016</div>
-  <h1 class="page-title">Will <em>Bernie</em> make it?</h1>
-  <p class="page-sub">A $100 wager placed on October 22, 2016 on whether Senator Bernie Sanders will still be alive by October 22, 2026. Ten years. One question.</p>
-  <div class="stake-badge"><span class="dollar">$100</span> · Max vs. Andrew · Oct 22, 2016 → Oct 22, 2026</div>
+  <div class="page-eyebrow">October 22, 2016 → October 22, 2026 · Settled</div>
+  <h1 class="page-title"><em>Bernie</em> made it.</h1>
+  <p class="page-sub">A $100 wager placed on October 22, 2016 on whether Senator Bernie Sanders would still be alive by October 22, 2026. Ten years. One question. Andrew called it.</p>
+  <div class="stake-badge"><span class="dollar">$100</span> · Andrew def. Max · Oct 22, 2016 → Oct 22, 2026</div>
 
-  <!-- Countdown -->
-  <div class="countdown-card">
-    <div class="countdown-label" id="cd-label">Time Remaining For Bernie to Survive</div>
-    <div class="countdown-grid" id="cd-grid">
-      <div class="cd-unit"><span class="cd-num" id="cd-days">—</span><span class="cd-lbl">Days</span></div>
-      <div class="cd-sep">:</div>
-      <div class="cd-unit"><span class="cd-num" id="cd-hours">—</span><span class="cd-lbl">Hours</span></div>
-      <div class="cd-sep">:</div>
-      <div class="cd-unit"><span class="cd-num" id="cd-mins">—</span><span class="cd-lbl">Minutes</span></div>
-      <div class="cd-sep">:</div>
-      <div class="cd-unit"><span class="cd-num" id="cd-secs">—</span><span class="cd-lbl">Seconds</span></div>
+  <!-- Final result -->
+  <div class="verdict">
+    <div class="verdict-label">Final · October 22, 2026</div>
+    <div class="verdict-title">Andrew wins.</div>
+    <div class="verdict-sub">Sanders was alive on October 22, 2026, ten years to the day after the bet was made.</div>
+    <div class="verdict-sides">
+      <div class="vs-side win"><div class="vs-name">Andrew</div><div class="vs-pick">Bet he'd be alive</div><div class="vs-res">Wins $100</div></div>
+      <div class="vs-side lose"><div class="vs-name">Max</div><div class="vs-pick">Bet he wouldn't</div><div class="vs-res">Pays $100</div></div>
     </div>
-    <div class="countdown-sub" id="cd-sub">Bet resolves October 22, 2026</div>
   </div>
 
   <!-- Portrait + bio stats -->
@@ -242,9 +249,9 @@ body{
         <div class="stat-block-sub">+6.2 yrs remaining on average · SSA 2022 Period Life Table (male, age 84)</div>
       </div>
       <div class="stat-block">
-        <div class="stat-block-label">Odds of surviving to Oct 22, 2026</div>
+        <div class="stat-block-label">Survived to Oct 22, 2026?</div>
         <div class="stat-block-val" id="survival-odds">—</div>
-        <div class="stat-block-sub">Based on SSA annual mortality probability for males age 84 (q₈₄ = 0.0975)</div>
+        <div class="stat-block-sub" id="survival-sub">Based on SSA annual mortality probability for males age 84 (q₈₄ = 0.0975)</div>
       </div>
     </div>
   </div>
@@ -629,21 +636,11 @@ function update() {
     document.getElementById('tl-end-dot').classList.add('reached');
   }
 
-  // Countdown
+  // The bet is settled (Andrew won, Oct 22, 2026); the countdown is gone.
   if (survived) {
-    document.getElementById('cd-label').textContent = 'Bernie Has Survived — Bet Resolved!';
-    document.getElementById('cd-grid').innerHTML = '<div style="color:#fff;font-family:\'Playfair Display\',serif;font-size:28px;font-weight:700;text-align:center;">🎉 Bet concluded October 22, 2026</div>';
-    document.getElementById('cd-sub').textContent = 'Check the scoreboard to see who won.';
-  } else {
-    const diff = BET_END - now;
-    const days  = Math.floor(diff / (1000*60*60*24));
-    const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
-    const mins  = Math.floor((diff % (1000*60*60)) / (1000*60));
-    const secs  = Math.floor((diff % (1000*60)) / 1000);
-    document.getElementById('cd-days').textContent  = days;
-    document.getElementById('cd-hours').textContent = pad(hours);
-    document.getElementById('cd-mins').textContent  = pad(mins);
-    document.getElementById('cd-secs').textContent  = pad(secs);
+    oddsEl.textContent = 'Yes ✓';
+    oddsEl.className = 'stat-block-val green';
+    document.getElementById('survival-sub').textContent = 'Alive on October 22, 2026. Andrew wins the bet.';
   }
 }
 

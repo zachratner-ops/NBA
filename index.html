@@ -234,6 +234,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="section-label">History</div>
   <div class="bets-grid">
 
+    <a class="bet-card" href="bernie.html">
+      <div class="card-stripe" style="background:#c0392b;"></div>
+      <div class="card-body">
+        <div class="card-sport">☠️ Dark Bet</div>
+        <div class="card-name">The Bernie Bet</div>
+        <div class="card-desc">Would Bernie Sanders still be alive on Oct 22, 2026? A $100 wager made exactly 10 years prior. He made it.</div>
+        <div class="card-footer">
+          <span class="card-status status-archive">📚 Archive</span>
+          <div><div class="card-leader"><span>Winner:</span> Andrew (+$100)</div></div>
+        </div>
+      </div>
+    </a>
+
     <a class="bet-card" href="nba-history.html">
       <div class="card-stripe" style="background:#1565C0;"></div>
       <div class="card-body">
@@ -6825,16 +6838,6 @@ const CARDS = [
     staticFooter: 'Goals + Drink Tracker →',
   },
   {
-    id: 'bernie-bet',
-    sport: '☠️ Dark Bet',
-    color: '#c0392b',
-    name: 'The Bernie Bet',
-    desc: 'Will Bernie Sanders still be alive by Oct 22, 2026? A $100 wager made exactly 10 years prior.',
-    href: 'bernie.html',
-    activeLabel: '🟢 Active',
-    staticFooter: '<span>Deadline:</span> Oct 22, 2026',
-  },
-  {
     id: 'oneoff-bets',
     sport: '🤝 One-Offs',
     color: '#7B1FA2',
@@ -7280,7 +7283,7 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     cardHidden = cfg.cardHidden || {};
     cardDeleted = cfg.cardDeleted || {};
     // Set defaults for active bets if not already set
-    const defaultActive = ['bernie-bet', 'oneoff-bets'];
+    const defaultActive = ['oneoff-bets'];
     defaultActive.forEach(id => {
       if (!(id in cardStates)) cardStates[id] = true;
     });
@@ -7289,7 +7292,6 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
   .catch(() => {
     // Default all active bets to visible if Firebase fails
     cardStates = {
-      'bernie-bet': true,
       'oneoff-bets': true,
     };
     cardOrder = [];
@@ -7429,6 +7431,7 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     const at = [];
     if (name && typeof _nba !== 'undefined') { const x = _nba.find(v => v.p === name); if (x) at.push({ k: 'NBA playoffs', v: `${x.w} win${x.w === 1 ? '' : 's'}`, s: `${x.a} seasons · ${money(x.net)}`, href: 'nba-history.html' }); }
     if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) at.push({ k: 'Golf majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: money(x.net), href: 'golf.html' }); }
+    if (name === 'Andrew' || name === 'Max') at.push({ k: 'Bernie Bet', v: name === 'Andrew' ? 'Won' : 'Lost', s: name === 'Andrew' ? '+$100 · he made it' : '−$100 · he made it', href: 'bernie.html' });
     document.getElementById('dash-alltime').innerHTML = (at.length ? '<div class="section-label" style="grid-column:1/-1;margin:18px 0 0">Your all-time</div>' : '') + at.map(a => `<a class="at-tile" href="${a.href}"><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('');
   }
 })();
