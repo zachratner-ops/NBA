@@ -1,8 +1,8 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
    Live bet data never comes from this cache: pages read it from Firebase. */
-const CACHE = 'gayi-v8';
-const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png', 'icons/giesener.svg', 'fonts/fraunces-latin-600-italic.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2'];
+const CACHE = 'gayi-v9';
+const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png?v=2', 'icons/badge-72.png', 'icons/giesener.svg', 'fonts/fraunces-latin-600-italic.woff2', 'fonts/barlow-condensed-latin-800-normal.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -54,7 +54,7 @@ self.addEventListener('push', e => {
   try { d = e.data ? e.data.json() : {}; } catch (err) { d = { title: 'Giesener, Are You In?', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || 'Giesener, Are You In?', {
     body: d.body || '',
-    icon: 'icons/icon-192.png',
+    icon: 'icons/icon-192.png?v=2',
     badge: 'icons/badge-72.png',
     tag: d.tag || undefined,
     renotify: !!d.tag,
