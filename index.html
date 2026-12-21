@@ -263,6 +263,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <script src="site.js" defer></script>
 </head>
 <body>
+<script src="intro.js"></script>
 <!-- Password gate -->
 <div class="pw-gate" id="pw-gate">
   <div class="pw-box">
@@ -607,7 +608,7 @@ const PW_CORRECT = 'rudy'; // 👈 change this to set the password
   if ((sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok')) {
     document.getElementById('pw-gate').classList.add('show');
     document.body.style.overflow = 'hidden';
-    setTimeout(() => document.getElementById('pw-input').focus(), 50);
+    (window.GYIntro || Promise.resolve()).then(() => setTimeout(() => document.getElementById('pw-input').focus(), 50));
   }
 })();
 
