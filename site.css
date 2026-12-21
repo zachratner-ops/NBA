@@ -211,6 +211,9 @@
   background: #1f1f1f; box-shadow: inset 0 0 0 1.5px #333; overflow: hidden;
   display: block; padding: 0; margin-left: -4px; text-decoration: none; font-size: 0;
   transition: box-shadow .15s;
+  /* Its own fixed layer: the face is drawn once and only moved, so it can't
+     re-draw at a different size (a quick zoom flicker) when the page is pulled */
+  transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
 .sitebar .sb-coin::before {
   content: ''; position: absolute; inset: 0; background: #fff;
@@ -220,7 +223,7 @@
 /* Gold rim, drawn over the face like the app icon's */
 .sitebar .sb-coin::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--gold); pointer-events: none; }
 .sitebar a.sb-coin:not(.sb-home)::after { box-shadow: inset 0 0 0 1.75px var(--gold); }
-.sitebar .sb-coin:hover::after { box-shadow: inset 0 0 0 2px #ffc24d; }
+@media (hover: hover) { .sitebar .sb-coin:hover::after { box-shadow: inset 0 0 0 2px #ffc24d; } }  /* phones keep 'hover' stuck after a touch */
 .sitebar .sb-coin + .sb-word { margin-left: 0; }
 .sitebar a.sb-coin:not(.sb-home) { width: 40px; height: 40px; }
 .sitebar .sb-word { display: flex; flex-direction: column; line-height: 1; overflow: visible; }
