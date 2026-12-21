@@ -343,7 +343,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '23';  // keep in step with sw.js CACHE (gayi-v23), so we can tell what a phone is running
+  const VERSION = '24';  // keep in step with sw.js CACHE (gayi-v24), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -385,7 +385,7 @@
       const last = +sessionStorage.getItem('gayi_upd') || 0;
       if (Date.now() - last < 30000) return; // at most one automatic reload every 30s
       const go = () => { sessionStorage.setItem('gayi_upd', Date.now()); location.reload(); };
-      if (Date.now() - opened < 4000 || document.visibilityState === 'hidden') go(); else stale = true;
+      if (Date.now() - opened < 4000 || document.visibilityState === 'hidden') (window.GYIntro || Promise.resolve()).then(go); else stale = true;  // let the opening intro finish first
     });
   }
 
