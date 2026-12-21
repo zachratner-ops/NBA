@@ -1195,6 +1195,7 @@ setTimeout(() => {
     'midterms-2026': { card: 'midterms-2026', icon: '🗳️' },
   };
   const ORDER = { live: 0, open: 1, final: 2 };
+  const META_IDS = Object.keys(META);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const me = () => (window.GAYI && GAYI.me && GAYI.me()) || localStorage.getItem('gayi_me') || '';
   const col = n => window.gayiColor ? gayiColor(n) : '#888';
@@ -1292,7 +1293,8 @@ setTimeout(() => {
   function entries() {
     return Object.entries(dash || {}).filter(([id, e]) => META[id] && e && betOn(id, e))
       .map(([id, e]) => Object.assign({ id }, META[id], e))
-      .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || (b.at || 0) - (a.at || 0));
+      // Fixed order within each status (not by last update), so rows never swap places as data streams in.
+      .sort((a, b) => (ORDER[a.status] ?? 3) - (ORDER[b.status] ?? 3) || META_IDS.indexOf(a.id) - META_IDS.indexOf(b.id));
   }
 
   function paint() {

@@ -206,6 +206,9 @@
   input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
 }
 
+/* No grey box flashing over cards and buttons on tap (iPhone's default highlight) */
+html { -webkit-tap-highlight-color: transparent; }
+
 /* ── Brand: the Giesener coin + wordmark ── */
 @font-face { font-family: 'GY Fraunces'; font-style: italic; font-weight: 600; font-display: block; src: url(fonts/fraunces-latin-600-italic.woff2) format('woff2'); }
 @font-face { font-family: 'GY Barlow'; font-weight: 800; font-display: block; src: url(fonts/barlow-condensed-latin-800-normal.woff2) format('woff2'); }
