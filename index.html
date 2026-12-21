@@ -24,6 +24,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .hero-sub{font-size:15px;color:#666;max-width:420px;}
 
 .main{max-width:800px;margin:0 auto;padding:0 20px 60px;}
+.dash .hm-list{margin-top:0;}
+.main .section-label{margin-top:28px;}
+.main .section-label:first-of-type{margin-top:0;}
+.hm-list{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;overflow:hidden;}
+.hm-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:0.5px solid #f0f0f0;text-decoration:none;color:inherit;}
+.hm-row:last-of-type{border-bottom:none;}
+a.hm-row:hover{background:#fafaf8;}
+.hm-row.more{display:none;}
+.hm-ic{font-size:18px;width:28px;text-align:center;flex-shrink:0;}
+.hm-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.hm-t{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;}
+.hm-s{font-size:12px;color:#888;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hm-r{font-size:12px;color:#1a1a1a;font-weight:600;text-align:right;flex-shrink:0;max-width:45%;}
+.hm-r span{color:#999;font-weight:500;}
+.hm-go{color:#bbb;font-size:16px;}
+.hm-row.soon .hm-t{font-weight:600;color:#555;}
+.hm-row.soon .hm-ic{filter:grayscale(1);opacity:.6;}
+.hm-when{font-size:11px;font-weight:600;color:#888;background:#f5f5f3;border-radius:999px;padding:3px 9px;flex-shrink:0;}
+.hm-all{display:block;width:100%;border:0;border-top:0.5px solid #f0f0f0;background:none;font:inherit;font-size:12px;font-weight:700;color:#666;padding:10px;cursor:pointer;}
 
 .section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;margin-bottom:12px;margin-top:36px;}
 .section-label:first-of-type{margin-top:0;}
@@ -293,98 +312,23 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   <div class="dash-next" id="dash-next"></div>
   <div class="section-label" id="dash-list-label">Where you stand</div>
   <div class="dash-list" id="dash-list"><div class="gy-skel"><i></i><i></i><i></i></div></div>
+  <!-- Active bets that don't report standings yet (e.g. Drink Log); ones already listed above are left out (see syncActive). -->
+  <div class="section-label" id="active-label">Also active</div>
+  <div class="hm-list" id="active-bets-grid"></div>
   <div class="dash-alltime" id="dash-alltime"></div>
 </section>
 
 <div class="main">
+  <div class="section-label" id="soon-label">Coming up</div>
+  <div class="hm-list" id="coming-soon-grid"></div>
 
-  <div class="section-label" id="active-label">All active bets</div>
-  <div class="bets-grid" id="active-bets-grid"></div>
-
-  <div class="section-label">History</div>
-  <div class="bets-grid">
-
-    <a class="bet-card" href="bernie.html">
-      <div class="card-stripe" style="background:#c0392b;"></div>
-      <div class="card-body">
-        <div class="card-sport">☠️ Dark Bet</div>
-        <div class="card-name">The Bernie Bet</div>
-        <div class="card-desc">Would Bernie Sanders still be alive on Oct 22, 2026? A $100 wager made exactly 10 years prior. He made it.</div>
-        <div class="card-footer">
-          <span class="card-status status-archive">📚 Archive</span>
-          <div><div class="card-leader"><span>Winner:</span> Andrew (+$100)</div></div>
-        </div>
-      </div>
-    </a>
-
-    <a class="bet-card" href="nba-history.html">
-      <div class="card-stripe" style="background:#1565C0;"></div>
-      <div class="card-body">
-        <div class="card-sport">🏀 NBA</div>
-        <div class="card-name">Playoff Points History</div>
-        <div class="card-desc">All seasons since 2018. Full results, stats, head-to-head, and money standings.</div>
-        <div class="card-footer">
-          <span class="card-status status-archive">📚 Archive</span>
-          <div><div class="card-leader" id="nba-card-leader"></div></div>
-        </div>
-      </div>
-    </a>
-
-    <a class="bet-card" href="golf.html">
-      <div class="card-stripe" style="background:#F9A825;"></div>
-      <div class="card-body">
-        <div class="card-sport">⛳ Golf</div>
-        <div class="card-name">Major History</div>
-        <div class="card-desc">All majors since 2017. Full results, stats, and head-to-head records.</div>
-        <div class="card-footer">
-          <span class="card-status status-archive">📚 Archive</span>
-          <div><div class="card-leader" id="golf-card-leader"></div></div>
-        </div>
-      </div>
-    </a>
-
-    <a class="bet-card" href="wc-draft.html?slug=wc2026">
-      <div class="card-stripe" style="background:#006847;"></div>
-      <div class="card-body">
-        <div class="card-sport">⚽ World Cup</div>
-        <div class="card-name">FIFA WC 2026</div>
-        <div class="card-desc">Snake draft of all 48 teams. $1/goal, $10/match, tie side-pot. Spain won it; Jared won the pool.</div>
-        <div class="card-footer">
-          <span class="card-status status-archive">📚 Archive</span>
-          <div><div class="card-leader"><span>Winner:</span> Jared (+$276)</div></div>
-        </div>
-      </div>
-    </a>
-
+  <div class="section-label">Archive</div>
+  <div class="hm-list">
+    <a class="hm-row" href="nba-history.html"><span class="hm-ic">🏀</span><span class="hm-main"><span class="hm-t">NBA Playoff Points</span></span><span class="hm-r card-leader" id="nba-card-leader"></span></a>
+    <a class="hm-row" href="golf.html"><span class="hm-ic">⛳</span><span class="hm-main"><span class="hm-t">Golf Majors</span></span><span class="hm-r card-leader" id="golf-card-leader"></span></a>
+    <a class="hm-row" href="wc-draft.html?slug=wc2026"><span class="hm-ic">⚽</span><span class="hm-main"><span class="hm-t">World Cup 2026</span></span><span class="hm-r card-leader"><span>Winner</span> Jared</span></a>
+    <a class="hm-row" href="bernie.html"><span class="hm-ic">☠️</span><span class="hm-main"><span class="hm-t">The Bernie Bet</span></span><span class="hm-r card-leader"><span>Winner</span> Andrew</span></a>
   </div>
-
-  <div class="section-label">Coming Soon</div>
-  <div class="bets-grid" id="coming-soon-grid"></div>
-
-  <div class="section-label">All-Time Standings</div>
-  <div class="standings-grid">
-    <div class="alltime-card">
-      <div class="alltime-card-header">
-        <div class="alltime-label">🏀 NBA Playoffs</div>
-        <div class="sort-toggle">
-          <button class="sort-btn active" id="nba-sort-wins" onclick="sortNBA('wins')">Wins</button>
-          <button class="sort-btn" id="nba-sort-net" onclick="sortNBA('net')">Net $</button>
-        </div>
-      </div>
-      <div id="nba-alltime"><div class="gy-skel"><i></i><i></i></div></div>
-    </div>
-    <div class="alltime-card">
-      <div class="alltime-card-header">
-        <div class="alltime-label">⛳ Golf Majors</div>
-        <div class="sort-toggle">
-          <button class="sort-btn active" id="golf-sort-wins" onclick="sortGolf('wins')">Wins</button>
-          <button class="sort-btn" id="golf-sort-net" onclick="sortGolf('net')">Net $</button>
-        </div>
-      </div>
-      <div id="golf-alltime"><div class="gy-skel"><i></i><i></i></div></div>
-    </div>
-  </div>
-
 </div>
 
 <script>
@@ -419,7 +363,7 @@ const _nba = (()=>{
 function cardLeader(id, wins) {
   const top = Math.max(...wins.map(x => x[1])), lead = wins.filter(x => x[1] === top).map(x => x[0]);
   document.getElementById(id).innerHTML =
-    `<span>All-time leader${lead.length > 1 ? 's' : ''}:</span> ${lead.join(' & ')} (${+top.toFixed(1)}W)`;
+    `<span>Leader</span> ${lead.join(' & ')} · ${+top.toFixed(1)}W`;
 }
 
 function renderNBAAlltime(sortBy) {
@@ -428,6 +372,7 @@ function renderNBAAlltime(sortBy) {
     ? (a,b)=>b.net-a.net||b.w-a.w
     : (a,b)=>b.w-a.w||b.a-a.a);
   const maxVal = sortBy==='net' ? Math.max(...sorted.map(x=>Math.abs(x.net)),1) : Math.max(...sorted.map(x=>x.w),1);
+  if (!document.getElementById('nba-alltime')) return;
   document.getElementById('nba-alltime').innerHTML = sorted.map(({p,w,a,net},i)=>`
     <div class="alltime-row">
       <div class="alltime-rank ${i===0?'gold':''}">${i+1}</div>
@@ -461,7 +406,7 @@ fetch('https://giesener-bets-default-rtdb.firebaseio.com/golf/history.json').the
   if(!h) return;
   window.__golfReady = true;
   _golf=computeGolf(window._golfMajors = golfMergeMajors(Object.values(h)));
-  renderGolfAlltime(document.getElementById('golf-sort-net')?.classList.contains('active')?'net':'wins');
+  renderGolfAlltime('wins');
   window.dispatchEvent(new CustomEvent('gayi-me')); // repaint the dashboard's all-time tiles
 }).catch(()=>{}).finally(()=>{ if(!window.__golfReady){ window.__golfReady = true; window.dispatchEvent(new CustomEvent('gayi-me')); } });
 
@@ -471,6 +416,7 @@ function renderGolfAlltime(sortBy) {
     ? (a,b)=>b.net-a.net||b.w-a.w
     : (a,b)=>b.w-a.w||b.net-a.net);
   const maxVal = sortBy==='net' ? Math.max(...sorted.map(x=>Math.abs(x.net)),1) : Math.max(...sorted.map(x=>x.w),1);
+  if (!document.getElementById('golf-alltime')) return;
   document.getElementById('golf-alltime').innerHTML=sorted.map(({o,w,net},i)=>`
     <div class="alltime-row">
       <div class="alltime-rank ${i===0?'gold':''}">${i+1}</div>
@@ -1121,66 +1067,36 @@ async function setCardActive(cardId, active) {
   if (isComm) renderCommPanel();
 }
 
-// ── Card rendering ───────────────────────────────────────────────
+// ── Card rendering: one short row per bet ───────────────────────
+const cardIcon = c => (String(c.sport || '').match(/^\S+/) || ['•'])[0];
+const cardWhen = c => String(c.comingSoonLabel || 'Coming soon').replace(/^🔜\s*/, '');
+let soonOpen = false;
 function renderAllCards() {
-  const activeGrid = document.getElementById('active-bets-grid');
-  const comingSoonGrid = document.getElementById('coming-soon-grid');
-  activeGrid.querySelectorAll('[data-card-id]').forEach(el => el.remove());
-  comingSoonGrid.innerHTML = '';
-
-  orderedCards().forEach(card => {
-    if (cardHidden[card.id]) return;
-    const active = cardStates[card.id] === true;
-    const wrapper = document.createElement('div');
-    wrapper.setAttribute('data-card-id', card.id);
-
-    if (active) {
-      const tag = card.href ? 'a' : 'div';
-      const hrefAttr = card.href ? `href="${card.href}"` : '';
-      let footerContent = '';
-      if (card.staticFooter) {
-        footerContent = `<div>${card.staticFooter}</div>`;
-      } else if (card.loadLeader) {
-        const elemId = card.leaderElemId || `leader-${card.id}`;
-        footerContent = `<div><div class="card-leader" id="${elemId}"><span>Leader:</span> TBD</div></div>`;
-      }
-      wrapper.innerHTML = `<${tag} class="bet-card" ${hrefAttr}>
-        <div class="card-stripe" style="background:${card.color};"></div>
-        <div class="card-body">
-          <div class="card-sport">${card.sport}</div>
-          <div class="card-name">${card.name}</div>
-          <div class="card-desc">${card.desc}</div>
-          <div class="card-footer">
-            <span class="card-status status-active">${card.activeLabel}</span>
-            ${footerContent}
-          </div>
-        </div>
-      </${tag}>`;
-      activeGrid.appendChild(wrapper);
-      if (card.loadLeader && card.href && card.href.includes('slug=')) {
-        const slug = card.href.split('slug=')[1];
-        const elemId = card.leaderElemId || `leader-${card.id}`;
-        loadGolfLeader(elemId, slug);
-      }
-    } else {
-      wrapper.innerHTML = `<div class="bet-card upcoming">
-        <div class="card-stripe" style="background:#888;"></div>
-        <div class="card-body">
-          <div class="card-sport">${card.sport}</div>
-          <div class="card-name">${card.name}</div>
-          <div class="card-desc">${card.desc}</div>
-          <div class="card-footer">
-            <span class="card-status" style="background:#f5f5f3;color:#888;">${card.comingSoonLabel || '🔜 Coming Soon'}</span>
-          </div>
-        </div>
-      </div>`;
-      comingSoonGrid.appendChild(wrapper);
-    }
-  });
-  // No active cards (e.g. between seasons): drop the empty section.
-  const anyActive = !!activeGrid.querySelector('[data-card-id]');
-  activeGrid.style.display = anyActive ? '' : 'none';
-  document.getElementById('active-label').style.display = anyActive ? '' : 'none';
+  const activeList = document.getElementById('active-bets-grid');
+  const soonList = document.getElementById('coming-soon-grid');
+  const active = [], soon = [];
+  orderedCards().forEach(card => { if (!cardHidden[card.id]) (cardStates[card.id] === true ? active : soon).push(card); });
+  activeList.innerHTML = active.map(card => {
+    const tag = card.href ? 'a' : 'div', href = card.href ? ` href="${card.href}"` : '';
+    const right = card.loadLeader ? `<span class="hm-r card-leader" id="${card.leaderElemId || 'leader-' + card.id}"></span>` : '<span class="hm-go">→</span>';
+    return `<${tag} class="hm-row" data-card-id="${card.id}"${href}><span class="hm-ic">${cardIcon(card)}</span><span class="hm-main"><span class="hm-t"><span class="st open"></span>${card.name}</span><span class="hm-s">${card.desc || ''}</span></span>${right}</${tag}>`;
+  }).join('');
+  active.forEach(card => { if (card.loadLeader && card.href && card.href.includes('slug=')) loadGolfLeader(card.leaderElemId || `leader-${card.id}`, card.href.split('slug=')[1]); });
+  // Coming up: the first four, the rest behind "Show all".
+  const SHOW = 4;
+  soonList.innerHTML = soon.map((card, i) => `<div class="hm-row soon${i >= SHOW && !soonOpen ? ' more' : ''}" data-card-id="${card.id}"><span class="hm-ic">${cardIcon(card)}</span><span class="hm-main"><span class="hm-t">${card.name}</span></span><span class="hm-when">${cardWhen(card)}</span></div>`).join('') +
+    (soon.length > SHOW ? `<button class="hm-all" type="button" onclick="soonOpen=!soonOpen;renderAllCards()">${soonOpen ? 'Show fewer' : `Show all ${soon.length}`}</button>` : '');
+  document.getElementById('soon-label').style.display = soon.length ? '' : 'none';
+  soonList.style.display = soon.length ? '' : 'none';
+  syncActive();
+}
+// Active bets already listed under "Where you stand" aren't repeated below it.
+function syncActive() {
+  const list = document.getElementById('active-bets-grid'), shown = window.__shownCards || new Set();
+  let n = 0;
+  list.querySelectorAll('[data-card-id]').forEach(el => { const dup = shown.has(el.dataset.cardId); el.style.display = dup ? 'none' : ''; if (!dup) n++; });
+  list.style.display = n ? '' : 'none';
+  document.getElementById('active-label').style.display = n ? '' : 'none';
 }
 
 function loadGolfLeader(elemId, slug) {
@@ -1565,6 +1481,8 @@ setTimeout(() => {
       if (e.live) sub.push('live'); else if (e.at) sub.push(ago(e.at));
       return `<a class="dl-row" href="${esc(e.href)}"><div class="dl-ic">${e.icon}</div><div class="dl-main"><div class="dl-t"><span class="st ${esc(e.status)}"></span>${esc(e.title)}</div><div class="dl-s">${esc(sub.filter(Boolean).join(' · '))}</div></div><div class="dl-me">${right}</div></a>`;
     });
+    window.__shownCards = new Set(list.map(e => e.card));
+    if (typeof syncActive === 'function') syncActive();
     document.getElementById('dash-list').innerHTML = rows.join('') || `<div class="dl-empty">Nothing live yet. Once someone opens a bet's page, its standings show up here.</div>`;
 
     // All-time, from the history already on this page.
