@@ -332,8 +332,8 @@
     localStorage.removeItem('gayi_push');
     paintYou(); loadActiveCards();
   }
-  async function testPush() {
-    try { const sub = await currentSub(); if (!sub) throw new Error('not subscribed'); await post('/push/test', { endpoint: sub.endpoint }); toastYou('Test sent. It should pop up in a few seconds.'); }
+  async function testPush(kind) {
+    try { const sub = await currentSub(); if (!sub) throw new Error('not subscribed'); await post('/push/test', { endpoint: sub.endpoint, kind: kind || 'basic', name: GAYI.me() }); toastYou('Test sent to this phone only. It should pop up in a few seconds.'); }
     catch (e) { toastYou('Test failed: ' + e.message); }
   }
 
@@ -352,7 +352,7 @@
         else if (act === 'name') { GAYI.setMe(t.dataset.v === GAYI.me() ? '' : t.dataset.v); paintYou(); }
         else if (act === 'on') enablePush();
         else if (act === 'off') disablePush();
-        else if (act === 'test') testPush();
+        else if (act === 'test') testPush(t.dataset.v);
         else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; paintYou(); }); }
       });
       you.addEventListener('change', e => {
@@ -381,7 +381,9 @@
     else if (notifyOn()) {
       const tp = topics();
       push = `<div class="gy-topics">${TOPICS.map(([k, l]) => `<label class="gy-tog"><span>${l}</span><input type="checkbox" data-topic="${k}" ${tp[k] ? 'checked' : ''}><i></i></label>`).join('')}</div>
-        <div class="gy-row"><button class="gy-btn ghost" data-act="test">Send a test</button><button class="gy-btn ghost" data-act="off">Turn off</button></div>`;
+        <div class="gy-sec" style="margin-top:16px">Test · sends to this phone only</div>
+        <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}">${l}</button>`).join('')}</div>
+        <div class="gy-row"><button class="gy-btn ghost" data-act="off">Turn off</button></div>`;
     } else push = `<button class="gy-btn" data-act="on" ${me ? '' : 'disabled'}>🔔 Turn on notifications</button>${me ? '' : '<div class="gy-note">Pick your name first, so the right alerts reach you.</div>'}`;
     let install = '';
     if (!standalone()) {

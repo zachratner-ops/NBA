@@ -228,3 +228,6 @@
 .sitebar .sb-w1 { font-family: 'GY Fraunces', Georgia, serif; font-style: italic; font-weight: 600; font-size: 19px; color: #fff; letter-spacing: 0; }
 .sitebar .sb-w2 { font-family: 'GY Barlow', 'Arial Narrow', sans-serif; font-weight: 800; font-size: 13px; letter-spacing: .18em; text-transform: uppercase; color: #8a8a8a; margin-top: 2px; }
 .sitebar .sb-w2 i { font-style: normal; color: var(--gold); }
+
+.gy-tests{flex-wrap:wrap;}
+.gy-tests .gy-btn{flex:1 1 45%;}

@@ -1023,7 +1023,15 @@ app.post('/push/unsubscribe', async function(req, res) {
 app.post('/push/test', async function(req, res) {
   try {
     if (!req.body || !req.body.endpoint) return res.status(400).json({ error: 'endpoint required' });
-    const r = await sendPush({ endpoint: req.body.endpoint }, { title: '🔔 Notifications are on', body: "You'll hear about your picks and your cashes here.", url: 'index.html', tag: 'test' });
+    // Samples of each real notification, sent only to the device that asked.
+    const SAMPLES = {
+      basic: { title: '🔔 Notifications are on', body: "You'll hear about your picks and your cashes here.", url: 'index.html' },
+      clock: { title: "🏈 You're on the clock", body: 'Pick 7 in the NFL 9s. Mark just took the Bills. (test)', url: 'nfl-9s.html?tab=draft' },
+      cash: { title: '💰 You cashed $9', body: 'Chiefs Easy Way · KC 9, BUF 7 (test)', url: 'nfl-9s.html' },
+      other: { title: '💰 Max cashes $9', body: 'Eagles Hard Way · PHI 19, DAL 10 (test)', url: 'nfl-9s.html' },
+    };
+    const m = SAMPLES[req.body.kind] || SAMPLES.basic;
+    const r = await sendPush({ endpoint: req.body.endpoint }, Object.assign({ tag: 'test-' + (req.body.kind || 'basic') }, m));
     if (!pushReady) return res.status(503).json({ error: 'push is not set up on the server yet' });
     if (!r.sent) return res.status(404).json({ error: 'this device is not subscribed' });
     res.json(r);
