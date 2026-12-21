@@ -416,10 +416,11 @@ function computeGolf(majors) {
 let _golf = computeGolf(golfMergeMajors([]));
 fetch('https://giesener-bets-default-rtdb.firebaseio.com/golf/history.json').then(r=>r.ok?r.json():null).then(h=>{
   if(!h) return;
+  window.__golfReady = true;
   _golf=computeGolf(golfMergeMajors(Object.values(h)));
   renderGolfAlltime(document.getElementById('golf-sort-net')?.classList.contains('active')?'net':'wins');
   window.dispatchEvent(new CustomEvent('gayi-me')); // repaint the dashboard's all-time tiles
-}).catch(()=>{});
+}).catch(()=>{}).finally(()=>{ if(!window.__golfReady){ window.__golfReady = true; window.dispatchEvent(new CustomEvent('gayi-me')); } });
 
 function renderGolfAlltime(sortBy) {
   cardLeader('golf-card-leader', _golf.map(x => [x.o, x.w]));
@@ -1234,6 +1235,10 @@ setTimeout(() => {
     return stop;
   }
   let reports = null, sunday = null, sunMeta = null, queued = false;
+  // All-time numbers wait for every source (live reports, settings, Sunday boards, golf history)
+  // and show the last full set meanwhile, so the P&L doesn't tick through partial totals on load.
+  const liveIn = {}, T0 = Date.now();
+  setTimeout(() => paint(), 6500);
   const update = () => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; merge(); paint(); }); };
   function merge() {
     if (reports === null || active === null) return;
@@ -1257,18 +1262,19 @@ setTimeout(() => {
   } catch (e) {}
   let snapT = 0;
   const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday, sunMeta })); } catch (e) {} }, 1000); };
-  stream('/dash', v => { reports = v || {}; update(); snap(); });
-  stream('/site_config', v => { cfgAll = v || {}; if (v) { sunMeta = cfgAll.bbqcSeasons || {}; if (window.__sunFollow) __sunFollow(); } active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
+  stream('/dash', v => { liveIn.dash = 1; reports = v || {}; update(); snap(); });
+  stream('/site_config', v => { liveIn.cfg = 1; cfgAll = v || {}; if (v) { sunMeta = cfgAll.bbqcSeasons || {}; if (window.__sunFollow) __sunFollow(); } active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
   if (window.BBQC) {
     // Which Sunday season is current: site_config/bbqcSeasons, live with the card settings.
     let wkey = null, stopWeeks = null;
     const follow = () => {
       const k = BBQC.currentSeason(sunMeta);
       if (k === wkey) return;
+      const first = wkey === null;
       wkey = k; if (stopWeeks) stopWeeks();
       const wpath = '/bbqc/' + k + '/weeks';
-      sunday = null;
-      stopWeeks = stream(wpath, v => { if (k !== wkey) return; if (v || !sunday) sunday = v || {}; update(); snap(); });
+      if (!first) sunday = null;  // a new season; on first load keep the saved boards until the live ones arrive
+      stopWeeks = stream(wpath, v => { if (k !== wkey) return; liveIn.sun = 1; if (v || !sunday) sunday = v || {}; update(); snap(); });
       // Belt and braces: if the stream hasn't delivered the boards in 4s, fetch them once.
       setTimeout(() => { if (k === wkey && (!sunday || !Object.keys(sunday).length)) fetch(FB + wpath + '.json').then(r => r.json()).then(v => { if (v && k === wkey) { sunday = v; update(); } }).catch(() => {}); }, 4000);
     };
@@ -1418,6 +1424,12 @@ setTimeout(() => {
     const sb = dash && dash['sunday-bets'], sbr = sb && sb.status !== 'final' && (sb.rows || []).find(r => r.name === name);
     if (sbr && typeof sbr.net === 'number') pl.push({ k: 'Sunday Bets ' + (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) : '') + ' (so far)', v: sbr.net });
     if (name === 'Andrew' || name === 'Max') { const v = name === 'Andrew' ? 100 : -100; at.push({ k: 'Bernie Bet', v: v > 0 ? 'Won' : 'Lost', s: cash(v) + ' · he made it', href: 'bernie.html' }); pl.push({ k: 'Bernie Bet', v }); }
+    const settled = (liveIn.dash && liveIn.cfg && window.__golfReady && (liveIn.sun || !window.BBQC)) || Date.now() - T0 > 6000;
+    const AKEY = 'gayi_alltime_' + name;
+    if (name) {
+      if (settled) { try { localStorage.setItem(AKEY, JSON.stringify({ at, pl })); } catch (e) {} }
+      else { try { const c = JSON.parse(localStorage.getItem(AKEY) || 'null'); if (c && c.at && c.pl) { at.length = 0; at.push(...c.at); pl.length = 0; pl.push(...c.pl); } else { at.length = 0; pl.length = 0; } } catch (e) {} }
+    }
     const counted = pl.filter(x => typeof x.v === 'number'), missing = pl.filter(x => x.v == null);
     const total = counted.reduce((t, x) => t + x.v, 0);
     const plTile = counted.length ? `<details class="at-pl"><summary><div class="at-k">All-time P&amp;L</div><div class="at-v ${total >= 0 ? 'up' : 'dn'}">${cash(Math.round(total * 100) / 100)}</div><div class="at-s">across ${counted.length} bet${counted.length === 1 ? '' : 's'}${missing.length ? ` · ${missing.length} not counted yet` : ''}</div><div class="at-pl-more">Breakdown</div></summary><div class="at-pl-rows">${
