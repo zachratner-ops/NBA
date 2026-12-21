@@ -1072,20 +1072,22 @@ function render() {
   reportDash();
 }
 // Home dashboard summary (site.js GAYI.report). Live season only, never a replay.
+// The season this page is running, as events.js labels it (espnSeason 2026 = the 2026-27 playoffs).
+const seasonLabel = () => { const y = +cfg().espnSeason || 0; return y ? `${y}-${String(y + 1).slice(2)}` : ''; };
 function reportDash() {
   if (ARCHIVE || replay != null || !window.GAYI || !GAYI.report) return;
   const c = cfg();
-  if (c.status === 'setup') return GAYI.report('nfl-playoffs', { title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'open', line: 'Draft not started yet', joined: c.owners });
+  if (c.status === 'setup') return GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'open', line: 'Draft not started yet', joined: c.owners });
   if (c.status === 'drafting') {
     const oc = onClock();
-    return GAYI.report('nfl-playoffs', { title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'open', line: `Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, clock: oc ? oc.owner : null, joined: c.owners });
+    return GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'open', line: `Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, clock: oc ? oc.owner : null, joined: c.owners });
   }
   if (!contest || !espn.lastFetch) return;
   const cur = contest.rounds[contest.currentRound] || {};
   const alive = cur.aliveAtStart || c.owners;
   const rows = c.owners.slice().sort((a, b) => (alive.includes(b) - alive.includes(a)) || (contest.cumulative[b] || 0) - (contest.cumulative[a] || 0))
     .map((o, i) => ({ name: o, rank: i + 1, value: fmt(contest.cumulative[o] || 0) + ' pts', note: !alive.includes(o) ? 'cut' : (cur.eliminated || []).includes(o) ? 'below the cut line' : '' }));
-  GAYI.report('nfl-playoffs', { title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: contest.champion ? 'final' : 'live',
+  GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: contest.champion ? 'final' : 'live',
     line: contest.champion ? `${contest.champion} wins` : `${NFLP.ROUNDS[contest.currentRound].label} · ${alive.length} still alive`, unit: 'points', rows });
 }
 

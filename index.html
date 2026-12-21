@@ -1243,7 +1243,7 @@ setTimeout(() => {
   // $100 buy-in each; $500 to 1st, $100 to 2nd.
   const NFLP_2526 = { Theo: 1, Andrew: 2, Lex: 3, Zach: 4, Jake: 5, Evan: 5 }, NFLP_PAY = { 1: 500, 2: 100 };
   // A reported bet's season: its own field, else the year in its title or id.
-  const seasonOf = (e, id) => e.season || (String(e.title || '').match(/\d{4}(-\d{2})?/) || String(id).match(/\d{4}|\d{2}$/) || [''])[0];
+  const seasonOf = (e, id) => e.season || (String(e.title || '').match(/\d{4}(-\d{2})?/) || String(id).match(/\d{4}/) || [''])[0];
   const evName = (id, fallback) => { const ev = window.gayiEvent && gayiEvent.byDash(id); return ev ? ev.name : String(fallback || '').replace(/\s*\b\d{4}(-\d{2})?\b\s*/g, ' ').trim(); };
   function ledgers() {
     const L = [];
@@ -1276,8 +1276,14 @@ setTimeout(() => {
     // Finished bets that reported dollar standings (World Cup, a closed current Sunday season, later ones).
     Object.entries(dash || {}).forEach(([id, e]) => {
       if (!e || e.status !== 'final' || !(e.rows || []).some(r => typeof r.net === 'number')) return;
-      const ev = window.gayiEvent && gayiEvent.byDash(id);
-      add(ev ? ev.ledger : e.title, seasonOf(e, id), Object.fromEntries(e.rows.map(r => [r.name, r.net])));
+      const ev = window.gayiEvent && gayiEvent.byDash(id), cat = ev ? ev.ledger : e.title, season = seasonOf(e, id);
+      const raw = Object.fromEntries(e.rows.map(r => [r.name, r.net]));
+      // Never count a season twice: skip a report for a season already counted above
+      // (same event and season, or the same standings), e.g. a stale final from a page
+      // whose season is also kept in the code.
+      const same = l => l.cat === cat && ((season && String(l.label).split(' ')[0] === season) || Object.keys(raw).every(k => !raw[k] || Math.abs((l.nets[k] || 0) - raw[k] / members(k).length) < 0.01));
+      if (L.some(same)) return;
+      add(cat, season, raw);
     });
     // This Sunday Bets season so far (finished weeks).
     const sb = dash && dash['sunday-bets'];
@@ -1612,6 +1618,7 @@ setTimeout(() => {
       const isCash = typeof r.net === 'number', tied = (e.rows || []).filter(x => x.rank === r.rank).length > 1;
       const share = isCash ? Math.round(r.net / members(r.name).length * 100) / 100 : 0;
       const yr = seasonOf(e, id);
+      if (at.some(t => t.k === evName(id, e.title) && (!yr || String(t.s).startsWith(yr)))) return;   // that season already has its tile
       at.push({ k: evName(id, e.title), v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: (yr ? yr + ' · ' : '') + (isCash ? cash(share) + (members(r.name).length > 1 ? ' (your share)' : '') : r.value), href: e.href });
     });
     // This Sunday Bets season, through its finished weeks (closed seasons are counted above).

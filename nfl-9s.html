@@ -661,17 +661,19 @@ function render() {
   reportDash();
 }
 // Home dashboard summary (site.js GAYI.report). Live season only.
+// The season this page is running, as events.js labels it (espnSeason 2026 = the 2026-27 playoffs).
+const seasonLabel = () => { const y = +cfg().espnSeason || 0; return y ? `${y}-${String(y + 1).slice(2)}` : ''; };
 function reportDash() {
   if (ARCHIVE || !window.GAYI || !GAYI.report) return;
   const c = cfg();
-  if (c.status === 'setup') return GAYI.report('nfl-9s', { title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: 'open', line: 'Draft not started yet', joined: c.owners });
+  if (c.status === 'setup') return GAYI.report('nfl-9s', { season: seasonLabel(), title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: 'open', line: 'Draft not started yet', joined: c.owners });
   if (c.status === 'drafting') {
     const oc = onClock();
-    return GAYI.report('nfl-9s', { title: 'NFL Playoff 9s', href: 'nfl-9s.html?tab=draft', status: 'open', line: `Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, clock: oc ? oc.owner : null, joined: c.owners });
+    return GAYI.report('nfl-9s', { season: seasonLabel(), title: 'NFL Playoff 9s', href: 'nfl-9s.html?tab=draft', status: 'open', line: `Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, clock: oc ? oc.owner : null, joined: c.owners });
   }
   if (!espn.lastFetch) return;
   const over = seasonOver();
-  GAYI.report('nfl-9s', { title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: over ? 'final' : 'live',
+  GAYI.report('nfl-9s', { season: seasonLabel(), title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: over ? 'final' : 'live',
     line: over ? 'Season over' : `Pot ${R.L.current.no}: ${$$2(R.L.current.remaining)} left`, unit: 'net',
     rows: R.L.standings.map((x, i) => ({ name: x.owner, rank: i + 1, net: x.net, value: (x.net >= 0 ? '+' : '-') + $$2(Math.abs(x.net)), note: x.count ? `${x.count} cash${x.count === 1 ? '' : 'es'}` : '' })) });
 }
