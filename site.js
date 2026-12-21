@@ -242,7 +242,9 @@
      have their own saved name yet, and set it when you pick a name there.
      Push: the server (server.js /push/*) stores subscriptions and sends them. */
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
-  const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Evan', 'Jake', 'Jared', 'Lex', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Theo', 'Zach'];
+  // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
+  // only play NFL Fantasy, so they're left off.
+  const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
     ['mine', 'When one of my teams cashes'],
