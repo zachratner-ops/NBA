@@ -108,6 +108,19 @@
     new IntersectionObserver(([e]) => t.classList.toggle('sb-shown', !e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` }).observe(h);
   }
 
+  // iPhone/iPad zoom in when a text box is tapped and stay zoomed. A viewport
+  // capped at scale 1 stops that, and iOS still allows pinch-zoom with it.
+  // (Android would lose pinch-zoom, so it's iOS only; there the 16px rule
+  // in site.css does the job.)
+  (function noTapZoom() {
+    const iOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!iOS) return;
+    let m = document.querySelector('meta[name=viewport]');
+    if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
+    const c = (m.content || 'width=device-width, initial-scale=1').replace(/,?\s*maximum-scale=[^,]*/g, '');
+    m.content = c + ', maximum-scale=1';
+  })();
+
   function init() {
     const bar = document.querySelector('.sitebar');
     if (!bar) return;

@@ -1,7 +1,7 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
    Live bet data never comes from this cache: pages read it from Firebase. */
-const CACHE = 'gayi-v6';
+const CACHE = 'gayi-v7';
 const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'bbqc-core.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
 
 self.addEventListener('install', e => {
