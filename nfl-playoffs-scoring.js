@@ -52,7 +52,9 @@
     return PTS.fgUnder40;
   }
 
-  function round2(n) { return Math.round(n * 100) / 100; }
+  // All fantasy points are kept to one decimal: each player's score is rounded
+  // to the tenth, so lineup and cumulative totals add up exactly as displayed.
+  function round1(n) { return Math.sign(n) * Math.round(Math.abs(n) * 10 + 1e-9) / 10; }
 
   function points(s) {
     if (!s) return 0;
@@ -64,7 +66,7 @@
     p += s.fgMadeUnknown * PTS.fgUnder40;
     p += s.fgMissShort * PTS.fgMissUnder50;
     p += s.xpMade * PTS.xp + s.xpMiss * PTS.xpMiss + s.retTd * PTS.retTd;
-    return round2(p);
+    return round1(p);
   }
 
   // Short stat line for display, e.g. "21/30 254 YD 2 TD · 4-31 RU".
@@ -330,7 +332,7 @@
       return { slot: sl.slot, pos: sl.pos, entry: pick || null };
     });
     const bench = scored.filter(x => !used.has(x));
-    const total = round2(starters.reduce((t, s) => t + (s.entry ? s.entry.pts : 0), 0));
+    const total = round1(starters.reduce((t, s) => t + (s.entry ? s.entry.pts : 0), 0));
     return { starters, bench, total };
   }
 
@@ -371,7 +373,7 @@
           const hit = weekPlayerStats(pl, games);
           const a = adj[key];
           let pts = hit ? hit.line.pts : 0;
-          if (a) pts = round2(pts + (a.pts || 0));
+          if (a) pts = round1(pts + (a.pts || 0));
           const teamState = playingTeams[pl.team];
           const teamOut = eliminatedTeams[pl.team] !== undefined;
           const played = !!hit || !!a;
@@ -392,7 +394,7 @@
         byOwner[o] = { scored, ...bb, total: isAlive ? bb.total : 0, alive: isAlive, left };
       });
 
-      alive.forEach(o => { cum[o] = round2(cum[o] + byOwner[o].total); });
+      alive.forEach(o => { cum[o] = round1(cum[o] + byOwner[o].total); });
       const standings = alive.slice().sort((a, b) => cum[b] - cum[a]).map(o => ({ owner: o, cum: cum[o], week: byOwner[o].total, left: byOwner[o].left }));
       const outCount = ri < elimCounts.length ? Math.min(elimCounts[ri], Math.max(0, alive.length - 1)) : 0;
       let eliminated = standings.slice(standings.length - outCount).map(s => s.owner);
@@ -430,7 +432,7 @@
   const API = {
     ESPN, ROUNDS, SLOTS, POSITIONS, PTS,
     emptyStats, points, statLine, normName, initialKey,
-    parseGame, parseScoreboard, bestBall, computeContest, snakeOrder, round2,
+    parseGame, parseScoreboard, bestBall, computeContest, snakeOrder, round1,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.NFLP = API;

@@ -366,7 +366,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ 
 function cfg() { return Object.assign({}, DEFAULTS, S.config || {}); }
 function owners() { return cfg().owners; }
 function ownerColor(o) { const i = owners().indexOf(o); return OWNER_COLORS[(i < 0 ? 0 : i) % OWNER_COLORS.length]; }
-function fmt(n) { return (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1'); }
+function fmt(n) { return NFLP.round1(n || 0).toFixed(1); }
 function toast(msg, ms) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2500); }
 function toArr(v) { if (!v) return []; if (Array.isArray(v)) return v.filter(Boolean); return Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(Boolean); }
 function fbKey(s) { return String(s).replace(/[.#$/[\]]/g, '_'); }
