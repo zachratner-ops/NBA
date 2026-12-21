@@ -439,6 +439,23 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
 
+
+.cl-box{margin-top:14px;border-top:.5px solid #f0f0f0;padding-top:12px;}
+.cl-table{width:100%;max-width:640px;border-collapse:collapse;font-size:13px;}
+.cl-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;text-align:left;padding:0 6px 6px;border-bottom:.5px solid #e8e8e8;}
+.cl-table td{padding:8px 6px;border-bottom:.5px solid #f2f2f0;vertical-align:top;}
+.cl-table td:first-child{width:52%;}
+.cl-table .swatch{margin-right:6px;}
+.cl-table tr.cl-cut td{border-top:2px dashed #e57373;}
+.cl-num{text-align:right !important;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.cl-names{font-size:11px;color:#999;margin:2px 0 0 15px;line-height:1.35;}
+.cl-pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:10px;white-space:nowrap;}
+.cl-safe{background:#e8f5e9;color:#2e7d32;}
+.cl-bubble{background:#f3f3f1;color:#555;}
+.cl-chase{background:#fff3e0;color:#e65100;}
+.cl-out{background:#fdecea;color:#c62828;}
+.cl-up{color:#2e7d32;font-weight:700;}
+.cl-down{color:#c62828;font-weight:700;}
 /* ── Replay ── */
 .rp{background:#fff;border:.5px solid #e0e0e0;border-radius:12px;padding:14px 16px;margin-bottom:16px;}
 .rp.off{display:flex;align-items:center;justify-content:space-between;gap:14px;}
@@ -1446,19 +1463,31 @@ function renderStandings() {
 function renderCutLine(rd) {
   if (!rd.started || rd.complete) return '';
   const cl = NFLP.cutLine(rd);
-  const rows = rd.standings.map(s => {
+  const st = rd.standings, outN = rd.eliminated.length;
+  const lastSafe = outN ? st[st.length - outN - 1] : null, firstOut = outN ? st[st.length - outN] : null;
+  const PILL = { clinched: ['safe', '✓ Safe'], out: ['out', '✗ Out'], bubble: ['bubble', 'Above line'], chasing: ['chase', 'Below line'] };
+  const rows = st.map((s, i) => {
     const x = cl[s.owner];
     if (!x) return '';
-    const left = x.left.length ? `${x.left.length} left: ${x.left.map(esc).join(', ')}` : 'no one left to play';
-    let what;
-    if (x.state === 'clinched') what = '<span class="cl-good">✓ Clinched a spot</span>';
-    else if (x.state === 'out') what = '<span class="cl-bad">✗ Can\'t catch up</span>';
-    else if (x.state === 'bubble') what = `<span>${x.lead > 0 ? '+' + fmt(x.lead) + ' over the cut line' : 'Tied with the cut line'}</span>`;
-    else if (x.state === 'chasing') what = `<span class="cl-bad">Needs ${fmt(x.need)} more</span>`;
-    else if (x.state === 'final') what = x.lead != null ? `<span>${x.lead > 0 ? 'Leads by ' + fmt(x.lead) : 'Tied for the lead'}</span>` : '<span></span>';
-    return `<div class="cl-row"><strong>${esc(s.owner)}</strong><span class="cl-w">${what}</span><span class="cl-l muted">${left}</span></div>`;
+    let pill, margin;
+    if (outN) {
+      [pill] = [PILL[x.state] || ['bubble', '']];
+      const safeSpot = i < st.length - outN;
+      const m = safeSpot ? s.cum - firstOut.cum : s.cum - lastSafe.cum;
+      margin = m === 0 ? '<span class="muted">tied</span>' : `<span class="${m > 0 ? 'cl-up' : 'cl-down'}">${m > 0 ? '+' : '−'}${fmt(Math.abs(m))}</span>`;
+    } else {
+      pill = i === 0 ? ['safe', '👑 Leading'] : ['chase', 'Chasing'];
+      const m = i === 0 ? (st[1] ? s.cum - st[1].cum : 0) : s.cum - st[0].cum;
+      margin = `<span class="${m >= 0 ? 'cl-up' : 'cl-down'}">${m >= 0 ? '+' : '−'}${fmt(Math.abs(m))}</span>`;
+    }
+    const names = x.left.map(n => esc(lastName(n))).join(', ');
+    const line = outN && i === st.length - outN ? ' class="cl-cut"' : '';
+    return `<tr${line}><td><span class="swatch" style="background:${ownerColor(s.owner)}"></span><b>${esc(s.owner)}</b>${names ? `<div class="cl-names">${names}</div>` : ''}</td>
+      <td><span class="cl-pill cl-${pill[0]}">${pill[1]}</span></td><td class="cl-num">${margin}</td><td class="cl-num"><b>${x.left.length}</b></td></tr>`;
   }).join('');
-  return `<div class="cl-list"><div class="section-label" style="margin:0 0 2px">${rd.eliminated.length ? 'Cut-line math' : 'Title race'}</div>${rows}</div>`;
+  return `<div class="cl-box"><div class="section-label" style="margin:0 0 6px">${outN ? 'Cut-line math' : 'Title race'}</div>
+    <table class="cl-table"><thead><tr><th>Manager</th><th>Status</th><th class="cl-num">${outN ? 'vs line' : 'vs lead'}</th><th class="cl-num">Left</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="small muted" style="margin-top:6px">${outN ? '"vs line": points above the first manager below the cut line, or behind the last one above it. ' : ''}"Left": players still to play this round.</div></div>`;
 }
 
 // ── Scoring plays, rolled up by game ───────────────────────────
