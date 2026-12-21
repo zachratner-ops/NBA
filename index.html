@@ -118,20 +118,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .at-head .section-label{margin:0;}
 .at-group{font:inherit;font-size:12px;font-weight:700;color:#1a1a1a;background:#fff;border:0.5px solid #ddd;border-radius:999px;padding:6px 12px;cursor:pointer;}
 .at-group span{color:#999;margin-left:2px;}
-.gat-wrap{position:fixed;inset:0;z-index:300;background:#f5f5f3;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1);visibility:hidden;}
+.gat-wrap{position:fixed;inset:0;z-index:2000;background:#f5f5f3;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1);visibility:hidden;}
 .gat-wrap.open{transform:none;visibility:visible;}
 .gat-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:#141414;color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 18px 12px;}
 .gat-title{font-size:17px;font-weight:800;letter-spacing:-.01em;}
 .gat-x{width:34px;height:34px;border-radius:50%;border:0.5px solid #444;background:none;color:#fff;font-size:15px;cursor:pointer;}
 .gat-body{max-width:720px;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 40px);}
-.gat-body .section-label{margin:26px 0 10px;}
+.gat-body .section-label{margin:20px 0 8px;}
 .gat-hero{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:14px 16px;}
-.gat-big{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:2px 0;}
+.gat-big{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:2px 0;}
 .gat-list{background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;overflow:hidden;}
 .gat-row{border-bottom:0.5px solid #f0f0f0;cursor:pointer;}
 .gat-row:last-child{border-bottom:none;}
 .gat-row.me{background:#fafaf6;}
-.gat-line{display:flex;align-items:center;gap:8px;padding:11px 14px;}
+.gat-line{display:flex;align-items:center;gap:8px;padding:7px 14px;}
 .gat-rk{width:18px;font-size:12px;font-weight:700;color:#bbb;}
 .gat-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-right:6px;}
 .gat-line .gat-dot{margin-right:0;}
@@ -151,17 +151,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sk-r{opacity:.32;transition:opacity .15s;cursor:pointer;}
 .sk-r:hover,.sk-r.on{opacity:.75;}
 .sk.focus .sk-r:not(.on){opacity:.12;}
-.sk-t{font-size:12px;fill:#1a1a1a;}
-.sk-name{font-weight:700;} .sk-amt{font-size:10.5px;fill:#888;}
+.sk-t{font-size:11px;fill:#1a1a1a;}
+.sk-name{font-weight:700;} .sk-amt{font-size:10px;fill:#888;}
 .sk-h{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;fill:#999;}
 .sk-tip{text-align:center;font-size:13px;font-weight:600;min-height:18px;margin-top:6px;color:#1a1a1a;}
 .gat-note{font-size:11.5px;color:#999;margin-top:10px;line-height:1.45;}
-.gat-table{overflow-x:auto;padding:0;}
-.gat-table table{border-collapse:collapse;font-size:12px;white-space:nowrap;}
-.gat-table th,.gat-table td{padding:8px 10px;text-align:right;border-bottom:0.5px solid #f0f0f0;}
-.gat-table thead th{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.04em;white-space:normal;min-width:64px;vertical-align:bottom;}
-.gat-table tbody th{text-align:left;position:sticky;left:0;background:#fff;font-weight:700;}
-.gat-table td:last-child{border-left:0.5px solid #eee;}
 .at-pl{grid-column:1/-1;background:#fff;border:0.5px solid #e0e0e0;border-radius:14px;padding:12px 14px;}
 .at-pl summary{list-style:none;cursor:pointer;}
 .at-pl summary::-webkit-details-marker{display:none;}
@@ -1370,8 +1364,13 @@ setTimeout(() => {
   }
 
   // ── Group all-time: everyone's totals and who has paid whom ──
+  // Past players are folded together so the group view stays about the regulars.
+  const OTHERS = ['Jake', 'Theo', 'Evan', 'Lex'];
+  const grp = p => OTHERS.includes(p) ? 'Others' : p;
+  const gcol = p => p === 'Others' ? '#9e9e9e' : col(p);
   function groupData() {
-    const L = ledgers(), tot = {}, flow = {};
+    const L = ledgers().map(l => { const nets = {}; Object.entries(l.nets).forEach(([p, v]) => nets[grp(p)] = (nets[grp(p)] || 0) + v); return Object.assign({}, l, { nets }); });
+    const tot = {}, flow = {};
     L.forEach(l => {
       Object.entries(l.nets).forEach(([p, v]) => tot[p] = (tot[p] || 0) + v);
       // Within each bet, every loser's money goes to that bet's winners in proportion to what they won.
@@ -1384,21 +1383,21 @@ setTimeout(() => {
     // Net each pair: if A paid B $80 and B paid A $30, show A → B $50.
     const pairs = [], seen = new Set();
     Object.keys(flow).forEach(k => {
-      const [a, b] = k.split('>'), key = [a, b].sort().join('|'); if (seen.has(key)) return; seen.add(key);
+      const [a, b] = k.split('>'), key = [a, b].sort().join('|'); if (a === b || seen.has(key)) return; seen.add(key);
       const n = (flow[a + '>' + b] || 0) - (flow[b + '>' + a] || 0);
       if (Math.abs(n) >= 0.5) pairs.push(n > 0 ? { from: a, to: b, v: n } : { from: b, to: a, v: -n });
     });
     const people = Object.keys(tot).map(p => ({ p, v: Math.round(tot[p] * 100) / 100, rows: plFor(p, L) })).sort((a, b) => b.v - a.v);
     const moved = L.reduce((t, l) => t + Object.values(l.nets).filter(v => v > 0).reduce((a, b) => a + b, 0), 0);
-    return { L, people, pairs, moved, cats: [...new Set(L.map(l => l.cat))] };
+    return { L, people, pairs, moved, };
   }
   function sankeySVG(pairs, W) {
     if (!pairs.length) return '';
     const outT = {}, inT = {};
     pairs.forEach(f => { outT[f.from] = (outT[f.from] || 0) + f.v; inT[f.to] = (inT[f.to] || 0) + f.v; });
     const left = Object.keys(outT).sort((a, b) => outT[b] - outT[a]), right = Object.keys(inT).sort((a, b) => inT[b] - inT[a]);
-    const total = pairs.reduce((t, f) => t + f.v, 0), GAP = 6, NW = 10, LAB = W < 500 ? 78 : 110, SLOT = 28;
-    const k = (W < 500 ? 300 : 380) / total, x0 = LAB, x1 = W - LAB - NW;
+    const total = pairs.reduce((t, f) => t + f.v, 0), GAP = 3, NW = 8, LAB = W < 500 ? 84 : 110, SLOT = 15;
+    const k = (W < 500 ? 150 : 190) / total, x0 = LAB, x1 = W - LAB - NW;
     // Each name gets at least a label's height, so small amounts don't pile up on each other.
     const place = (list, T) => { let y = 0; const o = {}; list.forEach(p => { const h = T[p] * k; o[p] = { y: y + Math.max(0, (SLOT - h) / 2) * (h < SLOT ? 1 : 0), h }; y += Math.max(h, SLOT) + GAP; }); o._H = y - GAP; return o; };
     const L = place(left, outT), Rr = place(right, inT), H = Math.max(L._H, Rr._H);
@@ -1414,12 +1413,12 @@ setTimeout(() => {
     });
     const xa = x0 + NW, xb = x1, mx = (xa + xb) / 2;
     const ribbons = bands.map(b => {
-      const { f, h, ya, yb } = b, c = col(f.from);
+      const { f, h, ya, yb } = b, c = gcol(f.from);
       const d = `M${xa},${ya} C${mx},${ya} ${mx},${yb} ${xb},${yb} L${xb},${yb + h} C${mx},${yb + h} ${mx},${ya + h} ${xa},${ya + h} Z`;
       return `<path class="sk-r" d="${d}" fill="${c}" data-from="${esc(f.from)}" data-to="${esc(f.to)}" data-tip="${esc(f.from)} → ${esc(f.to)}: $${Math.round(f.v).toLocaleString()}"><title>${esc(f.from)} paid ${esc(f.to)} ${cash(Math.round(f.v)).slice(1)}</title></path>`;
     }).join('');
-    const node = (p, o, x, side, T) => `<rect x="${x}" y="${o.y}" width="${NW}" height="${Math.max(o.h, 1.5)}" rx="2" fill="${col(p)}" data-p="${esc(p)}" class="sk-n"/>` +
-      `<text x="${side === 'l' ? x - 8 : x + NW + 8}" y="${o.y + o.h / 2}" text-anchor="${side === 'l' ? 'end' : 'start'}" dominant-baseline="central" class="sk-t"><tspan class="sk-name">${esc(p)}</tspan><tspan class="sk-amt" x="${side === 'l' ? x - 8 : x + NW + 8}" dy="1.15em">$${Math.round(T[p]).toLocaleString()}</tspan></text>`;
+    const node = (p, o, x, side, T) => `<rect x="${x}" y="${o.y}" width="${NW}" height="${Math.max(o.h, 1.5)}" rx="2" fill="${gcol(p)}" data-p="${esc(p)}" class="sk-n"/>` +
+      `<text x="${side === 'l' ? x - 8 : x + NW + 8}" y="${o.y + o.h / 2}" text-anchor="${side === 'l' ? 'end' : 'start'}" dominant-baseline="central" class="sk-t"><tspan class="sk-name">${esc(p)}</tspan><tspan class="sk-amt"> $${Math.round(T[p]).toLocaleString()}</tspan></text>`;
     return `<svg class="sk" viewBox="0 -14 ${W} ${H + 28}" width="100%" role="img" aria-label="Who paid whom, all-time">` +
       `<text x="${x0 + NW}" y="-4" class="sk-h" text-anchor="end">Paid</text><text x="${x1}" y="-4" class="sk-h">Received</text>` +
       ribbons + left.map(p => node(p, L[p], x0, 'l', outT)).join('') + right.map(p => node(p, Rr[p], x1, 'r', inT)).join('') + '</svg>';
@@ -1444,19 +1443,16 @@ setTimeout(() => {
     const W = Math.min(wrap.clientWidth || innerWidth, 720) - 36;
     wrap.innerHTML = `<div class="gat-bar"><div class="gat-title">Group all-time</div><button class="gat-x" type="button" aria-label="Close">✕</button></div>
       <div class="gat-body">
-        <div class="gat-hero"><div class="at-k">Money moved</div><div class="gat-big">$${Math.round(g.moved).toLocaleString()}</div><div class="at-s">across ${g.L.length} seasons, majors and bets · ${g.people.length} people</div></div>
+        <div class="gat-hero"><div class="at-k">Money moved all-time</div><div class="gat-big">$${Math.round(g.moved).toLocaleString()}</div><div class="at-s">across ${g.L.length} seasons, majors and bets · ${g.people.length} people</div></div>
         <div class="section-label">Standings</div>
         <div class="gat-list">${g.people.map((x, i) => `<div class="gat-row${x.p === me ? ' me' : ''}">
-          <div class="gat-line"><span class="gat-rk">${i + 1}</span><span class="gat-dot" style="background:${col(x.p)}"></span><span class="gat-name">${esc(x.p)}</span>
+          <div class="gat-line"><span class="gat-rk">${i + 1}</span><span class="gat-dot" style="background:${gcol(x.p)}"></span><span class="gat-name">${esc(x.p)}</span>
           <span class="gat-bar-w"><span class="gat-bar-f ${x.v >= 0 ? 'up' : 'dn'}" style="width:${Math.abs(x.v) / max * 50}%"></span></span>
           <b class="gat-v ${x.v >= 0 ? 'up' : 'dn'}">${cash(Math.round(x.v))}</b></div>
           <div class="gat-more">${x.rows.map(r => `<div><span>${esc(r.k)}</span><b class="${r.v >= 0 ? 'up' : 'dn'}">${cash(r.v)}</b></div>`).join('')}</div></div>`).join('')}</div>
         <div class="section-label">Who paid whom</div>
         <div class="gat-card">${sankeySVG(g.pairs, W)}<div class="sk-tip" aria-live="polite">Tap a band to see the amount.</div>
-          <div class="gat-note">Each bet's losing money is split across that bet's winners in proportion to what they won, then netted between each pair. Team entries are split evenly among their members.</div></div>
-        <div class="section-label">By bet</div>
-        <div class="gat-card gat-table"><table><thead><tr><th></th>${g.cats.map(c => `<th>${esc(c)}</th>`).join('')}<th>Total</th></tr></thead><tbody>${
-          g.people.map(x => `<tr><th><span class="gat-dot" style="background:${col(x.p)}"></span>${esc(x.p)}</th>${g.cats.map(c => { const r = x.rows.find(r => r.k === c); return `<td class="${r ? (r.v >= 0 ? 'up' : 'dn') : ''}">${r ? cash(Math.round(r.v)) : '–'}</td>`; }).join('')}<td class="${x.v >= 0 ? 'up' : 'dn'}"><b>${cash(Math.round(x.v))}</b></td></tr>`).join('')}</tbody></table></div>
+          <div class="gat-note">Each bet's losing money goes to its winners in proportion to what they won, netted between each pair. Team entries are split evenly; Others is Jake, Theo, Evan and Lex.</div></div>
       </div>`;
     wrap.classList.add('open'); document.documentElement.style.overflow = 'hidden'; wrap.scrollTop = 0;
   };
