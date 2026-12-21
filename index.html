@@ -102,7 +102,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .dl-empty{padding:22px 18px;font-size:13px;color:#888;line-height:1.5;}
 .dash-alltime{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
 .dash-alltime:empty{display:none;}
-.at-rot{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;transition:opacity .22s ease;}
+.at-rot{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;transition:opacity .22s ease;}
 .at-rot.out{opacity:0;}
 .at-rot .at-tile{min-height:84px;}
 .at-dots{grid-column:1/-1;display:flex;justify-content:center;gap:2px;margin-top:-2px;}
@@ -1381,13 +1381,16 @@ setTimeout(() => {
       at.push({ k: e.title, v: !isCash && r.rank === 1 && !tied ? 'Won' : place(r.rank, e.rows.length, tied), s: isCash ? cash(r.net) : r.value, href: e.href });
       if (isCash) pl.push({ k: e.title, v: r.net });  // no-money bets (Midterms) stay out of the P&L
     });
+    // This Sunday Bets season, through its finished weeks (closed seasons are counted above).
+    const sb = dash && dash['sunday-bets'], sbr = sb && sb.status !== 'final' && (sb.rows || []).find(r => r.name === name);
+    if (sbr && typeof sbr.net === 'number') pl.push({ k: 'Sunday Bets ' + (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) : '') + ' (so far)', v: sbr.net });
     if (name === 'Andrew' || name === 'Max') { const v = name === 'Andrew' ? 100 : -100; at.push({ k: 'Bernie Bet', v: v > 0 ? 'Won' : 'Lost', s: cash(v) + ' · he made it', href: 'bernie.html' }); pl.push({ k: 'Bernie Bet', v }); }
     const counted = pl.filter(x => typeof x.v === 'number'), missing = pl.filter(x => x.v == null);
     const total = counted.reduce((t, x) => t + x.v, 0);
     const plTile = counted.length ? `<details class="at-pl"><summary><div class="at-k">All-time P&amp;L</div><div class="at-v ${total >= 0 ? 'up' : 'dn'}">${cash(Math.round(total * 100) / 100)}</div><div class="at-s">across ${counted.length} bet${counted.length === 1 ? '' : 's'}${missing.length ? ` · ${missing.length} not counted yet` : ''}</div><div class="at-pl-more">Breakdown</div></summary><div class="at-pl-rows">${
       counted.map(x => `<div><span>${esc(x.k)}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${cash(x.v)}</b></div>`).join('')}${
       missing.map(x => `<div class="miss"><span>${esc(x.k)}</span><b>buy-in not set</b></div>`).join('')}</div></details>` : '';
-    // Highlights: four tiles at a time, rotating through the rest every few seconds.
+    // Highlights: two rows at a time (6 on a computer, 4 on a phone), rotating through the rest every few seconds.
     const box = document.getElementById('dash-alltime');
     const wasOpen = !!box.querySelector('.at-pl[open]');
     const sig = JSON.stringify(at);
@@ -1396,12 +1399,12 @@ setTimeout(() => {
     const R = window.__atRot || (window.__atRot = { pg: 0, timer: 0 });
     if (R.sig !== sig) { R.sig = sig; R.pg = 0; }
     R.list = at;
-    const PER = 4, pages = () => Math.ceil(R.list.length / PER);
+    const PER = matchMedia('(max-width:600px)').matches ? 4 : 6, pages = () => Math.ceil(R.list.length / PER);
     const tile = a => `<a class="at-tile" href="${a.href}"><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`;
     const show = (fade) => {
       const rot = document.getElementById('at-rot'), dots = document.getElementById('at-dots'); if (!rot) return;
       const n = R.list.length, start = (R.pg % pages()) * PER;
-      // Always four: the last page tops up from the front.
+      // Always full rows: the last page tops up from the front.
       const pick = n <= PER ? R.list : Array.from({ length: PER }, (_, i) => R.list[(start + i) % n]);
       const put = () => { rot.innerHTML = pick.map(tile).join(''); rot.classList.remove('out'); };
       if (fade) { rot.classList.add('out'); setTimeout(put, 220); } else put();
