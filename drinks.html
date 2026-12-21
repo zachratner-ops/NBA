@@ -85,36 +85,68 @@ button{font-family:inherit;}
 .b-empty{padding:22px 16px;text-align:center;color:#999;font-size:13px;}
 .b-also{font-size:12px;color:#999;padding:10px 16px 12px;border-top:.5px solid #f0f0f0;}
 
-/* ── Person view ── */
+/* ── Person view (same look as Dunlap's Results tab) ── */
 .pv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
 .pv-head .gy-p{font-size:18px;}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
-@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr);}}
-.stat{background:#f7f7f5;border-radius:12px;padding:11px 10px;text-align:center;}
-.stat b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em;}
-.stat small{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#999;}
-.sub-h{font-size:12px;font-weight:800;color:#555;margin:20px 0 8px;display:flex;justify-content:space-between;gap:8px;}
-.sub-h span{font-weight:600;color:#aaa;}
-.chart svg{display:block;width:100%;height:auto;}
-.heat{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;}
-.heat-wrap{display:grid;grid-template-columns:14px 1fr;gap:5px;}
-.heat-dow{display:grid;grid-template-rows:repeat(7,1fr);gap:3px;font-size:9px;color:#bbb;font-weight:700;align-items:center;}
-.hc{aspect-ratio:1;border-radius:4px;background:#f1f1ef;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;color:rgba(0,0,0,.55);border:none;padding:0;cursor:default;}
-.hc.future{background:transparent;}
-.hc.mine{cursor:pointer;}
-.hc.today{outline:1.5px solid #1a1a1a;outline-offset:-1.5px;}
-.recent{display:flex;flex-direction:column;}
-.rc{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:.5px solid #f3f3f1;font-size:13px;}
-.rc:last-child{border-bottom:none;}
-.rc .d{width:84px;flex-shrink:0;color:#888;font-size:12px;}
-.rc .n{width:28px;flex-shrink:0;font-weight:800;text-align:right;}
-.rc .t{color:#555;min-width:0;}
+.muted{color:#999;font-size:12.5px;line-height:1.5;}
+.stat-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+@media(max-width:760px){.stat-strip{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:420px){.stat-strip{grid-template-columns:repeat(2,1fr);}}
+.stat-box{background:#fff;border-radius:12px;border:.5px solid #e0e0e0;padding:14px 12px;text-align:center;}
+.stat-num{font-size:22px;font-weight:800;letter-spacing:-.02em;}
+.stat-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#999;margin-top:3px;}
+.chart-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:6px;}
+.chart-title{font-size:14px;font-weight:700;}
+.qtoggle{display:flex;gap:2px;background:#f5f5f3;border-radius:7px;padding:2px;flex-shrink:0;}
+.qtoggle button{font-size:11px;font-weight:700;padding:4px 10px;border:none;background:transparent;color:#999;border-radius:5px;cursor:pointer;font-family:inherit;}
+.qtoggle button.active{background:#1a1a1a;color:#fff;}
+.qtoggle button:disabled{color:#ccc;cursor:default;}
+.chart-legend2{font-size:11px;color:#999;margin-top:12px;line-height:1.4;}
+.chart-legend2 b{color:#c0392b;font-weight:700;}
+.chart-empty{padding:48px 0;text-align:center;color:#bbb;font-size:13px;}
+.wk-bar{transition:opacity .1s;cursor:pointer;}
+.wk-bar:hover{opacity:.8;}
+.chart-tip{position:fixed;z-index:60;background:#1a1a1a;color:#fff;font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;pointer-events:none;opacity:0;transition:opacity .1s;white-space:nowrap;transform:translate(-50%,-135%);box-shadow:0 4px 14px rgba(0,0,0,.18);}
+.chart-tip .t-sub{display:block;font-weight:400;color:#bbb;font-size:10px;margin-top:2px;}
+/* one-month calendar */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.cal-nav button{width:34px;height:34px;border-radius:50%;border:none;background:#f3f3f1;font-size:16px;color:#555;cursor:pointer;}
+.cal-nav button:disabled{opacity:.25;cursor:default;}
+.cal-title{font-size:15px;font-weight:800;text-align:center;}
+.cal-sub{display:block;font-weight:500;color:#aaa;font-size:11px;margin-top:2px;}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;}
+.cal-dow span{font-size:10px;font-weight:700;color:#ccc;text-align:center;}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-cell{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#3a3a3a;position:relative;border:none;padding:0;font-family:inherit;cursor:default;}
+.cal-cell .dn{position:absolute;top:3px;left:5px;font-size:9px;font-weight:600;color:rgba(0,0,0,.4);}
+.cal-cell.empty{background:transparent;}
+.cal-cell.nodata{background:#f7f7f5;}
+.cal-cell.nodata .dn{color:#ccc;}
+.cal-cell.future{background:transparent;}
+.cal-cell.future .dn{color:#e2e2e2;}
+.cal-cell.mine{cursor:pointer;}
+.cal-cell.today{box-shadow:inset 0 0 0 2px #1a1a1a;}
+.cal-cell .nd{position:absolute;bottom:3px;right:4px;width:5px;height:5px;border-radius:50%;background:#555;opacity:.5;}
+.cal-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:11px;color:#999;}
+.cal-legend .sw{width:15px;height:15px;border-radius:4px;display:inline-block;}
+.cal-legend .sep{color:#ddd;margin:0 2px;}
+/* daily log */
+.log-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.log-search{flex:1;min-width:160px;border:.5px solid #ddd;border-radius:8px;padding:8px 11px;font-size:13px;font-family:inherit;background:#fff;}
+.log-scroll{max-height:460px;overflow-y:auto;border-radius:12px;border:.5px solid #e0e0e0;background:#fff;}
+.log-table{width:100%;border-collapse:collapse;font-size:13px;}
+.log-table th{text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#999;padding:8px 10px;border-bottom:.5px solid #eee;position:sticky;top:0;background:#fff;}
+.log-table td{padding:8px 10px;border-bottom:.5px solid #f5f5f3;}
+.log-table tr:hover td{background:#fafafa;}
+.log-table tr.mine{cursor:pointer;}
+.log-empty{padding:22px;text-align:center;color:#bbb;}
+.drink-chip{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 7px;border-radius:11px;font-weight:700;font-size:12px;}
+.commentary{color:#777;font-size:12px;}
 .checks{display:flex;flex-direction:column;}
 .ck{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:.5px solid #f3f3f1;font-size:13px;}
 .ck:last-child{border-bottom:none;}
 .ck .l{flex:1;min-width:0;}
 .ck .l small{display:block;color:#999;font-size:11px;}
-.muted{color:#999;font-size:12.5px;line-height:1.5;}
 
 /* ── Pot ── */
 .pot-top{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px;}
@@ -173,8 +205,7 @@ button{font-family:inherit;}
   <div class="section-label">This week <span class="hint" id="board-hint"></span></div>
   <div class="card board" id="board"><div class="gy-skel" style="padding:12px 16px"><i></i><i></i></div></div>
 
-  <div class="section-label" id="pv-label" style="display:none"></div>
-  <div class="card" id="person" style="display:none"></div>
+  <div id="person" style="display:none"></div>
 
   <div class="section-label" id="pot-label" style="display:none">The pot <span class="hint">missed goals go to the group parlay</span></div>
   <div class="card" id="pot" style="display:none"></div>
@@ -482,94 +513,263 @@ function renderBoard(){
   host.innerHTML = html + (notYet.length ? `<div class="b-also">Not logging yet: ${notYet.map(esc).join(', ')}</div>` : '');
   host.querySelectorAll('[data-p]').forEach(el => el.onclick = () => {
     viewing = el.dataset.p; renderBoard(); renderPerson();
-    document.getElementById('pv-label').scrollIntoView({ behavior:'smooth', block:'start' });
+    document.getElementById('person').scrollIntoView({ behavior:'smooth', block:'start' });
   });
 }
 
 // ── Person page ───────────────────────────────────────────────────
+// Same scale as Dunlap's calendar.
 function heatColor(n){
-  if(n === 0) return '#d7efdd';
-  if(n <= 2) return '#fff1bf';
-  if(n <= 4) return '#ffdb94';
-  if(n <= 6) return '#ffb877';
-  if(n <= 8) return '#f78d62';
-  return '#e65a44';
+  if(n === 0) return '#e9f5ec';   // dry day: green
+  if(n <= 2) return '#fff3c4';
+  if(n <= 4) return '#ffe0a3';
+  if(n <= 6) return '#ffbd82';
+  if(n <= 8) return '#f99268';
+  if(n <= 10) return '#f0654a';
+  return '#d63a2a';
 }
-function weeklyChart(name, goal){
-  const t = today(), W = 12, out = [];
-  for(let i = W - 1; i >= 0; i--){
-    const s = addDays(monday(t), -7 * i), e = addDays(s, 6) > t ? t : addDays(s, 6);
-    out.push(Object.assign({ s }, sumDays(name, s, e)));
+function chipColor(n){ return n === 0 ? '#e8f5e9' : n <= 4 ? '#fff8e1' : n <= 8 ? '#ffe0b2' : '#ffcdd2'; }
+
+// Quarters for the toggles: the four ending with this one ("Q4 ’25" when it's last year's).
+function quarterList(){
+  const t = today(), out = [];
+  let p = periodOf('quarter', t);
+  for(let i = 0; i < 4; i++){ out.unshift(p); p = periodOf('quarter', addDays(p.start, -1)); }
+  const yr = t.slice(0, 4);
+  return out.map(q => Object.assign(q, { short: q.label.slice(0, 2) + (q.start.slice(0, 4) === yr ? '' : ' ’' + q.start.slice(2, 4)) }));
+}
+let pv = { who:null, wkQ:null, cumQ:null, month:null, search:'' };
+
+// One tooltip, shown on hover with a mouse and on tap with a finger.
+const chartTip = document.createElement('div'); chartTip.className = 'chart-tip'; document.body.appendChild(chartTip);
+function tipAt(e, html){
+  chartTip.innerHTML = html; chartTip.style.opacity = '1';
+  chartTip.style.left = Math.min(Math.max(e.clientX, 90), innerWidth - 90) + 'px'; chartTip.style.top = e.clientY + 'px';
+  clearTimeout(tipAt.t); if(e.pointerType !== 'mouse') tipAt.t = setTimeout(() => chartTip.style.opacity = '0', 2200);
+}
+document.addEventListener('scroll', () => chartTip.style.opacity = '0', { passive:true });
+
+function toggleHtml(id, opts, cur){
+  return `<div class="qtoggle" id="${id}">${opts.map(o => `<button data-v="${o.v}"${o.ok ? '' : ' disabled'} class="${o.v === cur ? 'active' : ''}">${o.label}</button>`).join('')}</div>`;
+}
+// Charts are drawn at the card's real width, so their text stays readable on a phone.
+const chartW = () => Math.max(300, Math.min(700, (document.querySelector('.main').clientWidth || 360) - 36 - 34));
+function hasData(n, s, e){ return sumDays(n, s, e).logged > 0; }
+
+function drawWeekChart(n, q, goal){
+  const t = today(), wks = [];
+  for(let s = monday(q.start); s <= q.end && s <= t; s = addDays(s, 7)){
+    const e = addDays(s, 6);
+    const sm = sumDays(n, s, e > t ? t : e);
+    wks.push(Object.assign({ s, e }, sm));
   }
-  const vw = 600, vh = 170, padL = 26, padB = 22, padT = 10;
-  const maxV = Math.max(goal || 0, ...out.map(w => w.total), 5) * 1.12;
-  const bw = (vw - padL) / W, y = v => vh - padB - v / maxV * (vh - padB - padT);
-  let g = '';
-  [0, Math.round(maxV / 2), Math.floor(maxV)].forEach(v => { g += `<text x="${padL - 6}" y="${y(v) + 3}" text-anchor="end" font-size="10" fill="#bbb">${v}</text><line x1="${padL}" x2="${vw}" y1="${y(v)}" y2="${y(v)}" stroke="#f2f2f0"/>`; });
-  out.forEach((w, i) => {
-    const x = padL + i * bw + bw * .18, h = vh - padB - y(w.total);
-    const col = !w.logged ? '#eee' : goal == null ? gayiColor(name) : (w.total > goal ? '#e57361' : '#6cbf84');
-    g += `<rect x="${x}" y="${y(w.total)}" width="${bw * .64}" height="${Math.max(h, w.logged ? 1.5 : 0)}" rx="3" fill="${col}"><title>${fmtDay(w.s,{month:'short',day:'numeric'})}: ${w.total} drinks, ${w.logged}/${w.n} days logged</title></rect>`;
-    if(w.logged) g += `<text x="${x + bw * .32}" y="${y(w.total) - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#888">${w.total}</text>`;
-    if(i % 2 === (W - 1) % 2) g += `<text x="${x + bw * .32}" y="${vh - 6}" text-anchor="middle" font-size="9.5" fill="#aaa">${fmtDay(w.s,{month:'numeric',day:'numeric'})}</text>`;
+  if(!wks.some(w => w.logged)) return `<div class="chart-empty">Nothing logged in ${esc(q.label)}.</div>`;
+  const maxV = Math.max(goal || 0, ...wks.map(w => w.total), 5) * 1.08;
+  const padL = 24, padB = 30, padT = 16, padR = 6, W = chartW(), H = 210;
+  const plotW = W - padL - padR, plotH = H - padB - padT, bw = plotW / Math.max(wks.length, 6);
+  const every = bw < 26 ? 2 : 1;                     // date labels on every other bar when tight
+  const y = v => padT + plotH - v / maxV * plotH;
+  let grid = '', bars = '';
+  const step = maxV > 60 ? 20 : maxV > 25 ? 10 : 5;
+  for(let g = 0; g <= maxV; g += step) grid += `<line x1="${padL}" y1="${y(g)}" x2="${W - padR}" y2="${y(g)}" stroke="#f0f0f0"/><text x="${padL - 5}" y="${y(g) + 3}" font-size="10" fill="#bbb" text-anchor="end">${g}</text>`;
+  wks.forEach((w, i) => {
+    const x = padL + i * bw + bw * .18, ww = bw * .64, h = w.total / maxV * plotH;
+    const fill = !w.logged ? '#eee' : goal == null ? gayiColor(n) : w.total > goal ? '#e74c3c' : '#43a047';
+    bars += `<rect class="wk-bar" data-i="${i}" x="${x.toFixed(1)}" y="${(padT + plotH - h).toFixed(1)}" width="${ww.toFixed(1)}" height="${Math.max(h, 0).toFixed(1)}" rx="2" fill="${fill}"></rect>`;
+    // a clear hit area, so short bars are easy to tap
+    bars += `<rect class="wk-bar" data-i="${i}" x="${(padL + i * bw).toFixed(1)}" y="${padT}" width="${bw.toFixed(1)}" height="${plotH}" fill="transparent"></rect>`;
+    if((wks.length - 1 - i) % every === 0) bars += `<text x="${(padL + i * bw + bw / 2).toFixed(1)}" y="${H - padB + 15}" font-size="10" fill="#aaa" text-anchor="middle">${fmtDay(w.s, { month:'numeric', day:'numeric' })}</text>`;
   });
-  if(goal != null) g += `<line x1="${padL}" x2="${vw}" y1="${y(goal)}" y2="${y(goal)}" stroke="#1a1a1a" stroke-dasharray="5 4" stroke-width="1.2"/><text x="${vw - 2}" y="${y(goal) - 4}" text-anchor="end" font-size="10" font-weight="700" fill="#1a1a1a">line ${num(goal)}</text>`;
-  return `<svg viewBox="0 0 ${vw} ${vh}" role="img" aria-label="Drinks per week">${g}</svg>`;
+  let line = '';
+  if(goal != null){
+    const gy = y(goal);
+    line = `<line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#fff" stroke-width="4" stroke-opacity=".85"/>
+      <line x1="${padL}" y1="${gy}" x2="${W - padR}" y2="${gy}" stroke="#c0392b" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="${padL + 3}" y="${gy - 6}" font-size="10.5" fill="#c0392b" font-weight="700" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">${num(goal)} / wk line</text>`;
+  }
+  drawWeekChart.wks = wks; drawWeekChart.goal = goal;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" font-family="-apple-system,sans-serif" style="display:block">${grid}${bars}${line}</svg>`;
 }
+function drawCumChart(n, q, goal){
+  const t = today();
+  const end = q.end > t ? t : q.end;
+  if(!hasData(n, q.start, end)) return `<div class="chart-empty">Nothing logged in ${esc(q.label)}.</div>`;
+  const totalDays = dayDiff(q.start, q.end) + 1, rate = goal / 7, elapsed = dayDiff(q.start, end) + 1;
+  const pts = [[0, 0]]; let cum = 0;
+  for(let i = 0; i < elapsed; i++){ const d = dayOf(n, addDays(q.start, i)); cum += d ? d.n : 0; pts.push([i + 1, cum]); }
+  const trendEnd = totalDays * rate, maxY = Math.max(trendEnd, cum, 5) * 1.1;
+  const padL = 32, padB = 26, padT = 16, padR = 14, W = chartW(), H = 200, plotW = W - padL - padR, plotH = H - padB - padT;
+  const px = d => padL + d * (plotW / totalDays), py = v => padT + plotH - v / maxY * plotH;
+  let grid = '';
+  const step = maxY > 600 ? 100 : maxY > 300 ? 50 : maxY > 100 ? 25 : maxY > 40 ? 10 : 5;
+  for(let g = 0; g <= maxY; g += step) grid += `<line x1="${padL}" y1="${py(g).toFixed(1)}" x2="${W - padR}" y2="${py(g).toFixed(1)}" stroke="#f0f0f0"/><text x="${padL - 5}" y="${(py(g) + 3).toFixed(1)}" font-size="10" fill="#bbb" text-anchor="end">${Math.round(g)}</text>`;
+  let ticks = '';
+  for(let m = dateOf(q.start); isoOf(m) <= q.end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)){
+    const s = isoOf(m), dim = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate();
+    ticks += `<text x="${px(dayDiff(q.start, s) + dim / 2).toFixed(1)}" y="${H - padB + 14}" font-size="10" fill="#bbb" text-anchor="middle">${m.toLocaleDateString('en-US', { month:'short' })}</text>`;
+  }
+  const last = pts[pts.length - 1], lastTrend = last[0] * rate, over = last[1] > lastTrend;
+  const clr = over ? '#e74c3c' : '#43a047';
+  const poly = [...pts.map(p => [px(p[0]), py(p[1])]), ...pts.map(p => [px(p[0]), py(p[0] * rate)]).reverse()].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+  const lx = px(last[0]), ly = py(last[1]), right = lx > W - 90;
+  const dev = Math.round(Math.abs(last[1] - lastTrend));
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" preserveAspectRatio="xMidYMid meet" font-family="-apple-system,sans-serif" style="display:block">
+    ${grid}<line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#e0e0e0"/>${ticks}
+    <polygon points="${poly}" fill="${clr}" fill-opacity="0.1"/>
+    <line x1="${px(0)}" y1="${py(0)}" x2="${px(totalDays)}" y2="${py(trendEnd)}" stroke="#c0392b" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <polyline points="${pts.map(p => px(p[0]).toFixed(1) + ',' + py(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="${clr}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${clr}"/>
+    <text x="${(lx + (right ? -10 : 10)).toFixed(1)}" y="${(ly + 4).toFixed(1)}" font-size="10.5" font-weight="700" fill="${clr}" text-anchor="${right ? 'end' : 'start'}" paint-order="stroke" stroke="#fff" stroke-width="3" stroke-linejoin="round">${over ? '+' : '−'}${dev}</text>
+  </svg>`;
+}
+function drawCalendar(n, ym, mine){
+  const [Y, M] = ym.split('-').map(Number), t = today();
+  const first = new Date(Y, M - 1, 1), dim = new Date(Y, M, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;            // Monday first, like the rest of the page
+  let cells = '', tot = 0, logged = 0;
+  for(let i = 0; i < lead; i++) cells += '<div class="cal-cell empty"></div>';
+  for(let d = 1; d <= dim; d++){
+    const iso = `${Y}-${pad(M)}-${pad(d)}`, x = dayOf(n, iso);
+    if(iso > t){ cells += `<div class="cal-cell future"><span class="dn">${d}</span></div>`; continue; }
+    if(x){ tot += x.n; logged++; }
+    const tip = `${fmtDay(iso)} · ${x ? x.n + ' drink' + (x.n === 1 ? '' : 's') + (x.note ? ' — ' + x.note : '') : 'not logged'}`;
+    cells += `<button class="cal-cell${x ? '' : ' nodata'}${mine ? ' mine' : ''}${iso === t ? ' today' : ''}" data-iso="${iso}" title="${esc(tip)}"${x ? ` style="background:${heatColor(x.n)}"` : ''}><span class="dn">${d}</span>${x ? x.n : ''}${x && x.note ? '<span class="nd"></span>' : ''}</button>`;
+  }
+  return { html: `<div class="cal-dow">${['M','T','W','T','F','S','S'].map(d => `<span>${d}</span>`).join('')}</div><div class="cal-days">${cells}</div>`, tot, logged, dim };
+}
+function logRows(n, mine){
+  const f = pv.search.toLowerCase();
+  const rows = Object.keys(P(n).days).filter(iso => dayOf(n, iso)).sort().reverse()
+    .filter(iso => !f || (dayOf(n, iso).note || '').toLowerCase().includes(f) || fmtDay(iso).toLowerCase().includes(f))
+    .map(iso => { const x = dayOf(n, iso); return `<tr${mine ? ` class="mine" data-iso="${iso}"` : ''}><td>${fmtDay(iso)}</td><td><span class="drink-chip" style="background:${chipColor(x.n)}">${x.n}</span></td><td class="commentary">${esc(x.note)}</td></tr>`; });
+  return rows.length ? rows.join('') : `<tr><td colspan="3" class="log-empty">${f ? 'No days match.' : 'Nothing logged yet.'}</td></tr>`;
+}
+function editDay(iso){
+  selDay = iso; renderLogger();
+  document.getElementById('logger').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
 function renderPerson(){
-  const label = document.getElementById('pv-label'), host = document.getElementById('person');
+  const host = document.getElementById('person');
   const name0 = me();
   if(!viewing || !visible(viewing)) viewing = (name0 && (Object.keys(P(name0).days).length || rulesOf(name0).length)) ? name0 : null;
-  if(!viewing){ label.style.display = host.style.display = 'none'; return; }
-  label.style.display = ''; host.style.display = '';
+  if(!viewing){ host.style.display = 'none'; host.innerHTML = ''; return; }
+  host.style.display = '';
   const n = viewing, t = today(), mine = n === name0;
-  label.innerHTML = mine ? 'Your log' : `${esc(n)}'s log`;
+  if(pv.who !== n){ pv = { who:n, wkQ:null, cumQ:null, month:t.slice(0, 7), search:'' }; }
   const { cur, next } = currentRule(n);
-  const days = Object.keys(P(n).days).filter(iso => dayOf(n, iso)).sort();
-  const last28 = sumDays(n, addDays(t, -27), t);
-  const yr = sumDays(n, t.slice(0, 4) + '-01-01', t);
-  let dry30 = 0; for(let i = 0; i < 30; i++){ const d = dayOf(n, addDays(t, -i)); if(d && d.n === 0) dry30++; }
-  // 12-week heatmap, Monday rows
-  const start = addDays(monday(t), -7 * 11);
-  let cells = '';
-  for(let iso = start; iso <= addDays(monday(t), 6); iso = addDays(iso, 1)){
-    const d = dayOf(n, iso);
-    if(iso > t){ cells += '<div class="hc future"></div>'; continue; }
-    const tip = `${fmtDay(iso)}: ${d ? d.n + ' drink' + (d.n === 1 ? '' : 's') + (d.note ? ' · ' + d.note : '') : 'not logged'}`;
-    cells += `<button class="hc${mine ? ' mine' : ''}${iso === t ? ' today' : ''}" ${mine ? `data-day="${iso}"` : ''} title="${esc(tip)}" style="${d ? 'background:' + heatColor(d.n) : ''}">${d && d.n ? d.n : ''}</button>`;
-  }
-  const recent = days.slice().reverse().filter(iso => P(n).days[iso].note || P(n).days[iso].n).slice(0, 10).map(iso => {
-    const d = dayOf(n, iso);
-    return `<div class="rc"><span class="d">${fmtDay(iso)}</span><span class="n">${d.n}</span><span class="t">${esc(d.note) || '<span style="color:#ccc">—</span>'}</span></div>`;
-  }).join('');
-  const checks = checksOf(n).reverse();
-  const ckHtml = checks.slice(0, 12).map(c => {
+  const goal = cur ? cur.goal : null;
+
+  // By the numbers: this calendar year
+  const y0 = t.slice(0, 4) + '-01-01', yr = sumDays(n, y0, t);
+  const yrDays = []; for(let iso = y0; iso <= t; iso = addDays(iso, 1)){ const x = dayOf(n, iso); if(x) yrDays.push([iso, x]); }
+  const big = yrDays.reduce((m, d) => !m || d[1].n > m[1].n ? d : m, null);
+  const stats = [
+    { num: yr.total, lbl: 'Total drinks' },
+    { num: yr.logged ? num(yr.total / yr.logged) : '–', lbl: 'Avg / day' },
+    { num: yr.logged ? num(yr.total / yr.logged * 7) : '–', lbl: 'Avg / week' },
+    { num: yrDays.filter(d => d[1].n === 0).length, lbl: 'Dry days' },
+    { num: big ? big[1].n : '–', lbl: big ? 'Biggest · ' + fmtDay(big[0], { month:'short', day:'numeric' }) : 'Biggest day' },
+    { num: yr.logged, lbl: `Days logged / ${yr.n}` },
+  ];
+
+  const qs = quarterList();
+  const qOpts = qs.map(q => ({ v: q.start, label: q.short, ok: hasData(n, q.start, q.end) }));
+  const pick = (want, opts) => (opts.find(o => o.v === want && o.ok) || opts.slice().reverse().find(o => o.ok) || opts[opts.length - 1]).v;
+  pv.wkQ = pick(pv.wkQ, qOpts);
+  const yearP = { start: y0, end: t.slice(0, 4) + '-12-31', label: t.slice(0, 4) };
+  const cumOpts = qOpts.concat([{ v: 'year', label: 'Year', ok: hasData(n, y0, t) }]);
+  pv.cumQ = pick(pv.cumQ, cumOpts);
+  const qBy = v => v === 'year' ? yearP : qs.find(q => q.start === v);
+
+  // Calendar months: from the first logged month to this one
+  const first = Object.keys(P(n).days).filter(iso => dayOf(n, iso)).sort()[0];
+  const minM = (first || t).slice(0, 7), maxM = t.slice(0, 7);
+  if(pv.month > maxM) pv.month = maxM; if(pv.month < minM) pv.month = minM;
+  const cal = drawCalendar(n, pv.month, mine);
+  const mDate = dateOf(pv.month + '-01');
+
+  let goalText = cur ? `Line: <b>${num(cur.goal)}/wk</b>, checked every ${cur.period}${cur.stake ? `, <b>${money(cur.stake)}</b> per miss` : ', no money on it'}.` : 'No goal set.';
+  if(next) goalText += next.goal == null ? ` Goal turns off ${fmtDay(next.since,{month:'short',day:'numeric'})}.` : ` From ${fmtDay(next.since,{month:'short',day:'numeric'})}: ${num(next.goal)}/wk every ${next.period}${next.stake ? ', ' + money(next.stake) + ' per miss' : ''}.`;
+
+  const checks = checksOf(n).reverse().slice(0, 12).map(c => {
     const pill = c.status === 'live' ? '<span class="pill p-live">In progress</span>' : c.status === 'pass' ? '<span class="pill p-pass">Made it</span>' : `<span class="pill p-miss">Missed${c.stake ? ' · ' + money(c.stake) : ''}</span>`;
     const detail = c.status === 'live' ? `${c.total} so far · ${num(c.budget)} allowed` : c.why || `${num(c.avg)}/wk vs ${num(c.goal)} line`;
     return `<div class="ck"><div class="l">${esc(c.label)}<small>${esc(detail)} · ${c.logged}/${c.days} days logged</small></div>${pill}</div>`;
   }).join('');
-  let goalText = cur ? `Line: <b>${num(cur.goal)}/wk</b>, checked every ${cur.period}${cur.stake ? `, <b>${money(cur.stake)}</b> per miss` : ', no money on it'}.` : 'No goal set.';
-  if(next) goalText += next.goal == null ? ` Goal turns off ${fmtDay(next.since,{month:'short',day:'numeric'})}.` : ` From ${fmtDay(next.since,{month:'short',day:'numeric'})}: ${num(next.goal)}/wk every ${next.period}${next.stake ? ', ' + money(next.stake) + ' per miss' : ''}.`;
+
   host.innerHTML = `
-    <div class="pv-head"><span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span>${mine ? '<button class="linkbtn" id="pv-goal">Goal &amp; privacy</button>' : ''}</div>
-    <div class="muted" style="margin-top:6px">${goalText}</div>
-    <div class="stats">
-      <div class="stat"><b>${sumDays(n, monday(t), t).total}</b><small>This week</small></div>
-      <div class="stat"><b>${last28.logged ? num(last28.total / last28.logged * 7) : '–'}</b><small>Avg / wk (4 wk)</small></div>
-      <div class="stat"><b>${dry30}</b><small>Dry days (30)</small></div>
-      <div class="stat"><b>${yr.total}</b><small>${t.slice(0, 4)} total</small></div>
+    <div class="section-label">${mine ? 'Your log' : esc(n) + "'s log"}</div>
+    <div class="card"><div class="pv-head"><span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span>${mine ? '<button class="linkbtn" id="pv-goal">Goal &amp; privacy</button>' : ''}</div>
+      <div class="muted" style="margin-top:6px">${goalText}</div></div>
+
+    <div class="section-label">By the numbers <span class="hint">${t.slice(0, 4)} so far</span></div>
+    <div class="stat-strip">${stats.map(s => `<div class="stat-box"><div class="stat-num">${s.num}</div><div class="stat-lbl">${s.lbl}</div></div>`).join('')}</div>
+
+    <div class="section-label">${goal != null ? `Weekly drinks vs. the ${num(goal)} line` : 'Weekly drinks'}</div>
+    <div class="card">
+      <div class="chart-head"><span class="chart-title">Drinks per week</span>${toggleHtml('wk-q', qOpts, pv.wkQ)}</div>
+      <div id="wk-chart">${drawWeekChart(n, qBy(pv.wkQ), goal)}</div>
+      <div class="chart-legend2">${goal != null ? `Green = under the line · red = over · <b>dashed line = ${num(goal)} / wk</b> · ` : ''}tap a bar for detail</div>
     </div>
-    <div class="sub-h">Drinks per week <span>last 12 weeks</span></div>
-    <div class="chart">${weeklyChart(n, cur ? cur.goal : null)}</div>
-    <div class="sub-h">Every day <span>${mine ? 'tap a day to edit it' : 'darker = more'}</span></div>
-    <div class="heat-wrap"><div class="heat-dow"><span>M</span><span></span><span>W</span><span></span><span>F</span><span></span><span>S</span></div><div class="heat">${cells}</div></div>
-    ${recent ? `<div class="sub-h">Recent days</div><div class="recent">${recent}</div>` : ''}
-    ${ckHtml ? `<div class="sub-h">Check-ins</div><div class="checks">${ckHtml}</div>` : ''}`;
+
+    ${goal != null ? `
+    <div class="section-label">Pace — cumulative vs. goal</div>
+    <div class="card">
+      <div class="chart-head"><span class="chart-title">Drinks vs. goal pace</span>${toggleHtml('cum-q', cumOpts, pv.cumQ)}</div>
+      <div id="cum-chart">${drawCumChart(n, qBy(pv.cumQ), goal)}</div>
+      <div class="chart-legend2"><b>Dashed line = goal pace (${num(goal)}/wk)</b> · solid line = actual · <b style="color:#e74c3c">red = over pace</b> · <b style="color:#43a047">green = under pace</b> · label = drinks above/below pace</div>
+    </div>` : ''}
+
+    <div class="section-label">Drink calendar <span class="hint">color = drinks that day${mine ? ' · tap a day to edit it' : ''}</span></div>
+    <div class="card">
+      <div class="cal-nav">
+        <button id="cal-prev" aria-label="Previous month" ${pv.month <= minM ? 'disabled' : ''}>‹</button>
+        <div class="cal-title">${mDate.toLocaleDateString('en-US', { month:'long', year:'numeric' })}<span class="cal-sub">${cal.tot} drinks · ${cal.logged} day${cal.logged === 1 ? '' : 's'} logged</span></div>
+        <button id="cal-next" aria-label="Next month" ${pv.month >= maxM ? 'disabled' : ''}>›</button>
+      </div>
+      <div id="cal">${cal.html}</div>
+      <div class="cal-legend"><span>Dry</span>${[0, 2, 4, 6, 8, 10, 11].map(v => `<span class="sw" style="background:${heatColor(v)}"></span>`).join('')}<span>11+</span><span class="sep">|</span><span>• has a note</span></div>
+    </div>
+
+    <div class="section-label">Daily log</div>
+    <div class="log-controls"><input class="log-search" id="log-search" placeholder="Search notes…" value="${esc(pv.search)}"></div>
+    <div class="log-scroll"><table class="log-table"><thead><tr><th>Date</th><th>Drinks</th><th>Note</th></tr></thead><tbody id="log-body">${logRows(n, mine)}</tbody></table></div>
+
+    ${checks ? `<div class="section-label">Check-ins</div><div class="card checks">${checks}</div>` : ''}`;
+
+  // wiring
   const pg = document.getElementById('pv-goal'); if(pg) pg.onclick = openGoal;
-  host.querySelectorAll('[data-day]').forEach(b => b.onclick = () => {
-    selDay = b.dataset.day; renderLogger();
-    document.getElementById('logger').scrollIntoView({ behavior:'smooth', block:'start' });
+  const bindToggle = (id, key) => host.querySelectorAll(`#${id} button:not([disabled])`).forEach(b => b.onclick = () => { pv[key] = b.dataset.v; renderPerson(); });
+  bindToggle('wk-q', 'wkQ'); bindToggle('cum-q', 'cumQ');
+  host.querySelectorAll('#wk-chart .wk-bar').forEach(r => {
+    const show = e => {
+      const w = drawWeekChart.wks[r.dataset.i], g = drawWeekChart.goal;
+      const delta = g == null ? `${w.logged}/${w.n} days logged` : w.total > g ? `+${num(w.total - g)} over the line` : `${num(g - w.total)} under the line`;
+      tipAt(e, `${w.total} drinks<span class="t-sub">${fmtDay(w.s,{month:'short',day:'numeric'})} – ${fmtDay(w.e,{month:'short',day:'numeric'})} · ${delta}</span>`);
+    };
+    r.addEventListener('pointermove', e => { if(e.pointerType === 'mouse') show(e); });
+    r.addEventListener('pointerup', show);
+    r.addEventListener('mouseleave', () => chartTip.style.opacity = '0');
   });
+  const flip = d => { const m = dateOf(pv.month + '-01'); m.setMonth(m.getMonth() + d); pv.month = isoOf(m).slice(0, 7); renderPerson(); };
+  document.getElementById('cal-prev').onclick = () => flip(-1);
+  document.getElementById('cal-next').onclick = () => flip(1);
+  // swipe the calendar sideways to flip months too
+  const calEl = document.getElementById('cal'); let sx = null;
+  calEl.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
+  calEl.addEventListener('touchend', e => {
+    if(sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null;
+    if(dx > 50 && pv.month > minM) flip(-1); else if(dx < -50 && pv.month < maxM) flip(1);
+  }, { passive:true });
+  host.querySelectorAll('.cal-cell[data-iso]').forEach(c => c.onclick = e => {
+    if(mine) return editDay(c.dataset.iso);
+    tipAt(e, esc(c.title));
+  });
+  const ls = document.getElementById('log-search');
+  ls.oninput = () => { pv.search = ls.value; document.getElementById('log-body').innerHTML = logRows(n, mine); bindLog(); };
+  const bindLog = () => { if(mine) host.querySelectorAll('#log-body tr[data-iso]').forEach(tr => tr.onclick = () => editDay(tr.dataset.iso)); };
+  bindLog();
 }
 
 // ── The pot: every missed check-in with money on it ──────────────
@@ -658,6 +858,7 @@ document.addEventListener('DOMContentLoaded', () => {
   load();
   window.addEventListener('gayi-me', () => { viewing = null; render(); });
   window.addEventListener('online', flush);
+  let rw = innerWidth; window.addEventListener('resize', () => { if(innerWidth === rw) return; rw = innerWidth; clearTimeout(rw.t); setTimeout(renderPerson, 150); });
   // Back in the app: fresh numbers, and a new day if midnight (well, 4am) passed.
   let lastDay = today();
   document.addEventListener('visibilitychange', () => {
