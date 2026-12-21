@@ -438,6 +438,42 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;font-size:13px;font-weight:600;padding:10px 18px;border-radius:10px;opacity:0;transition:all .2s;z-index:2000;pointer-events:none;}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
+
+/* ── Replay ── */
+.rp{background:#fff;border:.5px solid #e0e0e0;border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.rp.off{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.rp-t{font-size:15px;font-weight:800;margin-bottom:2px;}
+.rp.on{border:1.5px solid #6a1b9a;box-shadow:0 2px 12px rgba(106,27,154,.08);}
+.rp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.rp-kick{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6a1b9a;}
+.rp-now{font-size:17px;font-weight:800;margin:6px 0 10px;letter-spacing:-.01em;}
+.rp-ctrl{display:flex;align-items:center;gap:10px;}
+.rp-ctrl input[type=range]{flex:1;accent-color:#6a1b9a;height:28px;}
+.rp-step{width:40px;height:40px;border-radius:50%;border:1px solid #ddd;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:#1a1a1a;flex-shrink:0;}
+.rp-step:disabled{opacity:.3;cursor:default;}
+.rp-hint{min-height:16px;margin:2px 0 4px;}
+.rp-jumps{margin:2px 0 8px;}
+.rp-moves,.rp-swings{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;}
+.rp-ml{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-right:4px;width:100%;}
+.rp-mv{font-size:12px;background:#f6f6f4;border-radius:14px;padding:4px 10px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.rp-swings .chip{display:inline-flex;align-items:center;gap:5px;}
+.rc{margin-top:10px;border-top:.5px solid #f0f0f0;padding-top:10px;}
+.rc-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#999;margin-bottom:6px;}
+.rc-wrap{position:relative;}
+.rc-wrap svg{display:block;cursor:pointer;touch-action:pan-y;}
+.rc-grid{stroke:#eee;stroke-width:1;}
+.rc-div{stroke:#ddd;stroke-width:1;stroke-dasharray:3 3;}
+.rc-ax{font-size:10px;fill:#aaa;font-weight:600;}
+.rc-lbl{font-size:11px;fill:#444;font-weight:700;}
+.rc-now{stroke:#6a1b9a;stroke-width:1.5;}
+.rc-hair{stroke:#999;stroke-width:1;}
+.rc-tip{position:absolute;top:0;display:none;pointer-events:none;background:#fff;border:.5px solid #ddd;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:7px 10px;font-size:12px;min-width:150px;max-width:240px;z-index:5;}
+.rc-tip-h{font-size:11px;color:#777;margin-bottom:4px;line-height:1.3;}
+.rc-tip-r{display:flex;align-items:center;gap:6px;line-height:1.6;}
+.rc-tip-r b{min-width:34px;font-variant-numeric:tabular-nums;}
+.rc-key{width:12px;height:2px;border-radius:1px;flex-shrink:0;}
+.rc-load{margin-top:4px;}
+@media(max-width:760px){.rp.off{flex-direction:column;align-items:flex-start;}.rp-now{font-size:15px;}}
 /* ── Spin-through additions ── */
 .cl-row{display:grid;grid-template-columns:70px minmax(150px,auto) 1fr;gap:2px 10px;align-items:baseline;}
 .cl-row strong{min-width:0;}
@@ -762,7 +798,7 @@ function recompute() {
   contestInput = {
     owners: c.owners,
     rosters: rosters(),
-    weeks: espn.weeks,
+    weeks: W(),
     elimCounts: c.elimCounts,
     adjustments: S.adjustments,
     elimOverrides: Object.fromEntries(Object.entries(S.elimOverrides).map(([k, v]) => [k, toArr(v)])),
@@ -777,13 +813,175 @@ function runSims() {
   const c = cfg();
   if (!S.picks.length || !c.seeds || !Object.keys(c.seeds).length || contest.champion) { simBase = simScen = null; simSigBase = simSigScen = ''; return; }
   const base = { input: contestInput, contest, seeds: c.seeds, seasonStats: S.seasonStats, n: 2000 };
-  const sig = JSON.stringify([espn.lastFetch ? espn.lastFetch.getTime() : 0, S.picks.length, c.seeds, Object.keys(S.seasonStats).length, S.adjustments, S.elimOverrides, S.forceComplete]);
+  const sig = JSON.stringify([replay, espn.lastFetch ? espn.lastFetch.getTime() : 0, S.picks.length, c.seeds, Object.keys(S.seasonStats).length, S.adjustments, S.elimOverrides, S.forceComplete]);
   if (sig !== simSigBase) { simBase = NFLP.simulate(base); simSigBase = sig; simSigScen = ''; }
   const sSig = sig + JSON.stringify(scenario);
   if (!Object.keys(scenario).length) { simScen = simBase; simSigScen = sSig; }
   else if (sSig !== simSigScen) { simScen = NFLP.simulate({ ...base, picks: scenario }); simSigScen = sSig; }
 }
 function pct(p) { if (p == null) return '–'; if (p > 0 && p < 0.005) return '<1%'; if (p < 1 && p > 0.995) return '>99%'; return Math.round(p * 100) + '%'; }
+
+// ── Replay ─────────────────────────────────────────────────────
+// Rewinds the playoffs to just after any finished game. Standings, cut-line math, odds, bracket and
+// what-ifs all show what was known at that moment. Only this screen changes; nothing is saved.
+let replay = null;                       // null = live; otherwise how many finished games to show
+let replayCache = { key: '', weeks: null };
+let replayOdds = { key: '', steps: [], busy: false };
+function W() {
+  if (replay == null) return espn.weeks;
+  const key = replay + ':' + (espn.lastFetch ? espn.lastFetch.getTime() : 0);
+  if (replayCache.key !== key) replayCache = { key, weeks: NFLP.rewind(espn.weeks, replay, cfg().seeds || {}) };
+  return replayCache.weeks;
+}
+function replayTimeline() { return NFLP.timeline(espn.weeks); }
+function replayLabel(i, tl) {
+  if (i === 0) return 'Before the first Wild Card game';
+  const g = tl[i - 1];
+  const day = new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  return `After ${g.away} ${g.awayScore}–${g.homeScore} ${g.home} · ${NFLP.ROUNDS[g.ri].label}, ${day}`;
+}
+function setReplay(i) {
+  replay = i == null ? null : Math.max(0, Math.min(replayTimeline().length, i));
+  viewRoundPinned = false;
+  scenario = {};                         // what-ifs belong to one moment
+  recompute(); render();
+  if (replay != null) computeReplayOdds();
+}
+// Title odds after every step, worked out in the background (one step per tick) for the chart.
+function replayOddsKey() { const c = cfg(); return JSON.stringify([espn.lastFetch ? espn.lastFetch.getTime() : 0, S.picks.length, Object.keys(c.seeds || {}).length, Object.keys(S.seasonStats).length, S.adjustments, S.elimOverrides]); }
+function computeReplayOdds() {
+  const key = replayOddsKey();
+  if (replayOdds.key !== key) replayOdds = { key, steps: [], busy: false };
+  if (replayOdds.busy) return;
+  const tl = replayTimeline(), c = cfg();
+  if (!c.seeds || !Object.keys(c.seeds).length) return;
+  replayOdds.busy = true;
+  const step = () => {
+    if (replayOdds.key !== key) return;
+    const i = replayOdds.steps.length;
+    if (i > tl.length) { replayOdds.busy = false; if (replay != null) render(); return; }
+    const weeks = NFLP.rewind(espn.weeks, i, c.seeds);
+    const input = { ...contestInput, weeks };
+    const ct = NFLP.computeContest(input);
+    const champ = {};
+    if (ct.champion) c.owners.forEach(o => { champ[o] = o === ct.champion ? 1 : 0; });
+    else { const sim = NFLP.simulate({ input, contest: ct, seeds: c.seeds, seasonStats: S.seasonStats, n: 800 }); c.owners.forEach(o => { champ[o] = sim.owners[o] ? sim.owners[o].champ : 0; }); }
+    replayOdds.steps.push({ champ, alive: ct.alive.slice() });
+    if (replay != null && (i === tl.length || i % 4 === 3)) render();
+    setTimeout(step, 0);
+  };
+  setTimeout(step, 0);
+}
+function renderReplay() {
+  const tl = replayTimeline();
+  if (!tl.length || !S.picks.length || cfg().status === 'setup') return '';
+  if (replay == null) {
+    return `<div class="rp off"><div><div class="rp-t">⏪ Replay the playoffs</div><div class="small muted">Step back to any game and see the standings, cut line, odds and bracket as they stood then.</div></div><button class="btn" onclick="setReplay(0)">Start replay</button></div>`;
+  }
+  const i = replay, N = tl.length;
+  const ends = NFLP.ROUNDS.map((r, ri) => { let last = -1; tl.forEach((g, k) => { if (g.ri === ri) last = k; }); return last + 1; });
+  const jumps = [['Kickoff', 0]].concat(NFLP.ROUNDS.map((r, ri) => [ri === 3 ? 'Final' : 'After ' + r.short, ends[ri]]).filter(x => x[1] > 0));
+  const st = replayOdds.key === replayOddsKey() ? replayOdds.steps : [];
+  let moves = '';
+  if (i > 0 && st[i] && st[i - 1]) {
+    const ch = cfg().owners.map(o => ({ o, a: st[i - 1].champ[o] || 0, b: st[i].champ[o] || 0 })).filter(x => Math.abs(x.b - x.a) >= 0.005).sort((x, y) => Math.abs(y.b - y.a) - Math.abs(x.b - x.a));
+    moves = ch.length ? `<div class="rp-moves"><span class="rp-ml">This game moved title odds</span>${ch.map(x => `<span class="rp-mv"><span class="swatch" style="background:${ownerColor(x.o)}"></span><b>${esc(x.o)}</b> ${pct(x.a)} → ${pct(x.b)} <span class="${x.b > x.a ? 'delta-up' : 'delta-down'}">${x.b > x.a ? '▲' : '▼'}${Math.round(Math.abs(x.b - x.a) * 100)}</span></span>`).join('')}</div>` : '<div class="rp-moves small muted">This game barely moved anyone\'s title odds.</div>';
+  }
+  let swings = '';
+  if (st.length === N + 1) {
+    const sw = tl.map((g, k) => ({ k: k + 1, g, d: cfg().owners.reduce((t, o) => t + Math.abs((st[k + 1].champ[o] || 0) - (st[k].champ[o] || 0)), 0) / 2 })).sort((a, b) => b.d - a.d).slice(0, 3);
+    swings = `<div class="rp-swings"><span class="rp-ml">Biggest swings</span>${sw.map(x => `<button class="chip" onclick="setReplay(${x.k})">${logoImg(x.g.winner, 'logo-sm')}${x.g.away} ${x.g.awayScore}–${x.g.homeScore} ${x.g.home} <span class="muted">· ${Math.round(x.d * 100)}-pt swing</span></button>`).join('')}</div>`;
+  }
+  return `<div class="rp on">
+    <div class="rp-head"><span class="rp-kick">⏪ Replay · ${i} of ${N} games</span><button class="wi-btn" onclick="setReplay(null)">Back to live ✕</button></div>
+    <div class="rp-now">${esc(replayLabel(i, tl))}</div>
+    <div class="rp-ctrl">
+      <button class="rp-step" onclick="setReplay(${i - 1})" ${i <= 0 ? 'disabled' : ''} aria-label="Previous game">‹</button>
+      <input type="range" min="0" max="${N}" value="${i}" onchange="setReplay(+this.value)" oninput="document.getElementById('rp-now-hint').textContent=replayLabel(+this.value, replayTimeline())" aria-label="Replay position">
+      <button class="rp-step" onclick="setReplay(${i + 1})" ${i >= N ? 'disabled' : ''} aria-label="Next game">›</button>
+    </div>
+    <div class="rp-hint small muted" id="rp-now-hint"></div>
+    <div class="chips scroll rp-jumps">${jumps.map(([l, k]) => `<button class="chip${k === i ? ' active' : ''}" onclick="setReplay(${k})">${l}</button>`).join('')}</div>
+    ${moves}
+    ${replayChart(tl, st, ends)}
+    ${swings}
+  </div>`;
+}
+// Title odds over the playoffs: one line per manager, ending where they were cut.
+function replayChart(tl, st, ends) {
+  const N = tl.length, owners = cfg().owners;
+  const Wd = Math.max(300, Math.min(1068, (document.getElementById('view') || {}).clientWidth || 600) - 30), H = 190;
+  const m = { l: 34, r: 74, t: 10, b: 22 };
+  const x = k => m.l + (Wd - m.l - m.r) * k / Math.max(1, N), y = p => m.t + (H - m.t - m.b) * (1 - p);
+  let g = '';
+  [0, 0.25, 0.5, 0.75, 1].forEach(p => { g += `<line x1="${m.l}" x2="${Wd - m.r}" y1="${y(p)}" y2="${y(p)}" class="rc-grid"/><text x="${m.l - 6}" y="${y(p) + 3}" class="rc-ax" text-anchor="end">${p * 100}%</text>`; });
+  NFLP.ROUNDS.forEach((r, ri) => {
+    const from = ri ? ends[ri - 1] : 0, to = ends[ri];
+    if (to <= from) return;
+    if (ri) g += `<line x1="${x(from)}" x2="${x(from)}" y1="${m.t}" y2="${H - m.b}" class="rc-div"/>`;
+    g += `<text x="${(x(from) + x(to)) / 2}" y="${H - 6}" class="rc-ax" text-anchor="middle">${r.short}</text>`;
+  });
+  const labels = [];
+  if (st.length) owners.forEach(o => {
+    const pts = [];
+    for (let k = 0; k < st.length; k++) { pts.push([x(k), y(st[k].champ[o] || 0)]); if (!st[k].alive.includes(o)) break; }
+    g += `<polyline points="${pts.map(p => p.map(v => v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${ownerColor(o)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const last = pts[pts.length - 1];
+    const cut = !st[pts.length - 1].alive.includes(o);
+    g += `<circle cx="${last[0]}" cy="${last[1]}" r="3.5" fill="${ownerColor(o)}" stroke="#fff" stroke-width="2"/>`;
+    labels.push({ o, x: last[0], y: last[1], cut });
+  });
+  // Name labels beside each line's end, nudged apart so they don't collide.
+  const merged = [];
+  labels.forEach(l => { const same = merged.find(q => Math.abs(q.x - l.x) < 1 && Math.abs(q.y - l.y) < 1 && q.cut === l.cut); if (same) same.o += ', ' + l.o; else merged.push({ ...l }); });
+  merged.sort((a, b) => b.y - a.y || a.x - b.x);
+  const placed = [];
+  merged.forEach(l => {
+    l.ty = l.y;
+    const w = l.o.length * 6.5 + 14;
+    let guard = 0;
+    while (guard++ < 20 && placed.some(q => l.x < q.x + q.w && q.x < l.x + w && Math.abs(q.ty - l.ty) < 12)) l.ty -= 12;
+    l.w = w; placed.push(l);
+    g += `<text x="${l.x + 7}" y="${Math.min(H - m.b + 4, l.ty + 3.5)}" class="rc-lbl">${esc(l.o)}${l.cut ? ' ✗' : ''}</text>`;
+  });
+  const i = replay;
+  g += `<line x1="${x(i)}" x2="${x(i)}" y1="${m.t}" y2="${H - m.b}" class="rc-now"/>`;
+  if (st[i]) owners.forEach(o => { if (st[i].alive.includes(o) || i === 0) g += `<circle cx="${x(i)}" cy="${y(st[i].champ[o] || 0)}" r="4" fill="${ownerColor(o)}" stroke="#fff" stroke-width="2"/>`; });
+  const loading = st.length <= N ? `<div class="rc-load small muted">Working out the odds after each game… ${st.length}/${N + 1}</div>` : '';
+  return `<div class="rc"><div class="rc-title">Title odds, game by game</div><div class="rc-wrap" style="height:${H}px">
+    <svg id="rc-svg" width="${Wd}" height="${H}" viewBox="0 0 ${Wd} ${H}" data-n="${N}" data-l="${m.l}" data-r="${Wd - m.r}" onpointermove="rcHover(event)" onpointerleave="rcHover(null)" onclick="rcClick(event)">${g}<line id="rc-x" class="rc-hair" y1="${m.t}" y2="${H - m.b}" x1="-10" x2="-10"/></svg>
+    <div class="rc-tip" id="rc-tip"></div></div>${loading}
+    <div class="small muted" style="margin-top:4px">Tap the chart to jump to that game. ✗ marks where a manager was cut.</div></div>`;
+}
+function rcStep(ev) {
+  const svg = document.getElementById('rc-svg'); if (!svg) return null;
+  const r = svg.getBoundingClientRect(), l = +svg.dataset.l, rr = +svg.dataset.r, N = +svg.dataset.n;
+  const k = Math.round((ev.clientX - r.left - l) / (rr - l) * N);
+  return { k: Math.max(0, Math.min(N, k)), px: l + (rr - l) * Math.max(0, Math.min(N, k)) / N, N };
+}
+function rcHover(ev) {
+  const tip = document.getElementById('rc-tip'), hair = document.getElementById('rc-x');
+  if (!tip || !hair) return;
+  if (!ev) { tip.style.display = 'none'; hair.setAttribute('x1', -10); hair.setAttribute('x2', -10); return; }
+  const s = rcStep(ev); if (!s) return;
+  const st = replayOdds.steps[s.k];
+  hair.setAttribute('x1', s.px); hair.setAttribute('x2', s.px);
+  tip.textContent = '';
+  const head = document.createElement('div'); head.className = 'rc-tip-h'; head.textContent = replayLabel(s.k, replayTimeline()); tip.appendChild(head);
+  if (st) cfg().owners.slice().sort((a, b) => (st.champ[b] || 0) - (st.champ[a] || 0)).forEach(o => {
+    const row = document.createElement('div'); row.className = 'rc-tip-r';
+    const key = document.createElement('span'); key.className = 'rc-key'; key.style.background = ownerColor(o);
+    const v = document.createElement('b'); v.textContent = st.alive.includes(o) || s.k === 0 ? pct(st.champ[o] || 0) : 'cut';
+    const n = document.createElement('span'); n.textContent = o;
+    row.append(key, v, n); tip.appendChild(row);
+  });
+  tip.style.display = 'block';
+  const wrapW = tip.parentElement.clientWidth;
+  tip.style.left = Math.min(Math.max(0, s.px + 10), wrapW - tip.offsetWidth) + 'px';
+}
+function rcClick(ev) { const s = rcStep(ev); if (s) setReplay(s.k); }
+let rpResize = null;
+window.addEventListener('resize', () => { if (replay == null) return; clearTimeout(rpResize); rpResize = setTimeout(render, 200); });
 
 // ── Render ─────────────────────────────────────────────────────
 function setTab(t) { tab = t; render(); }
@@ -796,17 +994,18 @@ function render() {
   document.getElementById('hero-title').textContent = c.title;
   document.getElementById('hero-pay').textContent = c.payout || '';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  const anyLive = Object.values(espn.weeks).some(w => w.schedule.some(g => g.state === 'in'));
+  const anyLive = Object.values(W()).some(w => w.schedule.some(g => g.state === 'in'));
   if (c.status === 'setup') setStatus('Draft not started yet', false);
   else if (c.status === 'drafting') setStatus(`Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, true);
-  else if (contest && contest.champion) setStatus(`🏆 ${contest.champion} wins`, false);
+  else if (contest && contest.champion && replay == null) setStatus(`🏆 ${contest.champion} wins`, false);
   else if (anyLive) setStatus('Games live · scores update automatically', true);
+  else if (replay != null) setStatus(`⏪ Replay · after ${replay} of ${replayTimeline().length} games`, false);
   else setStatus(espn.lastFetch ? `${NFLP.ROUNDS[contest.currentRound].label} · updated ${espn.lastFetch.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : 'Waiting for games', false);
   const v = document.getElementById('view');
   if (tab === 'draft') paintDraft(v);
   else if (tab === 'rules') v.innerHTML = renderRules();
-  else if (tab === 'bracket') v.innerHTML = renderBracket();
-  else v.innerHTML = renderStandings();
+  else if (tab === 'bracket') v.innerHTML = renderReplay() + renderBracket();
+  else v.innerHTML = renderReplay() + renderStandings();
   if (isComm) renderComm();
   ['standings', 'bracket', 'draft', 'rules'].forEach(t => document.body.classList.toggle('tab-' + t, tab === t));
   turnAlert();
@@ -1247,7 +1446,7 @@ function lastName(n) { return String(n).replace(/\s+(jr\.?|sr\.?|ii|iii|iv|v)$/i
 function logoImg(t, cls) { return t ? `<img class="${cls || 'logo'}" src="${teamLogo(t)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; }
 let feedOpen = {};   // game id → open/closed, remembered across refreshes
 function renderFeed(rd) {
-  const wk = espn.weeks[rd.week];
+  const wk = W()[rd.week];
   if (!wk || !wk.games.length) return '';
   const owned = S.picks.map(p => ({ owner: p.owner, name: p.player.name, n: NFLP.normName(p.player.name) }));
   const byId = {}; wk.games.forEach(g => { byId[g.id] = g; });
@@ -1323,7 +1522,7 @@ function pruneScenario() {
   const seeds = cfg().seeds || {};
   for (let pass = 0; pass < 4; pass++) {
     const valid = new Set();
-    NFLP.buildBracket(seeds, (ri, h, a) => { const k = NFLP.matchKey(NFLP.ROUNDS[ri].week, h, a); valid.add(k); const g = NFLP.findGame(espn.weeks, NFLP.ROUNDS[ri].week, h, a); return g && g.state === 'post' ? g.winner : scenario[k] || null; });
+    NFLP.buildBracket(seeds, (ri, h, a) => { const k = NFLP.matchKey(NFLP.ROUNDS[ri].week, h, a); valid.add(k); const g = NFLP.findGame(W(), NFLP.ROUNDS[ri].week, h, a); return g && g.state === 'post' ? g.winner : scenario[k] || null; });
     Object.keys(scenario).forEach(k => { if (!valid.has(k)) delete scenario[k]; });
   }
 }
@@ -1352,13 +1551,13 @@ function renderBracket() {
 
   // 2. The bracket
   const decide = (ri, h, a) => {
-    const g = NFLP.findGame(espn.weeks, NFLP.ROUNDS[ri].week, h, a);
+    const g = NFLP.findGame(W(), NFLP.ROUNDS[ri].week, h, a);
     if (g && g.state === 'post') return g.winner;
     return scenario[NFLP.matchKey(NFLP.ROUNDS[ri].week, h, a)] || null;
   };
   const br = NFLP.buildBracket(seeds, decide);
   const gameBox = (g, ri) => {
-    const real = g.home && g.away ? NFLP.findGame(espn.weeks, NFLP.ROUNDS[ri].week, g.home, g.away) : null;
+    const real = g.home && g.away ? NFLP.findGame(W(), NFLP.ROUNDS[ri].week, g.home, g.away) : null;
     const key = g.home && g.away ? NFLP.matchKey(NFLP.ROUNDS[ri].week, g.home, g.away) : null;
     const decided = real && real.state === 'post';
     const live = real && real.state === 'in';

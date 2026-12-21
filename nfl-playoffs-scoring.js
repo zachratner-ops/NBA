@@ -296,6 +296,10 @@
     // Live win probability (last data point) and scoring plays for the feed.
     const wp = summary.winprobability;
     if (wp && wp.length && game.state === 'in') game.homeWinPct = wp[wp.length - 1].homeWinPercentage;
+    // Pregame betting line (kept after the game, unlike the scoreboard's), used when replaying a season.
+    const pc = summary.pickcenter && summary.pickcenter[0];
+    const hm = game.teams.find(t => t.homeAway === 'home'), aw = game.teams.find(t => t.homeAway === 'away');
+    if (pc && pc.details && hm && aw) game.line = parseOdds(pc.details, hm.abbr, aw.abbr);
     game.feed = (summary.scoringPlays || []).map((sp, i) => ({
       id: sp.id, seq: i, text: sp.text || '', type: sp.type ? sp.type.abbreviation || sp.type.text : '',
       period: sp.period ? sp.period.number : 0, clock: sp.clock ? sp.clock.displayValue : '',
@@ -737,6 +741,46 @@
     });
     return res;
   }
+  /* ── Replay ─────────────────────────────────────────────────────
+     Every finished playoff game in kickoff order: [{id, week, ri, date, label}]. */
+  function timeline(weeks) {
+    const out = [];
+    ROUNDS.forEach((rd, ri) => ((weeks[rd.week] || {}).schedule || []).forEach(g => {
+      if (g.state !== 'post') return;
+      const a = g.teams.find(t => t.homeAway === 'away') || g.teams[0], h = g.teams.find(t => t.homeAway === 'home') || g.teams[1];
+      out.push({ id: g.id, week: rd.week, ri, date: g.date, away: a.abbr, home: h.abbr, awayScore: a.score, homeScore: h.score, winner: g.winner });
+    }));
+    return out.sort((x, y) => new Date(x.date) - new Date(y.date) || String(x.id).localeCompare(String(y.id)));
+  }
+  /* What ESPN showed after the first `keep` games of the timeline: later games go back to "not started"
+     with their pregame line, and a later-round game only appears once both its teams are known. */
+  function rewind(weeks, keep, seeds) {
+    const tl = timeline(weeks);
+    const kept = new Set(tl.slice(0, keep).map(g => g.id));
+    const lines = {};
+    Object.values(weeks).forEach(w => (w.games || []).forEach(g => { if (g.line) lines[g.id] = g.line; }));
+    const won = {};   // round index → teams that won a kept game that round
+    const out = {};
+    ROUNDS.forEach((rd, ri) => {
+      const w = weeks[rd.week];
+      won[ri] = new Set();
+      if (!w) return;
+      // Reseeding means a matchup is only set once the previous round is over in that conference.
+      const confOf = t => seeds && seeds[t] ? seeds[t].conf : '?';
+      const prevDone = conf => ri === 0 || ((weeks[ROUNDS[ri - 1].week] || {}).schedule || []).filter(g => ri === 3 || g.teams.some(t => confOf(t.abbr) === conf)).every(g => kept.has(g.id));
+      const known = t => ri === 0 || (prevDone(confOf(t)) && ((ri === 1 && seeds && seeds[t] && seeds[t].seed === 1) || won[ri - 1].has(t)));
+      const schedule = [];
+      w.schedule.forEach(g => {
+        if (kept.has(g.id)) { schedule.push(g); if (g.winner) won[ri].add(g.winner); return; }
+        if (!g.teams.every(t => known(t.abbr))) return;
+        schedule.push({ ...g, state: 'pre', detail: '', winner: null, loser: null, period: 0, clock: 0, homeWinPct: undefined,
+          teams: g.teams.map(t => ({ ...t, score: '0', winner: false })), odds: g.odds || lines[g.id] || null });
+      });
+      out[rd.week] = { schedule, games: (w.games || []).filter(g => kept.has(g.id)) };
+    });
+    return out;
+  }
+
   function leftNames(round, owner) {
     return round.byOwner[owner].scored.filter(e => e.yetToPlay || e.live).map(e => e.player.name);
   }
@@ -746,7 +790,7 @@
     emptyStats, points, statLine, normName, initialKey,
     parseGame, parseScoreboard, bestBall, computeContest, snakeOrder, round1,
     normCdf, parseOdds, matchKey, winProb, parseSeeds, buildBracket, findGame, parseSeasonStats,
-    projectPlayer, simulate, cutLine, POS_DEFAULT_PPG,
+    projectPlayer, simulate, cutLine, POS_DEFAULT_PPG, timeline, rewind,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.NFLP = API;
