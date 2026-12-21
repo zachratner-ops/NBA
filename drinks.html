@@ -68,6 +68,15 @@ button{font-family:inherit;}
 .btn.ghost{background:#f3f3f1;color:#1a1a1a;}
 .btn.amber{background:var(--amber);}
 
+/* ── Tabs (like Dunlap's) ── */
+.tabs{display:flex;gap:2px;border-bottom:.5px solid #e0e0e0;position:sticky;top:var(--sitebar-h,48px);background:#f5f5f3;z-index:20;padding-top:6px;margin:0 -18px;padding-left:18px;padding-right:18px;}
+.tab{font-size:14px;font-weight:700;padding:11px 16px;border:none;background:none;color:#999;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-.5px;font-family:inherit;letter-spacing:-.01em;}
+.tab:hover{color:#555;}
+.tab.active{color:#1a1a1a;border-bottom-color:var(--amber);}
+.tab-panel{display:none;}
+.tab-panel.active{display:block;}
+.back{display:inline-flex;align-items:center;gap:4px;margin-top:18px;border:none;background:#fff;border:.5px solid #e0e0e0;border-radius:18px;padding:7px 14px 7px 10px;font-size:13px;font-weight:700;color:#555;cursor:pointer;}
+
 /* ── Board ── */
 .board{padding:4px 0;}
 .b-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px;align-items:center;gap:10px;padding:11px 16px;border-bottom:.5px solid #f0f0f0;cursor:pointer;}
@@ -200,15 +209,30 @@ button{font-family:inherit;}
 </div>
 
 <div class="main">
-  <div id="logger" class="card logger"><div class="gy-skel"><i class="t"></i></div></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" data-tab="me" role="tab">🍺 Me</button>
+    <button class="tab" data-tab="group" role="tab">👥 Group</button>
+  </div>
 
-  <div class="section-label">This week <span class="hint" id="board-hint"></span></div>
-  <div class="card board" id="board"><div class="gy-skel" style="padding:12px 16px"><i></i><i></i></div></div>
+  <!-- ── ME: log today + your own page ── -->
+  <div class="tab-panel" id="tab-me">
+    <div id="logger" class="card logger"><div class="gy-skel"><i class="t"></i></div></div>
+    <div id="me-page"></div>
+  </div>
 
-  <div id="person" style="display:none"></div>
-
-  <div class="section-label" id="pot-label" style="display:none">The pot <span class="hint">missed goals go to the group parlay</span></div>
-  <div class="card" id="pot" style="display:none"></div>
+  <!-- ── GROUP: the board and the pot, or one person's page ── -->
+  <div class="tab-panel" id="tab-group">
+    <div id="group-home">
+      <div class="section-label">This week <span class="hint" id="board-hint"></span></div>
+      <div class="card board" id="board"><div class="gy-skel" style="padding:12px 16px"><i></i><i></i></div></div>
+      <div class="section-label" id="pot-label" style="display:none">The pot <span class="hint">missed goals go to the group parlay</span></div>
+      <div class="card" id="pot" style="display:none"></div>
+    </div>
+    <div id="group-person" style="display:none">
+      <button class="back" id="back">‹ Everyone</button>
+      <div id="grp-page"></div>
+    </div>
+  </div>
 </div>
 
 <div class="sheet-wrap" id="goal-sheet">
@@ -257,7 +281,7 @@ const PERIOD_NAME = { week:'week', month:'month', quarter:'quarter' };
 let PEOPLE_DATA = {};                // name -> { days, rules, paid, hidden }
 let loaded = false;
 let selDay = null;                   // the day the logger is editing
-let viewing = null;                  // whose page is open below the board
+let viewing = null;                  // whose page is open on the Group tab
 
 // ── Dates (local, never UTC) ──────────────────────────────────────
 const pad = n => String(n).padStart(2,'0');
@@ -487,7 +511,7 @@ function renderBoard(){
   }).sort((a, b) => (b.s.logged ? 1 : 0) - (a.s.logged ? 1 : 0) || a.s.total - b.s.total || a.n.localeCompare(b.n));
   document.getElementById('board-hint').textContent = `${fmtDay(mon,{month:'short',day:'numeric'})} – ${fmtDay(addDays(mon,6),{month:'short',day:'numeric'})} · fewest first`;
   if(!rows.length){
-    host.innerHTML = `<div class="b-empty">Nobody's logged yet. ${name0 ? 'Be the first: tap + above.' : ''}</div>`;
+    host.innerHTML = `<div class="b-empty">Nobody's logged yet. ${name0 ? 'Be the first: log on the Me tab.' : ''}</div>`;
     return;
   }
   const max = Math.max(4, ...rows.flatMap(r => { const a = []; for(let i = 0; i < 7; i++){ const d = dayOf(r.n, addDays(mon, i)); a.push(d ? d.n : 0); } return a; }));
@@ -503,7 +527,7 @@ function renderBoard(){
       const left = r.live.budget - r.live.total;
       sub = (left >= 0 ? `${num(left)} left of ${num(r.live.budget)}` : `${num(-left)} over the line`) + (r.cur.stake ? ` · ${money(r.cur.stake)} on it` : '');
     }
-    return `<div class="b-row${r.n === viewing ? ' sel' : ''}" data-p="${esc(r.n)}">
+    return `<div class="b-row" data-p="${esc(r.n)}">
       <div class="b-name"><span class="gy-p" style="--c:${gayiColor(r.n)}">${esc(r.n)}${r.n === name0 && P(r.n).hidden ? ' <span class="pill p-off">hidden</span>' : ''}</span><small>${esc(sub)}</small></div>
       <div class="b-spark">${bars.join('')}</div>
       <div class="b-tot">${r.s.logged ? r.s.total : '–'}<small>this wk</small></div>
@@ -511,10 +535,7 @@ function renderBoard(){
   }).join('');
   const notYet = (GAYI.PEOPLE || []).filter(n => !tracking.includes(n));
   host.innerHTML = html + (notYet.length ? `<div class="b-also">Not logging yet: ${notYet.map(esc).join(', ')}</div>` : '');
-  host.querySelectorAll('[data-p]').forEach(el => el.onclick = () => {
-    viewing = el.dataset.p; renderBoard(); renderPerson();
-    document.getElementById('person').scrollIntoView({ behavior:'smooth', block:'start' });
-  });
+  host.querySelectorAll('[data-p]').forEach(el => el.onclick = () => go(el.dataset.p === name0 ? 'me' : 'group/' + el.dataset.p, true));
 }
 
 // ── Person page ───────────────────────────────────────────────────
@@ -649,13 +670,15 @@ function editDay(iso){
   document.getElementById('logger').scrollIntoView({ behavior:'smooth', block:'start' });
 }
 
+// Only one person's page is in the page at a time: yours on Me, or whoever you opened on Group.
 function renderPerson(){
-  const host = document.getElementById('person');
   const name0 = me();
-  if(!viewing || !visible(viewing)) viewing = (name0 && (Object.keys(P(name0).days).length || rulesOf(name0).length)) ? name0 : null;
-  if(!viewing){ host.style.display = 'none'; host.innerHTML = ''; return; }
-  host.style.display = '';
-  const n = viewing, t = today(), mine = n === name0;
+  const onMe = tab === 'me';
+  const host = document.getElementById(onMe ? 'me-page' : 'grp-page');
+  document.getElementById(onMe ? 'grp-page' : 'me-page').innerHTML = '';
+  const n = onMe ? name0 : viewing;
+  if(!n || (onMe && !Object.keys(P(n).days).length && !rulesOf(n).length)){ host.innerHTML = ''; return; }
+  const t = today(), mine = n === name0;
   if(pv.who !== n){ pv = { who:n, wkQ:null, cumQ:null, month:t.slice(0, 7), search:'' }; }
   const { cur, next } = currentRule(n);
   const goal = cur ? cur.goal : null;
@@ -699,7 +722,7 @@ function renderPerson(){
   }).join('');
 
   host.innerHTML = `
-    <div class="section-label">${mine ? 'Your log' : esc(n) + "'s log"}</div>
+    <div class="section-label">${mine ? 'Your page' : esc(n) + "'s page"}</div>
     <div class="card"><div class="pv-head"><span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span>${mine ? '<button class="linkbtn" id="pv-goal">Goal &amp; privacy</button>' : ''}</div>
       <div class="muted" style="margin-top:6px">${goalText}</div></div>
 
@@ -852,11 +875,39 @@ document.getElementById('g-off').onclick = () => { setRule({ goal: null, period:
 sheet.querySelectorAll('[data-close]').forEach(el => el.onclick = closeGoal);
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeGoal(); });
 
+// ── Tabs: #me, #group, #group/Name ────────────────────────────────
+let tab = 'me';
+function route(){
+  const h = decodeURIComponent((location.hash || '').slice(1));
+  const saved = localStorage.getItem('gayi_drinks_tab');
+  tab = h.startsWith('group') ? 'group' : h === 'me' ? 'me' : (saved === 'group' || !me() ? 'group' : 'me');
+  viewing = tab === 'group' && h.startsWith('group/') ? h.slice(6) : null;
+  if(viewing && (viewing === me() || (loaded && !visible(viewing)))){   // yourself → Me; someone hidden → the board
+    if(viewing === me()) tab = 'me'; viewing = null; history.replaceState(null, '', '#' + tab);
+  }
+  localStorage.setItem('gayi_drinks_tab', tab);
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  document.getElementById('group-home').style.display = viewing ? 'none' : '';
+  document.getElementById('group-person').style.display = viewing ? '' : 'none';
+}
+let pushed = false;   // whether "‹ Everyone" can just go back in history
+function go(h, push){
+  if(push){ history.pushState(null, '', '#' + h); pushed = true; } else history.replaceState(null, '', '#' + h);
+  route(); render(); window.scrollTo({ top: 0 });
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => { pushed = false; go(b.dataset.tab, false); });
+document.getElementById('back').onclick = () => { if(pushed){ pushed = false; history.back(); } else go('group', false); };
+window.addEventListener('popstate', () => { pushed = false; route(); render(); });
+
 // ── Boot ──────────────────────────────────────────────────────────
-function render(){ if(!loaded) return; renderLogger(); renderBoard(); renderPerson(); renderPot(); }
+function render(){ if(!loaded) return; route(); renderLogger(); renderBoard(); renderPerson(); renderPot(); }
 document.addEventListener('DOMContentLoaded', () => {
+  route();
+  // the tabs sit under the top bar, however tall it is on this phone
+  const bar = document.querySelector('.sitebar'); if(bar) document.querySelector('.tabs').style.top = bar.offsetHeight + 'px';
   load();
-  window.addEventListener('gayi-me', () => { viewing = null; render(); });
+  window.addEventListener('gayi-me', e => { if(e.detail && tab === 'group' && !viewing) go('me', false); else render(); });   // just picked your name: go log
   window.addEventListener('online', flush);
   let rw = innerWidth; window.addEventListener('resize', () => { if(innerWidth === rw) return; rw = innerWidth; clearTimeout(rw.t); setTimeout(renderPerson, 150); });
   // Back in the app: fresh numbers, and a new day if midnight (well, 4am) passed.
