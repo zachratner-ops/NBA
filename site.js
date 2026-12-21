@@ -11,7 +11,6 @@
   /* Menu metadata per homepage card id (index.html CARDS). Cards without
      a page yet are simply absent — add an entry when the page exists. */
   const MENU_CARDS = {
-    'oneoff-bets': { href: 'bets.html', label: 'One-Off Bets', icon: '🤝' },
     'dunlap-2026': { href: 'dunlap.html', label: "Matt's 2026 Goals", icon: '🦌' },
     'sunday-lines': { href: 'sunday-bets.html', label: 'BBQC Sunday Bets', icon: '🔥' },
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
@@ -27,7 +26,7 @@
     { href: 'nfl-9s.html?archive=9s26', label: 'NFL 9s 2025-26', icon: '💰' },
   ];
   /* Same fallback the homepage uses when Firebase is unreachable. */
-  const DEFAULT_ACTIVE = ['oneoff-bets'];
+  const DEFAULT_ACTIVE = [];
 
   let menu = null;
 
