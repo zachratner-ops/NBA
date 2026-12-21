@@ -77,7 +77,44 @@ button{font-family:inherit;}
 .tab-panel.active{display:block;}
 .back{display:inline-flex;align-items:center;gap:4px;margin-top:18px;border:none;background:#fff;border:.5px solid #e0e0e0;border-radius:18px;padding:7px 14px 7px 10px;font-size:13px;font-weight:700;color:#555;cursor:pointer;}
 
-/* ── Board ── */
+/* ── Group ── */
+.grp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 14px;}
+.grp-top .hint{font-size:12px;color:#aaa;}
+.qtoggle.big{background:#ebebe8;border-radius:9px;}
+.qtoggle.big button{border-radius:7px;font-size:12.5px;padding:7px 12px;}
+.awards{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.award{background:#fff;border:.5px solid #e0e0e0;border-radius:14px;padding:12px 13px;min-width:0;}
+.aw-h{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#999;}
+.aw-who{font-size:15px;margin:6px 0 2px;display:flex;flex-wrap:wrap;gap:4px 8px;}
+.aw-v{font-size:12px;color:#777;}
+.tbl-card{padding:4px 0 0;overflow:hidden;}
+.tbl-wrap{overflow-x:auto;}
+.st{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;}
+.st th{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#999;padding:10px 6px 8px;text-align:right;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;}
+.st th.on{color:#1a1a1a;}
+.st th.nm{text-align:left;cursor:default;color:#555;}
+.st td{padding:10px 6px;text-align:right;border-top:.5px solid #f0f0f0;white-space:nowrap;}
+.st td.rk{width:22px;padding-left:12px;text-align:left;color:#bbb;font-size:11px;font-weight:700;}
+.st td.nm{text-align:left;}
+.st td.best{color:#2e7d32;font-weight:800;}
+.st tr{cursor:pointer;}
+.st tr.me td{background:#fbf7ec;}
+.st tr.thin td{color:#bbb;}
+.st tr.thin td.nm{opacity:.6;}
+.st th:last-child,.st td:last-child{padding-right:14px;}
+.tbl-note{font-size:11.5px;color:#aaa;padding:8px 14px 10px;border-top:.5px solid #f0f0f0;}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;}
+.gl{padding:4px 16px;}
+.gl-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:.5px solid #f0f0f0;cursor:pointer;}
+.gl-row:last-child{border-bottom:none;}
+.gl-who{width:110px;flex-shrink:0;display:flex;flex-direction:column;gap:2px;}
+.gl-who small{font-size:10.5px;color:#aaa;}
+.gl-bars{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;}
+.gl-bar{display:grid;grid-template-columns:62px 1fr;align-items:center;gap:8px;font-size:11.5px;font-weight:700;color:#555;}
+.gl-bar i{height:7px;border-radius:4px;background:#f0f0ee;overflow:hidden;display:block;}
+.gl-bar i b{display:block;height:100%;border-radius:4px;}
+
+/* ── Board (old) ── */
 .board{padding:4px 0;}
 .b-row{display:grid;grid-template-columns:minmax(0,1fr) 92px 64px;align-items:center;gap:10px;padding:11px 16px;border-bottom:.5px solid #f0f0f0;cursor:pointer;}
 .b-row:last-child{border-bottom:none;}
@@ -223,8 +260,11 @@ button{font-family:inherit;}
   <!-- ── GROUP: the board and the pot, or one person's page ── -->
   <div class="tab-panel" id="tab-group">
     <div id="group-home">
-      <div class="section-label">This week <span class="hint" id="board-hint"></span></div>
-      <div class="card board" id="board"><div class="gy-skel" style="padding:12px 16px"><i></i><i></i></div></div>
+      <div class="grp-top">
+        <div class="qtoggle big" id="grp-per"><button data-v="week">This week</button><button data-v="month">This month</button><button data-v="year">This year</button></div>
+        <span class="hint" id="board-hint"></span>
+      </div>
+      <div id="board"><div class="gy-skel"><i></i><i></i></div></div>
       <div class="section-label" id="pot-label" style="display:none">The pot <span class="hint">missed goals go to the group parlay</span></div>
       <div class="card" id="pot" style="display:none"></div>
     </div>
@@ -240,11 +280,12 @@ button{font-family:inherit;}
   <div class="sheet" role="dialog" aria-label="Your goal">
     <button class="x" data-close aria-label="Close">✕</button>
     <h3>Your goal</h3>
-    <p class="s">Optional. Set a weekly line. At each check-in your average is measured against it, and if you put money on it, a miss goes to the group parlay.</p>
+    <p class="s">Optional. Pick one goal or both. Each is checked at every check-in, and if you put money on it, each goal you miss costs the stake, paid to the group parlay.</p>
     <div class="fld-row">
-      <label class="fld"><span>Line (drinks / week)</span><input id="g-goal" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 14"></label>
-      <label class="fld"><span>Stake per miss ($)</span><input id="g-stake" type="number" min="0" step="1" inputmode="numeric" placeholder="0 = no money"></label>
+      <label class="fld"><span>🍺 Max drinks / week</span><input id="g-goal" type="number" min="0" step="0.5" inputmode="decimal" placeholder="e.g. 14"></label>
+      <label class="fld"><span>🌵 Dry days / week</span><input id="g-dry" type="number" min="0" max="7" step="1" inputmode="numeric" placeholder="e.g. 2"></label>
     </div>
+    <label class="fld"><span>Stake per goal missed ($)</span><input id="g-stake" type="number" min="0" step="1" inputmode="numeric" placeholder="0 = no money"></label>
     <label class="fld"><span>Check-in</span>
       <select id="g-period">
         <option value="week">Every week (Mon–Sun)</option>
@@ -253,7 +294,7 @@ button{font-family:inherit;}
       </select>
     </label>
     <div class="note" id="g-note"></div>
-    <label class="tog"><div>Hide me from the board<small>Your numbers stay off the board and your page. Missed stakes still show in the pot.</small></div><input type="checkbox" id="g-hidden"><i></i></label>
+    <label class="tog"><div>Hide me from the group<small>Your numbers stay off the Group tab and your page. Missed stakes still show in the pot.</small></div><input type="checkbox" id="g-hidden"><i></i></label>
     <div class="acts">
       <button class="btn ghost" id="g-off">Turn goal off</button>
       <button class="btn" id="g-save">Save</button>
@@ -267,8 +308,9 @@ button{font-family:inherit;}
 //  Drinks: every person's daily log, optional goals with stakes.
 //  Firebase RTDB (REST), separate from Matt's dunlap2026 log:
 //    drinks/people/{Name}/days/{yyyy-mm-dd} = { n, note, ts }
-//    drinks/people/{Name}/rules/{since}     = { goal, stake, period } | { goal:null }
-//                                             (a rule runs from `since` until the next one;
+//    drinks/people/{Name}/rules/{since}     = { goal?, dry?, stake, period }  (neither goal nor dry = off)
+//                                             goal = max drinks/week, dry = min dry days/week;
+//                                             a rule runs from `since` until the next one;
 //                                              changes always start at the next check-in)
 //    drinks/people/{Name}/paid/{checkKey}   = true
 //    drinks/people/{Name}/hidden            = true
@@ -317,9 +359,11 @@ const money = n => '$' + Math.round(n).toLocaleString('en-US');
 const num = n => (Math.round(n * 10) / 10).toString();
 const me = () => (window.GAYI && GAYI.me && GAYI.me()) || '';
 
+const numOr = v => v == null || v === '' ? null : Number(v);
+const isOn = r => !!r && (r.goal != null || r.dry != null);
 function rulesOf(name){
   return Object.entries(P(name).rules || {}).filter(([k,v]) => v && /^\d{4}-\d\d-\d\d$/.test(k))
-    .map(([since, r]) => ({ since, goal: r.goal == null ? null : Number(r.goal), stake: Number(r.stake) || 0, period: PERIOD_NAME[r.period] ? r.period : 'week' }))
+    .map(([since, r]) => ({ since, goal: numOr(r.goal), dry: numOr(r.dry), stake: Number(r.stake) || 0, period: PERIOD_NAME[r.period] ? r.period : 'week' }))
     .sort((a, b) => a.since < b.since ? -1 : 1);
 }
 // The rule in force today, and one waiting to start (if any).
@@ -327,44 +371,72 @@ function currentRule(name){
   const t = today(), rs = rulesOf(name);
   let cur = null, next = null;
   rs.forEach(r => { if(r.since <= t) cur = r; else if(!next) next = r; });
-  return { cur: cur && cur.goal != null ? cur : null, next, raw: cur };
+  return { cur: isOn(cur) ? cur : null, next, raw: cur };
 }
 function sumDays(name, start, end){
-  let total = 0, logged = 0, n = 0;
+  let total = 0, logged = 0, n = 0, dry = 0, max = 0, maxDay = null;
   for(let iso = start; iso <= end; iso = addDays(iso, 1)){
     n++;
     const x = dayOf(name, iso);
-    if(x){ total += x.n; logged++; }
+    if(x){ total += x.n; logged++; if(x.n === 0) dry++; if(x.n > max){ max = x.n; maxDay = iso; } }
   }
-  return { total, logged, n };
+  return { total, logged, n, dry, max, maxDay };
 }
-// Every check-in under every rule, oldest first. A closed check-in passes when the
-// average over logged days is at or under the line; logging under half the days is a miss.
+// Plain-words summary of a rule: "≤ 14 drinks/wk + 2 dry days/wk"
+function ruleText(r){
+  const parts = [];
+  if(r.goal != null) parts.push(`≤ ${num(r.goal)} drinks/wk`);
+  if(r.dry != null) parts.push(`${num(r.dry)} dry day${r.dry === 1 ? '' : 's'}/wk`);
+  return parts.join(' + ');
+}
+// Every check-in under every rule, oldest first. Each goal in the rule is judged on its own,
+// and the stake is owed per goal missed:
+//   drinks: the average per week over the days you logged is at or under the line;
+//   dry days: at least the target per week (scaled to the check-in's length), and only logged
+//             zero days count. Logging under half the days misses every goal.
 function checksOf(name){
   const t = today(), rs = rulesOf(name), out = [];
   rs.forEach((r, i) => {
-    if(r.goal == null) return;
+    if(!isOn(r)) return;
     const until = rs[i+1] ? rs[i+1].since : '9999-12-31';
     let p = periodOf(r.period, r.since);
     if(p.start < r.since) p = periodOf(r.period, addDays(p.end, 1));
     while(p.start <= t && p.start < until){
       if(p.end >= until) break;                       // cut short by a new rule: not judged
-      const s = sumDays(name, p.start, p.end.localeCompare(t) > 0 ? t : p.end);
-      const closed = p.end < t;
+      const s = sumDays(name, p.start, p.end > t ? t : p.end);
+      const closed = p.end < t, len = dayDiff(p.start, p.end) + 1;
+      const daysLeft = closed ? 0 : dayDiff(t, p.end) + (dayOf(name, t) ? 0 : 1);
       const avg = s.logged ? s.total / s.logged * 7 : null;
-      const budget = r.goal * (dayDiff(p.start, p.end) + 1) / 7;
-      let status = 'live', why = '';
+      const budget = r.goal != null ? r.goal * len / 7 : null;
+      const dryNeed = r.dry != null ? Math.round(r.dry * len / 7) : null;
+      const goals = (r.goal != null ? 1 : 0) + (r.dry != null ? 1 : 0);
+      let status = 'live', why = [], misses = 0, drinkOk = null, dryOk = null;
       if(closed){
-        if(s.logged < Math.ceil(s.n / 2)){ status = 'miss'; why = `only ${s.logged} of ${s.n} days logged`; }
-        else if(avg <= r.goal + 1e-9) status = 'pass';
-        else { status = 'miss'; why = `${num(avg)}/wk over a ${num(r.goal)} line`; }
+        if(s.logged < Math.ceil(s.n / 2)){ misses = goals; why.push(`only ${s.logged} of ${s.n} days logged`); }
+        else {
+          if(r.goal != null){ drinkOk = avg <= r.goal + 1e-9; if(!drinkOk){ misses++; why.push(`${num(avg)}/wk over a ${num(r.goal)} line`); } }
+          if(r.dry != null){ dryOk = s.dry >= dryNeed; if(!dryOk){ misses++; why.push(`${s.dry} of ${dryNeed} dry days`); } }
+        }
+        status = misses ? 'miss' : 'pass';
+      } else {
+        if(r.goal != null) drinkOk = s.total <= budget + 1e-9;
+        if(r.dry != null) dryOk = s.dry >= dryNeed ? true : (s.dry + daysLeft >= dryNeed ? null : false);
       }
-      out.push({ key: r.period[0] + p.start, label: p.label, start: p.start, end: p.end, goal: r.goal, stake: r.stake, period: r.period,
-                 total: s.total, logged: s.logged, days: s.n, avg, budget, status, why, paid: !!(P(name).paid || {})[r.period[0] + p.start] });
+      const key = r.period[0] + p.start;
+      out.push({ key, label: p.label, start: p.start, end: p.end, goal: r.goal, dry: r.dry, stake: r.stake, period: r.period,
+                 total: s.total, logged: s.logged, days: s.n, len, avg, budget, dryHave: s.dry, dryNeed, daysLeft, drinkOk, dryOk,
+                 status, misses, owed: misses * r.stake, why: why.join(' · '), paid: !!(P(name).paid || {})[key] });
       p = periodOf(r.period, addDays(p.end, 1));
     }
   });
   return out;
+}
+// Pills for a check-in that's still running
+function livePills(c){
+  const out = [];
+  if(c.goal != null){ const left = c.budget - c.total; out.push(left >= 0 ? `<span class="pill p-live">${num(left)} drinks left</span>` : `<span class="pill p-miss">${num(-left)} over</span>`); }
+  if(c.dry != null) out.push(`<span class="pill ${c.dryOk ? 'p-pass' : c.dryOk === false ? 'p-miss' : 'p-live'}">🌵 ${c.dryHave}/${c.dryNeed} dry</span>`);
+  return out.join(' ');
 }
 
 // ── Firebase + offline queue ──────────────────────────────────────
@@ -451,12 +523,10 @@ function renderLogger(){
   const live = cur ? checksOf(name).filter(c => c.status === 'live').pop() : null;
   let goalLine;
   if(live){
-    const left = live.budget - live.total;
-    goalLine = `${esc(live.label.replace('Week of','This week'))}: <b>${live.total}</b> of ${num(live.budget)} · ` +
-      (left >= 0 ? `<span class="pill p-live">${num(left)} left</span>` : `<span class="pill p-miss">${num(-left)} over</span>`) +
-      (cur.stake ? ` <span class="pill p-off">${money(cur.stake)} on it</span>` : '');
+    goalLine = `${esc(live.label.replace('Week of ', 'Week of '))}: <b>${live.total}</b> drink${live.total === 1 ? '' : 's'} · ${livePills(live)}` +
+      (cur.stake ? ` <span class="pill p-off">${money(cur.stake)}/goal</span>` : '');
   } else {
-    goalLine = `This week: <b>${wk.total}</b> drink${wk.total === 1 ? '' : 's'}` + (next && next.goal != null ? ` · goal starts ${fmtDay(next.since,{month:'short',day:'numeric'})}` : '');
+    goalLine = `This week: <b>${wk.total}</b> drink${wk.total === 1 ? '' : 's'}, ${wk.dry} dry` + (isOn(next) ? ` · goal starts ${fmtDay(next.since,{month:'short',day:'numeric'})}` : '');
   }
   host.innerHTML = `
     <div class="lg-date">
@@ -497,45 +567,110 @@ function renderLogger(){
   };
 }
 
-// ── Board ─────────────────────────────────────────────────────────
+// ── Group: everyone side by side ──────────────────────────────────
 function visible(name){ return name === me() || !P(name).hidden; }
+let grp = { per:'week', sort:'avg', dir:1 };
+function groupPeriod(){
+  const t = today();
+  if(grp.per === 'month') return { start: t.slice(0, 8) + '01', end: t, label: dateOf(t).toLocaleDateString('en-US', { month:'long' }) };
+  if(grp.per === 'year') return { start: t.slice(0, 4) + '-01-01', end: t, label: t.slice(0, 4) };
+  return { start: monday(t), end: t, label: 'This week' };
+}
+// Dry days in a row, up to today (or yesterday, if today isn't logged yet).
+function dryStreak(n){
+  let iso = today(), k = 0;
+  if(!dayOf(n, iso)) iso = addDays(iso, -1);
+  for(let x = dayOf(n, iso); x && x.n === 0; iso = addDays(iso, -1), x = dayOf(n, iso)) k++;
+  return k;
+}
+const COLS = [
+  { k:'avg',    h:'Avg/wk',  best:'low',  f:r => r.avg == null ? '–' : num(r.avg) },
+  { k:'total',  h:'Drinks',  best:'low',  f:r => r.logged ? r.total : '–' },
+  { k:'dry',    h:'Dry',     best:'high', f:r => r.dry },
+  { k:'max',    h:'Max',     best:'low',  f:r => r.logged ? r.max : '–' },
+  { k:'logged', h:'Logged',  best:'high', f:r => `${r.logged}/${r.days}` },
+];
 function renderBoard(){
   const host = document.getElementById('board');
-  const t = today(), mon = monday(t), name0 = me();
+  const t = today(), name0 = me(), per = groupPeriod();
   const tracking = Object.keys(PEOPLE_DATA).filter(n => Object.keys(P(n).days || {}).length || rulesOf(n).length);
-  const rows = tracking.filter(visible).map(n => {
-    const s = sumDays(n, mon, t);
-    const { cur } = currentRule(n);
-    const live = cur ? checksOf(n).filter(c => c.status === 'live').pop() : null;
-    return { n, s, cur, live };
-  }).sort((a, b) => (b.s.logged ? 1 : 0) - (a.s.logged ? 1 : 0) || a.s.total - b.s.total || a.n.localeCompare(b.n));
-  document.getElementById('board-hint').textContent = `${fmtDay(mon,{month:'short',day:'numeric'})} – ${fmtDay(addDays(mon,6),{month:'short',day:'numeric'})} · fewest first`;
-  if(!rows.length){
-    host.innerHTML = `<div class="b-empty">Nobody's logged yet. ${name0 ? 'Be the first: log on the Me tab.' : ''}</div>`;
+  const people = tracking.filter(visible);
+  const notYet = (GAYI.PEOPLE || []).filter(n => !tracking.includes(n));
+  document.querySelectorAll('#grp-per button').forEach(b => b.classList.toggle('active', b.dataset.v === grp.per));
+  document.getElementById('board-hint').textContent = `${fmtDay(per.start,{month:'short',day:'numeric'})} – ${fmtDay(per.end,{month:'short',day:'numeric'})}`;
+  if(!people.length){
+    host.innerHTML = `<div class="card b-empty">Nobody's logged yet. ${name0 ? 'Be the first: log on the Me tab.' : ''}</div>`;
     return;
   }
-  const max = Math.max(4, ...rows.flatMap(r => { const a = []; for(let i = 0; i < 7; i++){ const d = dayOf(r.n, addDays(mon, i)); a.push(d ? d.n : 0); } return a; }));
-  const html = rows.map(r => {
-    const bars = [];
-    for(let i = 0; i < 7; i++){
-      const iso = addDays(mon, i), d = dayOf(r.n, iso);
-      if(iso > t || !d){ bars.push(`<i style="height:2px;opacity:${iso > t ? .35 : 1}"></i>`); continue; }
-      bars.push(d.n === 0 ? '<i class="dry" style="height:4px"></i>' : `<i style="height:${Math.max(4, d.n / max * 26)}px;background:${gayiColor(r.n)}"></i>`);
-    }
-    let sub = `${r.s.logged} of ${dayDiff(mon, t) + 1} days logged`;
-    if(r.live){
-      const left = r.live.budget - r.live.total;
-      sub = (left >= 0 ? `${num(left)} left of ${num(r.live.budget)}` : `${num(-left)} over the line`) + (r.cur.stake ? ` · ${money(r.cur.stake)} on it` : '');
-    }
-    return `<div class="b-row" data-p="${esc(r.n)}">
-      <div class="b-name"><span class="gy-p" style="--c:${gayiColor(r.n)}">${esc(r.n)}${r.n === name0 && P(r.n).hidden ? ' <span class="pill p-off">hidden</span>' : ''}</span><small>${esc(sub)}</small></div>
-      <div class="b-spark">${bars.join('')}</div>
-      <div class="b-tot">${r.s.logged ? r.s.total : '–'}<small>this wk</small></div>
-    </div>`;
+  // Ranked only with at least half the days logged, so one dry day logged can't top the table.
+  const rows = people.map(n => {
+    const s = sumDays(n, per.start, per.end);
+    return Object.assign({}, s, { n, days: s.n, avg: s.logged ? s.total / s.logged * 7 : null, ok: s.logged >= Math.ceil(s.n / 2), streak: dryStreak(n) });
+  });
+  const col = COLS.find(c => c.k === grp.sort);
+  const val = r => grp.sort === 'avg' ? (r.avg == null ? Infinity : r.avg) : r[grp.sort];
+  const dir = grp.dir * (col.best === 'high' ? -1 : 1);
+  rows.sort((a, b) => (b.ok - a.ok) || (val(a) - val(b)) * dir || a.n.localeCompare(b.n));
+  const ranked = rows.filter(r => r.ok);
+  const bestOf = c => { const vs = ranked.map(r => c.k === 'avg' ? r.avg : r[c.k]).filter(v => v != null); return vs.length > 1 ? (c.best === 'low' ? Math.min(...vs) : Math.max(...vs)) : null; };
+  const bests = Object.fromEntries(COLS.map(c => [c.k, bestOf(c)]));
+
+  // Superlatives
+  const pickBy = (list, f, low) => { const vs = list.filter(r => f(r) != null); if(!vs.length) return null; const v = low ? Math.min(...vs.map(f)) : Math.max(...vs.map(f)); return { v, who: vs.filter(r => f(r) === v) }; };
+  const who = x => x.who.map(r => `<span class="gy-p" style="--c:${gayiColor(r.n)}">${esc(r.n)}</span>`).slice(0, 2).join(' ') + (x.who.length > 2 ? ` +${x.who.length - 2}` : '');
+  const awards = [];
+  const light = pickBy(ranked, r => r.avg, true);       if(light) awards.push(['🪶', 'Lightest', who(light), `${num(light.v)} / wk`]);
+  const dryest = pickBy(rows, r => r.dry || null, false); if(dryest) awards.push(['🌵', 'Most dry days', who(dryest), `${dryest.v} day${dryest.v === 1 ? '' : 's'}`]);
+  const big = pickBy(rows, r => r.logged ? r.max || null : null, false);
+  if(big) awards.push(['🍻', 'Biggest night', who(big), `${big.v} drinks · ${fmtDay(big.who[0].maxDay, { weekday:'short', month:'short', day:'numeric' })}`]);
+  const streak = pickBy(rows, r => r.streak || null, false); if(streak) awards.push(['🔥', 'Dry streak now', who(streak), `${streak.v} day${streak.v === 1 ? '' : 's'} in a row`]);
+
+  // Standings table
+  const th = COLS.map(c => `<th data-k="${c.k}" class="${c.k === grp.sort ? 'on' : ''}">${c.h}${c.k === grp.sort ? (grp.dir > 0 ? ' ▾' : ' ▴') : ''}</th>`).join('');
+  let rank = 0;
+  const trs = rows.map(r => {
+    const tds = COLS.map(c => { const v = c.k === 'avg' ? r.avg : r[c.k]; return `<td class="${r.ok && bests[c.k] != null && v === bests[c.k] ? 'best' : ''}">${c.f(r)}</td>`; }).join('');
+    return `<tr data-p="${esc(r.n)}" class="${r.ok ? '' : 'thin'}${r.n === name0 ? ' me' : ''}"><td class="rk">${r.ok ? ++rank : ''}</td><td class="nm"><span class="gy-p" style="--c:${gayiColor(r.n)}">${esc(r.n)}</span></td>${tds}</tr>`;
   }).join('');
-  const notYet = (GAYI.PEOPLE || []).filter(n => !tracking.includes(n));
-  host.innerHTML = html + (notYet.length ? `<div class="b-also">Not logging yet: ${notYet.map(esc).join(', ')}</div>` : '');
+
+  // Week by week: one line per person
+  const W = chartW(), H = 200, padL = 24, padR = 10, padT = 12, padB = 24, WK = 12;
+  const weeks = []; for(let i = WK - 1; i >= 0; i--) weeks.push(addDays(monday(t), -7 * i));
+  const series = people.map(n => ({ n, pts: weeks.map(s => { const e = addDays(s, 6); const x = sumDays(n, s, e > t ? t : e); return x.logged ? x.total / x.logged * 7 : null; }) })).filter(sr => sr.pts.some(v => v != null));
+  const maxY = Math.max(10, ...series.flatMap(sr => sr.pts.filter(v => v != null))) * 1.1;
+  const px = i => padL + i * (W - padL - padR) / (WK - 1), py = v => padT + (H - padT - padB) * (1 - v / maxY);
+  let svg = '';
+  const step = maxY > 50 ? 20 : maxY > 25 ? 10 : 5;
+  for(let g = 0; g <= maxY; g += step) svg += `<line x1="${padL}" x2="${W - padR}" y1="${py(g)}" y2="${py(g)}" stroke="#f0f0f0"/><text x="${padL - 5}" y="${py(g) + 3}" font-size="10" fill="#bbb" text-anchor="end">${g}</text>`;
+  weeks.forEach((s, i) => { if((WK - 1 - i) % 2 === 0) svg += `<text x="${px(i)}" y="${H - 6}" font-size="10" fill="#bbb" text-anchor="middle">${fmtDay(s, { month:'numeric', day:'numeric' })}</text>`; });
+  series.forEach(sr => {
+    const c = gayiColor(sr.n); let d = '', pen = false;
+    sr.pts.forEach((v, i) => { if(v == null){ pen = false; return; } d += `${pen ? 'L' : 'M'}${px(i).toFixed(1)},${py(v).toFixed(1)}`; pen = true; });
+    svg += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sr.n === name0 ? 3 : 2}" stroke-linejoin="round" stroke-linecap="round" opacity="${sr.n === name0 || !name0 ? 1 : .8}"/>`;
+    const li = sr.pts.map((v, i) => v == null ? -1 : i).filter(i => i >= 0).pop();
+    svg += `<circle cx="${px(li)}" cy="${py(sr.pts[li])}" r="3.5" fill="${c}"/>`;
+  });
+
+  // Goals right now
+  const goalRows = people.map(n => ({ n, r: currentRule(n).cur, c: checksOf(n).filter(c => c.status === 'live').pop() })).filter(x => x.r && x.c).map(({ n, r, c }) => {
+    const bars = [];
+    if(c.goal != null){ const pct = Math.min(100, c.total / c.budget * 100); bars.push(`<div class="gl-bar"><span>🍺 ${c.total}/${num(c.budget)}</span><i><b style="width:${pct}%;background:${c.total > c.budget ? '#e74c3c' : '#43a047'}"></b></i></div>`); }
+    if(c.dry != null){ const pct = c.dryNeed ? Math.min(100, c.dryHave / c.dryNeed * 100) : 100; bars.push(`<div class="gl-bar"><span>🌵 ${c.dryHave}/${c.dryNeed}</span><i><b style="width:${pct}%;background:${c.dryOk === false ? '#e74c3c' : '#43a047'}"></b></i></div>`); }
+    return `<div class="gl-row" data-p="${esc(n)}"><div class="gl-who"><span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span><small>${esc(c.label)}${r.stake ? ' · ' + money(r.stake) + '/goal' : ''}</small></div><div class="gl-bars">${bars.join('')}</div></div>`;
+  }).join('');
+
+  host.innerHTML = `
+    ${awards.length ? `<div class="awards">${awards.map(a => `<div class="award"><div class="aw-h">${a[0]} ${a[1]}</div><div class="aw-who">${a[2]}</div><div class="aw-v">${a[3]}</div></div>`).join('')}</div>` : ''}
+    <div class="section-label">Standings <span class="hint">tap a column to sort · tap a name for their page</span></div>
+    <div class="card tbl-card"><div class="tbl-wrap"><table class="st"><thead><tr><th></th><th class="nm">${esc(per.label)}</th>${th}</tr></thead><tbody>${trs}</tbody></table></div>
+      ${rows.some(r => !r.ok) ? '<div class="tbl-note">Not ranked: logged fewer than half the days.</div>' : ''}
+      ${notYet.length ? `<div class="tbl-note">Not logging yet: ${notYet.map(esc).join(', ')}</div>` : ''}</div>
+    ${series.length ? `<div class="section-label">Week by week <span class="hint">average drinks per week, last 12 weeks</span></div>
+    <div class="card"><svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" font-family="-apple-system,sans-serif">${svg}</svg>
+      <div class="legend">${series.map(sr => `<span class="gy-p" style="--c:${gayiColor(sr.n)}">${esc(sr.n)}</span>`).join('')}</div></div>` : ''}
+    ${goalRows ? `<div class="section-label">Goals right now <span class="hint">this check-in so far</span></div><div class="card gl">${goalRows}</div>` : ''}`;
   host.querySelectorAll('[data-p]').forEach(el => el.onclick = () => go(el.dataset.p === name0 ? 'me' : 'group/' + el.dataset.p, true));
+  host.querySelectorAll('th[data-k]').forEach(th => th.onclick = e => { e.stopPropagation(); if(grp.sort === th.dataset.k) grp.dir *= -1; else { grp.sort = th.dataset.k; grp.dir = 1; } renderBoard(); });
 }
 
 // ── Person page ───────────────────────────────────────────────────
@@ -712,13 +847,16 @@ function renderPerson(){
   const cal = drawCalendar(n, pv.month, mine);
   const mDate = dateOf(pv.month + '-01');
 
-  let goalText = cur ? `Line: <b>${num(cur.goal)}/wk</b>, checked every ${cur.period}${cur.stake ? `, <b>${money(cur.stake)}</b> per miss` : ', no money on it'}.` : 'No goal set.';
-  if(next) goalText += next.goal == null ? ` Goal turns off ${fmtDay(next.since,{month:'short',day:'numeric'})}.` : ` From ${fmtDay(next.since,{month:'short',day:'numeric'})}: ${num(next.goal)}/wk every ${next.period}${next.stake ? ', ' + money(next.stake) + ' per miss' : ''}.`;
+  let goalText = cur ? `Goal: <b>${ruleText(cur)}</b>, checked every ${cur.period}${cur.stake ? `, <b>${money(cur.stake)}</b> per goal missed` : ', no money on it'}.` : 'No goal set.';
+  if(next) goalText += !isOn(next) ? ` Goal turns off ${fmtDay(next.since,{month:'short',day:'numeric'})}.` : ` From ${fmtDay(next.since,{month:'short',day:'numeric'})}: ${ruleText(next)} every ${next.period}${next.stake ? ', ' + money(next.stake) + ' per goal missed' : ''}.`;
 
   const checks = checksOf(n).reverse().slice(0, 12).map(c => {
-    const pill = c.status === 'live' ? '<span class="pill p-live">In progress</span>' : c.status === 'pass' ? '<span class="pill p-pass">Made it</span>' : `<span class="pill p-miss">Missed${c.stake ? ' · ' + money(c.stake) : ''}</span>`;
-    const detail = c.status === 'live' ? `${c.total} so far · ${num(c.budget)} allowed` : c.why || `${num(c.avg)}/wk vs ${num(c.goal)} line`;
-    return `<div class="ck"><div class="l">${esc(c.label)}<small>${esc(detail)} · ${c.logged}/${c.days} days logged</small></div>${pill}</div>`;
+    const pill = c.status === 'live' ? livePills(c) : c.status === 'pass' ? '<span class="pill p-pass">Made it</span>' : `<span class="pill p-miss">Missed${c.owed ? ' · ' + money(c.owed) : ''}</span>`;
+    const bits = [];
+    if(c.goal != null) bits.push(c.status === 'live' ? `${c.total} of ${num(c.budget)} drinks` : `${num(c.avg || 0)}/wk vs ${num(c.goal)}`);
+    if(c.dry != null) bits.push(`${c.dryHave}/${c.dryNeed} dry days`);
+    const detail = c.status === 'miss' && c.why ? c.why : bits.join(' · ');
+    return `<div class="ck"><div class="l">${esc(c.label)}<small>${esc(detail)} · ${c.logged}/${c.days} days logged</small></div><div style="text-align:right">${pill}</div></div>`;
   }).join('');
 
   host.innerHTML = `
@@ -800,25 +938,25 @@ let potAll = false;
 function renderPot(){
   const label = document.getElementById('pot-label'), host = document.getElementById('pot');
   const misses = [];
-  Object.keys(PEOPLE_DATA).forEach(n => checksOf(n).forEach(c => { if(c.status === 'miss' && c.stake > 0) misses.push(Object.assign({ n }, c)); }));
+  Object.keys(PEOPLE_DATA).forEach(n => checksOf(n).forEach(c => { if(c.status === 'miss' && c.owed > 0) misses.push(Object.assign({ n }, c)); }));
   const anyStakes = Object.keys(PEOPLE_DATA).some(n => { const { cur, next } = currentRule(n); return (cur && cur.stake) || (next && next.stake); });
   if(!misses.length && !anyStakes){ label.style.display = host.style.display = 'none'; return; }
   label.style.display = ''; host.style.display = '';
   misses.sort((a, b) => b.end.localeCompare(a.end) || a.n.localeCompare(b.n));
-  const owed = misses.filter(m => !m.paid).reduce((s, m) => s + m.stake, 0);
-  const paid = misses.filter(m => m.paid).reduce((s, m) => s + m.stake, 0);
+  const owed = misses.filter(m => !m.paid).reduce((s, m) => s + m.owed, 0);
+  const paid = misses.filter(m => m.paid).reduce((s, m) => s + m.owed, 0);
   const byPerson = {};
-  misses.filter(m => !m.paid).forEach(m => byPerson[m.n] = (byPerson[m.n] || 0) + m.stake);
+  misses.filter(m => !m.paid).forEach(m => byPerson[m.n] = (byPerson[m.n] || 0) + m.owed);
   const owes = Object.entries(byPerson).sort((a, b) => b[1] - a[1]);
   const shown = potAll ? misses : misses.slice(0, 8);
   const onLine = Object.keys(PEOPLE_DATA).map(n => ({ n, r: currentRule(n).cur })).filter(x => x.r && x.r.stake);
   host.innerHTML = `
     <div class="pot-top"><div><small>Owed</small><b>${money(owed)}</b></div><div><small>Paid in</small><b style="color:#2e7d32">${money(paid)}</b></div></div>
-    ${onLine.length ? `<div class="muted">Money on the line now: ${onLine.map(x => `${esc(x.n)} ${money(x.r.stake)}/${x.r.period}`).join(' · ')}</div>` : ''}
+    ${onLine.length ? `<div class="muted">Money on the line now: ${onLine.map(x => `${esc(x.n)} ${money(x.r.stake)}/goal/${x.r.period}`).join(' · ')}</div>` : ''}
     ${owes.length ? `<div class="muted">Owes: ${owes.map(([n, v]) => `<span class="gy-p" style="--c:${gayiColor(n)}">${esc(n)}</span> ${money(v)}`).join(' · ')}</div>` : ''}
     ${misses.length ? `<div class="checks" style="margin-top:8px">${shown.map(m => `
-      <div class="ck"><div class="l"><span class="gy-p" style="--c:${gayiColor(m.n)}">${esc(m.n)}</span> · ${esc(m.label)}<small>${visible(m.n) ? esc(m.why) : 'missed the line'}</small></div>
-        <b>${money(m.stake)}</b><button class="paid-tog${m.paid ? ' on' : ''}" data-n="${esc(m.n)}" data-k="${m.key}">${m.paid ? 'Paid ✓' : 'Mark paid'}</button></div>`).join('')}</div>`
+      <div class="ck"><div class="l"><span class="gy-p" style="--c:${gayiColor(m.n)}">${esc(m.n)}</span> · ${esc(m.label)}<small>${visible(m.n) ? esc(m.why) : `missed ${m.misses} goal${m.misses === 1 ? '' : 's'}`}</small></div>
+        <b>${money(m.owed)}</b><button class="paid-tog${m.paid ? ' on' : ''}" data-n="${esc(m.n)}" data-k="${m.key}">${m.paid ? 'Paid ✓' : 'Mark paid'}</button></div>`).join('')}</div>`
       : '<div class="muted" style="margin-top:8px">No misses yet.</div>'}
     ${misses.length > shown.length ? `<button class="linkbtn" id="pot-all" style="margin-top:10px">Show all ${misses.length}</button>` : ''}`;
   const all = document.getElementById('pot-all'); if(all) all.onclick = () => { potAll = true; renderPot(); };
@@ -835,17 +973,18 @@ function goalNote(){
   const period = document.getElementById('g-period').value;
   const s = startFor(period);
   document.getElementById('g-note').innerHTML = (s === today() ? `Starts <b>today</b>: a new ${period} begins today. ` : `Starts <b>${fmtDay(s)}</b>, when the next ${period} begins, so nobody moves the line mid-${period}. `) +
-    `At each check-in, your average per week over the days you logged has to be at or under the line. Log fewer than half the days and it counts as a miss.`;
+    `<b>Drinks:</b> your average per week over the days you logged has to be at or under the line. <b>Dry days:</b> logged zero days, at least your number per week (a month or quarter scales it up). Log fewer than half the days and every goal counts as missed.`;
 }
 function openGoal(){
   const name = me(); if(!name) return;
   const { cur, next } = currentRule(name);
-  const r = next && next.goal != null ? next : cur;
-  document.getElementById('g-goal').value = r ? r.goal : '';
+  const r = isOn(next) ? next : cur;
+  document.getElementById('g-goal').value = r && r.goal != null ? r.goal : '';
+  document.getElementById('g-dry').value = r && r.dry != null ? r.dry : '';
   document.getElementById('g-stake').value = r && r.stake ? r.stake : '';
   document.getElementById('g-period').value = r ? r.period : 'week';
   document.getElementById('g-hidden').checked = !!P(name).hidden;
-  document.getElementById('g-off').style.display = cur || (next && next.goal != null) ? '' : 'none';
+  document.getElementById('g-off').style.display = cur || isOn(next) ? '' : 'none';
   document.getElementById('g-msg').textContent = '';
   goalNote();
   sheet.classList.add('open'); document.body.style.overflow = 'hidden';
@@ -857,21 +996,27 @@ function setRule(rule){
   const since = startFor(rule.period || 'week');
   Object.keys(P(name).rules || {}).forEach(k => { if(k > t && k !== since) write(`people/${name}/rules/${k}`, null); });
   const { cur } = currentRule(name);
-  if(rule.goal == null && !cur){ write(`people/${name}/rules/${since}`, null); return; }   // nothing running: just cancel what's pending
-  if(cur && rule.goal != null && cur.goal === rule.goal && cur.stake === rule.stake && cur.period === rule.period){ write(`people/${name}/rules/${since}`, null); return; } // same as now
+  if(!isOn(rule) && !cur){ write(`people/${name}/rules/${since}`, null); return; }   // nothing running: just cancel what's pending
+  const same = cur && isOn(rule) && cur.goal === (rule.goal ?? null) && cur.dry === (rule.dry ?? null) && cur.stake === rule.stake && cur.period === rule.period;
+  if(same){ write(`people/${name}/rules/${since}`, null); return; }   // same as now: nothing to change
   write(`people/${name}/rules/${since}`, rule);
 }
 document.getElementById('g-period').onchange = goalNote;
 document.getElementById('g-hidden').onchange = e => { write(`people/${me()}/hidden`, e.target.checked ? true : null); render(); };
 document.getElementById('g-save').onclick = () => {
-  const goal = parseFloat(document.getElementById('g-goal').value);
+  const gv = document.getElementById('g-goal').value.trim(), dv = document.getElementById('g-dry').value.trim();
+  const goal = gv === '' ? null : Math.round(parseFloat(gv) * 2) / 2;
+  const dry = dv === '' ? null : Math.round(parseFloat(dv));
   const stake = Math.max(0, Math.round(parseFloat(document.getElementById('g-stake').value) || 0));
   const period = document.getElementById('g-period').value;
-  if(!(goal >= 0)){ document.getElementById('g-msg').textContent = 'Set a line (drinks per week), or close this to skip goals.'; return; }
-  setRule({ goal: Math.round(goal * 2) / 2, stake, period });
+  const msg = document.getElementById('g-msg');
+  if(goal == null && dry == null){ msg.textContent = 'Set max drinks, dry days, or both. Or close this to skip goals.'; return; }
+  if((goal != null && !(goal >= 0)) || (dry != null && !(dry >= 0 && dry <= 7))){ msg.textContent = 'Drinks has to be 0 or more, and dry days 0 to 7.'; return; }
+  const rule = { stake, period }; if(goal != null) rule.goal = goal; if(dry != null) rule.dry = dry;
+  setRule(rule);
   closeGoal(); render();
 };
-document.getElementById('g-off').onclick = () => { setRule({ goal: null, period: document.getElementById('g-period').value }); closeGoal(); render(); };
+document.getElementById('g-off').onclick = () => { setRule({ period: document.getElementById('g-period').value }); closeGoal(); render(); };
 sheet.querySelectorAll('[data-close]').forEach(el => el.onclick = closeGoal);
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeGoal(); });
 
@@ -897,6 +1042,7 @@ function go(h, push){
   route(); render(); window.scrollTo({ top: 0 });
 }
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => { pushed = false; go(b.dataset.tab, false); });
+document.querySelectorAll('#grp-per button').forEach(b => b.onclick = () => { grp.per = b.dataset.v; renderBoard(); });
 document.getElementById('back').onclick = () => { if(pushed){ pushed = false; history.back(); } else go('group', false); };
 window.addEventListener('popstate', () => { pushed = false; route(); render(); });
 
