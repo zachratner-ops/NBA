@@ -2569,6 +2569,7 @@ window.doFinalize = async function() {
   const lbData = buildLeaderboard();
   const winner = lbData.find(e => !e.out)?.owner || '';
   const subs = Array.isArray(live?.subs) ? live.subs : Object.values(live?.subs || {});
+  const savedScore = name => window._scoreFor(name, live?.scores || {}); // matches names the way the leaderboard does
   const ownersData = {};
   owners().forEach(owner => {
     const entry = lbData.find(e => e.owner === owner);
@@ -2576,19 +2577,19 @@ window.doFinalize = async function() {
     const ownerSub = subs.find(s => s.owner === owner);
     const golfers = picks.golfers.map(g => {
       if (ownerSub && ownerSub.from === g.name) {
-        const altScore = live?.scores?.[ownerSub.to];
+        const altScore = savedScore(ownerSub.to);
         return { name: ownerSub.to, sub: true, ...(altScore?.cut?{score:'CUT',cut:true}:{score:altScore?.score??0}) };
       }
-      const ls = live?.scores?.[g.name];
+      const ls = savedScore(g.name);
       return { name: g.name, ...(ls?.cut?{score:'CUT',cut:true}:{score:ls?.score??0}) };
     });
     const altName = picks.alternate?.name;
-    const altLive = live?.scores?.[altName];
+    const altLive = savedScore(altName);
     // If a sub happened: store the swapped-out golfer in the alternate slot (benchedOut:true)
     // so golf.html can display them in the alt row. The alternate is already pushed into golfers[] with sub:true.
     // If no sub: store the alternate normally.
     const alternate = ownerSub
-      ? { name: ownerSub.from, benchedOut: true, ...(live?.scores?.[ownerSub.from]?.cut ? {score:'CUT',cut:true} : {score: live?.scores?.[ownerSub.from]?.score ?? 0}) }
+      ? { name: ownerSub.from, benchedOut: true, ...(savedScore(ownerSub.from)?.cut ? {score:'CUT',cut:true} : {score: savedScore(ownerSub.from)?.score ?? 0}) }
       : { name: altName, ...(altLive?.cut?{score:'CUT',cut:true}:{score:altLive?.score??0}) };
     ownersData[owner] = { golfers, alternate, score: entry?.out?'OUT':(entry?.teamScore??0) };
   });
@@ -2596,7 +2597,11 @@ window.doFinalize = async function() {
   const pickOrder = {};
   (draft?.pickSequence || []).forEach((p, i) => { if (!(p.owner in pickOrder)) pickOrder[p.owner] = i + 1; });
 
-  const entry = { slug:SLUG, name:draft?.name||SLUG, year:new Date().getFullYear(), pot:live?.pot||(owners().length*25), winner, owners:ownersData, pickOrder, hasLiveView:true };
+  // What each person put in: entry + their subs (golf-history.js reads this for the money)
+  const paid = {};
+  owners().forEach(o => { paid[o] = 25 + subs.filter(s => s.owner === o).reduce((a, s) => a + (s.cost || 0), 0); });
+
+  const entry = { slug:SLUG, name:draft?.name||SLUG, year:new Date().getFullYear(), pot:live?.pot||(owners().length*25), winner, paid, owners:ownersData, pickOrder, hasLiveView:true };
   await set(histRef(), entry);
   await update(draftRef(), { status: 'final' });
   await update(liveRef(), { committedAt: new Date().toISOString() });
