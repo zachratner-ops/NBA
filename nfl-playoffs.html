@@ -586,7 +586,7 @@ details.fg[open] .fg-caret{transform:rotate(180deg);}
 <div class="toast" id="toast"></div>
 <div class="sheet-wrap" id="sheet"></div>
 
-<script src="nfl-playoffs-scoring.js?v=20261221b"></script>
+<script src="nfl-playoffs-scoring.js?v=20261221c"></script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -753,22 +753,33 @@ function startSync() {
   }, err => { console.error(err); setStatus('Firebase error: ' + err.message, false); });
   onValue(ref(db, 'nflp_history'), snap => { S.history = snap.val() || {}; if (tab === 'rules') render(); });
 }
-// ?slug=nflp26 is last season, built into the page (read-only, nothing saved): the official draft and cuts,
-// with scores and lines straight from ESPN. It exists so anyone can replay it.
-const ARCHIVE = SLUG === 'nflp26';
+// Archived seasons (?archive=<slug>) are read-only replays built from a saved snapshot, so they never
+// depend on ESPN still serving that season. 2025-26 ships with the site; later seasons are saved by
+// the commissioner's "Save final results to history" (Firebase nflp_archive/<slug>, stored as text).
+const ARCHIVE = (P.get('archive') || (SLUG === 'nflp26' ? 'nflp26' : '')).replace(/[^a-z0-9_-]/gi, '');
 async function startArchive() {
-  S.config = { ...DEFAULTS, title: '2025-26 NFL Playoff Fantasy', owners: LAST_YEAR_ORDER.slice(), order: LAST_YEAR_ORDER.slice(), rounds: 12,
-    espnSeason: 2025, teams: LAST_YEAR_TEAMS.slice(), status: 'complete', payout: 'Last season · read-only replay' };
-  S.picks = LAST_YEAR_PICKS.map(([owner, id, name, pos, team]) => ({ owner, player: { id, name, pos, team } }));
-  S.elimOverrides = { 0: ['Jake', 'Evan'], 1: ['Zach'], 2: ['Lex'] };   // the cuts as they happened
+  let snap = null;
+  try {
+    if (ARCHIVE === 'nflp26') snap = await (await fetch('nflp-archive/nflp26.json?v=1')).json();
+    else {
+      if (!window.FB) await new Promise(r => window.addEventListener('fb-ready', r, { once: true }));
+      const { db, ref, onValue } = window.FB;
+      const raw = await new Promise((res, rej) => onValue(ref(db, 'nflp_archive/' + ARCHIVE), sn => res(sn.val()), rej, { onlyOnce: true }));
+      snap = raw ? JSON.parse(raw) : null;
+    }
+  } catch (e) { console.error(e); }
+  if (!snap) { document.getElementById('view').innerHTML = '<div class="card empty">No saved replay for this season.</div>'; setStatus('Not found', false); return; }
+  S.config = { ...DEFAULTS, ...snap.config, status: 'complete' };
+  S.picks = snap.picks || [];
+  S.elimOverrides = snap.elimOverrides || {};
+  S.adjustments = snap.adjustments || {};
+  S.forceComplete = snap.forceComplete || {};
+  S.seasonStats = snap.seasonStats || {};
+  espn = { weeks: snap.weeks || {}, summaries: {}, lastFetch: new Date(snap.savedAt || Date.now()), error: null, season: S.config.espnSeason };
   S.loaded = true;
   tab = 'standings';
-  espn.season = 2025;
   recompute(); render();
-  try { S.config.seeds = await fetchSeeds(2025); } catch (e) { console.warn('seeds', e); }
-  try { S.seasonStats = await loadSeasonStats(2025, new Set(LAST_YEAR_PICKS.map(x => x[1]).filter(Boolean))); } catch (e) { console.warn('stats', e); }
-  await refreshEspn();
-  if (P.has('replay') && replay == null) setReplay(parseInt(P.get('replay'), 10) || 0);
+  if (P.has('replay')) setReplay(parseInt(P.get('replay'), 10) || 0);
 }
 if (ARCHIVE) setTimeout(startArchive, 0);   // after the rest of this script has loaded
 else if (window.FB) startSync(); else window.addEventListener('fb-ready', startSync, { once: true });
@@ -787,6 +798,7 @@ function refreshEspn() {
   return refreshing;
 }
 async function doRefreshEspn() {
+  if (ARCHIVE) return;
   if (cfg().status !== 'complete' && !S.picks.length) return;
   const season = cfg().espnSeason;
   const target = espn;
@@ -909,9 +921,8 @@ function computeReplayOdds() {
 }
 function renderReplay() {
   const tl = replayTimeline();
-  if (!tl.length || !S.picks.length || cfg().status === 'setup') {
-    return ARCHIVE ? '' : `<div class="rp off"><div><div class="rp-t">⏪ Replay last year's playoffs</div><div class="small muted">Step through 2025-26 game by game: the standings, cut line, odds and bracket as they stood after each game.</div></div><a class="btn" href="nfl-playoffs.html?slug=nflp26&replay=0" style="text-decoration:none">Open replay →</a></div>`;
-  }
+  if (!ARCHIVE && /^nflp\d+$/.test(SLUG)) return '';      // the live league: replays live under Rules → Past seasons
+  if (!tl.length || !S.picks.length || cfg().status === 'setup') return '';
   if (replay == null) {
     return `<div class="rp off"><div><div class="rp-t">⏪ Replay the playoffs</div><div class="small muted">Step back to any game and see the standings, cut line, odds and bracket as they stood then.</div></div><button class="btn" onclick="setReplay(0)">Start replay</button></div>`;
   }
@@ -932,7 +943,7 @@ function renderReplay() {
   return `<div class="rp on">
     <div class="rp-head"><span class="rp-kick">⏪ Replay · ${i} of ${N} games</span><button class="wi-btn" onclick="setReplay(null)">${ARCHIVE ? "Final result" : "Back to live"} ✕</button></div>
     <div class="rp-now">${esc(replayLabel(i, tl))}</div>
-    ${ARCHIVE ? '<div class="small muted" style="margin:-4px 0 10px">Cuts follow what actually happened. Point totals are recomputed from ESPN box scores, so a few differ slightly from the spreadsheet.</div>' : ''}
+    ${ARCHIVE === 'nflp26' ? '<div class="small muted" style="margin:-4px 0 10px">Cuts follow what actually happened. Point totals are recomputed from ESPN box scores, so a few differ slightly from the spreadsheet.</div>' : ''}
     <div class="rp-ctrl">
       <button class="rp-step" onclick="setReplay(${i - 1})" ${i <= 0 ? 'disabled' : ''} aria-label="Previous game">‹</button>
       <input type="range" min="0" max="${N}" value="${i}" onchange="setReplay(+this.value)" oninput="document.getElementById('rp-now-hint').textContent=replayLabel(+this.value, replayTimeline())" aria-label="Replay position">
@@ -1145,7 +1156,6 @@ function draftRegions() {
 
   if (c.status === 'setup') {
     R.top = `<div class="card empty">The draft hasn't started.<br><span class="small">The commissioner sets the managers, draft order and playoff teams, loads the player pool, then starts the draft (⚙ up top).</span>${poolArr.length ? '<br><span class="small">You can browse the player pool below.</span>' : ''}</div>`;
-    if (!ARCHIVE) R.top += `<div style="margin-top:12px">${renderReplay()}</div>`;
   } else if (!me || !c.owners.includes(me)) {
     R.top = `<div class="card whoami"><div class="whoami-t">Who are you?</div><div class="whoami-s">So we can tell you when it's your pick. Saved on this device.</div><div class="whoami-btns">${c.owners.map(o => `<button style="--c:${ownerColor(o)}" onclick="setMe('${esc(o)}')">${esc(o)}</button>`).join('')}</div></div>`;
   }
@@ -1721,7 +1731,7 @@ function renderRules() {
 // ── Past seasons ───────────────────────────────────────────────
 // 2025-26 was run in a spreadsheet; later seasons are saved by the commissioner.
 const PAST_STATIC = {
-  nflp26: { title: '2025-26 NFL Playoff Fantasy', season: 2025, champion: 'Theo', note: 'Kept in the spreadsheet', replay: 'nfl-playoffs.html?slug=nflp26&replay=0',
+  nflp26: { title: '2025-26 NFL Playoff Fantasy', season: 2025, champion: 'Theo', note: 'Kept in the spreadsheet', replay: 'nfl-playoffs.html?archive=nflp26&replay=0',
     standings: [{ owner: 'Theo', pts: 280.4 }, { owner: 'Andrew', pts: 276.2 }, { owner: 'Lex', pts: 145.4, out: 'CONF' }, { owner: 'Zach', pts: 120.9, out: 'DIV' }, { owner: 'Jake', pts: 78.7, out: 'WC' }, { owner: 'Evan', pts: 77.3, out: 'WC' }] },
 };
 function renderPast() {
@@ -1734,7 +1744,7 @@ function renderPast() {
 // ── Commissioner ───────────────────────────────────────────────
 const COMMISH_PW = 'nfl';
 function toggleComm() {
-  if (ARCHIVE) { toast('Last season is read-only.'); return; }
+  if (ARCHIVE) { toast('Archived seasons are read-only.'); return; }
   if (isComm) { isComm = false; document.getElementById('comm-toggle').classList.remove('active'); document.getElementById('comm-bar').classList.remove('open'); render(); return; }
   document.getElementById('comm-pw-modal').classList.add('open');
   setTimeout(() => document.getElementById('comm-pw-input').focus(), 50);
@@ -1787,7 +1797,7 @@ function renderComm() {
       <span class="comm-note">${seedsN ? seedsN + ' seeded teams' : 'No seeds yet (needed for the bracket and odds)'} · ${statsN ? statsN + ' players with season stats' : 'no season stats yet'}</span></div>`;
   if (contest && contest.champion && /^nflp\d+$/.test(SLUG)) {
     h += `<div class="comm-row"><span class="comm-bar-label">Season</span><button class="comm-bar-btn" onclick="commArchive()">🏆 Save final results to history</button>
-      <span class="comm-note">${S.history[SLUG] ? 'Saved ' + new Date(S.history[SLUG].savedAt).toLocaleDateString() + ' (saving again overwrites)' : 'Shows under Rules → Past seasons'}</span></div>`;
+      <span class="comm-note">${S.history[SLUG] ? 'Saved ' + new Date(S.history[SLUG].savedAt).toLocaleDateString() + ' (saving again overwrites)' : 'Shows under Rules → Past seasons, with a replay'}</span></div>`;
   }
   h += `<div class="comm-row"><span class="comm-bar-label">Test</span>
       ${autoDrafting ? `<button class="comm-bar-btn" onclick="autoStop=true">⏹ Stop auto-draft</button>` : `<button class="comm-bar-btn" onclick="commAutoDraft()">🧪 Auto-draft last year's picks</button>`}
@@ -1941,8 +1951,12 @@ async function commArchive() {
     standings: order.map(o => ({ owner: o, pts: contest.cumulative[o], out: outRound[o] != null ? NFLP.ROUNDS[outRound[o]].short : null })),
   };
   const { db, ref, set } = window.FB;
+  const snap = NFLP.buildSnapshot({ config: cfg(), picks: S.picks, elimOverrides: Object.fromEntries(Object.entries(S.elimOverrides).map(([k, v]) => [k, toArr(v)])),
+    adjustments: S.adjustments, forceComplete: S.forceComplete, seasonStats: S.seasonStats, weeks: espn.weeks });
+  await set(ref(db, 'nflp_archive/' + SLUG), JSON.stringify(snap));
+  rec.replay = 'nfl-playoffs.html?archive=' + SLUG + '&replay=0';
   await set(ref(db, 'nflp_history/' + SLUG), rec);
-  toast('Saved to history');
+  toast('Saved to history, with a replay under Rules → Past seasons', 4000);
 }
 async function commLoadPool() {
   await commSaveSetup();

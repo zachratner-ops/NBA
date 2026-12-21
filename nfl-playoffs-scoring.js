@@ -781,6 +781,31 @@
     return out;
   }
 
+  /* Everything a finished season's replay needs, with box scores cut down to drafted players.
+     Saved with the history so a replay never depends on ESPN still serving that season. */
+  function buildSnapshot({ config, picks, elimOverrides, adjustments, forceComplete, seasonStats, weeks }) {
+    const ids = new Set(), names = new Set();
+    picks.forEach(p => { if (p.player.id) ids.add(String(p.player.id)); names.add(normName(p.player.name) + '|' + (p.player.team || '')); });
+    const keep = pl => ids.has(String(pl.id)) || names.has(normName(pl.name) + '|' + (pl.team || ''));
+    const w2 = {};
+    Object.entries(weeks || {}).forEach(([wk, w]) => {
+      w2[wk] = { schedule: w.schedule, games: (w.games || []).map(g => {
+        const players = {};
+        Object.entries(g.players || {}).forEach(([k, pl]) => { if (keep(pl)) players[k] = pl; });
+        return { ...g, players, homeWinPct: undefined };
+      }) };
+    });
+    const stats = {};
+    ids.forEach(id => { if (seasonStats && seasonStats[id]) stats[id] = seasonStats[id]; });
+    const c = config;
+    return JSON.parse(JSON.stringify({
+      v: 1, savedAt: Date.now(),
+      config: { title: c.title, owners: c.owners, order: c.order || c.owners, rounds: c.rounds, espnSeason: c.espnSeason, teams: c.teams || [], elimCounts: c.elimCounts, seeds: c.seeds || null, payout: c.payout || '' },
+      picks: picks.map(p => ({ owner: p.owner, player: { id: p.player.id || null, name: p.player.name, pos: p.player.pos, team: p.player.team || '' } })),
+      elimOverrides: elimOverrides || {}, adjustments: adjustments || {}, forceComplete: forceComplete || {}, seasonStats: stats, weeks: w2,
+    }));
+  }
+
   function leftNames(round, owner) {
     return round.byOwner[owner].scored.filter(e => e.yetToPlay || e.live).map(e => e.player.name);
   }
@@ -790,7 +815,7 @@
     emptyStats, points, statLine, normName, initialKey,
     parseGame, parseScoreboard, bestBall, computeContest, snakeOrder, round1,
     normCdf, parseOdds, matchKey, winProb, parseSeeds, buildBracket, findGame, parseSeasonStats,
-    projectPlayer, simulate, cutLine, POS_DEFAULT_PPG, timeline, rewind,
+    projectPlayer, simulate, cutLine, POS_DEFAULT_PPG, timeline, rewind, buildSnapshot,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.NFLP = API;
