@@ -185,32 +185,78 @@ details.bench summary::-webkit-details-marker{display:none;}
 .cl-row strong{color:#1a1a1a;min-width:64px;}
 .cl-good{color:#2e7d32;font-weight:700;}
 .cl-bad{color:#c62828;font-weight:700;}
-.feed{display:flex;flex-direction:column;}
-.feed-row{display:flex;gap:10px;padding:8px 0;border-bottom:.5px solid #f3f3f1;font-size:12px;align-items:flex-start;}
-.feed-row:last-child{border-bottom:none;}
-.feed-when{font-size:10px;font-weight:700;color:#aaa;width:74px;flex-shrink:0;line-height:1.4;}
-.feed-text{flex:1;line-height:1.4;color:#333;}
 .chip-own{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:#fff;padding:1px 7px;border-radius:10px;margin:3px 4px 0 0;}
+.logo{width:20px;height:20px;object-fit:contain;flex-shrink:0;}
+.logo-sm{width:16px;height:16px;object-fit:contain;flex-shrink:0;vertical-align:-3px;}
 
-/* ── Bracket ── */
-.br-round{margin-bottom:18px;}
-.br-games{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;}
-.br-game{background:#fff;border:.5px solid #e0e0e0;border-radius:12px;overflow:hidden;}
-.br-head{font-size:10px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.05em;padding:7px 11px 0;display:flex;justify-content:space-between;}
-.br-team{display:flex;align-items:center;gap:8px;padding:7px 11px;cursor:default;border-left:3px solid transparent;}
-.br-team.clickable{cursor:pointer;}
-.br-team.clickable:hover{background:#fafaf8;}
-.br-team.won{border-left-color:#2e7d32;}
-.br-team.picked{border-left-color:#1565c0;background:#f3f8fe;}
-.br-team.lost{opacity:.4;}
-.br-seed{font-size:10px;font-weight:700;color:#bbb;width:14px;text-align:right;}
-.br-team img{width:20px;height:20px;}
-.br-abbr{font-weight:800;font-size:13px;width:40px;}
-.br-expo{flex:1;display:flex;flex-wrap:wrap;gap:3px;}
-.br-dot{font-size:10px;font-weight:800;color:#fff;border-radius:8px;padding:0 6px;line-height:16px;}
-.br-dot.dim{opacity:.35;}
-.br-right{font-size:12px;font-weight:700;color:#555;min-width:34px;text-align:right;font-variant-numeric:tabular-nums;}
-.br-tbd{padding:10px 11px;font-size:12px;color:#bbb;}
+/* Scoring plays: one collapsible section per game */
+.fg-list{display:flex;flex-direction:column;gap:8px;}
+details.fg{background:#fff;border:.5px solid #e0e0e0;border-radius:12px;overflow:hidden;}
+details.fg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:11px 14px;}
+details.fg>summary::-webkit-details-marker{display:none;}
+.fg-team{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;}
+.fg-team.lost{color:#aaa;}
+.fg-score{font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;}
+.fg-mid{color:#ccc;}
+.fg-status{font-size:11px;font-weight:700;color:#999;margin-left:auto;text-align:right;white-space:nowrap;min-width:0;}
+@media(max-width:520px){.fg-status{white-space:normal;max-width:38%;line-height:1.3;}}
+.fg-status.in{color:#e53935;}
+.fg-caret{color:#bbb;font-size:12px;transition:transform .15s;}
+details.fg[open] .fg-caret{transform:rotate(180deg);}
+.fg-plays{border-top:.5px solid #f0f0f0;padding:2px 14px 6px;}
+.fp{display:flex;gap:10px;padding:9px 0;border-bottom:.5px solid #f5f5f3;align-items:flex-start;}
+.fp:last-child{border-bottom:none;}
+.fp-when{font-size:10px;font-weight:700;color:#aaa;width:52px;flex-shrink:0;line-height:1.35;padding-top:2px;}
+.fp-body{flex:1;min-width:0;font-size:12.5px;line-height:1.4;color:#333;}
+.fp-type{font-size:10px;font-weight:800;letter-spacing:.04em;color:#888;margin-right:4px;}
+.fp-score{font-size:11px;font-weight:700;color:#999;white-space:nowrap;font-variant-numeric:tabular-nums;padding-top:2px;}
+.fp.mine .fp-body{color:#1a1a1a;}
+
+/* Bracket */
+.bk-card{background:#fff;border:.5px solid #e0e0e0;border-radius:12px;padding:14px;margin-bottom:16px;}
+.bk-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.bk-title{font-size:15px;font-weight:800;margin-right:auto;}
+.wi-btn{font-size:12px;font-weight:700;padding:6px 12px;border-radius:20px;border:1px solid #d0d0d0;background:#fff;color:#555;cursor:pointer;}
+.wi-btn.on{background:#1565c0;border-color:#1565c0;color:#fff;}
+.wi-hint{font-size:12px;color:#1565c0;background:#f3f8fe;border-radius:8px;padding:8px 10px;margin-bottom:12px;}
+.bk-conf-switch{display:none;gap:6px;margin-bottom:10px;}
+.bk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:stretch;}
+.bk-col{display:flex;flex-direction:column;}
+.bk-head{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#aaa;text-align:center;margin-bottom:8px;}
+.bk-head .c{color:#1a1a1a;}
+.bk-slots{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:8px;min-height:360px;}
+.bg{border:1px solid #e6e6e3;border-radius:9px;overflow:hidden;background:#fff;}
+.bg.proj{border-style:dashed;border-color:#90caf9;}
+.bg.live{border-color:#e57373;}
+.bg.sb{border:2px solid #1a1a1a;}
+.bg-meta{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#aaa;padding:4px 8px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bg.live .bg-meta{color:#e53935;}
+.bt{display:flex;align-items:center;gap:6px;padding:5px 8px;font-size:13px;}
+.bt+.bt{border-top:.5px solid #f2f2f0;}
+.bt .bs{font-size:9px;font-weight:700;color:#bbb;width:9px;text-align:right;}
+.bt .ba{font-weight:800;flex:1;}
+.bt .bv{font-size:12px;font-weight:700;color:#999;font-variant-numeric:tabular-nums;}
+.bt.win .ba,.bt.win .bv{color:#1a1a1a;}
+.bt.lose{opacity:.35;}
+.bt.pick{background:#e3f2fd;}
+.bt.pick .ba{color:#1565c0;}
+.bt.tap{cursor:pointer;}
+.bt.tap:hover{background:#f5f9ff;}
+.bt.tbd{color:#ccc;font-size:12px;font-weight:600;}
+.bg.bye .bt .bv{font-size:10px;color:#bbb;font-weight:700;}
+@media(max-width:760px){
+  .bk-conf-switch{display:flex;}
+  .bk{grid-template-columns:repeat(4,minmax(104px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px;}
+  .bk-head .c{display:none;}
+  .bk.show-NFC .conf-SB .bk-head .c,.bk.show-AFC .conf-SB .bk-head .c{display:inline;}
+  .bg.bye .bt .bv{display:none;}
+  .bk.show-AFC .conf-NFC,.bk.show-NFC .conf-AFC{display:none;}
+  .bk.show-NFC .conf-NFC.r0{order:1;}.bk.show-NFC .conf-NFC.r1{order:2;}.bk.show-NFC .conf-NFC.r2{order:3;}.bk.show-NFC .r3{order:4;}
+  .bt{padding:5px 5px;gap:4px;font-size:12px;}
+  .bt .logo{width:16px;height:16px;}
+  .bt .bs{display:none;}
+  .bk-slots{min-height:300px;}
+}
 .odds-table{width:100%;border-collapse:collapse;font-size:13px;}
 .odds-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;text-align:right;padding:0 8px 8px;border-bottom:.5px solid #e8e8e8;}
 .odds-table th:first-child,.odds-table td:first-child{text-align:left;}
@@ -218,6 +264,9 @@ details.bench summary::-webkit-details-marker{display:none;}
 .delta-up{color:#2e7d32;font-weight:700;}
 .delta-down{color:#c62828;font-weight:700;}
 .root-cell{font-size:11px;white-space:nowrap;}
+.team-cell{display:flex;align-items:center;gap:7px;font-weight:800;}
+.expo-cell{font-size:11px;line-height:1.3;text-align:left !important;vertical-align:top;}
+.expo-cell strong{font-size:13px;display:block;}
 
 /* ── Draft extras ── */
 .pool-sub{font-size:10px;color:#999;display:block;font-weight:500;}
@@ -825,27 +874,51 @@ function renderCutLine(rd) {
   return `<div class="cl-list"><div class="section-label" style="margin:0 0 2px">${rd.eliminated.length ? 'Cut-line math' : 'Title race'}</div>${rows}</div>`;
 }
 
-// ── Scoring feed: TDs and FGs that involve drafted players ─────
+// ── Scoring plays, rolled up by game ───────────────────────────
+function teamLogo(t) { return `https://a.espncdn.com/i/teamlogos/nfl/500/${String(t).toLowerCase()}.png`; }
+// "Kenneth Walker III" → "Walker", "Travis Etienne Jr." → "Etienne"
+function lastName(n) { return String(n).replace(/\s+(jr\.?|sr\.?|ii|iii|iv|v)$/i, '').split(' ').slice(-1)[0]; }
+function logoImg(t, cls) { return t ? `<img class="${cls || 'logo'}" src="${teamLogo(t)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; }
+let feedOpen = {};   // game id → open/closed, remembered across refreshes
 function renderFeed(rd) {
   const wk = espn.weeks[rd.week];
   if (!wk || !wk.games.length) return '';
   const owned = S.picks.map(p => ({ owner: p.owner, name: p.player.name, n: NFLP.normName(p.player.name) }));
-  const sched = {}; wk.schedule.forEach(g => { sched[g.id] = g; });
-  const items = [];
-  wk.games.slice().sort((a, b) => new Date((sched[b.id] || {}).date || 0) - new Date((sched[a.id] || {}).date || 0)).forEach(g => {
-    const sg = sched[g.id] || g;
-    const away = (sg.teams.find(t => t.homeAway === 'away') || sg.teams[0] || {}).abbr, home = (sg.teams.find(t => t.homeAway === 'home') || sg.teams[1] || {}).abbr;
-    (g.feed || []).slice().reverse().forEach(pl => {
+  const byId = {}; wk.games.forEach(g => { byId[g.id] = g; });
+  const order = wk.schedule.filter(g => byId[g.id]).sort((a, b) => ((b.state === 'in') - (a.state === 'in')) || (new Date(b.date) - new Date(a.date)));
+  const sections = order.map(sg => {
+    const g = byId[sg.id];
+    const away = sg.teams.find(t => t.homeAway === 'away') || sg.teams[0];
+    const home = sg.teams.find(t => t.homeAway === 'home') || sg.teams[1];
+    const plays = (g.feed || []).slice().reverse();
+    let mineCount = 0;
+    const rows = plays.map(pl => {
       const tn = ' ' + NFLP.normName(pl.text) + ' ';
       const hits = owned.filter(o => tn.includes(' ' + o.n + ' '));
-      if (!hits.length) return;
-      items.push({ g, pl, hits, label: `${away} ${pl.away}–${pl.home} ${home}`, when: `${pl.period > 4 ? 'OT' : 'Q' + pl.period} ${pl.clock}` });
-    });
-  });
-  if (!items.length) return '';
-  const row = it => `<div class="feed-row"><div class="feed-when">${esc(it.label)}<br>${esc(it.when)}</div><div class="feed-text">${esc(it.pl.text)}<br>${it.hits.map(h => `<span class="chip-own" style="background:${ownerColor(h.owner)}">${esc(h.owner)} · ${esc(h.name.split(' ').slice(-1)[0])}</span>`).join('')}</div></div>`;
-  const first = items.slice(0, 8), rest = items.slice(8);
-  return `<div class="section-label">${rd.label} scoring plays</div><div class="card feed">${first.map(row).join('')}${rest.length ? `<details><summary class="small muted" style="cursor:pointer;padding-top:8px">Show ${rest.length} more ▾</summary>${rest.map(row).join('')}</details>` : ''}</div>`;
+      if (hits.length) mineCount++;
+      const type = pl.type === 'TD' ? 'TD' : pl.type === 'FG' ? 'FG' : /safety/i.test(pl.type) ? 'SAF' : pl.type;
+      return `<div class="fp${hits.length ? ' mine' : ''}">
+        <div class="fp-when">${pl.period > 4 ? 'OT' : 'Q' + pl.period}<br>${esc(pl.clock)}</div>
+        ${logoImg(pl.team)}
+        <div class="fp-body"><span class="fp-type">${esc(type)}</span>${esc(pl.text)}${hits.length ? '<br>' + hits.map(h => `<span class="chip-own" style="background:${ownerColor(h.owner)}">${esc(h.owner)} · ${esc(lastName(h.name))}</span>`).join('') : ''}</div>
+        <div class="fp-score">${esc(away.abbr)} ${pl.away}–${pl.home} ${esc(home.abbr)}</div>
+      </div>`;
+    }).join('');
+    const open = sg.id in feedOpen ? feedOpen[sg.id] : sg.state === 'in';
+    const done = sg.state === 'post';
+    const status = sg.state === 'in' ? `● ${esc(sg.detail)}` : esc(sg.detail || '');
+    return `<details class="fg" ${open ? 'open' : ''} ontoggle="feedOpen['${sg.id}']=this.open">
+      <summary>
+        <span class="fg-team${done && !away.winner ? ' lost' : ''}">${logoImg(away.abbr)}${esc(away.abbr)}</span>
+        <span class="fg-score">${esc(away.score)}</span><span class="fg-mid">–</span><span class="fg-score">${esc(home.score)}</span>
+        <span class="fg-team${done && !home.winner ? ' lost' : ''}">${esc(home.abbr)}${logoImg(home.abbr)}</span>
+        <span class="fg-status ${sg.state}">${status}<br><span style="color:#aaa;font-weight:600">${plays.length} scoring play${plays.length === 1 ? '' : 's'}${mineCount ? ` · ${mineCount} with our players` : ''}</span></span>
+        <span class="fg-caret">▾</span>
+      </summary>
+      <div class="fg-plays">${rows || '<div class="small muted" style="padding:10px 0">No scores yet.</div>'}</div>
+    </details>`;
+  }).join('');
+  return `<div class="section-label">${rd.label} scoring plays</div><div class="fg-list">${sections}</div>`;
 }
 
 function playerRow(e, slot) {
@@ -859,7 +932,8 @@ function playerRow(e, slot) {
 }
 
 // ── Bracket ────────────────────────────────────────────────────
-function teamLogo(t) { return `https://a.espncdn.com/i/teamlogos/nfl/500/${String(t).toLowerCase()}.png`; }
+let whatIf = false;          // what-if mode: tapping a team picks it to win
+let brConf = 'AFC';          // which conference phones show
 function exposure() {
   // team → [{owner, names[]}] for every drafted player
   const ex = {};
@@ -870,16 +944,15 @@ function exposure() {
     if (!e) { e = { owner: p.owner, names: [] }; list.push(e); }
     e.names.push(p.player.name);
   });
-  Object.values(ex).forEach(l => l.sort((a, b) => b.names.length - a.names.length));
   return ex;
 }
 function toggleScenario(key, team) {
   if (scenario[key] === team) delete scenario[key]; else scenario[key] = team;
-  // Drop later picks that no longer fit the bracket.
   pruneScenario();
   runSims();
   render();
 }
+// Drop later what-if picks that no longer fit the bracket.
 function pruneScenario() {
   const seeds = cfg().seeds || {};
   for (let pass = 0; pass < 4; pass++) {
@@ -889,93 +962,121 @@ function pruneScenario() {
   }
 }
 function clearScenario() { scenario = {}; runSims(); render(); }
+function setWhatIf(on) { whatIf = on; render(); }
+
 function renderBracket() {
   const c = cfg();
   const seeds = c.seeds || {};
-  if (!Object.keys(seeds).length) return `<div class="card empty">The bracket appears once the commissioner loads the playoff seeds (⚙ → Load seeds from ESPN).</div>`;
-  const ex = exposure();
-  const aliveOwners = contest ? contest.alive : c.owners;
+  if (!Object.keys(seeds).length) return `<div class="card empty">The bracket appears once the commissioner loads the playoff seeds (⚙ → Load seeds).</div>`;
+  const nPicks = Object.keys(scenario).length;
+  let html = '';
+
+  // 1. Title odds
+  if (simBase && S.picks.length) {
+    const rows = c.owners.slice().sort((a, b) => simScen.owners[b].champ - simScen.owners[a].champ || simBase.owners[b].champ - simBase.owners[a].champ);
+    const cur = contest.currentRound;
+    html += `<div class="card" style="margin-bottom:16px"><table class="odds-table"><thead><tr><th>Manager</th>${cur < 3 ? `<th>Survive ${NFLP.ROUNDS[cur].short}</th>` : ''}<th>Reach SB round</th><th>Win it all</th>${nPicks ? '<th>With your what-ifs</th>' : ''}</tr></thead><tbody>`;
+    rows.forEach(o => {
+      const b = simBase.owners[o], x = simScen.owners[o], d = x.champ - b.champ;
+      const show = nPicks ? x : b;
+      html += `<tr><td><span class="swatch" style="background:${ownerColor(o)};margin-right:7px"></span>${esc(o)}</td>${cur < 3 ? `<td>${pct(show.survive)}</td>` : ''}<td>${pct(show.final)}</td><td><strong>${pct(b.champ)}</strong></td>${nPicks ? `<td><strong>${pct(x.champ)}</strong> ${Math.abs(d) >= 0.005 ? `<span class="${d > 0 ? 'delta-up' : 'delta-down'}">${d > 0 ? '▲' : '▼'}${Math.round(Math.abs(d) * 100)}</span>` : ''}</td>` : ''}</tr>`;
+    });
+    html += `</tbody></table></div>`;
+  }
+
+  // 2. The bracket
   const decide = (ri, h, a) => {
     const g = NFLP.findGame(espn.weeks, NFLP.ROUNDS[ri].week, h, a);
     if (g && g.state === 'post') return g.winner;
     return scenario[NFLP.matchKey(NFLP.ROUNDS[ri].week, h, a)] || null;
   };
   const br = NFLP.buildBracket(seeds, decide);
-  let html = '';
+  const gameBox = (g, ri) => {
+    const real = g.home && g.away ? NFLP.findGame(espn.weeks, NFLP.ROUNDS[ri].week, g.home, g.away) : null;
+    const key = g.home && g.away ? NFLP.matchKey(NFLP.ROUNDS[ri].week, g.home, g.away) : null;
+    const decided = real && real.state === 'post';
+    const live = real && real.state === 'in';
+    const projected = g.home && g.away && !real;      // matchup only exists because of results or what-ifs not yet on ESPN
+    const p = g.home && g.away && !decided ? NFLP.winProb(g.home, g.away, { game: real, seeds, neutral: ri === 3 }) : null;
+    const meta = decided ? 'Final' : live ? '● ' + (real.detail || 'Live') : real ? new Date(real.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : (g.home && g.away ? 'Projected' : '');
+    const row = (t, isHome) => {
+      if (!t) return `<div class="bt tbd"><span class="bs"></span>TBD</div>`;
+      const sd = seeds[t] ? seeds[t].seed : '';
+      const cls = ['bt'];
+      let val = '';
+      if (real && real.state !== 'pre') val = (real.teams.find(x => x.abbr === t) || {}).score;
+      else if (p != null) val = Math.round((isHome ? p : 1 - p) * 100) + '%';
+      if (decided) cls.push(real.winner === t ? 'win' : 'lose');
+      else if (key && scenario[key]) cls.push(scenario[key] === t ? 'pick' : 'lose');
+      const tap = whatIf && key && !decided;
+      if (tap) cls.push('tap');
+      return `<div class="${cls.join(' ')}" ${tap ? `onclick="toggleScenario('${key}','${t}')"` : ''}><span class="bs">${sd}</span>${logoImg(t)}<span class="ba">${t}</span><span class="bv">${val}</span></div>`;
+    };
+    return `<div class="bg${live ? ' live' : ''}${projected ? ' proj' : ''}${ri === 3 ? ' sb' : ''}"><div class="bg-meta">${esc(meta)}</div>${row(g.away, false)}${row(g.home, true)}</div>`;
+  };
+  const byeBox = conf => {
+    const t = Object.keys(seeds).find(x => seeds[x].conf === conf && seeds[x].seed === 1);
+    return t ? `<div class="bg bye"><div class="bg-meta">Bye</div><div class="bt win"><span class="bs">1</span>${logoImg(t)}<span class="ba">${t}</span><span class="bv">BYE</span></div></div>` : '';
+  };
+  const confGames = (ri, conf) => br.rounds[ri].filter(g => g.conf === conf);
+  const col = (ri, conf, label, boxes) => `<div class="bk-col conf-${conf} r${ri}"><div class="bk-head">${conf !== 'SB' ? `<span class="c">${conf}</span> ` : ''}${label}</div><div class="bk-slots">${boxes}</div></div>`;
+  const wcBoxes = conf => byeBox(conf) + confGames(0, conf).slice().reverse().map(g => gameBox(g, 0)).join('');
+  const cols = [
+    col(0, 'AFC', 'Wild Card', wcBoxes('AFC')),
+    col(1, 'AFC', 'Divisional', confGames(1, 'AFC').map(g => gameBox(g, 1)).join('')),
+    col(2, 'AFC', 'Championship', confGames(2, 'AFC').map(g => gameBox(g, 2)).join('')),
+    `<div class="bk-col conf-SB r3"><div class="bk-head"><span class="c">Super Bowl</span></div><div class="bk-slots">${gameBox(br.rounds[3][0], 3)}</div></div>`,
+    col(2, 'NFC', 'Championship', confGames(2, 'NFC').map(g => gameBox(g, 2)).join('')),
+    col(1, 'NFC', 'Divisional', confGames(1, 'NFC').map(g => gameBox(g, 1)).join('')),
+    col(0, 'NFC', 'Wild Card', wcBoxes('NFC')),
+  ];
+  html += `<div class="bk-card">
+    <div class="bk-top"><span class="bk-title">Bracket</span>
+      ${nPicks ? `<button class="wi-btn" onclick="clearScenario()">Clear ${nPicks} what-if${nPicks > 1 ? 's' : ''}</button>` : ''}
+      <button class="wi-btn${whatIf ? ' on' : ''}" onclick="setWhatIf(${!whatIf})">🔮 What-if mode${whatIf ? ': on' : ''}</button></div>
+    ${whatIf ? `<div class="wi-hint">Tap the team you think wins each game. The odds above update, and only you see your picks. Dashed boxes are matchups your picks create.</div>` : ''}
+    <div class="bk-conf-switch">${['AFC', 'NFC'].map(cf => `<button class="chip${brConf === cf ? ' active' : ''}" onclick="brConf='${cf}';render()">${cf}</button>`).join('')}</div>
+    <div class="bk show-${brConf}">${cols.join('')}</div>
+    <div class="small muted" style="margin-top:10px">Scores for games played; win odds (from the betting line, live win probability or team strength) for games to come.</div>
+  </div>`;
 
-  // Title odds (with this screen's what-if picks)
-  const nPicks = Object.keys(scenario).length;
-  if (simBase && S.picks.length) {
-    const rows = c.owners.slice().sort((a, b) => simScen.owners[b].champ - simScen.owners[a].champ || simBase.owners[b].champ - simBase.owners[a].champ);
-    html += `<div class="card" style="margin-bottom:16px"><table class="odds-table"><thead><tr><th>Manager</th>${contest.currentRound < 3 ? '<th>Survive ' + NFLP.ROUNDS[contest.currentRound].short + '</th>' : ''}<th>Make SB round</th><th>Title</th>${nPicks ? '<th>Title with your picks</th>' : ''}</tr></thead><tbody>`;
-    rows.forEach(o => {
-      const b = simBase.owners[o], x = simScen.owners[o];
-      const d = x.champ - b.champ;
-      const dTxt = nPicks ? `<td><strong>${pct(x.champ)}</strong> ${Math.abs(d) >= 0.005 ? `<span class="${d > 0 ? 'delta-up' : 'delta-down'}">${d > 0 ? '▲' : '▼'}${Math.round(Math.abs(d) * 100)}</span>` : ''}</td>` : '';
-      html += `<tr><td><span class="swatch" style="background:${ownerColor(o)};margin-right:7px"></span>${esc(o)}</td>${contest.currentRound < 3 ? `<td>${pct((nPicks ? x : b).survive)}</td>` : ''}<td>${pct((nPicks ? x : b).final)}</td><td>${pct(b.champ)}</td>${dTxt}</tr>`;
-    });
-    html += `</tbody></table><div class="small muted" style="margin-top:10px">${nPicks ? `${nPicks} what-if pick${nPicks > 1 ? 's' : ''} applied (only on your screen). <a href="#" onclick="event.preventDefault();clearScenario()">Clear picks</a>` : 'Tap a team in any undecided game to say "what if they win?" and see how everyone\'s odds move.'}</div></div>`;
-  } else if (!S.picks.length) {
-    html += `<div class="card small muted" style="margin-bottom:16px">Odds and rooting interests show up once the draft starts.</div>`;
-  }
-
-  // Rooting guide for the current round
+  // 3. Who to root for this round
   if (simBase && simBase.rooting.length) {
     const cur = contest.currentRound;
-    const guideOwners = c.owners.filter(o => aliveOwners.indexOf(o) !== -1);
+    const guideOwners = c.owners.filter(o => contest.alive.indexOf(o) !== -1);
     html += `<div class="section-label">Who to root for · ${NFLP.ROUNDS[cur].label}</div><div class="card" style="overflow-x:auto;margin-bottom:16px"><table class="odds-table"><thead><tr><th>Game</th>${guideOwners.map(o => `<th style="color:${ownerColor(o)}">${esc(o)}</th>`).join('')}</tr></thead><tbody>`;
     simBase.rooting.forEach(r => {
-      html += `<tr><td><strong>${esc(r.away)} @ ${esc(r.home)}</strong></td>`;
+      html += `<tr><td><span class="team-cell">${logoImg(r.away, 'logo-sm')}${esc(r.away)} <span class="muted" style="font-weight:500">@</span> ${logoImg(r.home, 'logo-sm')}${esc(r.home)}</span></td>`;
       guideOwners.forEach(o => {
         const a = r.byTeam[r.home].champ[o], b = r.byTeam[r.away].champ[o];
         if (a == null || b == null) { html += '<td class="muted">–</td>'; return; }
         const d = a - b;
         if (Math.abs(d) < 0.02) { html += '<td class="muted root-cell">doesn\'t matter</td>'; return; }
         const team = d > 0 ? r.home : r.away;
-        html += `<td class="root-cell"><strong>${team}</strong> <span class="delta-up">+${Math.round(Math.abs(d) * 100)}%</span></td>`;
+        html += `<td class="root-cell">${logoImg(team, 'logo-sm')} <strong>${team}</strong> <span class="delta-up">+${Math.round(Math.abs(d) * 100)}%</span></td>`;
       });
       html += '</tr>';
     });
-    html += `</tbody></table><div class="small muted" style="margin-top:8px">How much each manager's title odds go up if that team wins.</div></div>`;
+    html += `</tbody></table><div class="small muted" style="margin-top:8px">The team each manager should root for, and how much a win raises their title odds.</div></div>`;
   }
 
-  // Bracket rounds
-  const realState = (ri, g) => g.home && g.away ? NFLP.findGame(espn.weeks, NFLP.ROUNDS[ri].week, g.home, g.away) : null;
-  br.rounds.forEach((games, ri) => {
-    const rd = NFLP.ROUNDS[ri];
-    html += `<div class="br-round"><div class="section-label">${rd.label}</div><div class="br-games">`;
-    games.forEach(g => {
-      const real = realState(ri, g);
-      const key = g.home && g.away ? NFLP.matchKey(rd.week, g.home, g.away) : null;
-      const decided = real && real.state === 'post';
-      const live = real && real.state === 'in';
-      const p = g.home && g.away && !decided ? NFLP.winProb(g.home, g.away, { game: real, seeds, neutral: ri === 3 }) : null;
-      const head = real ? (real.state === 'pre' ? new Date(real.date).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : real.detail) : (g.conf === 'SB' ? 'Super Bowl' : g.conf);
-      const teamRow = (t, isHome) => {
-        if (!t) return `<div class="br-tbd">${ri === 1 && isHome === false && g.home ? 'Lowest remaining seed' : 'TBD'}</div>`;
-        const sd = seeds[t] ? seeds[t].seed : '';
-        const score = real && real.state !== 'pre' ? (real.teams.find(x => x.abbr === t) || {}).score : null;
-        const prob = p == null ? null : isHome ? p : 1 - p;
-        const right = score != null ? score : prob != null ? Math.round(prob * 100) + '%' : '';
-        const cls = ['br-team'];
-        if (decided) cls.push(real.winner === t ? 'won' : 'lost');
-        else if (key && scenario[key]) cls.push(scenario[key] === t ? 'picked' : 'lost');
-        if (key && !decided) cls.push('clickable');
-        const dots = (ex[t] || []).map(e => `<span class="br-dot${aliveOwners.indexOf(e.owner) === -1 ? ' dim' : ''}" style="background:${ownerColor(e.owner)}" title="${esc(e.owner + ': ' + e.names.join(', '))}">${esc(e.owner)} ${e.names.length}</span>`).join('');
-        return `<div class="${cls.join(' ')}" ${key && !decided ? `onclick="toggleScenario('${key}','${t}')"` : ''}><span class="br-seed">${sd}</span><img src="${teamLogo(t)}" alt=""><span class="br-abbr">${t}</span><span class="br-expo">${dots}</span><span class="br-right">${right}</span></div>`;
-      };
-      html += `<div class="br-game"><div class="br-head"><span>${esc(head)}</span>${live ? '<span style="color:#e53935">LIVE</span>' : ''}</div>${teamRow(g.away, false)}${teamRow(g.home, true)}</div>`;
-    });
-    if (ri === 0) {
-      const byes = Object.entries(seeds).filter(([, v]) => v.seed === 1).map(([t]) => t);
-      byes.forEach(t => {
-        const dots = (ex[t] || []).map(e => `<span class="br-dot" style="background:${ownerColor(e.owner)}" title="${esc(e.owner + ': ' + e.names.join(', '))}">${esc(e.owner)} ${e.names.length}</span>`).join('');
-        html += `<div class="br-game"><div class="br-head"><span>${esc(seeds[t].conf)} · Bye</span></div><div class="br-team"><span class="br-seed">1</span><img src="${teamLogo(t)}" alt=""><span class="br-abbr">${t}</span><span class="br-expo">${dots}</span><span class="br-right"></span></div></div>`;
+  // 4. Players on each team still alive
+  if (S.picks.length) {
+    const ex = exposure();
+    const out = contest ? contest.eliminatedTeams : {};
+    const teams = Object.keys(seeds).filter(t => !(t in out)).sort((a, b) => (seeds[a].conf.localeCompare(seeds[b].conf)) || seeds[a].seed - seeds[b].seed);
+    const gone = o => contest && contest.alive.indexOf(o) === -1;
+    html += `<div class="section-label">Players on each team still alive</div><div class="card" style="overflow-x:auto"><table class="odds-table"><thead><tr><th>Team</th>${c.owners.map(o => `<th style="color:${ownerColor(o)};text-align:left;${gone(o) ? 'opacity:.4' : ''}">${esc(o)}${gone(o) ? ' (out)' : ''}</th>`).join('')}</tr></thead><tbody>`;
+    teams.forEach(t => {
+      html += `<tr><td><span class="team-cell">${logoImg(t)}${t}<span class="muted small" style="font-weight:500">#${seeds[t].seed}</span></span></td>`;
+      c.owners.forEach(o => {
+        const e = (ex[t] || []).find(x => x.owner === o);
+        html += e ? `<td class="expo-cell" style="${gone(o) ? 'opacity:.4' : ''}"><strong>${e.names.length}</strong>${e.names.map(n => esc(lastName(n))).join(', ')}</td>` : '<td class="expo-cell muted">–</td>';
       });
-    }
-    html += '</div></div>';
-  });
-  html += `<div class="small muted">Colored tags show how many players each manager has on a team. Percentages are win odds from the betting line, live win probability, or season point differential.</div>`;
+      html += '</tr>';
+    });
+    html += '</tbody></table></div>';
+  }
   return html;
 }
 
