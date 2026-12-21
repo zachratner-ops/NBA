@@ -141,6 +141,58 @@
     t.innerHTML = '<span class="sb-w1">Giesener,</span><span class="sb-w2">Are you in<i>?</i></span>';
   }
 
+  /* Pull to refresh (home-screen app only; browsers have their own). Drag down
+     from the top of the page: the header slides down and a refresh icon turns
+     in the gap above it. Let go past the line and the page reloads fresh. */
+  async function hardRefresh() {
+    try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
+    // Drop the saved copies (all but the offline page) so this load comes straight from the server.
+    try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (!/offline\.html$/.test(r.url)) await c.delete(r); } } catch (e) {}
+    sessionStorage.setItem('gayi_upd', Date.now());
+    location.reload();
+  }
+  function pullToRefresh() {
+    const root = document.documentElement;
+    root.classList.add('gy-standalone');
+    const ptr = document.createElement('div');
+    ptr.className = 'gy-ptr';
+    ptr.innerHTML = `<span class="gy-ptr-ic">${ICONS.refresh}</span>`;
+    document.body.prepend(ptr);
+    const LINE = 72, MAX = 120;
+    let y0 = null, x0 = 0, pull = 0, active = false, busy = false;
+    const set = px => { pull = px; root.style.setProperty('--ptr', px + 'px'); ptr.style.setProperty('--turn', (px * 3) + 'deg'); ptr.classList.toggle('ready', px >= LINE); };
+    const blocked = t => {
+      if (!(t instanceof Element)) return true;
+      if (t.closest('.gy-wrap.open, .sb-menu.open, [role=dialog], .modal.open, .modal-bg.open, input, textarea, select')) return true;
+      for (let el = t; el && el !== document.body; el = el.parentElement) if (el.scrollTop > 0) return true; // inside something scrolled
+      return false;
+    };
+    document.addEventListener('touchstart', e => {
+      if (busy || e.touches.length !== 1 || window.scrollY > 0 || blocked(e.target)) { y0 = null; return; }
+      y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; active = false;
+    }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (y0 === null) return;
+      const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+      if (!active) {
+        if (dy < 0 || dx > Math.abs(dy)) { y0 = null; return; } // scrolling up or sideways
+        if (dy < 8) return;
+        active = true; root.classList.remove('gy-ptr-snap'); root.classList.add('gy-pulling');
+      }
+      e.preventDefault();
+      set(Math.min(MAX, (dy - 8) * 0.5));
+    }, { passive: false });
+    const end = () => {
+      if (!active) { y0 = null; return; }
+      y0 = null; active = false;
+      root.classList.add('gy-ptr-snap');
+      if (pull >= LINE) { busy = true; set(56); ptr.classList.add('spin'); hardRefresh(); }
+      else { set(0); setTimeout(() => { if (!pull) root.classList.remove('gy-pulling'); }, 260); }
+    };
+    document.addEventListener('touchend', end);
+    document.addEventListener('touchcancel', end);
+  }
+
   function init() {
     const bar = document.querySelector('.sitebar');
     if (!bar) return;
@@ -178,19 +230,7 @@
     // In the installed app there's no browser reload button (and no pull to
     // refresh on iPhone), so give it one: check for a new version, then reload.
     if (standalone()) {
-      const rb = document.createElement('button');
-      rb.className = 'sb-btn sb-icon sb-refresh';
-      rb.setAttribute('aria-label', 'Refresh');
-      rb.innerHTML = ICONS.refresh;
-      rb.addEventListener('click', async () => {
-        rb.classList.add('spin');
-        try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) await Promise.race([reg.update(), new Promise(r => setTimeout(r, 2500))]); } catch (e) {}
-        // Drop the saved copies (all but the offline page) so this load comes straight from the server.
-        try { for (const k of await caches.keys()) { const c = await caches.open(k); for (const r of await c.keys()) if (!/offline\.html$/.test(r.url)) await c.delete(r); } } catch (e) {}
-        sessionStorage.setItem('gayi_upd', Date.now());
-        location.reload();
-      });
-      actions.appendChild(rb);
+      pullToRefresh();
       // Coming back to the app after a while: start fresh.
       let hiddenAt = 0;
       document.addEventListener('visibilitychange', () => {
@@ -244,7 +284,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '12';  // keep in step with sw.js CACHE (gayi-v12), so we can tell what a phone is running
+  const VERSION = '13';  // keep in step with sw.js CACHE (gayi-v13), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
