@@ -6930,10 +6930,38 @@ let cardDeleted = {}; // id → true (built-in card tombstones)
 
 // Return CARDS sorted by the saved order; any card not in the saved
 // order (e.g. newly added in code) is appended in its array position.
+// A custom card that points at a page a built-in card already has (say a
+// "Sunday Bets" card added for sunday-bets.html) is a duplicate: it's folded
+// into the built-in card, which counts as active if either one was switched on.
+const pageOf = h => String(h || '').split('#')[0].split('?')[0];
+function dupCustoms() {
+  const builtIn = {};
+  CARDS.forEach(c => { if (!cardDeleted[c.id]) builtIn[pageOf(c.href)] = c.id; });
+  const out = {};
+  Object.entries(customCards).forEach(([id, c]) => { const b = c && builtIn[pageOf(c.href)]; if (b && !cardDeleted[id]) out[id] = b; });
+  return out; // custom id → built-in id
+}
+function foldDupes() {
+  Object.entries(dupCustoms()).forEach(([cid, bid]) => {
+    if (cardStates[cid] === true && !cardHidden[cid]) cardStates[bid] = true;
+  });
+}
+// Commissioner signed in: make the fold permanent (built-in keeps the state, duplicate deleted).
+async function cleanDupes() {
+  const d = dupCustoms();
+  for (const [cid, bid] of Object.entries(d)) {
+    if (cardStates[bid] === true) await cfgFetch(`${FIREBASE_BASE}/site_config/cards/${bid}.json`, { method: 'PUT', body: 'true', headers: { 'Content-Type': 'application/json' } });
+    for (const k of ['customCards', 'cards', 'cardHidden', 'cardEdits']) await cfgFetch(`${FIREBASE_BASE}/site_config/${k}/${cid}.json`, { method: 'DELETE' });
+    delete customCards[cid]; delete cardStates[cid]; delete cardHidden[cid]; delete cardEdits[cid];
+    cardOrder = cardOrder.filter(x => x !== cid);
+  }
+  if (Object.keys(d).length) { renderAllCards(); renderCommPanel(); }
+}
 function baseCards() {
+  const dup = dupCustoms();
   return [
     ...CARDS.filter(c => !cardDeleted[c.id]),
-    ...Object.entries(customCards).filter(([id]) => !cardDeleted[id]).map(([id, c]) => ({ id, ...c, custom: true })),
+    ...Object.entries(customCards).filter(([id]) => !cardDeleted[id] && !dup[id]).map(([id, c]) => ({ id, ...c, custom: true })),
   ];
 }
 
@@ -6982,6 +7010,7 @@ function checkCommPw() {
     hero.parentNode.insertBefore(document.getElementById('comm-panel'), hero.nextSibling);
     setWcCardVisibility(true);
     renderCommPanel();
+    cleanDupes().catch(() => {});
   } else {
     document.getElementById('comm-pw-error').textContent = 'Wrong password.';
     document.getElementById('comm-pw-input').value = '';
@@ -7203,6 +7232,7 @@ async function setCardActive(cardId, active) {
     headers: { 'Content-Type': 'application/json' }
   });
   cardStates[cardId] = active;
+  await cleanDupes().catch(() => {});
   renderAllCards();
   if (isComm) renderCommPanel();
 }
@@ -7297,8 +7327,9 @@ fetch(`${FIREBASE_BASE}/site_config.json`)
     customCards = cfg.customCards || {};
     cardHidden = cfg.cardHidden || {};
     cardDeleted = cfg.cardDeleted || {};
-    // Set defaults for active bets if not already set
+    foldDupes();
     renderAllCards();
+    if (isComm) cleanDupes().catch(() => {});
   })
   .catch(() => {
     // Default all active bets to visible if Firebase fails

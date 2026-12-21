@@ -58,6 +58,13 @@
         const states = cfg.cards || {};
         const hidden = cfg.cardHidden || {};
         DEFAULT_ACTIVE.forEach(id => { if (!(id in states)) states[id] = true; });
+        // A custom card switched on for a page that has a menu entry turns that entry on.
+        const page = h => String(h || '').split('#')[0].split('?')[0];
+        Object.entries(cfg.customCards || {}).forEach(([cid, c]) => {
+          if (!c || states[cid] !== true || hidden[cid]) return;
+          const id = Object.keys(MENU_CARDS).find(k => MENU_CARDS[k].href === page(c.href));
+          if (id) states[id] = true;
+        });
         const order = Array.isArray(cfg.cardOrder) ? cfg.cardOrder : [];
         const ids = Object.keys(MENU_CARDS)
           .filter(id => states[id] === true && !hidden[id])
