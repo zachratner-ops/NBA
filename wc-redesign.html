@@ -306,6 +306,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   .tracker-tabs-refresh{width:100%;margin-left:0!important;border-top:0.5px solid #f0f0f0;padding:8px 0 4px;justify-content:flex-end;}
 }
 </style>
+<script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 <style id="nu-skin">
@@ -516,7 +517,7 @@ const FIREBASE_CONFIG = {
   appId: "1:728665249382:web:ec1635941b04d3aba7ffa7"
 };
 
-const ALL_COLORS = { 'Ben + Mark':'#C62828',Marc:'#F9A825',Jared:'#2E7D32',Andrew:'#E65100',Zach:'#1565C0','Adam + Max':'#4E342E',Matt:'#AD1457',Mike:'#00838F' };
+const ALL_COLORS = Object.assign({}, GAYI_COLORS);
 const ALL_OWNERS = ['Ben + Mark','Marc','Jared','Andrew','Zach','Adam + Max','Matt','Mike'];
 const WC_FLAGS = {
   'Mexico':'mx','South Africa':'za','South Korea':'kr','Czechia':'cz',
@@ -1304,7 +1305,7 @@ function renderTracker() {
   const matches = wcLiveData.matches || {};
   const teamOwners = wcLiveData.teamOwners || {};
   const config = wcLiveData.config || {};
-  const participants = config.participants || draft?.owners || Object.keys(ALL_COLORS);
+  const participants = config.participants || draft?.owners || ['Ben + Mark','Marc','Jared','Andrew','Zach','Adam + Max','Matt','Mike'];
   const updatedStr = wcLiveData.updated || null;
   const fin = computeFinancials(matches, teamOwners, participants);
 

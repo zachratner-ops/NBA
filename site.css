@@ -175,3 +175,23 @@
 .gy-tog input:checked+i::after{transform:translateX(15px);}
 .gy-msg{font-size:12px;color:var(--text-2);margin-top:12px;min-height:16px;opacity:0;transition:opacity .2s;}
 .gy-msg.show{opacity:1;}
+
+/* ── Bar icons + large-title collapse (site.js) ── */
+.sitebar .sb-icon { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+.sitebar .sb-home.sb-icon { display: inline-flex; align-items: center; color: #aaa; margin-left: -6px; }
+.sitebar .sb-home.sb-icon:hover { color: #fff; }
+.sitebar .sb-ic { display: block; }
+.sitebar .sb-title.sb-collapsible { opacity: 0; transform: translateY(4px); transition: opacity .18s, transform .18s; }
+.sitebar .sb-title.sb-collapsible.sb-shown { opacity: 1; transform: none; }
+
+/* ── Loading skeleton: <div class="gy-skel"><i></i><i></i><i class="s"></i></div> ── */
+.gy-skel { padding: 18px 0; display: grid; gap: 10px; }
+.gy-skel i { display: block; height: 54px; border-radius: var(--radius); background: linear-gradient(90deg, #ebebe8 0%, #f6f6f4 40%, #ebebe8 80%); background-size: 300% 100%; animation: gy-shimmer 1.3s ease-in-out infinite; }
+.gy-skel i.s { height: 18px; width: 45%; border-radius: 6px; }
+.gy-skel i.t { height: 120px; }
+@keyframes gy-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .gy-skel i { animation: none; } }
+
+/* ── Person chip: <span class="gy-p" style="--c:…">Zach</span> ── */
+.gy-p { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.gy-p::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c, #888); flex-shrink: 0; }

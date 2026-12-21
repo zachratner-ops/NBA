@@ -68,17 +68,53 @@
       .catch(() => {});
   }
 
+  /* Line icons for the bar (18px, currentColor). Pages keep writing emoji
+     in their markup; init() swaps the known ones so every page matches. */
+  const svg = d => `<svg class="sb-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICONS = {
+    home: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'),
+    menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    gear: svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    bulb: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1.1 2V16h5v-.2c.1-.8.5-1.5 1.1-2A6 6 0 0 0 12 3z"/>'),
+    book: svg('<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M19 17v4H6"/>'),
+  };
+  const EMOJI_ICON = { '🏠': 'home', '☰': 'menu', '⚙': 'gear', '⚙️': 'gear', '💡': 'bulb', '📖': 'book' };
+  function iconify(el) {
+    const k = EMOJI_ICON[el.textContent.trim()];
+    if (k) { el.innerHTML = ICONS[k]; el.classList.add('sb-icon'); }
+  }
+
+  /* Large title: on subpages the bar repeats the page's big heading. Hide
+     the bar copy while that heading is on screen and fade it in once it
+     scrolls away, like an iOS app. */
+  function collapseTitle(bar) {
+    const t = bar.querySelector('.sb-title');
+    if (!t || !bar.querySelector('.sb-home') || !('IntersectionObserver' in window)) return;
+    const words = s => (s.toLowerCase().match(/[a-z0-9]{3,}/g) || []);
+    const mine = new Set(words(t.textContent));
+    const h = [...document.querySelectorAll('h1, [class*="title"]')].find(el => {
+      if (bar.contains(el) || el.closest('.pw-gate, .modal, .modal-bg, .gy-wrap, [id*="modal"], [class*="modal"]') || !el.offsetParent) return false;
+      return parseFloat(getComputedStyle(el).fontSize) >= 22 && words(el.textContent).some(w => mine.has(w));
+    });
+    if (!h) return;
+    t.classList.add('sb-collapsible');
+    new IntersectionObserver(([e]) => t.classList.toggle('sb-shown', !e.isIntersecting && e.boundingClientRect.top < 60), { rootMargin: `-${bar.offsetHeight}px 0px 0px 0px` }).observe(h);
+  }
+
   function init() {
     const bar = document.querySelector('.sitebar');
     if (!bar) return;
     const actions = bar.querySelector('.sb-actions');
     if (!actions) return;
+    bar.querySelectorAll('.sb-home, .sb-btn').forEach(iconify);
+    // Wait a beat: most pages paint their heading from script after load.
+    setTimeout(() => collapseTitle(bar), 600);
 
     const btn = document.createElement('button');
-    btn.className = 'sb-btn';
+    btn.className = 'sb-btn sb-icon';
     btn.setAttribute('aria-label', 'Site menu');
     btn.setAttribute('aria-expanded', 'false');
-    btn.textContent = '☰';
+    btn.innerHTML = ICONS.menu;
 
     menu = document.createElement('nav');
     menu.className = 'sb-menu';
@@ -115,6 +151,26 @@
   window.GAYI = window.GAYI || {};
   window.GAYI.fmtMoney = function (n) {
     return n === 0 ? '$0' : (n > 0 ? '+$' : '-$') + Math.abs(n).toLocaleString();
+  };
+  GAYI.color = n => (window.gayiColor ? gayiColor(n) : '#888');
+
+  /* Home dashboard feed. A bet page calls GAYI.report(id, summary) once it
+     has worked out its standings; the home page reads dash/ to show where
+     you stand everywhere without re-implementing every bet's scoring.
+       summary = { title, href, status: 'live'|'open'|'final', line,
+                   rows: [{ name, value, net? , rank? , note? }],
+                   next?: { label, at } }   (at = ms timestamp)
+     Writes only when the summary changed (or every 6h, to refresh "as of"). */
+  GAYI.report = function (id, summary) {
+    try {
+      const body = JSON.stringify(summary);
+      const key = 'gayi_rep_' + id, prev = JSON.parse(localStorage.getItem(key) || 'null');
+      if (prev && prev.b === body && Date.now() - prev.t < 6 * 3600 * 1000) return;
+      fetch(`${FIREBASE_BASE}/dash/${encodeURIComponent(id)}.json`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({}, summary, { at: Date.now() })),
+      }).then(r => { if (r.ok) localStorage.setItem(key, JSON.stringify({ b: body, t: Date.now() })); }).catch(() => {});
+    } catch (e) {}
   };
 
   /* ── App layer: one identity across every bet, push notifications, install ──

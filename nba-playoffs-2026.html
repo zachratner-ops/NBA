@@ -93,6 +93,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .comm-pw-confirm{background:#fff;color:#1a1a1a;}
 .comm-pw-err{font-size:12px;color:#e53935;margin-top:8px;min-height:14px;}
 </style>
+<script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -224,10 +225,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nba-chart-inner { min-width: 500px; height: 220px; position: relative; }
 .nba-chart-inner canvas { position: absolute; top: 0; left: 0; width: 100% !important; height: 100% !important; }
 .t-BOS{background:#007A33;color:#fff}.t-LAL{background:#FDB927;color:#552583}.t-DEN{background:#0E2240;color:#FEC524}
-.t-OKC{background:#007AC1;color:#EF3B24}.t-NYK{background:#F58426;color:#006BB6}.t-SAS{background:#666;color:#fff}
-.t-CLE{background:#860038;color:#FDBB30}.t-HOU{background:#CE1141;color:#fff}.t-DET{background:#1D42BA;color:#C8102E}
-.t-MIN{background:#0C2340;color:#78BE20}.t-PHI{background:#ED174C;color:#006BB6}.t-ATL{background:#E03A3E;color:#fff}
-.t-ORL{background:#0077C0;color:#fff}.t-POR{background:#1D1160;color:#E03A3E}.t-TOR{background:#000;color:#CE1141}
+.t-OKC{background:#007AC1;color:#fff}.t-NYK{background:#F58426;color:#fff}.t-SAS{background:#666;color:#fff}
+.t-CLE{background:#860038;color:#FDBB30}.t-HOU{background:#CE1141;color:#fff}.t-DET{background:#1D42BA;color:#fff}
+.t-MIN{background:#0C2340;color:#78BE20}.t-PHI{background:#ED174C;color:#fff}.t-ATL{background:#E03A3E;color:#fff}
+.t-ORL{background:#0077C0;color:#fff}.t-POR{background:#1D1160;color:#fff}.t-TOR{background:#000;color:#fff}
 .t-ELIM{background:#bbb;color:#555}
 
 /* ── Team filter pills ─────────────────────────────────────────── */
@@ -285,7 +286,7 @@ var WINS = {};
 var PLAYING_TODAY = [];
 
 var OWNERS = [
-  { name:'Max', color:'#2e7d32', players:[
+  { name:'Max', color:gayiColor('Max'), players:[
     { name:'Shai Gilgeous-Alexander', team:'OKC' },
     { name:"De'Aaron Fox",            team:'SAS' },
     { name:'Karl-Anthony Towns',      team:'NYK' },
@@ -295,7 +296,7 @@ var OWNERS = [
     { name:'Jabari Smith Jr.',        team:'HOU' },
     { name:'Deni Avdija',             team:'POR' },
   ]},
-  { name:'Throuple', color:'#1565c0', players:[
+  { name:'Throuple', color:gayiColor('Throuple'), players:[
     { name:'Jaylen Brown',   team:'BOS' },
     { name:'Jamal Murray',   team:'DEN' },
     { name:'Jalen Duren',    team:'DET' },
@@ -305,7 +306,7 @@ var OWNERS = [
     { name:'Ajay Mitchell',  team:'OKC' },
     { name:'Luka Doncic',    team:'LAL' },
   ]},
-  { name:'Andrew', color:'#c62828', players:[
+  { name:'Andrew', color:gayiColor('Andrew'), players:[
     { name:'Jayson Tatum',    team:'BOS' },
     { name:'Cade Cunningham', team:'DET' },
     { name:'Jalen Williams',  team:'OKC' },
@@ -315,7 +316,7 @@ var OWNERS = [
     { name:'Mikal Bridges',   team:'NYK' },
     { name:'Dylan Harper',    team:'SAS' },
   ]},
-  { name:'Jared', color:'#6a1b9a', players:[
+  { name:'Jared', color:gayiColor('Jared'), players:[
     { name:'Donovan Mitchell', team:'CLE' },
     { name:'Nikola Jokic',     team:'DEN' },
     { name:'Kevin Durant',     team:'HOU' },
@@ -325,7 +326,7 @@ var OWNERS = [
     { name:'Paolo Banchero',   team:'ORL' },
     { name:'Julius Randle',    team:'MIN' },
   ]},
-  { name:'Zach', color:'#e65100', players:[
+  { name:'Zach', color:gayiColor('Zach'), players:[
     { name:'Victor Wembanyama', team:'SAS' },
     { name:'Jalen Brunson',     team:'NYK' },
     { name:'Chet Holmgren',     team:'OKC' },
@@ -678,20 +679,20 @@ function renderTeamPills() {
   // border color, text color per team
   var TEAM_COLORS = {
     BOS:['#007A33','#007A33'],
-    LAL:['#552583','#FDB927'],
-    DEN:['#0E2240','#FEC524'],
-    OKC:['#007AC1','#EF3B24'],
-    NYK:['#006BB6','#F58426'],
+    LAL:['#552583','#552583'],
+    DEN:['#0E2240','#0E2240'],
+    OKC:['#007AC1','#007AC1'],
+    NYK:['#006BB6','#006BB6'],
     SAS:['#444','#444'],
-    CLE:['#860038','#FDBB30'],
+    CLE:['#860038','#860038'],
     HOU:['#CE1141','#CE1141'],
-    DET:['#1D42BA','#C8102E'],
-    MIN:['#0C2340','#78BE20'],
-    PHI:['#006BB6','#ED174C'],
+    DET:['#1D42BA','#1D42BA'],
+    MIN:['#0C2340','#0C2340'],
+    PHI:['#006BB6','#006BB6'],
     ATL:['#E03A3E','#E03A3E'],
-    ORL:['#0077C0','#9EA2A2'],
-    POR:['#1D1160','#E03A3E'],
-    TOR:['#000','#CE1141']
+    ORL:['#0077C0','#0077C0'],
+    POR:['#1D1160','#1D1160'],
+    TOR:['#000','#000']
   };
 
   // Collect all unique teams across all owners

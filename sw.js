@@ -1,8 +1,8 @@
 /* gyou.in service worker: makes the site installable, keeps a copy of pages for
    when the network drops, and shows push notifications sent by the server.
    Network first, always: live bets must never show a stale page while online. */
-const CACHE = 'gayi-v1';
-const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
+const CACHE = 'gayi-v2';
+const SHELL = ['index.html', 'offline.html', 'site.css', 'site.js', 'people.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/badge-72.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

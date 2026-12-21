@@ -182,6 +182,7 @@ table.sheet{border-collapse:collapse;font-size:12px;min-width:540px;width:100%;}
   .sb-tab{flex:1;justify-content:center;padding:9px 6px;font-size:12px;}
 }
 </style>
+<script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -285,10 +286,7 @@ const firebaseConfig = {
 };
 
 const MEMBERS = ['Adam','Andrew','Ben','Jared','Marc','Mark','Matt','Max','Mike','Zach'];
-const COLORS = {
-  Adam:'#455A64', Andrew:'#E65100', Ben:'#C62828', Jared:'#2E7D32',
-  Marc:'#F9A825', Mark:'#7B1FA2', Matt:'#AD1457', Max:'#4E342E', Mike:'#0277BD', Zach:'#1565C0'
-};
+const COLORS = Object.assign({}, GAYI_COLORS);
 const BET_AMT = 20, KICKER = 20;
 const COMM_PW = 'golf';
 const SEASON = '2026';

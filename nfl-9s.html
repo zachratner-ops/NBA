@@ -63,7 +63,7 @@ button{font-family:inherit;}
 
 /* Cash kind badges */
 .kb{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 7px;border-radius:6px;color:#fff;white-space:nowrap;line-height:1.1;}
-.kb-easy{background:#fff;color:#1a1a1a;box-shadow:inset 0 0 0 1.5px #1a1a1a;}.kb-hard{background:var(--hard);}.kb-final{background:var(--nine);color:#1a1a1a;}.kb-sweep{background:var(--sweep);}.kb-pending{background:#fff;color:#e65100;border:1.5px dashed #e65100;padding:2px 6px;}
+.kb-easy{background:#fff;color:#1a1a1a;box-shadow:inset 0 0 0 1.5px #1a1a1a;}.kb-hard{background:var(--hard);}.kb-final{background:#1a1a1a;color:var(--nine);box-shadow:inset 0 0 0 1.5px var(--nine);}.kb-sweep{background:var(--sweep);}.kb-pending{background:#fff;color:#e65100;border:1.5px dashed #e65100;padding:2px 6px;}
 .own-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#fff;background:var(--c);padding:2px 8px;border-radius:10px;white-space:nowrap;}
 .own-chip.ghost{background:none;color:var(--c);border:1.5px solid var(--c);padding:1px 7px;}
 
@@ -360,6 +360,7 @@ body.sheet-open{overflow:hidden;}
   body .toast.show{transform:translateX(-50%) translateY(0);}
 }
 </style>
+<script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -484,7 +485,7 @@ let seenCash = null;                // cash ids already shown, for "new cash" to
 
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function cfg() { const c = Object.assign({}, DEFAULTS, S.config || {}); c.pcts = Object.assign({}, DEFAULTS.pcts, (S.config || {}).pcts || {}); return c; }
-function ownerColor(o) { const i = cfg().owners.indexOf(o); return OWNER_COLORS[(i < 0 ? 0 : i) % OWNER_COLORS.length]; }
+function ownerColor(o) { return gayiColor(o); }
 function toast(msg, ms) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2600); }
 function toArr(v) { if (!v) return []; if (Array.isArray(v)) return v.filter(Boolean); return Object.keys(v).sort((a, b) => a - b).map(k => v[k]).filter(Boolean); }
 function $$(n) { return '$' + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
@@ -656,6 +657,22 @@ function render() {
   if (isComm) renderComm();
   turnAlert();
   if (sheetTeam) paintSheet();
+  reportDash();
+}
+// Home dashboard summary (site.js GAYI.report). Live season only.
+function reportDash() {
+  if (ARCHIVE || !window.GAYI || !GAYI.report) return;
+  const c = cfg();
+  if (c.status === 'setup') return GAYI.report('nfl-9s', { title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: 'open', line: 'Draft not started yet', joined: c.owners });
+  if (c.status === 'drafting') {
+    const oc = onClock();
+    return GAYI.report('nfl-9s', { title: 'NFL Playoff 9s', href: 'nfl-9s.html?tab=draft', status: 'open', line: `Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, clock: oc ? oc.owner : null, joined: c.owners });
+  }
+  if (!espn.lastFetch) return;
+  const over = seasonOver();
+  GAYI.report('nfl-9s', { title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: over ? 'final' : 'live',
+    line: over ? 'Season over' : `Pot ${R.L.current.no}: ${$$2(R.L.current.remaining)} left`, unit: 'net',
+    rows: R.L.standings.map((x, i) => ({ name: x.owner, rank: i + 1, net: x.net, value: (x.net >= 0 ? '+' : '-') + $$2(Math.abs(x.net)), note: x.count ? `${x.count} cash${x.count === 1 ? '' : 'es'}` : '' })) });
 }
 
 // ── Pot tab ────────────────────────────────────────────────────

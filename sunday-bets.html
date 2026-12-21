@@ -267,6 +267,7 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
   .grid-mobile{display:block;}
 }
 </style>
+<script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -326,7 +327,7 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
     </div>
   </div>
 
-  <div id="content"><div class="empty"><div class="empty-icon">🔥</div>Loading…</div></div>
+  <div id="content"><div class="gy-skel"><i class="s"></i><i class="t"></i><i></i><i></i></div></div>
 </div>
 
 <!-- New board modal -->
@@ -424,10 +425,7 @@ const firebaseConfig = {
 };
 
 const MEMBERS = ['Adam','Andrew','Ben','Jared','Marc','Mark','Matt','Max','Mike','Zach'];
-const COLORS = {
-  Adam:'#455A64', Andrew:'#E65100', Ben:'#C62828', Jared:'#2E7D32',
-  Marc:'#F9A825', Mark:'#7B1FA2', Matt:'#AD1457', Max:'#4E342E', Mike:'#0277BD', Zach:'#1565C0'
-};
+const COLORS = Object.assign({}, GAYI_COLORS);
 const BASE = 10, SWEEP = 20;
 const COMM_PW = 'golf';
 const SEASON = '2026';
@@ -588,6 +586,7 @@ function render() {
     .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.created || 0) - (a.created || 0));
   const activeWeeks = entries.filter(w => w.status !== 'final');
   const finalWeeks = entries.filter(w => w.status === 'final');
+  reportDash(activeWeeks, finalWeeks);
 
   const tabsBar = `<div class="sb-tabs">
     <div class="sb-tab ${tab === 'week' ? 'active' : ''}" onclick="switchTab('week')">This Week${activeWeeks.some(w => w.status === 'open') ? ' <span class="live-dot"></span>' : ''}</div>
@@ -619,6 +618,19 @@ window.switchTab = function(t) { tab = t; localStorage.setItem('bbqc_tab', t); r
 window.toggleWeekExpand = function(id) { expandedWeeks.has(id) ? expandedWeeks.delete(id) : expandedWeeks.add(id); render(); };
 window.setWeekView = function(id, v) { weekView[id] = v; render(); };
 window.setCardPlayer = function(id, name) { cardSel[id] = name; weekView[id] = 'player'; render(); };
+
+// Home dashboard summary (site.js GAYI.report): season net + this week's board.
+function reportDash(activeWeeks, finalWeeks) {
+  if (!window.GAYI || !GAYI.report || (!activeWeeks.length && !finalWeeks.length)) return;
+  const tot = {};
+  finalWeeks.forEach(w => Object.entries(computeWeek(w).per).forEach(([n, r]) => tot[n] = (tot[n] || 0) + r.net));
+  const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([n, v], i) => ({ name: n, rank: i + 1, net: v, value: fmtMoney(v) }));
+  const open = activeWeeks.find(w => w.status === 'open');
+  const live = activeWeeks.find(w => w.status === 'locked');
+  GAYI.report('sunday-bets', { title: 'BBQC Sunday Bets', href: 'sunday-bets.html', status: open ? 'open' : live ? 'live' : 'final',
+    line: open ? `${open.title || 'This week'}: board is open, picks are blind` : live ? `${live.title || 'This week'}: board locked, games in progress` : `${finalWeeks.length} week${finalWeeks.length === 1 ? '' : 's'} in the books`,
+    joined: open ? Object.keys(open.picks || {}) : null, unit: 'season net', rows });
+}
 
 // Season net per person through a given week
 function seasonTotalsThrough(w) {

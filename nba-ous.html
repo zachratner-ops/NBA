@@ -222,6 +222,7 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
   .sheet th,.sheet td{padding:5px 6px;}
 }
 </style>
+<script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
 </head>
@@ -268,7 +269,7 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
     <div class="comm-note" id="comm-note"></div>
   </div>
 
-  <div id="content"><div class="empty"><div class="empty-icon">🏀</div>Loading…</div></div>
+  <div id="content"><div class="gy-skel"><i class="s"></i><i class="t"></i><i></i><i></i></div></div>
 </div>
 
 <!-- Lines / setup modal -->
@@ -340,10 +341,7 @@ const firebaseConfig = {
 };
 
 const MEMBERS = ['Adam','Andrew','Ben','Jared','Marc','Matt','Max','Mike','Zach'];
-const COLORS = {
-  Adam:'#455A64', Andrew:'#E65100', Ben:'#C62828', Jared:'#2E7D32',
-  Marc:'#F9A825', Matt:'#AD1457', Max:'#4E342E', Mike:'#0277BD', Zach:'#1565C0'
-};
+const COLORS = Object.assign({}, GAYI_COLORS);
 const ENTRY = 50, SECOND = 100, SECOND_MIN_PLAYERS = 7, NUM_PICKS = 10, GAMES = 82;
 const COMM_PW = 'golf';
 const SEASON = '2026-27';
@@ -558,9 +556,32 @@ setInterval(loadStandings, 5 * 60 * 1000);
 setInterval(() => { if (phase() === 'open' || Date.now() - lockAt() < 120000) render(); }, 30000);
 
 // ── Rendering ──────────────────────────────────────────────────────
+// Home dashboard summary (site.js GAYI.report).
+function reportDash(ph) {
+  if (!window.GAYI || !GAYI.report || ph === 'setup') return;
+  if (ph === 'open') {
+    const entries = state.picks || {};
+    return GAYI.report('nba-ous', { title: 'NBA Over/Under', href: 'nba-ous.html', status: 'open',
+      line: `${MEMBERS.filter(m => entries[m]).length} locked in · $${ENTRY} to enter`, joined: MEMBERS.filter(m => entries[m]),
+      next: { label: 'Picks lock', at: lockAt() } });
+  }
+  const picks = decodedPicks();
+  const players = MEMBERS.filter(m => picks[m]);
+  if (!players.length) return;
+  const scored = players.map(m => ({ m, ...scorePlayer(picks[m]) })).sort((a, b) => b.total - a.total);
+  const pay = payouts(players.length);
+  const anyGames = Object.values(standings).some(s => s.w + s.l > 0);
+  if (!anyGames) return;
+  GAYI.report('nba-ous', { title: 'NBA Over/Under', href: 'nba-ous.html', status: ph === 'final' ? 'final' : 'live',
+    line: `$${(players.length * ENTRY).toLocaleString()} pot · ${pay.length > 1 ? `1st $${pay[0]}, 2nd $${pay[1]}` : `winner takes $${pay[0]}`}`,
+    unit: 'projected pts',
+    rows: scored.map((x, i) => ({ name: x.m, rank: i + 1, value: fmtPts(x.total), note: pay[i] ? `in the $${pay[i]} spot` : '' })) });
+}
+
 function render() {
   const ph = phase();
   renderComm(ph);
+  reportDash(ph);
   const el = document.getElementById('content');
   if (ph === 'setup') {
     el.innerHTML = `<div class="empty"><div class="empty-icon">🏀</div>
