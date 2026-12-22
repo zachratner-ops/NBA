@@ -97,13 +97,13 @@
         '2018': { unit: 'wins', scores: { Zach: 96, Marc: 95, Ben: 86, Andrew: 86, Matt: 68 },
           money: { Zach: 300, Marc: -75, Ben: -75, Andrew: -75, Matt: -75 } },
       } },
-    { id: 'triceratops', name: 'Triceratops vs. FratJ', icon: '🦕', kicker: 'NFL · Every game against the spread', href: 'record.html?e=triceratops&s=2024-25',
-      pages: [], cards: [], dash: [], ledger: 'Triceratops vs. FratJ',
-      rules: 'Jared picks every regular-season game against the spread: $10 a game won, $10 a game lost, with a $15 vig off the top.',
+    { id: 'triceratops', name: "Zach vs. Jared Pick'em", icon: '🦕', kicker: 'NFL · Every game against the spread', href: 'record.html?e=triceratops&s=2024-25',
+      pages: [], cards: [], dash: [], ledger: "Zach vs. Jared Pick'em",
+      rules: 'Jared picks every regular-season game against the spread and Zach takes the other side: $10 a game, with a $15 vig off the top.',
       seasons: [{ label: '2024-25', href: 'record.html?e=triceratops&s=2024-25' }],
       records: {
-        // Who took the other side isn't in the sheet yet; money joins the P&L once it is.
-        '2024-25': { unit: 'record', scores: { Jared: 105 }, detail: { Jared: '142–130 against the spread' }, note: 'Jared finished +$105: $10 × 142 wins − $10 × 130 losses − $15.' },
+        '2024-25': { unit: 'record', scores: { Jared: 105, Zach: -105 }, detail: { Jared: '142–130 against the spread', Zach: 'Took the other side' },
+          money: { Jared: 105, Zach: -105 }, note: 'Jared won: $10 × 142 wins − $10 × 130 losses − $15 = +$105.' },
       } },
     { id: 'bernie', name: 'The Bernie Bet', icon: '☠️', kicker: 'One-off · 2016 to 2026', href: 'bernie.html',
       pages: ['bernie.html'], cards: [], dash: [], ledger: 'Bernie Bet', oneOff: true },
