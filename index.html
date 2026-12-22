@@ -143,13 +143,21 @@ a.hm-row:hover{background:#fafaf8;}
 .gat-wrap{position:fixed;inset:0;z-index:2000;background:#f5f5f3;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1);visibility:hidden;}
 .gat-wrap.open{transform:none;visibility:visible;}
 .gat-bar{z-index:2;}
-.ss-head{display:flex;justify-content:space-between;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#aaa;padding:10px 14px 4px;}
-.ss-head span:nth-child(2){flex:1;text-align:right;padding-right:18px;}
-.ss-w{font-size:13px;font-weight:600;display:flex;align-items:center;gap:0;}
-.ss-w .up{margin-left:5px;font-weight:700;}
-.ss-w .gat-dot{margin-right:5px;}
-.ss-out{color:#ccc;}
-.ss-link{color:inherit;text-decoration:none;}
+.ss-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 72px 10px;column-gap:12px;align-items:start;padding:10px 14px;border-top:0.5px solid #f0f0f0;color:inherit;text-decoration:none;font-variant-numeric:tabular-nums;}
+.ss-nome .ss-row{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) 10px;}
+a.ss-row:hover{background:#fafaf6;}
+.ss-head{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#767676;padding:10px 14px 7px;border-top:0;}
+.ss-c{min-width:0;font-size:14px;line-height:1.3;}
+.ss-c b{display:block;font-weight:700;}
+.ss-c small{display:block;font-size:12px;color:#767676;margin-top:1px;}
+.ss-c small:empty{display:none;}
+.ss-w span{display:block;}
+.ss-w i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;}
+.ss-you{text-align:right;}
+.ss-c .ss-out{color:#bbb;}
+.ss-go{color:#bbb;font-size:16px;line-height:1.1;text-align:right;}
+.ss-year{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 8px;font-size:18px;font-weight:800;}
+.ss-ytot{font-size:13px;font-weight:500;color:#767676;padding-right:36px;}
 .ss-open{display:block;margin:12px 0 0;padding:12px 14px;background:#fff;border:.5px solid #e0e0e0;border-radius:12px;color:#1a1a1a;font-weight:700;font-size:14px;text-decoration:none;}
 .gat-bar .sb-coin{border:0;cursor:pointer;}
 .gat-body{max-width:720px;margin:0 auto;padding:18px 18px calc(env(safe-area-inset-bottom) + 40px);}
@@ -1247,12 +1255,20 @@ setTimeout(() => {
   // A reported bet's season: its own field, else the year in its title or id.
   const seasonOf = (e, id) => e.season || (String(e.title || '').match(/\d{4}(-\d{2})?/) || String(id).match(/\d{4}/) || [''])[0];
   const evName = (id, fallback) => { const ev = window.gayiEvent && gayiEvent.byDash(id); return ev ? ev.name : String(fallback || '').replace(/\s*\b\d{4}(-\d{2})?\b\s*/g, ' ').trim(); };
+  // Where everyone finished, from final scores (higher is better): { name: '2nd' }, ties 'T-3rd'.
+  const placesOf = scores => {
+    const nums = Object.fromEntries(Object.entries(scores).filter(([, v]) => typeof v === 'number')), out = {};
+    Object.entries(nums).forEach(([who, v]) => { const { rk, tied } = rankIn(nums, v); members(who).forEach(p => out[p] = (tied ? 'T-' : '') + ord(rk)); });
+    return { place: out };
+  };
+  const golfShort = n => String(n || '').replace(/^\d{4}\s+/, '').replace(/^(The )?(British )?Open( Championship)?$/, 'The Open').replace(/^PGA Championship$/, 'PGA');
   function ledgers() {
     const L = [];
-    const add = (cat, label, raw) => {
+    // more: extras for the season-by-season view, e.g. place: {name: '2nd'}
+    const add = (cat, label, raw, more) => {
       const nets = {};
       Object.entries(raw).forEach(([who, v]) => { if (typeof v !== 'number' || !v) return; const m = members(who); m.forEach(p => nets[p] = (nets[p] || 0) + v / m.length); });
-      if (Object.keys(nets).length) L.push({ cat, label, nets });
+      if (Object.keys(nets).length) L.push(Object.assign({ cat, label, nets }, more));
     };
     if (typeof NBA_HISTORY !== 'undefined') NBA_HISTORY.forEach(s => {
       const raw = {}; s.players.forEach(p => raw[p] = -NBA_BUY_IN); raw[s.winner] = (raw[s.winner] || 0) + s.players.length * NBA_BUY_IN;
@@ -1263,18 +1279,21 @@ setTimeout(() => {
       const paid = golfPaid(m), pot = Object.values(paid).reduce((a, b) => a + b, 0), raw = {};
       Object.keys(m.owners).forEach(o => raw[o] = -(paid[o] || 0));
       ws.forEach(o => raw[o] = (raw[o] || 0) + pot / ws.length);
-      add('Golf Majors', [m.year, m.name || m.id].filter(Boolean).join(' '), raw);
+      // Golf: low score wins, a team with too many cuts is OUT.
+      const strokes = Object.fromEntries(Object.entries(m.owners).map(([o, d]) => [o, typeof d.score === 'number' ? -d.score : null])), { place } = placesOf(strokes);
+      Object.keys(m.owners).forEach(o => { if (!place[o]) place[o] = 'Out'; });
+      add('Golf Majors', [m.year, m.name || m.id].filter(Boolean).join(' '), raw, { place, win: ws, pot, slug: m.slug, year: m.year, date: golfMajorDate(m), short: golfShort(m.name || m.slug) });
     });
     Object.entries(NBA_OU_HIST).forEach(([yr, t]) => {
       const ppl = Object.keys(t).length, pot = 50 * ppl, pay = ppl >= 7 ? { 1: pot - 100, 2: 100 } : { 1: pot }, raw = {};
       Object.keys(t).forEach(p => raw[p] = (pay[rankIn(t, t[p]).rk] || 0) - 50);
-      add('NBA Over/Under', yr, raw);
+      add('NBA Over/Under', yr, raw, placesOf(t));
     });
-    add('NFL Playoff 9s', '2024-25', N9_2425);
-    add('NFL Playoff 9s', '2025-26', N9_2526);
-    add('NFL Playoff Fantasy', '2025-26', Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, (NFLP_PAY[rk] || 0) - 100])));
+    add('NFL Playoff 9s', '2024-25', N9_2425, placesOf(N9_2425));
+    add('NFL Playoff 9s', '2025-26', N9_2526, placesOf(N9_2526));
+    add('NFL Playoff Fantasy', '2025-26', Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, (NFLP_PAY[rk] || 0) - 100])), placesOf(Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, -rk]))));
     if (window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
-      if (si && si.status === 'closed' && si.final && k !== BBQC.currentSeason(sunMeta)) add('Sunday Bets', BBQC.seasonLabel(k, sunMeta), si.final);
+      if (si && si.status === 'closed' && si.final && k !== BBQC.currentSeason(sunMeta)) add('Sunday Bets', BBQC.seasonLabel(k, sunMeta), si.final, placesOf(si.final));
     });
     // Finished bets that reported dollar standings (World Cup, a closed current Sunday season, later ones).
     Object.entries(dash || {}).forEach(([id, e]) => {
@@ -1286,14 +1305,14 @@ setTimeout(() => {
       // whose season is also kept in the code.
       const same = l => l.cat === cat && ((season && String(l.label).split(' ')[0] === season) || Object.keys(raw).every(k => !raw[k] || Math.abs((l.nets[k] || 0) - raw[k] / members(k).length) < 0.01));
       if (L.some(same)) return;
-      add(cat, season, raw);
+      add(cat, season, raw, placesOf(raw));
     });
     // This Sunday Bets season so far (finished weeks).
     const sb = dash && dash['sunday-bets'];
-    if (sb && sb.status !== 'final') add('Sunday Bets', (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) + ' ' : '') + '(so far)', Object.fromEntries((sb.rows || []).map(r => [r.name, r.net])));
+    if (sb && sb.status !== 'final') add('Sunday Bets', (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) + ' ' : '') + '(so far)', Object.fromEntries((sb.rows || []).map(r => [r.name, r.net])), placesOf(Object.fromEntries((sb.rows || []).map(r => [r.name, r.net]))));
     add('Bernie Bet', 'bernie', { Andrew: 100, Max: -100 });
     // Spreadsheet-era bets kept in events.js; a season counts once its stakes are filled in.
-    ((window.gayiEvent && gayiEvent.all) || []).forEach(e => Object.entries(e.records || {}).sort().forEach(([season, r]) => { if (r.money) add(e.ledger, season, r.money); }));
+    ((window.gayiEvent && gayiEvent.all) || []).forEach(e => Object.entries(e.records || {}).sort().forEach(([season, r]) => { if (r.money) add(e.ledger, season, r.money, placesOf(r.scores)); }));
     return L;
   }
   // One person's P&L by bet, in the order bets first appear.
@@ -1387,30 +1406,70 @@ setTimeout(() => {
     wrap.innerHTML = panelBar(title) + `<div class="gat-body">${body}</div>`;
     wrap.classList.add('open'); document.documentElement.style.overflow = 'hidden'; wrap.scrollTop = 0;
   };
-  // Season by season for one game (NBA Over/Under, Sunday Bets...): winner and your result each time.
-  window.openSeasons = cat => {
+  // Season by season for one game (NBA Over/Under, Golf Majors...): the winner and your result each
+  // time. Every row opens that season's own page; golf lists each major under its year.
+  let seasonsCat = null;
+  const wins1 = w => +w.toFixed(1), noFar = l => String(l.label).replace(' (so far)', '');
+  const winnersOf = l => { if (l.win) return l.win; const top = Math.max(...Object.values(l.nets)); return Object.keys(l.nets).filter(p => Math.abs(l.nets[p] - top) < 0.01); };
+  function seasonsHtml(cat) {
     const me = (window.GAYI && GAYI.me && GAYI.me()) || '';
-    const L = ledgers().filter(l => l.cat === cat).reverse(), ev = window.gayiEvent && gayiEvent.byLedger(cat);
-    const seasonHref = lbl => { const x = ev && (ev.seasons || []).find(z => z.label === lbl); return x ? x.href : ev && ev.allPage ? ev.allPage + '#year-' + lbl : ev ? ev.href : ''; };
-    if (!L.length) return;
-    const mineTot = L.reduce((t, l) => t + (l.nets[me] || 0), 0), wins = {};
-    const rows = L.map(l => {
-      const ranked = Object.entries(l.nets).sort((a, b) => b[1] - a[1]), [w, wv] = ranked[0];
-      wins[w] = (wins[w] || 0) + 1;
-      const mine = me in l.nets ? l.nets[me] : null, rk = ranked.findIndex(([p]) => p === me) + 1;
-      const label = l.label, href = seasonHref(String(label).replace(' (so far)', ''));
-      return `<div class="gat-row"><div class="gat-line"><span class="gat-name" style="width:auto;flex:1">${href ? `<a class="ss-link" href="${href}">${esc(label)} ›</a>` : esc(label)}</span>
-        <span class="ss-w"><span class="gat-dot" style="background:${col(w)}"></span>${esc(w)} <span class="up">${cash(Math.round(wv))}</span></span>
-        <b class="gat-v ${mine == null ? '' : mine >= 0 ? 'up' : 'dn'}">${mine == null ? '<span class="ss-out">—</span>' : cash(Math.round(mine))}</b></div>
-        ${mine == null ? '' : `<div class="gat-more"><div><span>You finished</span><b>${ord(rk)} of ${ranked.length}</b></div></div>`}</div>`;
-    }).join('');
-    const top = Object.entries(wins).sort((a, b) => b[1] - a[1])[0];
-    showPanel(panelWrap(), ev ? ev.name : cat, `
-      <div class="gat-hero"><div class="at-k">${L.length} season${L.length === 1 ? '' : 's'}</div><div class="gat-big">${esc(top[0])} · ${top[1]} win${top[1] === 1 ? '' : 's'}</div><div class="at-s">${me ? `You: ${cash(Math.round(mineTot))} all-time` : 'Most wins'}</div></div>
-      ${ev ? `<a class="ss-open" href="${ev.href}">${ev.icon} Open ${esc(ev.name)} ›</a>` : ''}
-      <div class="section-label">Season by season</div>
-      <div class="gat-list"><div class="ss-head"><span>Season</span><span>Winner</span><span>${me ? 'You' : ''}</span></div>${rows}</div>`);
+    const ev = window.gayiEvent && gayiEvent.byLedger(cat), golf = cat === 'Golf Majors';
+    const L = ledgers().filter(l => l.cat === cat); if (!L.length) return '';
+    if (golf) L.sort((a, b) => b.date.localeCompare(a.date)); else L.sort((a, b) => String(b.label).localeCompare(String(a.label)));
+    const hrefOf = l => {
+      if (golf) return 'golf.html#major-' + l.slug;
+      const lbl = noFar(l), x = ev && (ev.seasons || []).find(z => z.label === lbl);
+      return x ? x.href : ev && ev.allPage ? ev.allPage + '#year-' + lbl : ev ? ev.href : '#';
+    };
+    const amt = v => `<b class="${v >= 0 ? 'up' : 'dn'}">${cash(Math.round(v))}</b>`;
+    // Your net and place; someone who broke even has a place but no money entry.
+    const mineOf = l => me in l.nets ? l.nets[me] : l.place && l.place[me] ? 0 : null;
+    const done = L.filter(l => !/so far/.test(l.label)), wins = {};
+    done.forEach(l => { const w = winnersOf(l); w.forEach(p => wins[p] = (wins[p] || 0) + 1 / w.length); });
+    const row = l => {
+      const w = winnersOf(l), mine = mineOf(l), far = l.label !== noFar(l);
+      const place = l.place ? l.place[me] : w.includes(me) ? '1st' : '';
+      return `<a class="ss-row" href="${esc(hrefOf(l))}">
+        <span class="ss-c"><b>${esc(golf ? l.short : noFar(l))}</b><small>${golf ? 'Pot $' + Math.round(l.pot).toLocaleString() : far ? 'So far' : ''}</small></span>
+        <span class="ss-c"><b class="ss-w">${w.map(p => `<span><i style="background:${col(p)}"></i>${esc(p)}</span>`).join('')}</b><small class="up">${cash(Math.round(l.nets[w[0]] || 0))}${w.length > 1 ? ' each' : ''}</small></span>
+        ${me ? `<span class="ss-c ss-you">${mine == null ? '<b class="ss-out">—</b>' : amt(mine)}<small>${mine == null ? '' : esc(place || '')}</small></span>` : ''}
+        <span class="ss-go" aria-hidden="true">›</span></a>`;
+    };
+    const head = `<div class="ss-row ss-head"><span>${golf ? 'Major' : 'Season'}</span><span>Winner</span>${me ? '<span class="ss-you">You</span>' : ''}<span></span></div>`;
+    const list = rows => `<div class="gat-list${me ? '' : ' ss-nome'}">${head}${rows.map(row).join('')}</div>`;
+    let body;
+    if (golf) {
+      const years = [...new Set(L.map(l => l.year))];
+      body = years.map(y => {
+        const ms = L.filter(l => l.year === y), vs = ms.map(mineOf).filter(v => v != null);
+        return `<div class="ss-year"><span>${y}</span>${vs.length ? `<span class="ss-ytot">You ${amt(vs.reduce((t, v) => t + v, 0))}</span>` : ''}</div>${list(ms)}`;
+      }).join('');
+    } else body = '<div class="section-label">Season by season</div>' + list(L);
+    const top = Math.max(0, ...Object.values(wins)), lead = Object.keys(wins).filter(p => Math.abs(wins[p] - top) < 0.01);
+    const all = L.map(mineOf).filter(v => v != null), n = done.length || L.length, unit = golf ? 'major' : 'season';
+    return `
+      <div class="gat-hero"><div class="at-k">${n} ${unit}${n === 1 ? '' : 's'} · Most wins</div><div class="gat-big">${lead.length ? `${esc(lead.join(' & '))} · ${wins1(top)} win${top === 1 ? '' : 's'}${lead.length > 1 ? ' each' : ''}` : 'First season'}</div>${me ? `<div class="at-s">${all.length ? `You: ${cash(Math.round(all.reduce((t, v) => t + v, 0)))} all-time` : "You haven't played this one"}</div>` : ''}</div>
+      ${ev ? `<a class="ss-open" href="${ev.href}">${ev.icon} ${golf ? 'All results and stats' : 'Open ' + esc(ev.name)} ›</a>` : ''}
+      ${body}`;
+  }
+  window.openSeasons = cat => {
+    const html = seasonsHtml(cat); if (!html) return;
+    const ev = window.gayiEvent && gayiEvent.byLedger(cat);
+    showPanel(panelWrap(), ev ? ev.name : cat, html);
+    seasonsCat = { cat, html };
+    // The address remembers the panel, so Back from a season returns to it.
+    if (ev) history.replaceState(null, '', '#seasons-' + ev.id);
   };
+  // Seasons that load late (golf's newest majors) join an open panel without losing your place.
+  function refreshSeasons() {
+    if (!seasonsCat) {
+      const m = !window.__seasonsBack && location.hash.match(/^#seasons-(.+)$/), ev = m && gayiEvent.byId(m[1]);
+      if (ev && seasonsHtml(ev.ledger)) { window.__seasonsBack = 1; openSeasons(ev.ledger); }
+      return;
+    }
+    const html = seasonsHtml(seasonsCat.cat), box = document.querySelector('#gat .gat-body');
+    if (html && box && html !== seasonsCat.html) { seasonsCat.html = html; box.innerHTML = html; }
+  }
   // Archive: every finished game the all-time numbers count, so each number has a home.
   function renderArchive() {
     const el = document.getElementById('archive-list'); if (!el || !window.gayiEvent) return;
@@ -1437,7 +1496,7 @@ setTimeout(() => {
       const right = e.oneOff ? `<span>Winner</span> ${esc(lead ? lead[0] : '')}`
         : n === 1 ? `<span>Winner</span> ${esc(lead ? lead[0] : '')}`
         : `<span>${n} seasons${lead ? ' ·' : ''}</span>${lead ? ` ${esc(lead[0])} ${+(+lead[1]).toFixed(1)}${unit}` : ''}`;
-      const multi = n > 1 && ledg.length && e.id !== 'golf';
+      const multi = n > 1 && ledg.length;
       return `<a class="hm-row" href="${multi ? '#' : (e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || e).href)}"${multi ? ` data-open="${esc(e.ledger)}"` : ''}><span class="hm-ic">${e.icon}</span><span class="hm-main"><span class="hm-t">${esc(e.name)}</span></span><span class="hm-r">${right}</span></a>`;
     });
     el.innerHTML = rows.join('');
@@ -1462,7 +1521,7 @@ setTimeout(() => {
           <div class="gat-note">Each bet's losing money goes to its winners in proportion to what they won, netted between each pair. Team entries are split evenly; Others is Jake, Theo, Evan and Lex.</div></div>
 `);
   };
-  window.closeGroupAllTime = () => { const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; };
+  window.closeGroupAllTime = () => { const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; seasonsCat = null; if (/^#seasons-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); };
 
   const SNAP = 'gayi_dash_snap';
   try {
@@ -1596,7 +1655,7 @@ setTimeout(() => {
       const net = Math.round(((own ? own.net : 0) + (th ? th.net / 3 : 0)) * 100) / 100;
       if (a) { at.push({ k: 'NBA Playoff Points', v: `${+w.toFixed(1)} win${w === 1 ? '' : 's'}`, s: `${a} seasons${th ? ' (Throuple)' : ''} · ${cash(net)}`, href: '#', open: 'NBA Playoff Points' }); }
     }
-    if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf Majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: `${x.a ? x.a + ' majors · ' : ''}${money(x.net)}`, href: 'golf.html' }); } }
+    if (name && typeof _golf !== 'undefined') { const x = _golf.find(v => v.o === name); if (x) { at.push({ k: 'Golf Majors', v: `${+x.w.toFixed(1)} win${x.w === 1 ? '' : 's'}`, s: `${x.a ? x.a + ' majors · ' : ''}${money(x.net)}`, href: 'golf.html', open: 'Golf Majors' }); } }
     // NBA regular-season Over/Under, from the season spreadsheets (final points).
     // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
     if (name) {
@@ -1692,6 +1751,7 @@ setTimeout(() => {
     show(false);
     box.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); } };
     renderArchive();
+    refreshSeasons();
     document.getElementById('at-dots') && (document.getElementById('at-dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (!b) return; R.pg = +b.dataset.pg; R.held = Date.now(); show(true); });
     if (!R.timer && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.timer = setInterval(() => {
       if (document.hidden || pages() < 2 || Date.now() - (R.held || 0) < 12000) return;

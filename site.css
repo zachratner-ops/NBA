@@ -270,6 +270,9 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .gy-stuck { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1500; display: flex; align-items: center; gap: 12px; background: #1a1a1a; color: #fff; font-size: 13px; font-weight: 600; padding: 10px 10px 10px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(0,0,0,.25); white-space: nowrap; }
 .gy-stuck button { font: inherit; background: #fff; color: #1a1a1a; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 
+/* Year and major links land just under the site bar (site.js goToHash) */
+[id^="year-"], [id^="major-"] { scroll-margin-top: 66px; }
+
 /* Season picker (site.js seasonPicker) */
 .gy-season { margin: 2px 0 10px; }
 .gy-season-pill { position: relative; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--text); background: var(--card); border: 0.5px solid var(--border); border-radius: 999px; padding: 5px 12px; }

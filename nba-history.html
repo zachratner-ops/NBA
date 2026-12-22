@@ -359,7 +359,7 @@ function renderAllTime(sortBy) {
       <div class="at-record">${w}/${a} · ${a>0?Math.round(w/a*100):0}%</div>
       <div class="at-earnings">Won: $${earned.toLocaleString()}</div>
       <div class="at-wagered">Spent: $${spent.toLocaleString()}</div>
-      <div class="at-net" style="color:${net>=0?'#2e7d32':'#c62828'}">Net: ${net>=0?'+':''}$${net.toLocaleString()}</div>
+      <div class="at-net" style="color:${net>=0?'#2e7d32':'#c62828'}">Net: ${net>=0?'+':'−'}$${Math.abs(net).toLocaleString()}</div>
     </div>`).join('');
 }
 

@@ -343,6 +343,7 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
   const q = new URLSearchParams(location.search).get('season'), ev = window.gayiEvent && gayiEvent.byId('nba-ous');
   const t = q && ev && ev.finals && ev.finals[q]; if (!t) return;
   window.__ouPast = q;
+  document.getElementById('comm-toggle').style.display = 'none';   // those controls edit the current season
   const ENTRY = 50, SECOND = 100, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const rows = Object.entries(t).sort((a, b) => b[1] - a[1]), n = rows.length, pot = ENTRY * n;
   const pay = n >= 7 ? { 1: pot - SECOND, 2: SECOND } : { 1: pot }, rk = v => 1 + rows.filter(([, x]) => x > v).length;
@@ -566,7 +567,7 @@ function useNewestStandings() {
   else if (espn) { standings = espn.teams; standingsAt = new Date(espn.at); }
 }
 async function loadStandings() {
-  if (DEMO_LIVE) return; // demo=live uses fake records
+  if (DEMO_LIVE || window.__ouPast) return; // demo=live uses fake records; a past season is final
   if (Date.now() - (state.standings?.updatedAt || 0) < STALE_MS) return; // server copy is fresh
   try {
     const r = await fetch(`https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=${ESPN_SEASON}&seasontype=2`);
@@ -609,6 +610,7 @@ function reportDash(ph) {
 }
 
 function render() {
+  if (window.__ouPast) return;   // a past season: its final standings are already up, and the live board must not replace them
   const ph = phase();
   renderComm(ph);
   reportDash(ph);

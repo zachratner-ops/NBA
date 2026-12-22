@@ -341,11 +341,11 @@
     const norm = h => { const u = new URL(h, location.href); return u.pathname.split('/').pop() + u.search; };
     const here = file + location.search;
     const opts = [];
-    if (ev.allPage) opts.push({ label: 'All seasons', href: ev.allPage, sel: here === ev.allPage && !/^#year-/.test(location.hash) });
+    if (ev.allPage) opts.push({ label: 'All seasons', href: ev.allPage, sel: here === ev.allPage && !hashYear() });
     (ev.seasons || []).forEach(x => opts.push({ label: x.label + (x.upcoming ? ' · up next' : x.live ? ' · now' : ''), href: x.href, year: x.label, sel: !ev.allPage || x.href !== ev.allPage ? norm(x.href) === here : false }));
     if (ev.allPage && file === ev.allPage) document.querySelectorAll('[id^="year-"]').forEach(el => {
       const y = el.id.slice(5); if (opts.some(o => o.year === y)) return;
-      opts.push({ label: y, href: ev.allPage + '#year-' + y, year: y, sel: location.hash === '#year-' + y });
+      opts.push({ label: y, href: ev.allPage + '#year-' + y, year: y, sel: hashYear() === y });
     });
     opts.sort((a, b) => (a.year ? 1 : 0) - (b.year ? 1 : 0) || String(b.year).localeCompare(String(a.year)));
     if (!opts.length) return;
@@ -364,11 +364,39 @@
     if (sel) sel.onchange = () => {
       const o = opts[+sel.value], u = new URL(o.href, location.href);
       if (u.pathname === location.pathname && u.search === location.search && u.hash) {
-        const t = document.getElementById(u.hash.slice(1)); if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', u.hash); }
+        history.replaceState(null, '', u.hash); goToHash();
         box.querySelector('span').textContent = o.label;
       } else location.href = o.href;
     };
   }
+  /* Links to a year or a single major on a history page (#year-2019, #major-pga-26).
+     Results are drawn by script and the newest arrive late from Firebase, so the
+     browser's own jump misses or gets pushed off. Open the target, scroll to it, and
+     stay on it while the page fills in, until you scroll or tap. */
+  const HASH = /^#(year|major)-/;
+  const hashTarget = () => HASH.test(location.hash) ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  function hashYear() { const t = hashTarget(), y = t && t.closest('[id^="year-"]'); return y ? y.id.slice(5) : ''; }
+  let stopFollow = null;
+  function goToHash() {
+    if (stopFollow) stopFollow();
+    if (!HASH.test(location.hash)) return;
+    let last = null;
+    const go = () => {
+      const t = hashTarget(); if (!t) return;
+      if (t !== last) { last = t; const d = t.closest('details'); if (d) d.open = true; seasonPicker(); }   // opened once, so you can close it
+      t.scrollIntoView({ block: 'start', behavior: 'instant' });
+    };
+    const ro = new ResizeObserver(go), ends = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const stop = () => { ro.disconnect(); clearTimeout(timer); ends.forEach(n => removeEventListener(n, stop, true)); stopFollow = null; };
+    const timer = setTimeout(stop, 6000);
+    ends.forEach(n => addEventListener(n, stop, { capture: true, passive: true }));
+    stopFollow = stop; ro.observe(document.body); go();
+  }
+  addEventListener('hashchange', () => { goToHash(); seasonPicker(); });
+  // The same year tapped twice changes no address, so catch the tap too.
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#year-"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); goToHash(); } });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goToHash); else goToHash();
+
   const runPicker = () => { seasonPicker(); setTimeout(seasonPicker, 800); setTimeout(seasonPicker, 2500); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', runPicker); else runPicker();
 
