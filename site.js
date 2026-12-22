@@ -40,13 +40,15 @@
     if (!menu) return;
     lastActive = activeIds;
     const here = (location.pathname.split('/').pop() || 'index.html');
-    const active = activeIds.filter(id => MENU_CARDS[id]).map(id => MENU_CARDS[id]);
+    const active = activeIds.filter(id => MENU_CARDS[id] && id !== 'drinks').map(id => MENU_CARDS[id]);   // Drinks has its own spot below
     const meName = window.GAYI && GAYI.me();
     menu.innerHTML = [
       `<a href="#" data-you><span>👤</span>${meName ? meName : 'Who are you?'}<em class="sb-you-sub">${notifyLabel()}</em></a>`,
       itemHtml({ href: 'index.html', label: 'Home', icon: '🏠' }, here),
       // Past bets all live in the archive on Home, so the menu needs just the one link.
       '<a href="index.html#archive"><span>🗄️</span>Archive</a>',
+      // Not a bet with a season: everyone's drink log is always one tap away.
+      itemHtml({ href: 'drinks.html', label: 'Drinks', icon: '🍺' }, here),
       active.length || OPEN_ONEOFFS.length ? '<div class="sb-group">Active</div>' : '',
       ...active.map(i => itemHtml(i, here)),
       ...OPEN_ONEOFFS.map(i => itemHtml(i, here)),
