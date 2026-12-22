@@ -689,7 +689,7 @@
     if (!ql) {
       ql = document.createElement('div');
       ql.className = 'ql';
-      ql.innerHTML = `<div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks">🍺<span class="ql-badge"></span></button>`;
+      ql.innerHTML = `<div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks"><span class="ql-ico">🍺</span><span class="ql-badge"></span></button>`;
       document.body.appendChild(ql);
       ql.querySelector('.ql-fab').addEventListener('click', () => ql.classList.contains('open') ? qlClose() : qlOpen());
       ql.addEventListener('click', qlClick);
@@ -732,6 +732,7 @@
     const b = qlBehind(), badge = ql.querySelector('.ql-badge');
     badge.textContent = b > 9 ? '9+' : b || '';
     badge.style.display = b ? '' : 'none';
+    ql.querySelector('.ql-fab').setAttribute('aria-label', b ? `Log drinks · ${b} day${b === 1 ? '' : 's'} to fill` : 'Log drinks');
     if (!ql.classList.contains('open') && qlDay == null) return;
     const t = qToday(), d = qlDay || t, x = qlGet(d), nx = qlNext();
     const end = qAdd(d, 3) > t ? t : qAdd(d, 3);
