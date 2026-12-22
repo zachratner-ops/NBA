@@ -523,7 +523,43 @@ function startSync() {
 // Archived seasons are read-only: 2025-26 is built from the saved playoff scoring plays; later seasons
 // are saved by the commissioner (Firebase nfl9s_archive/<slug>).
 const ARCHIVE = (P.get('archive') || '').replace(/[^a-z0-9_-]/gi, '');
+// 2024-25 ran on the first rules (5 players, $40 a pot, every cash 9%) in the spreadsheet,
+// so it's kept as a fixed record rather than replayed.
+const SEASON_2425 = {
+  order: ['Matt', 'Zach', 'Andrew', 'Marc', 'Ben'],
+  draft: { Matt: ['Ravens', 'Texans'], Zach: ['Bills', 'Commanders', 'Steelers'], Andrew: ['Chiefs', 'Chargers', 'Packers'], Marc: ['Lions', 'Vikings', 'Broncos'], Ben: ['Eagles', 'Bucs', 'Rams'] },
+  // [who, team, score, $]; pot 1 is cashes 1-12, pot 2 the rest
+  cashes: [
+    ['Matt', 'Texans', 'Texans 19, Chargers 6', 18], ['Zach', 'Bills', 'Bills 9, Broncos 7', 18], ['Zach', 'Bills', 'Bills 19, Broncos 7', 18],
+    ['Andrew', 'Packers', 'Eagles 16, Packers 9', 18], ['Ben', 'Eagles', 'Eagles 19, Packers 10', 18], ['Ben', 'Bucs', 'Commanders 10, Bucs 9', 18],
+    ['Zach', 'Commanders', 'Commanders 19, Bucs 17', 18], ['Marc', 'Vikings', 'Rams 27, Vikings 9', 18], ['Marc', 'Vikings', 'Final: Rams 27, Vikings 9', 18],
+    ['Andrew', 'Chiefs', 'Chiefs 19, Texans 12', 18], ['Zach', 'Commanders', 'Commanders 9, Lions 7', 18], ['Ben', 'Eagles', 'Eagles 19, Rams 15 (rest of pot 1)', 2],
+    ['Matt', 'Ravens', 'Bills 21, Ravens 19', 18], ['Zach', 'Bills', 'Bills 9, Chiefs 7', 18], ['Andrew', 'Chiefs', 'Chiefs 29, Bills 22', 18],
+    ['Zach', 'Bills', 'Chiefs 29, Bills 29', 18], ['Zach', 'Bills', 'Final: Chiefs 32, Bills 29', 18], ['Zach', 'Bills', 'Last cash of the Super Bowl run: rest of pot 2', 110],
+  ],
+  buyIn: 40, pots: 2,
+};
+function renderSeason2425() {
+  const T = SEASON_2425, paid = T.buyIn * T.pots, won = {};
+  T.order.forEach(o => won[o] = 0); T.cashes.forEach(c => won[c[0]] += c[3]);
+  const rows = T.order.map(o => ({ o, n: T.cashes.filter(c => c[0] === o).length, won: won[o], net: won[o] - paid })).sort((a, b) => b.net - a.net);
+  document.getElementById('hero-title').textContent = 'NFL Playoff 9s';
+  document.querySelector('.hero-sub').textContent = 'The first year, run in a spreadsheet: 5 players, $40 a pot, and every cash paid 9% of the pot. The pot ran dry once, so everyone rebought for a second.';
+  document.getElementById('tabs').style.display = 'none';
+  setStatus('Final · 2024-25', false);
+  document.getElementById('view').innerHTML = `
+    <div class="section-label">Final standings <span class="small muted">$${paid} in each · $${T.buyIn * T.pots * T.order.length} paid out</span></div>
+    <div class="card" style="padding:4px 16px">${rows.map((r, i) => `<div class="past-row" style="display:flex;gap:10px;align-items:center">
+      <span class="muted" style="width:16px">${i + 1}</span><strong style="flex:1">${esc(r.o)}</strong>
+      <span class="muted">${r.n} cash${r.n === 1 ? '' : 'es'} · won $${r.won}</span><strong style="width:58px;text-align:right;color:${r.net >= 0 ? '#2e7d32' : '#c62828'}">${net(r.net)}</strong></div>`).join('')}</div>
+    <div class="section-label">Draft</div>
+    <div class="card" style="padding:4px 16px">${T.order.map(o => `<div class="past-row"><strong>${esc(o)}</strong> · ${T.draft[o].map(esc).join(', ')}</div>`).join('')}</div>
+    <div class="section-label">Every cash</div>
+    <div class="card" style="padding:4px 16px">${T.cashes.map((c, i) => `${i === 12 ? '<div class="past-row small muted" style="text-align:center">Pot 2 · everyone rebuys $40</div>' : ''}<div class="past-row" style="display:flex;gap:10px">
+      <span class="muted" style="width:18px">${i + 1}</span><span style="flex:1"><strong>${esc(c[0])}</strong> · ${esc(c[1])}<br><span class="small muted">${esc(c[2])}</span></span><strong>$${c[3]}</strong></div>`).join('')}</div>`;
+}
 async function startArchive() {
+  if (ARCHIVE === '9s25') return renderSeason2425();
   let snap = null;
   try {
     if (ARCHIVE === '9s26') {
@@ -1020,6 +1056,8 @@ function renderRules() {
   <p class="small muted" style="margin-top:14px">Scoring plays come from ESPN and refresh every 30 seconds while games are live. If ESPN gets one wrong, the commissioner can remove or add a cash.</p>`;
 }
 const PAST_STATIC = {
+  '9s25': { title: '2024-25 NFL Playoff 9s', season: 2024, note: '18 cashes · 2 pots · run in the spreadsheet', link: 'nfl-9s.html?archive=9s25',
+    standings: [{ owner: 'Zach', net: 156 }, { owner: 'Andrew', net: -26 }, { owner: 'Ben', net: -42 }, { owner: 'Matt', net: -44 }, { owner: 'Marc', net: -44 }] },
   '9s26': { title: '2025-26 NFL Playoff 9s', season: 2025, note: '14 cashes · 2 pots · run in the spreadsheet', link: 'nfl-9s.html?archive=9s26',
     standings: [{ owner: 'Zach', net: 67.25 }, { owner: 'Mark', net: 62 }, { owner: 'Max', net: 7.75 }, { owner: 'Matt', net: -18.5 }, { owner: 'Ben', net: -34.25 }, { owner: 'Marc', net: -34.25 }, { owner: 'Andrew', net: -50 }] },
 };

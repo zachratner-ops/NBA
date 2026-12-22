@@ -48,6 +48,7 @@
       seasons: [
         { label: '2026-27', href: 'nfl-9s.html', upcoming: true },
         { label: '2025-26', href: 'nfl-9s.html?archive=9s26' },
+        { label: '2024-25', href: 'nfl-9s.html?archive=9s25' },
       ] },
     { id: 'nba-playoffs', name: 'NBA Playoff Points', icon: '🏀', kicker: 'NBA · Playoffs', href: 'nba-history.html',
       pages: ['nba-history.html', 'nba-playoffs-2026.html'], cards: ['nba-playoff-2027'], dash: ['nba-playoffs*'], ledger: 'NBA Playoff Points',

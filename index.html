@@ -1239,6 +1239,7 @@ setTimeout(() => {
   // NBA regular-season Over/Under, from the season spreadsheets (final points).
   // $50 in; with 7+ players 2nd gets $100 and the winner takes the rest.
   const NBA_OU_HIST = ((window.gayiEvent && gayiEvent.byId('nba-ous')) || {}).finals || {};
+  const N9_2425 = { Zach: 156, Andrew: -26, Ben: -42, Matt: -44, Marc: -44 };   // 9s_2025.xlsx: $40 x 2 pots each
   const N9_2526 = { Zach: 67.25, Mark: 62, Max: 7.75, Matt: -18.5, Ben: -34.25, Marc: -34.25, Andrew: -50 };
   // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
   // $100 buy-in each; $500 to 1st, $100 to 2nd.
@@ -1269,6 +1270,7 @@ setTimeout(() => {
       Object.keys(t).forEach(p => raw[p] = (pay[rankIn(t, t[p]).rk] || 0) - 50);
       add('NBA Over/Under', yr, raw);
     });
+    add('NFL Playoff 9s', '2024-25', N9_2425);
     add('NFL Playoff 9s', '2025-26', N9_2526);
     add('NFL Playoff Fantasy', '2025-26', Object.fromEntries(Object.entries(NFLP_2526).map(([p, rk]) => [p, (NFLP_PAY[rk] || 0) - 100])));
     if (window.BBQC && sunMeta) Object.entries(sunMeta.seasons || {}).forEach(([k, si]) => {
@@ -1601,7 +1603,14 @@ setTimeout(() => {
       if (n) { at.push({ k: 'NBA Over/Under', v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${n} season${n === 1 ? '' : 's'} · ${cash(net)}`, href: '#', open: 'NBA Over/Under' }); pl.push({ k: 'NBA Over/Under', v: net }); }
     }
     // Finished seasons kept in the code (nfl-9s.html?archive=9s26, nflp-archive/nflp26.json).
-    if (name in N9_2526) { const v = N9_2526[name], r = rankIn(N9_2526, v); at.push({ k: 'NFL Playoff 9s', v: place(r.rk, 7, r.tied), s: '2025-26 · ' + cash(v), href: 'nfl-9s.html?archive=9s26' }); }
+    // NFL Playoff 9s: one tile across seasons kept in the code.
+    { const S9 = [['2024-25', N9_2425], ['2025-26', N9_2526]].filter(([, t]) => name in t);
+      if (S9.length) {
+        let w = 0, best = 99, tot = 0; S9.forEach(([, t]) => { const r = rankIn(t, t[name]); tot += t[name]; best = Math.min(best, r.rk); if (r.rk === 1 && !r.tied) w++; });
+        at.push(S9.length === 1
+          ? { k: 'NFL Playoff 9s', v: place(rankIn(S9[0][1], S9[0][1][name]).rk, Object.keys(S9[0][1]).length, rankIn(S9[0][1], S9[0][1][name]).tied), s: S9[0][0] + ' · ' + cash(S9[0][1][name]), href: 'nfl-9s.html?archive=' + (S9[0][0] === '2024-25' ? '9s25' : '9s26') }
+          : { k: 'NFL Playoff 9s', v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${S9.length} seasons · ${cash(Math.round(tot * 100) / 100)}`, href: '#', open: 'NFL Playoff 9s' });
+      } }
     // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
     // $100 buy-in each; $500 to 1st, $100 to 2nd.
     if (name in NFLP_2526) { const rk = NFLP_2526[name], v = (NFLP_PAY[rk] || 0) - 100; at.push({ k: 'NFL Playoff Fantasy', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: '2025-26 · ' + cash(v), href: 'nfl-playoffs.html?archive=nflp26' }); }
