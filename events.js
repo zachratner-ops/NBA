@@ -5,6 +5,8 @@
      id       stable key
      name     what it's called everywhere (no year)
      icon     emoji
+     sport    groups it in the home page archive; NFL, NBA and Golf have their own heading,
+              anything else (or none) goes under Other
      kicker   the small label above the page title
      href     where the event opens by default
      pages    page files that belong to the event (for the season picker)
@@ -18,10 +20,10 @@
      open     still being decided: listed with the active bets, not the archive                          */
 (function () {
   const E = [
-    { id: 'sunday', name: 'Sunday Bets', icon: '🔥', kicker: 'NFL · Every Sunday', href: 'sunday-bets.html',
+    { id: 'sunday', sport: 'NFL', name: 'Sunday Bets', icon: '🔥', kicker: 'NFL · Every Sunday', href: 'sunday-bets.html',
       pages: ['sunday-bets.html', 'sunday-bets-archive.html'], cards: ['sunday-lines'], dash: ['sunday-bets'], ledger: 'Sunday Bets' },
       // Sunday Bets keeps its own seasons in Firebase (bbqcSeasons) and has its own season switcher.
-    { id: 'nba-ous', name: 'NBA Over/Under', icon: '🏀', kicker: 'NBA · Regular season', href: 'nba-ous.html',
+    { id: 'nba-ous', sport: 'NBA', name: 'NBA Over/Under', icon: '🏀', kicker: 'NBA · Regular season', href: 'nba-ous.html',
       pages: ['nba-ous.html'], cards: ['nba-ous'], dash: ['nba-ous'], ledger: 'NBA Over/Under',
       seasons: [
         { label: '2026-27', href: 'nba-ous.html', live: true },
@@ -37,34 +39,34 @@
         '2024-25': { Marc: 70, Jared: 51, Ben: 40, Max: 36, Andrew: 14, Zach: -19, Mike: -21, Matt: -22 },
         '2025-26': { Mike: 65, Matt: 55, Jared: 35, Ben: 33, Zach: 24, Max: 12, Marc: -2, Andrew: -27, Adam: -30 },
       } },
-    { id: 'nfl-playoffs', name: 'NFL Playoff Fantasy', icon: '🏈', kicker: 'NFL · Playoffs', href: 'nfl-playoffs.html',
+    { id: 'nfl-playoffs', sport: 'NFL', name: 'NFL Playoff Fantasy', icon: '🏈', kicker: 'NFL · Playoffs', href: 'nfl-playoffs.html',
       pages: ['nfl-playoffs.html'], cards: ['nfl-playoffs'], dash: ['nfl-playoffs'], ledger: 'NFL Playoff Fantasy',
       seasons: [
         { label: '2026-27', href: 'nfl-playoffs.html', upcoming: true },
         { label: '2025-26', href: 'nfl-playoffs.html?archive=nflp26' },
       ] },
-    { id: 'nfl-9s', name: 'NFL Playoff 9s', icon: '💰', kicker: 'NFL · Playoffs', href: 'nfl-9s.html',
+    { id: 'nfl-9s', sport: 'NFL', name: 'NFL Playoff 9s', icon: '💰', kicker: 'NFL · Playoffs', href: 'nfl-9s.html',
       pages: ['nfl-9s.html'], cards: ['nfl-9s'], dash: ['nfl-9s'], ledger: 'NFL Playoff 9s',
       seasons: [
         { label: '2026-27', href: 'nfl-9s.html', upcoming: true },
         { label: '2025-26', href: 'nfl-9s.html?archive=9s26' },
         { label: '2024-25', href: 'nfl-9s.html?archive=9s25' },
       ] },
-    { id: 'nba-playoffs', name: 'NBA Playoff Points', icon: '🏀', kicker: 'NBA · Playoffs', href: 'nba-history.html',
+    { id: 'nba-playoffs', sport: 'NBA', name: 'NBA Playoff Points', icon: '🏀', kicker: 'NBA · Playoffs', href: 'nba-history.html',
       pages: ['nba-history.html', 'nba-playoffs-2026.html'], cards: ['nba-playoff-2027'], dash: ['nba-playoffs*'], ledger: 'NBA Playoff Points',
       allPage: 'nba-history.html',
       seasons: [
         { label: '2027', href: 'nba-history.html', upcoming: true },
         { label: '2026', href: 'nba-playoffs-2026.html' },
       ] },
-    { id: 'golf', name: 'Golf Majors', icon: '⛳', kicker: 'Golf · The four majors', href: 'golf.html',
+    { id: 'golf', sport: 'Golf', name: 'Golf Majors', icon: '⛳', kicker: 'Golf · The four majors', href: 'golf.html',
       pages: ['golf.html', 'golf-live.html'], cards: ['masters-27'], dash: ['golf*'], ledger: 'Golf Majors',
       allPage: 'golf.html',
       seasons: [{ label: '2027', href: 'golf.html', upcoming: true }] },
-    { id: 'midterms', name: 'Midterms', icon: '🗳️', kicker: 'Politics · Every two years', href: 'midterms.html',
+    { id: 'midterms', sport: 'Politics', name: 'Midterms', icon: '🗳️', kicker: 'Politics · Every two years', href: 'midterms.html',
       pages: ['midterms.html'], cards: ['midterms-2026'], dash: ['midterms-2026'], ledger: 'Midterms',
       seasons: [{ label: '2026', href: 'midterms.html' }] },
-    { id: 'world-cup', name: 'World Cup', icon: '⚽', kicker: 'Soccer · Every four years', href: 'wc-draft.html?slug=wc2026',
+    { id: 'world-cup', sport: 'Soccer', name: 'World Cup', icon: '⚽', kicker: 'Soccer · Every four years', href: 'wc-draft.html?slug=wc2026',
       pages: ['wc-draft.html', 'wc.html'], cards: [], dash: ['wc-*'], ledger: 'World Cup',
       seasons: [{ label: '2026', href: 'wc-draft.html?slug=wc2026' }] },
     { id: 'drinks', name: 'Drink Log', icon: '🍺', kicker: "Everyone's log", href: 'drinks.html',
@@ -72,12 +74,12 @@
     { id: 'matt-goals', name: "Matt's Goals", icon: '🦌', kicker: 'Goals', href: 'dunlap.html',
       pages: ['dunlap.html'], cards: ['dunlap-2026'], dash: ['dunlap*'], ledger: "Matt's Goals",
       seasons: [{ label: '2026', href: 'dunlap.html' }] },
-    { id: 'charlie', name: 'The Charlie Woods Bet', icon: '🐯', kicker: 'One-off · 2026 to 2030', href: 'charlie.html',
+    { id: 'charlie', sport: 'Golf', name: 'The Charlie Woods Bet', icon: '🐯', kicker: 'One-off · 2026 to 2030', href: 'charlie.html',
       pages: ['charlie.html'], cards: [], dash: ['charlie-woods'], ledger: 'Charlie Woods Bet', oneOff: true, open: true },
     // Bets run in spreadsheets before this site. Their seasons live here as records
     // (record.html shows them): scores, and money once the stakes are known.
     //   records[season] = { unit, scores: {name: n}, detail?: {name: text}, money?: {name: $net}, note? }
-    { id: 'nfl-ous', name: 'NFL Over/Under', icon: '🏈', kicker: 'NFL · Regular season', href: 'record.html?e=nfl-ous&s=2023',
+    { id: 'nfl-ous', sport: 'NFL', name: 'NFL Over/Under', icon: '🏈', kicker: 'NFL · Regular season', href: 'record.html?e=nfl-ous&s=2023',
       pages: [], cards: [], dash: [], ledger: 'NFL Over/Under',
       rules: 'Pick 10 teams over or under their season win total. A right pick is worth 1 point plus 1 for every win past the line; a wrong one costs the same. $50 in, winner take all.',
       seasons: [{ label: '2023', href: 'record.html?e=nfl-ous&s=2023' }],
@@ -86,7 +88,7 @@
           detail: { Andrew: '7 of 10 right', Max: '5 of 10', Marc: '4 of 10', Matt: '3 of 10', Jared: '4 of 10', Zach: '5 of 10', Ben: '2 of 10' },
           money: { Andrew: 300, Max: -50, Marc: -50, Matt: -50, Jared: -50, Zach: -50, Ben: -50 } },
       } },
-    { id: 'cfb', name: 'College Football Wins', icon: '🎓', kicker: 'College football · Season wins', href: 'record.html?e=cfb&s=2019',
+    { id: 'cfb', sport: 'College football', name: 'College Football Wins', icon: '🎓', kicker: 'College football · Season wins', href: 'record.html?e=cfb&s=2019',
       pages: [], cards: [], dash: [], ledger: 'College Football Wins',
       rules: 'Pick one team from each FBS conference plus two wildcards. Most total wins across your 12 teams takes the pot: $75 in for 2018, $50 for 2019.',
       seasons: [{ label: '2019', href: 'record.html?e=cfb&s=2019' }, { label: '2018', href: 'record.html?e=cfb&s=2018' }],
@@ -97,7 +99,7 @@
         '2018': { unit: 'wins', scores: { Zach: 96, Marc: 95, Ben: 86, Andrew: 86, Matt: 68 },
           money: { Zach: 300, Marc: -75, Ben: -75, Andrew: -75, Matt: -75 } },
       } },
-    { id: 'triceratops', name: "Zach vs. Jared Pick'em", icon: '🦕', kicker: 'NFL · Every game against the spread', href: 'record.html?e=triceratops&s=2024-25',
+    { id: 'triceratops', sport: 'NFL', name: "Zach vs. Jared Pick'em", icon: '🦕', kicker: 'NFL · Every game against the spread', href: 'record.html?e=triceratops&s=2024-25',
       pages: [], cards: [], dash: [], ledger: "Zach vs. Jared Pick'em",
       rules: 'Jared picks every regular-season game against the spread and Zach takes the other side: $10 a game, with a $15 vig off the top.',
       seasons: [{ label: '2024-25', href: 'record.html?e=triceratops&s=2024-25' }],
