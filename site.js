@@ -19,19 +19,8 @@
     'nfl-playoffs': { href: 'nfl-playoffs.html', label: 'NFL Playoff Fantasy', icon: '🏈' },
     'nfl-9s': { href: 'nfl-9s.html', label: 'NFL Playoff 9s', icon: '💰' },
   };
-  // Events not on right now, each once, opening its latest finished season (events.js).
   const EV = window.gayiEvent;
-  const lastDone = e => e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || {}).href || e.href;
   const OPEN_ONEOFFS = EV ? EV.all.filter(e => e.open).map(e => ({ href: e.href, label: e.name, icon: e.icon })) : [];
-  const HISTORY_ALL = EV ? EV.all.filter(e => !['drinks', 'matt-goals'].includes(e.id) && !e.open && (e.oneOff || e.allPage || (e.seasons || []).some(x => !x.upcoming && !x.live)))
-    .map(e => ({ href: lastDone(e), label: e.name, icon: e.icon, cards: e.cards }))
-    : [
-    { href: 'bernie.html', label: 'The Bernie Bet', icon: '☠️', cards: [] },
-    { href: 'nba-history.html', label: 'NBA Playoff Points', icon: '🏀', cards: [] },
-    { href: 'golf.html', label: 'Golf Majors', icon: '⛳', cards: [] },
-    { href: 'wc-draft.html?slug=wc2026', label: 'World Cup', icon: '⚽', cards: [] },
-    { href: 'nfl-9s.html?archive=9s26', label: 'NFL Playoff 9s', icon: '💰', cards: ['nfl-9s'] },
-  ];
   /* Same fallback the homepage uses when Firebase is unreachable. */
   const DEFAULT_ACTIVE = [];
 
@@ -56,11 +45,11 @@
     menu.innerHTML = [
       `<a href="#" data-you><span>👤</span>${meName ? meName : 'Who are you?'}<em class="sb-you-sub">${notifyLabel()}</em></a>`,
       itemHtml({ href: 'index.html', label: 'Home', icon: '🏠' }, here),
+      // Past bets all live in the archive on Home, so the menu needs just the one link.
+      '<a href="index.html#archive"><span>🗄️</span>Archive</a>',
       active.length || OPEN_ONEOFFS.length ? '<div class="sb-group">Active</div>' : '',
       ...active.map(i => itemHtml(i, here)),
       ...OPEN_ONEOFFS.map(i => itemHtml(i, here)),
-      '<div class="sb-group">Archive</div>',
-      ...HISTORY_ALL.filter(i => !i.cards.some(c => activeIds.includes(c))).map(i => itemHtml(i, here)),
       TOOLS.length ? '<div class="sb-group">This page</div>' : '',
       ...TOOLS.map((b, i) => { const l = b.getAttribute('aria-label'); return `<a href="#" data-tool="${i}"><span>${TOOL_ICON[l] || '•'}</span>${l}${b.classList.contains('active') ? '<em class="sb-you-sub">On</em>' : ''}</a>`; }),
     ].join('');
@@ -265,6 +254,16 @@
     t.innerHTML = '<span class="sb-w1">Giesener,</span><span class="sb-w2">Are you in<i>?</i></span>';
   }
 
+  // On a finished season's page: where ✕ goes (that bet's season list, or the archive). Else ''.
+  function archiveHref() {
+    if (!EV) return '';
+    const file = location.pathname.split('/').pop() || 'index.html', here = file + location.search;
+    const ev = EV.forUrl(file, location.search); if (!ev || ev.open || file === 'index.html') return '';
+    const past = (ev.seasons || []).filter(x => !x.upcoming && !x.live && !x.current);
+    if (!(ev.oneOff || file === ev.allPage || past.some(x => x.href === here) || (ev.records && file === 'record.html'))) return '';
+    return 'index.html#' + (ev.allPage || past.length > 1 ? 'seasons-' + ev.id : 'archive');
+  }
+
   function init() {
     const bar = document.querySelector('.sitebar');
     if (!bar) return;
@@ -316,12 +315,19 @@
       });
     }
     actions.appendChild(btn);
+    const close = archiveHref();
+    if (close) {   // a finished season: the same ✕ as the season lists, back to where it was opened from
+      const x = document.createElement('a');
+      x.className = 'sb-btn sb-icon sb-close'; x.href = close; x.setAttribute('aria-label', 'Close');
+      x.innerHTML = svg('<path d="M6 6l12 12M18 6L6 18"/>');
+      actions.appendChild(x);
+    }
     bar.appendChild(menu);
     menu.addEventListener('click', e => {
       const tool = e.target.closest('[data-tool]');
       if (tool) { e.preventDefault(); e.stopPropagation(); menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); TOOLS[+tool.dataset.tool].click(); return; }
       const you = e.target.closest('[data-you]');
-      if (!you) return;
+      if (!you) { if (e.target.closest('a')) { menu.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); } return; }
       e.preventDefault();
       menu.classList.remove('open');
       openYou();
@@ -369,11 +375,12 @@
       } else location.href = o.href;
     };
   }
-  /* Links to a year or a single major on a history page (#year-2019, #major-pga-26).
+  /* Links to a year or a single major on a history page (#year-2019, #major-pga-26),
+     and to the archive on Home.
      Results are drawn by script and the newest arrive late from Firebase, so the
      browser's own jump misses or gets pushed off. Open the target, scroll to it, and
      stay on it while the page fills in, until you scroll or tap. */
-  const HASH = /^#(year|major)-/;
+  const HASH = /^#((year|major)-|archive$)/;
   const hashTarget = () => HASH.test(location.hash) ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
   function hashYear() { const t = hashTarget(), y = t && t.closest('[id^="year-"]'); return y ? y.id.slice(5) : ''; }
   let stopFollow = null;
@@ -393,8 +400,8 @@
     stopFollow = stop; ro.observe(document.body); go();
   }
   addEventListener('hashchange', () => { goToHash(); seasonPicker(); });
-  // The same year tapped twice changes no address, so catch the tap too.
-  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#year-"]'); if (a && a.getAttribute('href') === location.hash) { e.preventDefault(); goToHash(); } });
+  // The same link tapped twice changes no address, so catch the tap too.
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href*="#"]'); if (a && HASH.test(a.hash) && a.href === location.href) { e.preventDefault(); goToHash(); } });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goToHash); else goToHash();
 
   const runPicker = () => { seasonPicker(); setTimeout(seasonPicker, 800); setTimeout(seasonPicker, 2500); };

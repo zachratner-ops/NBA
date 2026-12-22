@@ -1077,7 +1077,7 @@ const seasonLabel = () => { const y = +cfg().espnSeason || 0; return y ? `${y}-$
 function reportDash() {
   if (ARCHIVE || replay != null || !window.GAYI || !GAYI.report) return;
   const c = cfg();
-  if (c.status === 'setup') return GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'open', line: 'Draft not started yet', joined: c.owners });
+  if (c.status === 'setup') return GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'soon', line: 'Draft not started yet', joined: c.owners });
   if (c.status === 'drafting') {
     const oc = onClock();
     return GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: 'open', line: `Draft live · pick ${S.picks.length + 1} of ${pickSequence().length}`, clock: oc ? oc.owner : null, joined: c.owners });

@@ -13,7 +13,8 @@
      cards    home card ids (site_config/cards) that mean "this event is on"
      dash     dash/ report ids that belong to it (a prefix ending in * matches many)
      ledger   the name the all-time money uses for it
-     seasons  newest first: { label, href, upcoming?, live? }
+     seasons  newest first: { label, href, upcoming?, live?, current? }
+              (current: the only season so far and not finished yet)
               For events whose history page shows every year (NBA playoffs,
               golf), the page adds its years itself; only special seasons are here.
      oneOff   a single bet, not a series (no picker)
@@ -65,7 +66,7 @@
       seasons: [{ label: '2027', href: 'golf.html', upcoming: true }] },
     { id: 'midterms', sport: 'Politics', name: 'Midterms', icon: '🗳️', kicker: 'Politics · Every two years', href: 'midterms.html',
       pages: ['midterms.html'], cards: ['midterms-2026'], dash: ['midterms-2026'], ledger: 'Midterms',
-      seasons: [{ label: '2026', href: 'midterms.html' }] },
+      seasons: [{ label: '2026', href: 'midterms.html', current: true }] },
     { id: 'world-cup', sport: 'Soccer', name: 'World Cup', icon: '⚽', kicker: 'Soccer · Every four years', href: 'wc-draft.html?slug=wc2026',
       pages: ['wc-draft.html', 'wc.html'], cards: [], dash: ['wc-*'], ledger: 'World Cup',
       seasons: [{ label: '2026', href: 'wc-draft.html?slug=wc2026' }] },
@@ -73,7 +74,7 @@
       pages: ['drinks.html'], cards: ['drinks'], dash: ['drinks'], ledger: 'Drink Log' },
     { id: 'matt-goals', name: "Matt's Goals", icon: '🦌', kicker: 'Goals', href: 'dunlap.html',
       pages: ['dunlap.html'], cards: ['dunlap-2026'], dash: ['dunlap*'], ledger: "Matt's Goals",
-      seasons: [{ label: '2026', href: 'dunlap.html' }] },
+      seasons: [{ label: '2026', href: 'dunlap.html', current: true }] },
     { id: 'charlie', sport: 'Golf', name: 'The Charlie Woods Bet', icon: '🐯', kicker: 'One-off · 2026 to 2030', href: 'charlie.html',
       pages: ['charlie.html'], cards: [], dash: ['charlie-woods'], ledger: 'Charlie Woods Bet', oneOff: true, open: true },
     // Bets run in spreadsheets before this site. Their seasons live here as records
