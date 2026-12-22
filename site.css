@@ -281,8 +281,8 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 
 /* ── Quick drink log (site.js) ── */
 .gy-tog-sub{display:block;font-size:11.5px;color:var(--text-3);font-weight:500;margin-top:2px;}
-/* Up about an inch and a little in from the corner, clear of the home indicator and thumbs' edge swipes. */
-.ql{position:fixed;right:max(22px,calc(env(safe-area-inset-right) + 10px));bottom:calc(96px + env(safe-area-inset-bottom));z-index:2400;font-family:var(--font);}
+/* Up off the bottom and a little in from the corner, clear of the home indicator and thumbs' edge swipes. */
+.ql{position:fixed;right:max(22px,calc(env(safe-area-inset-right) + 10px));bottom:calc(80px + env(safe-area-inset-bottom));z-index:2400;font-family:var(--font);}
 /* Quiet on purpose: a small white button, the beer half-greyed, a gold dot when you're behind. */
 .ql-fab{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid #e4e4e1;background:#fff;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;margin-left:auto;transition:transform .15s,box-shadow .15s;touch-action:manipulation;padding:0;}
 .ql-ico{font-size:26px;filter:grayscale(.55);opacity:.8;transition:filter .15s,opacity .15s;}
@@ -293,7 +293,7 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .ql-dim{position:fixed;inset:0;z-index:-1;background:rgba(15,15,15,.45);opacity:0;pointer-events:none;transition:opacity .18s;-webkit-tap-highlight-color:transparent;}
 .ql.open .ql-dim{opacity:1;pointer-events:auto;}
 .ql-badge{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#C98A00;box-shadow:0 0 0 2px #fff;font-size:0;}
-.ql-card{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(96px + 56px + 12px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 28px));max-height:calc(100vh - 96px - 56px - 40px - env(safe-area-inset-bottom));overflow-y:auto;background:#fff;color:var(--text);border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.25);padding:18px 18px 14px;transform-origin:bottom right;transform:scale(.6);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .15s;}
+.ql-card{position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:calc(80px + 56px + 12px + env(safe-area-inset-bottom));max-height:calc(100vh - 80px - 56px - 40px - env(safe-area-inset-bottom));overflow-y:auto;background:#fff;color:var(--text);border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.25);padding:18px 18px 14px;transform-origin:bottom right;transform:scale(.6);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .15s;}
 .ql.open .ql-card{transform:none;opacity:1;pointer-events:auto;}
 .ql-top{display:flex;align-items:center;gap:10px;font-size:16px;}
 .ql-top a{margin-left:auto;font-size:13px;font-weight:700;color:#C98A00;text-decoration:none;}
@@ -328,8 +328,8 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .ql-msg{font-size:13px;color:var(--green);font-weight:600;text-align:center;min-height:15px;margin-top:6px;}
 /* Short phones (iPhone SE and the like): same card, a little tighter, so it fits without scrolling. */
 @media (max-height: 700px) {
-  .ql { bottom: calc(72px + env(safe-area-inset-bottom)); }
-  .ql-card { bottom: calc(72px + 56px + 10px + env(safe-area-inset-bottom)); max-height: calc(100vh - 72px - 56px - 24px - env(safe-area-inset-bottom)); padding: 14px 16px 10px; }
+  .ql { bottom: calc(60px + env(safe-area-inset-bottom)); }
+  .ql-card { bottom: calc(60px + 56px + 10px + env(safe-area-inset-bottom)); max-height: calc(100vh - 60px - 56px - 24px - env(safe-area-inset-bottom)); padding: 14px 16px 10px; }
   .ql-date { margin-top: 8px; }
   .ql-count { margin-top: 10px; }
   .ql-count button { width: 60px; height: 60px; font-size: 30px; }
@@ -337,3 +337,5 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
   .ql-strip, .ql-jump { margin-top: 10px; }
   .ql-save { margin-top: 10px; padding: 13px; }
 }
+/* Wider screens: a card in the corner, not the full width. */
+@media (min-width: 600px) { .ql-card { left: auto; width: 400px; } }
