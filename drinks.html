@@ -544,7 +544,8 @@ function renderLogger(){
     <input class="lg-note" id="lg-note" placeholder="Note (optional): where, what, with who" value="${esc(x && x.note)}" ${x ? '' : 'disabled'} maxlength="140">
     <div class="lg-strip">${strip.join('')}</div>
     <div class="lg-foot"><div>${goalLine}</div><div><button class="linkbtn" id="lg-goal">${cur || next ? 'Goal' : 'Set a goal'}</button></div></div>
-    <div class="lg-foot" style="margin-top:4px"><span class="lg-save" id="lg-save"></span>${P(name).hidden ? '<span class="pill p-off">Hidden from the board</span>' : ''}</div>`;
+    <div class="lg-foot" style="margin-top:4px"><span class="lg-save" id="lg-save"></span>${P(name).hidden ? '<span class="pill p-off">Hidden from the group</span>' : ''}</div>
+    ${localStorage.getItem('gayi_fab') === 'on' ? '' : '<div class="lg-foot" style="margin-top:6px"><span>Log from any page: <button class="linkbtn" id="lg-fab">turn on the 🍺 quick-log button</button></span></div>'}`;
   saveState(saveMsg === 'saved' ? '' : saveMsg);
   const setN = n => {
     const cur = dayOf(name, selDay);
@@ -560,6 +561,7 @@ function renderLogger(){
   document.getElementById('lg-next').onclick = () => { selDay = addDays(selDay, 1); renderLogger(); };
   host.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { selDay = b.dataset.day; renderLogger(); });
   document.getElementById('lg-goal').onclick = openGoal;
+  const fab = document.getElementById('lg-fab'); if(fab) fab.onclick = () => { localStorage.setItem('gayi_fab', 'on'); renderLogger(); if(window.GAYI && GAYI.quickLog) GAYI.quickLog(); saveState(''); document.getElementById('lg-save').textContent = 'Quick-log button is on. Look bottom-right on other pages.'; };
   const note = document.getElementById('lg-note');
   note.onchange = () => {
     const c = dayOf(name, selDay); if(!c) return;

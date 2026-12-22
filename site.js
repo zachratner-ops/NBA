@@ -159,7 +159,7 @@
     const blocked = t => {
       if (!(t instanceof Element)) return true;
       if (body.style.overflow === 'hidden' || root.style.overflow === 'hidden') return true;
-      if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .sb-menu.open, .modal.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
+      if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .sb-menu.open, .ql.open, .modal.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
       if (t.closest('[role=dialog], input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
       for (let el = t; el && el !== body; el = el.parentElement) if (el.scrollTop > 0) return true; // inside something scrolled
       return false;
@@ -460,7 +460,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '35';  // keep in step with sw.js CACHE (gayi-v35), so we can tell what a phone is running
+  const VERSION = '39';  // keep in step with sw.js CACHE (gayi-v39), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -585,6 +585,7 @@
         else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; paintYou(); }); }
       });
       you.addEventListener('change', e => {
+        if (e.target.matches('[data-fab]')) { if (e.target.checked) localStorage.setItem('gayi_fab', 'on'); else localStorage.removeItem('gayi_fab'); qlMount(); return; }
         const t = e.target.closest('[data-topic]');
         if (!t) return;
         const tp = topics(); tp[t.dataset.topic] = t.checked;
@@ -628,6 +629,9 @@
       <div class="gy-sec">Test notifications</div>
       <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}" ${notifyOn() ? '' : 'disabled'}>${l}</button>`).join('')}</div>
       <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>
+      <div class="gy-sec">Drinks</div>
+      <div class="gy-topics"><label class="gy-tog"><span>🍺 Quick-log button on every page<small class="gy-tog-sub">A button in the corner to log any day's drinks</small></span><input type="checkbox" data-fab ${localStorage.getItem('gayi_fab') === 'on' ? 'checked' : ''} ${me ? '' : 'disabled'}><i></i></label></div>
+      ${me ? '' : '<div class="gy-note">Pick your name first.</div>'}
       ${install ? `<div class="gy-sec">App</div>${install}` : ''}
       <div class="gy-msg${youMsg ? ' show' : ''}">${youMsg.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>
       <div class="gy-ver">Version ${VERSION}</div>
@@ -635,7 +639,130 @@
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYou(); });
 
+  /* ── Quick drink log ──
+     Opt-in (You panel → Drinks): a 🍺 button bottom-right on every page that
+     opens a small card to log any day's drinks. Writes the same records and
+     uses the same offline queue as drinks.html. The badge counts the days
+     before today you haven't filled in since your last entry. */
+  const QL_KEY = 'gayi_fab', DQ_KEY = 'gayi_drinks_q', QL_ROLL = 4;
+  const qlOn = () => localStorage.getItem(QL_KEY) === 'on' && !!GAYI.me();
+  const q2 = n => String(n).padStart(2, '0');
+  const qIso = d => `${d.getFullYear()}-${q2(d.getMonth() + 1)}-${q2(d.getDate())}`;
+  const qDate = iso => new Date(iso + 'T00:00:00');
+  const qAdd = (iso, n) => { const d = qDate(iso); d.setDate(d.getDate() + n); return qIso(d); };
+  const qToday = () => qIso(new Date(Date.now() - QL_ROLL * 3600e3));   // until 4am it's still last night
+  const qFmt = (iso, o) => qDate(iso).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' });
+  const qQueue = () => { try { return JSON.parse(localStorage.getItem(DQ_KEY) || '{}'); } catch (e) { return {}; } };
+  const qPath = p => `${FIREBASE_BASE}/drinks/${p.split('/').map(encodeURIComponent).join('/')}.json`;
+  let ql = null, qlDays = {}, qlDay = null, qlVal = null, qlMsg = '', qlFlushing = false;
+
+  async function qlFlush() {
+    if (qlFlushing) return; qlFlushing = true;
+    try {
+      const q = qQueue();
+      for (const p of Object.keys(q)) {
+        const r = await fetch(qPath(p), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q[p]) });
+        if (!r.ok) throw new Error(r.status);
+        const now = qQueue(); if (JSON.stringify(now[p]) === JSON.stringify(q[p])) { delete now[p]; localStorage.setItem(DQ_KEY, JSON.stringify(now)); }
+      }
+    } catch (e) {} finally { qlFlushing = false; }
+  }
+  const qlGet = iso => { const x = qlDays[iso]; return x && typeof x.n === 'number' ? x : null; };
+  async function qlLoad() {
+    const me = GAYI.me(); if (!me) return;
+    try { const r = await fetch(`${FIREBASE_BASE}/drinks/people/${encodeURIComponent(me)}/days.json`, { cache: 'no-store' }); if (r.ok) qlDays = (await r.json()) || {}; } catch (e) {}
+    const q = qQueue(), pre = `people/${me}/days/`;          // not-yet-sent taps still count
+    Object.keys(q).forEach(p => { if (p.startsWith(pre)) { const iso = p.slice(pre.length); if (q[p] == null) delete qlDays[iso]; else qlDays[iso] = q[p]; } });
+    if (Object.keys(q).length) qlFlush();
+    qlPaint();
+  }
+  const qlLast = () => Object.keys(qlDays).filter(qlGet).sort().pop() || null;
+  // The first day after your last entry (null when you're caught up through today).
+  function qlNext() { const l = qlLast(), t = qToday(); if (!l) return t; const n = qAdd(l, 1); return n <= t ? n : null; }
+  function qlBehind() { const n = qlNext(), t = qToday(); if (!n || !qlLast()) return 0; let k = 0; for (let d = n; d < t; d = qAdd(d, 1)) k++; return k; }
+  // After a save: the next unlogged day after this one, up to today.
+  function qlAfter(iso) { const t = qToday(); for (let d = qAdd(iso, 1); d <= t; d = qAdd(d, 1)) if (!qlGet(d)) return d; return null; }
+
+  function qlMount() {
+    const here = location.pathname.split('/').pop() || 'index.html';
+    if (!qlOn() || here === 'drinks.html') { if (ql) { ql.remove(); ql = null; } return; }
+    if (!ql) {
+      ql = document.createElement('div');
+      ql.className = 'ql';
+      ql.innerHTML = `<div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks">🍺<span class="ql-badge"></span></button>`;
+      document.body.appendChild(ql);
+      ql.querySelector('.ql-fab').addEventListener('click', () => ql.classList.contains('open') ? qlClose() : qlOpen());
+      ql.addEventListener('click', qlClick);
+      ql.addEventListener('change', e => { if (e.target.matches('.ql-pick') && e.target.value) qlGo(e.target.value > qToday() ? qToday() : e.target.value); });
+      document.addEventListener('click', e => { if (ql && ql.classList.contains('open') && !e.composedPath().includes(ql)) qlClose(); });   // the path, not e.target: the tapped button may be redrawn away
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && ql && ql.classList.contains('open')) qlClose(); });
+      window.addEventListener('online', qlFlush);
+    }
+    qlLoad();
+  }
+  function qlOpen() { qlMsg = ''; qlGo(qlNext() || qToday()); ql.classList.add('open'); qlLoad(); }
+  function qlClose() { ql.classList.remove('open'); }
+  function qlGo(iso) { qlDay = iso; const x = qlGet(iso); qlVal = x ? x.n : null; qlPaint(); }
+  function qlClick(e) {
+    const b = e.target.closest('[data-q]'); if (!b) return;
+    const a = b.dataset.q, t = qToday();
+    if (a === 'close') qlClose();
+    else if (a === 'prev') qlGo(qAdd(qlDay, -1));
+    else if (a === 'next' && qlDay < t) qlGo(qAdd(qlDay, 1));
+    else if (a === 'day') qlGo(b.dataset.v);
+    else if (a === 'today') qlGo(t);
+    else if (a === 'fill') qlGo(qlNext() || t);
+    else if (a === 'plus') { qlVal = qlVal == null ? 1 : Math.min(60, qlVal + 1); qlPaint(); }
+    else if (a === 'minus') { qlVal = qlVal == null ? 0 : Math.max(0, qlVal - 1); qlPaint(); }
+    else if (a === 'save') qlSave();
+  }
+  function qlSave() {
+    if (qlVal == null) return;
+    const me = GAYI.me(), iso = qlDay, cur = qlGet(iso);
+    const rec = { n: qlVal, note: (cur && cur.note) || '', ts: Date.now() };
+    qlDays[iso] = rec;
+    const q = qQueue(); q[`people/${me}/days/${iso}`] = rec; localStorage.setItem(DQ_KEY, JSON.stringify(q));
+    qlFlush();
+    const nxt = qlAfter(iso);
+    qlMsg = `Saved ${qFmt(iso, { weekday: 'short' })}: ${rec.n} drink${rec.n === 1 ? '' : 's'}` + (nxt ? '' : ' · all caught up ✓');
+    if (nxt) qlGo(nxt); else qlPaint();
+  }
+  function qlPaint() {
+    if (!ql) return;
+    const b = qlBehind(), badge = ql.querySelector('.ql-badge');
+    badge.textContent = b > 9 ? '9+' : b || '';
+    badge.style.display = b ? '' : 'none';
+    if (!ql.classList.contains('open') && qlDay == null) return;
+    const t = qToday(), d = qlDay || t, x = qlGet(d), nx = qlNext();
+    const end = qAdd(d, 3) > t ? t : qAdd(d, 3);
+    let strip = '';
+    for (let i = 6; i >= 0; i--) { const s = qAdd(end, -i), v = qlGet(s); strip += `<button data-q="day" data-v="${s}" class="ql-chip${v ? '' : ' miss'}${s === d ? ' sel' : ''}"><small>${qFmt(s, { weekday: 'short' }).slice(0, 2)}</small><b>${v ? v.n : '–'}</b></button>`; }
+    const label = d === t ? 'Today' : d === qAdd(t, -1) ? 'Yesterday' : qFmt(d, { weekday: 'long' });
+    const changed = qlVal != null && (!x || x.n !== qlVal);
+    const after = qlAfter(d);
+    ql.querySelector('.ql-card').innerHTML = `
+      <div class="ql-top"><b>🍺 Log drinks</b><a href="drinks.html#me">Open Drinks</a><button data-q="close" aria-label="Close">✕</button></div>
+      <div class="ql-date">
+        <button data-q="prev" aria-label="Day before">‹</button>
+        <label class="ql-d"><b>${label}</b><small>${qFmt(d)} · ${x ? 'logged' : 'not logged'}</small><input type="date" class="ql-pick" max="${t}" value="${d}"></label>
+        <button data-q="next" aria-label="Day after" ${d >= t ? 'disabled' : ''}>›</button>
+      </div>
+      <div class="ql-count"><button data-q="minus" aria-label="One less">−</button><div class="ql-n${qlVal == null ? ' empty' : ''}">${qlVal == null ? '–' : qlVal}</div><button data-q="plus" aria-label="One more">+</button></div>
+      <div class="ql-hint">${qlVal == null ? 'Tap − for a dry day, + for drinks' : qlVal === 0 ? 'Dry day 🌵' : `drink${qlVal === 1 ? '' : 's'}`}</div>
+      <div class="ql-strip">${strip}</div>
+      <div class="ql-jump">
+        <button data-q="today" class="${d === t ? 'on' : ''}">Today</button>
+        ${nx && nx !== t ? `<button data-q="fill" class="${d === nx ? 'on' : ''}">Next to fill · ${qFmt(nx, { month: 'short', day: 'numeric' })}</button>` : `<span class="ql-ok">${qlLast() ? 'Caught up ✓' : ''}</span>`}
+      </div>
+      <button class="ql-save" data-q="save" ${qlVal == null ? 'disabled' : ''}>${!changed && x ? (after ? 'Next day to fill' : 'Saved') : 'Save' + (after ? ` · then ${qFmt(after, { weekday: 'short' })}` : '')}</button>
+      <div class="ql-msg">${qlMsg}</div>`;
+    if (!changed && x) { const s = ql.querySelector('.ql-save'); if (after) { s.dataset.q = 'day'; s.dataset.v = after; } else s.disabled = true; }
+  }
+  GAYI.quickLog = qlMount;
+  window.addEventListener('gayi-me', () => { qlDays = {}; qlDay = null; qlMount(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ql) qlLoad(); });
+
   // Last, so everything above is defined before the menu first paints.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { init(); qlMount(); });
+  else { init(); qlMount(); }
 })();
