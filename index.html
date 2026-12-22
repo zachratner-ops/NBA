@@ -1292,6 +1292,8 @@ setTimeout(() => {
     const sb = dash && dash['sunday-bets'];
     if (sb && sb.status !== 'final') add('Sunday Bets', (window.BBQC ? BBQC.seasonLabel(BBQC.currentSeason(sunMeta), sunMeta) + ' ' : '') + '(so far)', Object.fromEntries((sb.rows || []).map(r => [r.name, r.net])));
     add('Bernie Bet', 'bernie', { Andrew: 100, Max: -100 });
+    // Spreadsheet-era bets kept in events.js; a season counts once its stakes are filled in.
+    ((window.gayiEvent && gayiEvent.all) || []).forEach(e => Object.entries(e.records || {}).sort().forEach(([season, r]) => { if (r.money) add(e.ledger, season, r.money); }));
     return L;
   }
   // One person's P&L by bet, in the order bets first appear.
@@ -1426,6 +1428,11 @@ setTimeout(() => {
       else if (ledg.length) lead = seasonWins(e.ledger);
       if (!n) { const f = finals(e.id); n = f.length; if (f.length === 1) { const top = (f[0][1].rows || []).find(r => r.rank === 1); if (top) lead = [top.name, 0]; } }
       if (!n && KNOWN[e.id]) { n = 1; lead = [KNOWN[e.id], 0]; }
+      if (!n && e.records) {   // spreadsheet seasons without stakes yet: winners from the scores
+        const R = Object.values(e.records); n = R.length;
+        const w = {}; R.forEach(r => { const top = Object.entries(r.scores).sort((a, b) => b[1] - a[1])[0]; if (top) w[top[0]] = (w[top[0]] || 0) + 1; });
+        lead = leaderOf(Object.entries(w));
+      }
       if (!n) return '';
       const right = e.oneOff ? `<span>Winner</span> ${esc(lead ? lead[0] : '')}`
         : n === 1 ? `<span>Winner</span> ${esc(lead ? lead[0] : '')}`
@@ -1614,6 +1621,16 @@ setTimeout(() => {
     // Finish order from the eliminations: Theo beat Andrew in the final; Lex out in round 3, Zach round 2, Jake and Evan round 1.
     // $100 buy-in each; $500 to 1st, $100 to 2nd.
     if (name in NFLP_2526) { const rk = NFLP_2526[name], v = (NFLP_PAY[rk] || 0) - 100; at.push({ k: 'NFL Playoff Fantasy', v: rk === 1 ? 'Champion' : place(rk, 6, rk === 5), s: '2025-26 · ' + cash(v), href: 'nfl-playoffs.html?archive=nflp26' }); }
+    // Spreadsheet-era bets (events.js records): one tile per event, money when the stakes are known.
+    if (name && window.gayiEvent) gayiEvent.all.filter(e => e.records).forEach(e => {
+      const S = Object.entries(e.records).filter(([, r]) => name in r.scores && Object.keys(r.scores).length > 1); if (!S.length) return;
+      let w = 0, best = 99, tot = 0, known = true;
+      S.forEach(([, r]) => { const k = rankIn(r.scores, r.scores[name]); best = Math.min(best, k.rk); if (k.rk === 1 && !k.tied) w++; if (r.money) tot += r.money[name] || 0; else known = false; });
+      const one = S.length === 1 && S[0], href = one ? (e.seasons.find(x => x.label === one[0]) || e).href : e.href;
+      at.push(one
+        ? { k: e.name, v: (k => (k.tied ? 'T-' : '') + ord(k.rk) + ' of ' + Object.keys(one[1].scores).length)(rankIn(one[1].scores, one[1].scores[name])), s: one[0] + (one[1].money ? ' · ' + cash(one[1].money[name] || 0) : ' · stakes TBD'), href }
+        : { k: e.name, v: w ? `${w} win${w === 1 ? '' : 's'}` : 'Best: ' + ord(best), s: `${S.length} seasons` + (known ? ' · ' + cash(tot) : ''), href });
+    });
     // Sunday Bets: one tile for every season whose books are closed.
     if (name && window.BBQC && sunMeta) {
       let n = 0, w = 0, best = 99, net = 0;

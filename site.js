@@ -335,7 +335,7 @@
   function seasonPicker() {
     const EV = window.gayiEvent; if (!EV) return;
     const file = location.pathname.split('/').pop() || 'index.html';
-    const ev = EV.byPage(file);
+    const ev = EV.forUrl ? EV.forUrl(file, location.search) : EV.byPage(file);
     if (!ev || ev.oneOff || ev.id === 'sunday' || ev.id === 'drinks') return;   // Sunday Bets has its own switcher
     const title = document.querySelector('h1.hero-title, h1.page-title') || document.querySelector('.hero-title, .main > .page-title'); if (!title) return;
     const norm = h => { const u = new URL(h, location.href); return u.pathname.split('/').pop() + u.search; };
@@ -425,7 +425,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '33';  // keep in step with sw.js CACHE (gayi-v33), so we can tell what a phone is running
+  const VERSION = '34';  // keep in step with sw.js CACHE (gayi-v34), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

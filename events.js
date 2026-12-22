@@ -74,6 +74,37 @@
       seasons: [{ label: '2026', href: 'dunlap.html' }] },
     { id: 'charlie', name: 'The Charlie Woods Bet', icon: '🐯', kicker: 'One-off · 2026 to 2030', href: 'charlie.html',
       pages: ['charlie.html'], cards: [], dash: ['charlie-woods'], ledger: 'Charlie Woods Bet', oneOff: true, open: true },
+    // Bets run in spreadsheets before this site. Their seasons live here as records
+    // (record.html shows them): scores, and money once the stakes are known.
+    //   records[season] = { unit, scores: {name: n}, detail?: {name: text}, money?: {name: $net}, note? }
+    { id: 'nfl-ous', name: 'NFL Over/Under', icon: '🏈', kicker: 'NFL · Regular season', href: 'record.html?e=nfl-ous&s=2023',
+      pages: [], cards: [], dash: [], ledger: 'NFL Over/Under',
+      rules: 'Pick 10 teams over or under their season win total. A right pick is worth 1 point plus 1 for every win past the line; a wrong one costs the same. $50 in, winner take all.',
+      seasons: [{ label: '2023', href: 'record.html?e=nfl-ous&s=2023' }],
+      records: {
+        '2023': { unit: 'pts', scores: { Andrew: 11, Max: -1, Marc: -3, Matt: -5, Jared: -7, Zach: -8, Ben: -11 },
+          detail: { Andrew: '7 of 10 right', Max: '5 of 10', Marc: '4 of 10', Matt: '3 of 10', Jared: '4 of 10', Zach: '5 of 10', Ben: '2 of 10' },
+          money: { Andrew: 300, Max: -50, Marc: -50, Matt: -50, Jared: -50, Zach: -50, Ben: -50 } },
+      } },
+    { id: 'cfb', name: 'College Football Wins', icon: '🎓', kicker: 'College football · Season wins', href: 'record.html?e=cfb&s=2019',
+      pages: [], cards: [], dash: [], ledger: 'College Football Wins',
+      rules: 'Pick one team from each FBS conference plus two wildcards. Most total wins across your 12 teams takes the pot: $75 in for 2018, $50 for 2019.',
+      seasons: [{ label: '2019', href: 'record.html?e=cfb&s=2019' }, { label: '2018', href: 'record.html?e=cfb&s=2018' }],
+      records: {
+        // Winner take all: $50 x 7 in 2019, $75 x 5 in 2018.
+        '2019': { unit: 'wins', scores: { Andrew: 104, Jared: 90, Zach: 90, Max: 88, Ben: 86, Matt: 83, Marc: 82 },
+          money: { Andrew: 300, Jared: -50, Zach: -50, Max: -50, Ben: -50, Matt: -50, Marc: -50 } },
+        '2018': { unit: 'wins', scores: { Zach: 96, Marc: 95, Ben: 86, Andrew: 86, Matt: 68 },
+          money: { Zach: 300, Marc: -75, Ben: -75, Andrew: -75, Matt: -75 } },
+      } },
+    { id: 'triceratops', name: 'Triceratops vs. FratJ', icon: '🦕', kicker: 'NFL · Every game against the spread', href: 'record.html?e=triceratops&s=2024-25',
+      pages: [], cards: [], dash: [], ledger: 'Triceratops vs. FratJ',
+      rules: 'Jared picks every regular-season game against the spread: $10 a game won, $10 a game lost, with a $15 vig off the top.',
+      seasons: [{ label: '2024-25', href: 'record.html?e=triceratops&s=2024-25' }],
+      records: {
+        // Who took the other side isn't in the sheet yet; money joins the P&L once it is.
+        '2024-25': { unit: 'record', scores: { Jared: 105 }, detail: { Jared: '142–130 against the spread' }, note: 'Jared finished +$105: $10 × 142 wins − $10 × 130 losses − $15.' },
+      } },
     { id: 'bernie', name: 'The Bernie Bet', icon: '☠️', kicker: 'One-off · 2016 to 2026', href: 'bernie.html',
       pages: ['bernie.html'], cards: [], dash: [], ledger: 'Bernie Bet', oneOff: true },
   ];
@@ -87,5 +118,7 @@
     byDash: id => E.find(e => e.dash.some(p => match(p, id))),
     byPage: href => E.find(e => e.pages.includes(page(href))),
     byLedger: n => E.find(e => e.ledger === n),
+    // The event a page shows: by a season link that matches this exact address (record.html?e=...), else by its file.
+    forUrl: (file, search) => E.find(e => (e.seasons || []).some(x => x.href === file + search)) || E.find(e => (e.seasons || []).some(x => x.href.split('&s=')[0] === (file + search).split('&s=')[0] && x.href.includes('record.html'))) || E.find(e => e.pages.includes(page(file))),
   };
 })();
