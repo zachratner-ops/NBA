@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GAYI">
+<title>The Charlie Woods Bet · Giesener, are you in?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --cream:#f5f0e8;
+  --ink:#1a1208;
+  --red:#c0392b;
+  --gold:#b8860b;
+  --green:#2d6a4f;
+  --muted:#7a6f5a;
+  --border:#d4c9b0;
+  --card:#fffdf7;
+}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--cream);
+  color:var(--ink);
+  min-height:100vh;
+}
+
+/* ── Topbar ── */
+.topbar{background:#1a1a1a;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.topbar-nav a{color:#aaa;font-size:13px;text-decoration:none;}
+.topbar-nav a:hover{color:#fff;}
+
+/* ── Layout ── */
+.page{max-width:860px;margin:0 auto;padding:48px 20px 80px;}
+
+/* ── Header ── */
+.page-eyebrow{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.page-title{font-family:'Playfair Display',serif;font-size:clamp(36px,6vw,64px);font-weight:900;line-height:1.05;letter-spacing:-.02em;margin-bottom:6px;}
+.page-title em{color:var(--red);font-style:normal;}
+.page-sub{font-size:15px;color:var(--muted);margin-bottom:40px;line-height:1.5;}
+.stake-badge{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font-family:'DM Mono',monospace;font-size:13px;font-weight:500;padding:6px 14px;border-radius:4px;margin-bottom:40px;}
+.stake-badge .dollar{color:#f1c40f;font-size:16px;font-weight:700;}
+
+/* ── Password gate ── */
+.pw-gate{display:none;position:fixed;inset:0;background:#1a1a1a;z-index:9999;align-items:center;justify-content:center;}
+.pw-gate.show{display:flex;}
+.pw-box{text-align:center;padding:40px 20px;max-width:340px;width:100%;}
+.pw-title{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px;}
+.pw-sub{font-size:14px;color:#666;margin-bottom:32px;}
+.pw-input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:10px;padding:13px 16px;font-size:16px;color:#fff;font-family:inherit;text-align:center;letter-spacing:.08em;transition:border-color .15s;}
+.pw-input:focus{outline:none;border-color:#555;}
+.pw-input::placeholder{color:#555;letter-spacing:0;}
+.pw-btn{margin-top:12px;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+.pw-btn:hover{background:#ddd;}
+.pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
+
+/* ── Feedback modal ── */
+.fb-link{font-size:12px;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:5px;padding:4px 10px;transition:color .15s,border-color .15s;}
+.fb-link:hover{color:#fff;border-color:#888;}
+.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.fb-overlay.open{display:flex;}
+.fb-modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.fb-modal h2{font-size:18px;font-weight:700;margin-bottom:4px;}
+.fb-modal p{font-size:13px;color:#888;margin-bottom:20px;line-height:1.4;}
+.fb-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;line-height:1;}
+.fb-close:hover{color:#1a1a1a;}
+.fb-field{margin-bottom:14px;}
+.fb-field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:5px;}
+.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1a1a1a;background:#fff;transition:border-color .15s;}
+.fb-field input:focus,.fb-field textarea:focus,.fb-field select:focus{outline:none;border-color:#1a1a1a;}
+.fb-field textarea{height:100px;resize:vertical;}
+.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+.fb-submit:hover{background:#333;}
+.fb-submit:disabled{opacity:.5;cursor:not-allowed;}
+.fb-success{display:none;text-align:center;padding:12px 0;}
+.fb-success-icon{font-size:36px;margin-bottom:8px;}
+.fb-success p{font-size:14px;color:#2e7d32;font-weight:600;}
+
+/* ── Sides ── */
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
+.side{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 18px 16px;}
+.side-pick{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.side-name{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;line-height:1.1;margin:4px 0 8px;}
+.side-line{font-size:13px;color:var(--muted);line-height:1.5;}
+.side-line b{color:var(--ink);}
+.side.yes .side-pick{color:var(--green);}
+.side.no .side-pick{color:var(--red);}
+.side.win{background:#f1c40f;border-color:#f1c40f;}
+.side.win .side-pick,.side.win .side-line{color:var(--ink);}
+/* ── Verdict (when settled) ── */
+.verdict{background:var(--ink);color:#fff;border-radius:10px;padding:30px 28px 26px;margin-bottom:28px;text-align:center;}
+.verdict-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:12px;}
+.verdict-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,44px);font-weight:900;letter-spacing:-.01em;line-height:1.05;}
+.verdict-sub{font-size:14px;color:#c8bca4;margin:10px auto 0;max-width:440px;line-height:1.5;}
+/* ── Countdown ── */
+.countdown-card{background:var(--ink);border-radius:10px;padding:28px;margin-bottom:28px;text-align:center;}
+.countdown-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:18px;}
+.countdown-grid{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;}
+.cd-unit{min-width:72px;}
+.cd-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:#fff;line-height:1;display:block;}
+.cd-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#a89a7c;margin-top:6px;}
+.countdown-sub{font-size:12px;color:#a89a7c;margin-top:18px;font-family:'DM Mono',monospace;}
+/* ── Majors left ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:28px;}
+.card-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.mj-years{display:grid;gap:10px;}
+.mj-year{display:grid;grid-template-columns:44px repeat(4,1fr);gap:6px;align-items:center;}
+.mj-y{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--muted);}
+.mj{border:1px solid var(--border);border-radius:6px;padding:8px 6px;text-align:center;font-size:11px;font-weight:600;line-height:1.2;background:#fff;}
+.mj small{display:block;font-family:'DM Mono',monospace;font-size:9px;font-weight:400;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;}
+.mj.done{background:#ece5d3;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(122,111,90,.5);}
+.mj.done small{text-decoration:none;}
+.mj.next{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
+.mj.won{background:var(--green);color:#fff;border-color:var(--green);}
+.mj-note{font-size:11px;color:var(--muted);margin-top:12px;font-style:italic;}
+/* ── The math ── */
+.math{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.math-v{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1.1;}
+.math-s{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45;}
+/* ── Timeline ── */
+.timeline-track{position:relative;height:4px;background:#e8e0cc;border-radius:2px;margin:18px 0 34px;}
+.timeline-fill{position:absolute;left:0;top:0;height:100%;background:var(--ink);border-radius:2px;}
+.timeline-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;border:3px solid var(--cream);background:var(--ink);}
+.timeline-dot.now{background:var(--red);z-index:2;}
+.timeline-dot.end{left:100%;background:#e8e0cc;border-color:var(--border);}
+.timeline-label{position:absolute;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);top:14px;transform:translateX(-50%);white-space:nowrap;text-align:center;}
+.timeline-label.start{left:0;transform:none;text-align:left;}
+.timeline-label.end{left:auto;right:0;transform:none;text-align:right;}
+.timeline-label.now-label{color:var(--red);}
+.timeline-pct{text-align:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);}
+/* ── News ── */
+.news-item{display:flex;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--border);}
+.news-item:last-child{border-bottom:none;}
+.news-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px;}
+.news-date{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.news-title{font-size:13px;line-height:1.4;}
+.news-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--border);}
+.news-empty{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:center;padding:14px;}
+.news-empty a{color:var(--ink);}
+@media(max-width:600px){.page{padding-top:32px;}.mj{font-size:10px;padding:7px 3px;}.mj-year{grid-template-columns:36px repeat(4,1fr);gap:4px;}.side-name{font-size:26px;}}
+</style>
+<script src="people.js"></script>
+<link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+
+<!-- Password gate -->
+<div class="pw-gate" id="pw-gate">
+  <div class="pw-box">
+    <div class="pw-title">Giesener...<br>Are you In?</div>
+    <div class="pw-sub">Enter the password to continue</div>
+    <input class="pw-input" id="pw-input" type="password" placeholder="password" onkeydown="if(event.key==='Enter')pwCheck()">
+    <button class="pw-btn" onclick="pwCheck()">Enter →</button>
+    <div class="pw-error" id="pw-error"></div>
+  </div>
+</div>
+
+<header class="sitebar">
+  <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
+  <div class="sb-title">🐯 The Charlie Woods Bet</div>
+  <div class="sb-actions">
+    <a class="sb-btn" href="#" onclick="event.preventDefault();openFeedback()" aria-label="Suggest a bet">💡</a>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="page-eyebrow" id="eyebrow">Made December 2026 → the last major of 2030 · Open</div>
+  <h1 class="page-title">Will <em>Charlie</em> win a major?</h1>
+  <p class="page-sub">Zach says Charlie Woods wins one of golf's four men's majors by the end of the 2030 season. Jared says he doesn't. Zach got 3-to-1 on the yes.</p>
+  <div class="stake-badge"><span class="dollar">$100</span> at 3-1 · Zach (yes) vs Jared (no)</div>
+
+  <div id="verdict"></div>
+
+  <div class="sides">
+    <div class="side yes" id="side-zach">
+      <div class="side-pick">Yes, he wins one</div>
+      <div class="side-name">Zach</div>
+      <div class="side-line">Puts up <b>$100</b>. Wins <b>$300</b> if Charlie wins a major in time.</div>
+    </div>
+    <div class="side no" id="side-jared">
+      <div class="side-pick">No, he doesn't</div>
+      <div class="side-name">Jared</div>
+      <div class="side-line">Puts up <b>$300</b>. Wins <b>$100</b> if the 2030 Open ends without one.</div>
+    </div>
+  </div>
+
+  <div class="countdown-card" id="countdown">
+    <div class="countdown-label">Until the last major of 2030</div>
+    <div class="countdown-grid">
+      <div class="cd-unit"><span class="cd-num" id="cd-majors">—</span><div class="cd-lbl">Majors left</div></div>
+      <div class="cd-unit"><span class="cd-num" id="cd-years">—</span><div class="cd-lbl">Years</div></div>
+      <div class="cd-unit"><span class="cd-num" id="cd-days">—</span><div class="cd-lbl">Days</div></div>
+    </div>
+    <div class="countdown-sub" id="cd-next">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Every chance he has</div>
+    <div class="mj-years" id="majors"></div>
+    <div class="mj-note">Dates are approximate (final rounds usually fall on these Sundays). He needs to win one; making the cut doesn't count.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">The math</div>
+    <div class="math">
+      <div><div class="math-v">25%</div><div class="math-s">The chance Charlie wins one that makes 3-to-1 a fair bet. Zach thinks it's higher; Jared thinks it's lower.</div></div>
+      <div><div class="math-v" id="per-major">—</div><div class="math-s" id="per-major-s">What he'd need per major, about, for 25% across all of them.</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bet timeline</div>
+    <div class="timeline-track">
+      <div class="timeline-fill" id="tl-fill"></div>
+      <div class="timeline-dot" style="left:0"></div>
+      <div class="timeline-dot now" id="tl-now"></div>
+      <div class="timeline-dot end"></div>
+      <div class="timeline-label start" id="tl-start">Dec<br>2026</div>
+      <div class="timeline-label now-label" id="tl-now-label">Today</div>
+      <div class="timeline-label end">Jul<br>2030</div>
+    </div>
+    <div class="timeline-pct" id="tl-pct">—</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Charlie watch · latest headlines</div>
+    <div id="news"><div class="news-empty">Loading…</div></div>
+  </div>
+
+</div>
+
+<!-- Feedback modal -->
+<div class="fb-overlay" id="fb-overlay" onclick="fbClose(event)">
+  <div class="fb-modal">
+    <button class="fb-close" onclick="closeFeedback()">×</button>
+    <h2>Suggest a feature</h2>
+    <p>Got an idea for a new stat, bet, or fix? Send it in and we'll take a look.</p>
+    <div id="fb-form-wrap">
+      <form id="fb-form" onsubmit="fbSubmit(event)">
+        <input type="hidden" name="_subject" value="Giesener, are you in? — Feature Request">
+        <input type="hidden" name="_replyto" id="fb-replyto-hidden">
+        <div class="fb-field">
+          <label>Your name</label>
+          <input type="text" name="name" placeholder="First name is fine" required>
+        </div>
+        <div class="fb-field">
+          <label>Type</label>
+          <select name="type">
+            <option value="Feature idea">Feature idea</option>
+            <option value="New stat">New stat</option>
+            <option value="New bet">New bet</option>
+            <option value="Bug / something broken">Bug / something broken</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="fb-field">
+          <label>Your request</label>
+          <textarea name="message" placeholder="Describe your idea..." required></textarea>
+        </div>
+        <div class="fb-field">
+          <label>Email <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional — if you want a reply)</span></label>
+          <input type="email" name="email" placeholder="you@example.com" oninput="document.getElementById('fb-replyto-hidden').value=this.value">
+        </div>
+        <button class="fb-submit" type="submit" id="fb-submit-btn">Send request →</button>
+      </form>
+    </div>
+    <div class="fb-success" id="fb-success">
+      <div class="fb-success-icon">✅</div>
+      <p>Request sent! Thanks for the idea.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Password gate ──────────────────────────────────────────────
+const PW_KEY = 'srb_auth';
+const PW_CORRECT = 'rudy';
+(function() {
+  if ((sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok')) {
+    document.getElementById('pw-gate').classList.add('show');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('pw-input').focus(), 50);
+  }
+})();
+function pwCheck() {
+  const val = document.getElementById('pw-input').value.trim().toLowerCase();
+  if (val === PW_CORRECT.toLowerCase()) {
+    sessionStorage.setItem(PW_KEY, 'ok'); localStorage.setItem(PW_KEY, 'ok');
+    document.getElementById('pw-gate').classList.remove('show');
+    document.body.style.overflow = '';
+  } else {
+    const err = document.getElementById('pw-error');
+    const input = document.getElementById('pw-input');
+    err.textContent = 'Wrong password — try again.';
+    input.value = ''; input.focus();
+    input.style.borderColor = '#e53935';
+    setTimeout(() => { err.textContent = ''; input.style.borderColor = ''; }, 2000);
+  }
+}
+
+// ── Feedback modal ─────────────────────────────────────────────
+const FORMSPREE_ID = "mnjlwlgy";
+function openFeedback() { document.getElementById("fb-overlay").classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeFeedback() { document.getElementById("fb-overlay").classList.remove("open"); document.body.style.overflow = ""; }
+function fbClose(e) { if (e.target === document.getElementById("fb-overlay")) closeFeedback(); }
+async function fbSubmit(e) {
+  e.preventDefault();
+  const btn = document.getElementById("fb-submit-btn");
+  btn.disabled = true; btn.textContent = "Sending…";
+  const data = new FormData(e.target);
+  try {
+    const res = await fetch("https://formspree.io/f/" + FORMSPREE_ID, { method:"POST", body:data, headers:{Accept:"application/json"} });
+    if (res.ok) {
+      document.getElementById("fb-form-wrap").style.display = "none";
+      document.getElementById("fb-success").style.display = "block";
+      setTimeout(() => { closeFeedback(); document.getElementById("fb-form-wrap").style.display=""; document.getElementById("fb-success").style.display="none"; e.target.reset(); btn.disabled=false; btn.textContent="Send request →"; }, 2500);
+    } else { throw new Error(); }
+  } catch { btn.disabled=false; btn.textContent="Send request →"; alert("Something went wrong — try again."); }
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeFeedback(); });
+
+
+// ── The bet ─────────────────────────────────────────────────────
+// To settle: set RESULT. A win: { yes: true, major: '2029 PGA Championship', date: '2029-05-20' }.
+// If the 2030 Open ends with no win, the page settles for Jared on its own.
+const RESULT = null;
+const BET_START = new Date('2026-12-21T00:00:00');
+const STAKE = 100, ODDS = 3;            // Zach: $100 to win $300. Jared: $300 to win $100.
+
+// Final-round Sundays, approximately: Masters 2nd Sunday of April, PGA 3rd of May,
+// US Open 3rd of June (Father's Day), The Open 3rd of July.
+const nthSunday = (y, m, n) => { const d = new Date(y, m, 1); d.setDate(1 + ((7 - d.getDay()) % 7) + 7 * (n - 1)); d.setHours(23, 59); return d; };
+const MAJORS = [];
+for (let y = 2027; y <= 2030; y++) MAJORS.push(
+  { y, name: 'Masters', end: nthSunday(y, 3, 2) },
+  { y, name: 'PGA Championship', short: 'PGA', end: nthSunday(y, 4, 3) },
+  { y, name: 'U.S. Open', end: nthSunday(y, 5, 3) },
+  { y, name: 'The Open', end: nthSunday(y, 6, 3) });
+const BET_END = MAJORS[MAJORS.length - 1].end;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function state(now) {
+  const left = MAJORS.filter(m => m.end > now), next = left[0] || null;
+  const during = next && now > new Date(next.end.getTime() - 4 * 864e5);   // Thursday to Sunday
+  const settled = RESULT ? (RESULT.yes ? 'Zach' : 'Jared') : (now > BET_END ? 'Jared' : null);
+  return { left, next, during, settled };
+}
+
+function paint() {
+  const now = new Date(), st = state(now);
+  // Every major, struck through once it's played.
+  document.getElementById('majors').innerHTML = [2027, 2028, 2029, 2030].map(y => `<div class="mj-year"><span class="mj-y">${y}</span>${
+    MAJORS.filter(m => m.y === y).map(m => {
+      const won = RESULT && RESULT.yes && RESULT.major === `${m.y} ${m.name}`;
+      const cls = won ? 'won' : m.end <= now ? 'done' : m === st.next ? 'next' : '';
+      return `<div class="mj ${cls}">${m.short || m.name}<small>${won ? 'He won it' : MON[m.end.getMonth()] + ' ' + m.end.getDate()}</small></div>`;
+    }).join('')}</div>`).join('');
+  // Countdown
+  const ms = Math.max(0, BET_END - now), days = Math.floor(ms / 864e5);
+  document.getElementById('cd-majors').textContent = st.left.length;
+  document.getElementById('cd-years').textContent = Math.floor(days / 365.25);
+  document.getElementById('cd-days').textContent = Math.round(days - Math.floor(days / 365.25) * 365.25);
+  document.getElementById('cd-next').textContent = st.next
+    ? (st.during ? `This week: the ${st.next.y} ${st.next.name}` : `Next: the ${st.next.y} ${st.next.name}, ${MON[st.next.end.getMonth()]} ${st.next.y}`)
+    : 'No majors left';
+  // Per-major chance that adds up to 25% over what's left: 1 - (1-p)^n = 0.25
+  const n = st.left.length;
+  document.getElementById('per-major').textContent = n ? (100 * (1 - Math.pow(0.75, 1 / n))).toFixed(1) + '%' : '—';
+  document.getElementById('per-major-s').textContent = n ? `What he'd need per major, about, to get to 25% over the ${n} left.` : 'No majors left.';
+  // Timeline
+  const pct = Math.max(0, Math.min(100, (now - BET_START) / (BET_END - BET_START) * 100));
+  document.getElementById('tl-fill').style.width = pct + '%';
+  document.getElementById('tl-now').style.left = pct + '%';
+  const lbl = document.getElementById('tl-now-label'); lbl.style.left = Math.max(8, Math.min(92, pct)) + '%';
+  // Near either end, "Today" sits where that end's label is: show one or the other.
+  document.getElementById('tl-start').style.visibility = pct < 14 ? 'hidden' : '';
+  lbl.innerHTML = pct < 14 ? 'Today<br>Dec 2026' : 'Today';
+  document.getElementById('tl-pct').textContent = pct.toFixed(1) + '% of the bet elapsed';
+  // Settled
+  if (st.settled) {
+    const z = st.settled === 'Zach';
+    document.getElementById('eyebrow').textContent = 'December 2026 → July 2030 · Settled';
+    document.getElementById('verdict').innerHTML = `<div class="verdict"><div class="verdict-label">Final</div>
+      <div class="verdict-title">${z ? 'Zach wins $300.' : 'Jared wins $100.'}</div>
+      <div class="verdict-sub">${z ? `Charlie Woods won the ${RESULT.major}.` : 'The 2030 Open ended without Charlie Woods winning a major.'}</div></div>`;
+    document.getElementById(z ? 'side-zach' : 'side-jared').classList.add('win');
+    document.getElementById('countdown').style.display = 'none';
+  }
+  report(st);
+}
+
+// Home: where this bet stands. Once settled it reports dollars, so the all-time P&L picks it up.
+function report(st) {
+  if (!window.GAYI || !GAYI.report) return setTimeout(() => report(st), 500);
+  const base = { title: 'The Charlie Woods Bet', href: 'charlie.html', season: '2030' };
+  if (st.settled) {
+    const z = st.settled === 'Zach';
+    return GAYI.report('charlie-woods', Object.assign(base, { status: 'final', line: z ? `Charlie won the ${RESULT.major}` : 'No major by the 2030 Open',
+      rows: [{ name: 'Zach', rank: z ? 1 : 2, net: z ? STAKE * ODDS : -STAKE, value: z ? '+$300' : '−$100' },
+             { name: 'Jared', rank: z ? 2 : 1, net: z ? -STAKE * ODDS : STAKE, value: z ? '−$300' : '+$100' }].sort((a, b) => a.rank - b.rank) }));
+  }
+  GAYI.report('charlie-woods', Object.assign(base, { status: st.during ? 'live' : 'idle', unit: 'side',
+    line: `${st.left.length} majors left · ${st.during ? 'playing the ' + st.next.name + ' this week' : 'next: ' + st.next.name + ', ' + MON[st.next.end.getMonth()] + ' ' + st.next.y}`,
+    rows: [{ name: 'Zach', value: 'Yes', note: 'to win $300' }, { name: 'Jared', value: 'No', note: 'to win $100' }] }));
+}
+
+// ── Headlines: Google News, through the same routes the Bernie page uses ──
+async function tryFetch(url, ms = 6000) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { return await fetch(url, { signal: c.signal }); } finally { clearTimeout(t); } }
+function parseRss(xmlText) {
+  const xml = new DOMParser().parseFromString(xmlText, 'text/xml');
+  return [...xml.querySelectorAll('item')].slice(0, 6).map(el => ({ date: el.querySelector('pubDate')?.textContent || '', title: el.querySelector('title')?.textContent || '', url: el.querySelector('link')?.textContent || '#' }));
+}
+async function loadNews() {
+  const feed = 'https://news.google.com/rss/search?q=%22Charlie+Woods%22+golf&hl=en-US&gl=US&ceid=US:en';
+  let items = null;
+  for (const url of [feed, 'https://corsproxy.io/?' + encodeURIComponent(feed)]) {
+    try { const r = await tryFetch(url); if (r.ok) { const p = parseRss(await r.text()); if (p.length) { items = p; break; } } } catch (e) {}
+  }
+  if (!items) try {
+    const r = await tryFetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed) + '&count=6');
+    const j = r.ok && await r.json(); if (j && j.status === 'ok' && j.items.length) items = j.items.map(i => ({ date: i.pubDate, title: i.title, url: i.link }));
+  } catch (e) {}
+  const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  document.getElementById('news').innerHTML = items
+    ? items.map(i => `<div class="news-item"><div class="news-dot"></div><div><div class="news-date">${i.date ? new Date(i.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : ''}</div><div class="news-title"><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.title)}</a></div></div></div>`).join('')
+    : `<div class="news-empty">Couldn't load headlines. <a href="https://news.google.com/search?q=%22Charlie%20Woods%22%20golf" target="_blank" rel="noopener">See the latest →</a></div>`;
+}
+
+paint(); setInterval(paint, 60000); loadNews();
+</script>
+</body>
+</html>

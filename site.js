@@ -22,7 +22,8 @@
   // Events not on right now, each once, opening its latest finished season (events.js).
   const EV = window.gayiEvent;
   const lastDone = e => e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || {}).href || e.href;
-  const HISTORY_ALL = EV ? EV.all.filter(e => !['drinks', 'matt-goals'].includes(e.id) && (e.oneOff || e.allPage || (e.seasons || []).some(x => !x.upcoming && !x.live)))
+  const OPEN_ONEOFFS = EV ? EV.all.filter(e => e.open).map(e => ({ href: e.href, label: e.name, icon: e.icon })) : [];
+  const HISTORY_ALL = EV ? EV.all.filter(e => !['drinks', 'matt-goals'].includes(e.id) && !e.open && (e.oneOff || e.allPage || (e.seasons || []).some(x => !x.upcoming && !x.live)))
     .map(e => ({ href: lastDone(e), label: e.name, icon: e.icon, cards: e.cards }))
     : [
     { href: 'bernie.html', label: 'The Bernie Bet', icon: '☠️', cards: [] },
@@ -55,8 +56,9 @@
     menu.innerHTML = [
       `<a href="#" data-you><span>👤</span>${meName ? meName : 'Who are you?'}<em class="sb-you-sub">${notifyLabel()}</em></a>`,
       itemHtml({ href: 'index.html', label: 'Home', icon: '🏠' }, here),
-      active.length ? '<div class="sb-group">Active</div>' : '',
+      active.length || OPEN_ONEOFFS.length ? '<div class="sb-group">Active</div>' : '',
       ...active.map(i => itemHtml(i, here)),
+      ...OPEN_ONEOFFS.map(i => itemHtml(i, here)),
       '<div class="sb-group">Archive</div>',
       ...HISTORY_ALL.filter(i => !i.cards.some(c => activeIds.includes(c))).map(i => itemHtml(i, here)),
       TOOLS.length ? '<div class="sb-group">This page</div>' : '',
@@ -423,7 +425,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '31';  // keep in step with sw.js CACHE (gayi-v31), so we can tell what a phone is running
+  const VERSION = '32';  // keep in step with sw.js CACHE (gayi-v32), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

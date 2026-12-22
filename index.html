@@ -1165,6 +1165,7 @@ setTimeout(() => {
     'sunday-bets':   { card: 'sunday-lines',  icon: '🔥' },
     'nba-ous':       { card: 'nba-ous',       icon: '🏀' },
     'midterms-2026': { card: 'midterms-2026', icon: '🗳️' },
+    'charlie-woods': { card: 'charlie-woods', icon: '🐯' },
   };
   // live = games on now (pulsing red), open = taking picks, idle = in season but nothing on, final = done.
   const ORDER = { live: 0, open: 1, idle: 2, final: 3 };
@@ -1547,9 +1548,12 @@ setTimeout(() => {
     // Your bets, then the group's other live bets under "Also going on" (signed out: one list, who's leading)
     const yours = [], others = [];
     list.forEach(e => {
-      const r = name && mine(e), lead = (e.rows || [])[0], n = (e.rows || []).length;
+      const r = name && mine(e), lead = e.unit === 'side' ? null : (e.rows || [])[0], n = (e.rows || []).length;
       let right = '';
-      if (r) right = `<div class="dl-rank">${ord(r.rank)}<small> of ${n}</small></div><div class="dl-val${typeof r.net === 'number' ? (r.net >= 0 ? ' up' : ' dn') : ''}">${esc(r.value)}</div>`;
+      // A yes/no bet (unit 'side'): your side and what it pays, not a place.
+      if (r && e.unit === 'side') right = `<div class="dl-rank">${esc(r.value)}</div><div class="dl-val">${esc(r.note || '')}</div>`;
+      else if (e.unit === 'side') right = '<span class="hm-go">→</span>';
+      else if (r) right = `<div class="dl-rank">${ord(r.rank)}<small> of ${n}</small></div><div class="dl-val${typeof r.net === 'number' ? (r.net >= 0 ? ' up' : ' dn') : ''}">${esc(r.value)}</div>`;
       else if (name && (e.joined || []).includes(name)) right = `<span class="dl-tag">You're in</span>`;
       else if (name && e.status === 'open' && e.joined) right = `<span class="dl-tag go">Not in yet</span>`;
       else if (lead) right = `<div class="dl-val"><span class="gat-dot" style="background:${col(lead.name)}"></span>${esc(lead.name)}</div><div class="dl-val">${esc(lead.value)}</div>`;

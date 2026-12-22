@@ -14,7 +14,8 @@
      seasons  newest first: { label, href, upcoming?, live? }
               For events whose history page shows every year (NBA playoffs,
               golf), the page adds its years itself; only special seasons are here.
-     oneOff   a single bet, not a series (no picker)                          */
+     oneOff   a single bet, not a series (no picker)
+     open     still being decided: listed with the active bets, not the archive                          */
 (function () {
   const E = [
     { id: 'sunday', name: 'Sunday Bets', icon: '🔥', kicker: 'NFL · Every Sunday', href: 'sunday-bets.html',
@@ -70,6 +71,8 @@
     { id: 'matt-goals', name: "Matt's Goals", icon: '🦌', kicker: 'Goals', href: 'dunlap.html',
       pages: ['dunlap.html'], cards: ['dunlap-2026'], dash: ['dunlap*'], ledger: "Matt's Goals",
       seasons: [{ label: '2026', href: 'dunlap.html' }] },
+    { id: 'charlie', name: 'The Charlie Woods Bet', icon: '🐯', kicker: 'One-off · 2026 to 2030', href: 'charlie.html',
+      pages: ['charlie.html'], cards: [], dash: ['charlie-woods'], ledger: 'Charlie Woods Bet', oneOff: true, open: true },
     { id: 'bernie', name: 'The Bernie Bet', icon: '☠️', kicker: 'One-off · 2016 to 2026', href: 'bernie.html',
       pages: ['bernie.html'], cards: [], dash: [], ledger: 'Bernie Bet', oneOff: true },
   ];
