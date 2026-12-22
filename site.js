@@ -743,7 +743,7 @@
   }
   function qlOpen() { qlMsg = ''; qlGo(qlNext() || qToday()); ql.classList.add('open'); qlLoad(); }
   function qlClose() { ql.classList.remove('open'); }
-  function qlGo(iso) { qlDay = iso; const x = qlGet(iso); qlVal = x ? x.n : null; qlPaint(); }
+  function qlGo(iso) { qlDay = iso; const x = qlGet(iso); qlVal = x ? x.n : 0; qlPaint(); }   // an empty day starts at 0: Save logs a dry day
   function qlClick(e) {
     const b = e.target.closest('[data-q]'); if (!b) return;
     const a = b.dataset.q, t = qToday();
@@ -780,7 +780,7 @@
     let strip = '';
     for (let i = 6; i >= 0; i--) { const s = qAdd(end, -i), v = qlGet(s); strip += `<button data-q="day" data-v="${s}" class="ql-chip${v ? '' : ' miss'}${s === d ? ' sel' : ''}"><small>${qFmt(s, { weekday: 'short' }).slice(0, 2)}</small><b>${v ? v.n : '–'}</b></button>`; }
     const label = d === t ? 'Today' : d === qAdd(t, -1) ? 'Yesterday' : qFmt(d, { weekday: 'long' });
-    const changed = qlVal != null && (!x || x.n !== qlVal);
+    const changed = !x || x.n !== qlVal;
     const after = qlAfter(d);
     ql.querySelector('.ql-card').innerHTML = `
       <div class="ql-top"><b>🍺 Log drinks</b><a href="drinks.html#me">Open Drinks</a><button data-q="close" aria-label="Close">✕</button></div>
@@ -789,14 +789,14 @@
         <label class="ql-d"><b>${label}</b><small>${qFmt(d)} · ${x ? 'logged' : 'not logged'}</small><input type="date" class="ql-pick" max="${t}" value="${d}"></label>
         <button data-q="next" aria-label="Day after" ${d >= t ? 'disabled' : ''}>›</button>
       </div>
-      <div class="ql-count"><button data-q="minus" aria-label="One less">−</button><div class="ql-n${qlVal == null ? ' empty' : ''}">${qlVal == null ? '–' : qlVal}</div><button data-q="plus" aria-label="One more">+</button></div>
-      <div class="ql-hint">${qlVal == null ? 'Tap − for a dry day, + for drinks' : qlVal === 0 ? 'Dry day 🌵' : `drink${qlVal === 1 ? '' : 's'}`}</div>
+      <div class="ql-count"><button data-q="minus" aria-label="One less">−</button><div class="ql-n${x || qlVal ? '' : ' empty'}">${qlVal}</div><button data-q="plus" aria-label="One more">+</button></div>
+      <div class="ql-hint">${qlVal === 0 ? (x ? 'Dry day 🌵' : 'Not logged yet · Save for a dry day 🌵') : `drink${qlVal === 1 ? '' : 's'}${x ? '' : ' · not saved yet'}`}</div>
       <div class="ql-strip">${strip}</div>
       <div class="ql-jump">
         <button data-q="today" class="${d === t ? 'on' : ''}">Today</button>
         ${nx && nx !== t ? `<button data-q="fill" class="${d === nx ? 'on' : ''}">Next to fill · ${qFmt(nx, { month: 'short', day: 'numeric' })}</button>` : `<span class="ql-ok">${qlLast() ? 'Caught up ✓' : ''}</span>`}
       </div>
-      <button class="ql-save" data-q="save" ${qlVal == null ? 'disabled' : ''}>${!changed && x ? (after ? 'Next day to fill' : 'Saved') : 'Save' + (after ? ` · then ${qFmt(after, { weekday: 'short' })}` : '')}</button>
+      <button class="ql-save" data-q="save">${!changed && x ? (after ? 'Next day to fill' : 'Saved') : 'Save' + (after ? ` · then ${qFmt(after, { weekday: 'short' })}` : '')}</button>
       <div class="ql-msg">${qlMsg}</div>`;
     if (!changed && x) { const s = ql.querySelector('.ql-save'); if (after) { s.dataset.q = 'day'; s.dataset.v = after; } else s.disabled = true; }
   }
