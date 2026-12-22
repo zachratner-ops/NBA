@@ -289,6 +289,9 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .ql-fab:hover .ql-ico,.ql.open .ql-ico{filter:none;opacity:1;}
 .ql-fab:active{transform:scale(.93);}
 .ql.open .ql-fab{box-shadow:0 2px 12px rgba(0,0,0,.2);}
+/* Dims the page behind the open card (inside .ql's layer, so it sits under the card and button). */
+.ql-dim{position:fixed;inset:0;z-index:-1;background:rgba(15,15,15,.45);opacity:0;pointer-events:none;transition:opacity .18s;-webkit-tap-highlight-color:transparent;}
+.ql.open .ql-dim{opacity:1;pointer-events:auto;}
 .ql-badge{position:absolute;top:3px;right:3px;width:11px;height:11px;border-radius:50%;background:#C98A00;box-shadow:0 0 0 2px #fff;font-size:0;}
 .ql-card{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(96px + 56px + 12px + env(safe-area-inset-bottom));width:min(380px,calc(100vw - 28px));max-height:calc(100vh - 96px - 56px - 40px - env(safe-area-inset-bottom));overflow-y:auto;background:#fff;color:var(--text);border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.25);padding:18px 18px 14px;transform-origin:bottom right;transform:scale(.6);opacity:0;pointer-events:none;transition:transform .18s cubic-bezier(.2,.8,.2,1),opacity .15s;}
 .ql.open .ql-card{transform:none;opacity:1;pointer-events:auto;}

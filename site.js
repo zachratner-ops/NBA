@@ -689,7 +689,7 @@
     if (!ql) {
       ql = document.createElement('div');
       ql.className = 'ql';
-      ql.innerHTML = `<div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks"><span class="ql-ico">🍺</span><span class="ql-badge"></span></button>`;
+      ql.innerHTML = `<div class="ql-dim" data-q="close"></div><div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks"><span class="ql-ico">🍺</span><span class="ql-badge"></span></button>`;
       document.body.appendChild(ql);
       ql.querySelector('.ql-fab').addEventListener('click', () => ql.classList.contains('open') ? qlClose() : qlOpen());
       ql.addEventListener('click', qlClick);
