@@ -224,6 +224,45 @@
   // capped at scale 1 stops that, and iOS still allows pinch-zoom with it.
   // (Android would lose pinch-zoom, so it's iOS only; there the 16px rule
   // in site.css does the job.)
+  // Phones: a text box in a pop-up (commissioner password, site password,
+  // any modal) shouldn't end up under the keyboard. iOS doesn't move fixed
+  // pop-ups when the keyboard opens, so when a box in one is focused and
+  // would be covered, slide that pop-up up just enough, and back after.
+  (function keepFieldsAboveKeyboard() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    let box = null;
+    const fixedParent = el => { for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) if (getComputedStyle(n).position === 'fixed') return n; return null; };
+    const reset = () => { if (box) { box.style.translate = ''; box.dataset.kbUp = ''; } box = null; };
+    function adjust() {
+      const el = document.activeElement;
+      if (!el || !el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]), textarea, select')) return reset();
+      const fx = fixedParent(el);
+      if (!fx) return reset();
+      let b = el; while (b.parentElement && b.parentElement !== fx) b = b.parentElement;   // the dialog inside the overlay
+      if (box && box !== b) reset();
+      const up = +(b.dataset.kbUp || 0);
+      const visTop = vv.offsetTop, visBottom = vv.offsetTop + vv.height;
+      const box0 = b.getBoundingClientRect(), field = el.getBoundingClientRect().bottom + up;   // where things sit when not moved
+      const top0 = box0.top + up, bottom0 = box0.bottom + up;
+      // The whole pop-up (its buttons too) when it fits above the keyboard; on a short screen, at least the box.
+      const needField = field + 20 - visBottom;
+      const needAll = Math.min(bottom0 + 12 - visBottom, top0 - (visTop + 8));
+      const need = Math.max(0, Math.ceil(Math.max(needField, needAll)));
+      if (need === up) return;
+      b.style.transition = b.style.transition || 'translate .2s ease';
+      b.style.translate = need ? `0 ${-need}px` : '';
+      b.dataset.kbUp = need || '';
+      box = need ? b : null;
+    }
+    let t = 0;
+    const soon = () => { clearTimeout(t); t = setTimeout(adjust, 60); };
+    vv.addEventListener('resize', soon);
+    vv.addEventListener('scroll', soon);
+    document.addEventListener('focusin', soon);
+    document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) reset(); }, 120));
+  })();
+
   (function noTapZoom() {
     const iOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (!iOS) return;
@@ -460,7 +499,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '39';  // keep in step with sw.js CACHE (gayi-v39), so we can tell what a phone is running
+  const VERSION = '40';  // keep in step with sw.js CACHE (gayi-v40), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
