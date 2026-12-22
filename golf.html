@@ -752,17 +752,15 @@ function buildMajors() {
   MAJORS.forEach(m=>{if(!byYear[m.year])byYear[m.year]=[];byYear[m.year].push(m);});
   const years=Object.keys(byYear).sort((a,b)=>b-a);
   buildJumpNav(years);
+  const wasOpen = [...document.querySelectorAll('#majors-container details')].filter(d => d.open).map(d => d.id), first = !document.querySelector('#majors-container details');
   document.getElementById('majors-container').innerHTML=years.map(year=>`
-    <details class="year-group" id="year-${year}"${year === years[0] ? ' open' : ''}>
+    <details class="year-group" id="year-${year}"${(first ? year === years[0] : wasOpen.includes('year-' + year)) ? ' open' : ''}>
       <summary class="year-label"><span>${year}</span><span class="year-wins">${byYear[year].map(m => {
         const w = !m.winner ? '—' : m.winner.startsWith('TIE:') ? m.winner.slice(4).split(':').join(' & ') : m.winner;
         return `<span title="${m.name}">${w}</span>`; }).join(' · ')}</span></summary>
       ${byYear[year].map(buildMajorCard).join('')}
     </details>`).join('');
-  // Jumping to a year opens it.
-  const openYear = id => { const d = document.getElementById(id); if (d && d.tagName === 'DETAILS') d.open = true; };
-  document.getElementById('jump-years').addEventListener('click', e => { const a = e.target.closest('a[href^="#year-"]'); if (a) openYear(a.getAttribute('href').slice(1)); });
-  if (location.hash.startsWith('#year-')) openYear(location.hash.slice(1));
+  // Links to a year or a major (#year-2019, #major-masters-2019) are opened and scrolled to by site.js.
 }
 
 function buildMajorCard(m) {
@@ -775,7 +773,10 @@ function buildMajorCard(m) {
     if(sb==='OUT'||sb===null) return -1;
     return typeof sa==='number'&&typeof sb==='number'?sa-sb:0;
   });
-  const cards=ranked.map((owner,idx)=>{
+  // Ties share a place.
+  const nums=ranked.map(o=>m.owners[o].score).filter(s=>typeof s==='number');
+  const placeOf=s=>{const t=nums.filter(x=>x===s).length>1;return (t?'T':'#')+(nums.filter(x=>x<s).length+1);};
+  const cards=ranked.map(owner=>{
     const data=m.owners[owner];
     const isOut=data.score==='OUT';
     const isWinner=winners.includes(owner);
@@ -797,7 +798,7 @@ function buildMajorCard(m) {
     return `<div class="result-card ${isWinner?'won':''} ${isOut?'out':''}">
       <div class="rc-header" style="color:${COLORS[owner]||'#555'};border-color:${COLORS[owner]||'#eee'};display:flex;align-items:center;justify-content:space-between">${isWinner?'🏆 ':''}${owner}${draftBadge}</div>
       <div style="min-height:48px"><div class="rc-score ${sd.cls}">${sd.txt}</div>
-      <div class="rc-rank">${isOut?'Eliminated':isWinner?'Winner':'#'+(idx+1)}</div></div>
+      <div class="rc-rank">${isOut?'Eliminated':isWinner?'Winner':typeof data.score==='number'?placeOf(data.score):'—'}</div></div>
       <div class="rc-players">${players}${alt}</div>
     </div>`;
   }).join('');
@@ -805,7 +806,7 @@ function buildMajorCard(m) {
   const winnerBadge=isTie
     ?`<span class="tie-badge">🤝 Tie: ${winners.join(' & ')}</span>`
     :`<span class="winner-badge" style="background:${COLORS[m.winner]||'#1a1a1a'}">${m.winner?'🏆 '+m.winner+(m.pot?' $'+m.pot:''):''}</span>`;
-  return `<div class="major-card">
+  return `<div class="major-card" id="major-${m.slug}">
     <div class="major-header">
       <div class="major-name">${m.name}${m.slug && m.hasLiveView?` <a href="golf-live.html?slug=${m.slug}" target="_blank" style="font-size:11px;font-weight:500;color:#aaa;text-decoration:none;margin-left:6px;" onmouseover="this.style.color='#555'" onmouseout="this.style.color='#aaa'">↗ Details</a>`:''}</div>
       <div class="major-meta">${liveBadge}${m.pot?`<span class="pot-pill"${m.potEstimated?' title="The sheet doesn\'t fully record the stakes for this one"':''}>Pot: $${m.pot}${m.potEstimated?' est.':''}</span>`:''} ${m.winner?winnerBadge:''}</div>
