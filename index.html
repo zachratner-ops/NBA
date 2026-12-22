@@ -31,6 +31,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .hm-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:0.5px solid #f0f0f0;text-decoration:none;color:inherit;}
 .hm-row:last-of-type{border-bottom:none;}
 a.hm-row:hover{background:#fafaf8;}
+.hm-grp + .hm-grp{border-top:0.5px solid #e0e0e0;}
+.hm-h{margin:0;padding:12px 16px 3px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#767676;}
 .hm-row.more{display:none;}
 .hm-ic{font-size:18px;width:28px;text-align:center;flex-shrink:0;}
 .hm-main{flex:1;min-width:0;display:flex;flex-direction:column;}
@@ -1479,7 +1481,7 @@ setTimeout(() => {
     // Finished seasons per event: from the money ledger, or for no-money ones (Midterms) from their final report.
     const finals = id => Object.entries(dash || {}).filter(([k, e]) => e && e.status === 'final' && gayiEvent.byDash(k) === gayiEvent.byId(id));
     const KNOWN = { 'world-cup': 'Jared' };   // seasons run before reports existed
-    const rows = gayiEvent.all.filter(e => !['drinks', 'matt-goals'].includes(e.id)).map(e => {
+    const rowOf = e => {
       const ledg = L.filter(l => l.cat === e.ledger && !/so far/.test(l.label));
       let n = new Set(ledg.map(l => String(l.label).split(' ')[0])).size, lead = null, unit = 'W';  // W = seasons won (majors won, for golf)
       if (e.id === 'nba-playoffs' && typeof _nba !== 'undefined') lead = leaderOf(_nba.filter(x => x.p !== 'Throuple').map(x => [x.p, x.w]));
@@ -1498,8 +1500,13 @@ setTimeout(() => {
         : `<span>${n} seasons${lead ? ' ·' : ''}</span>${lead ? ` ${esc(lead[0])} ${+(+lead[1]).toFixed(1)}${unit}` : ''}`;
       const multi = n > 1 && ledg.length;
       return `<a class="hm-row" href="${multi ? '#' : (e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || e).href)}"${multi ? ` data-open="${esc(e.ledger)}"` : ''}><span class="hm-ic">${e.icon}</span><span class="hm-main"><span class="hm-t">${esc(e.name)}</span></span><span class="hm-r">${right}</span></a>`;
-    });
-    el.innerHTML = rows.join('');
+    };
+    // Grouped by sport, always in the same order; the one-row sports share Other.
+    const all = gayiEvent.all.filter(e => !['drinks', 'matt-goals'].includes(e.id)), OWN = ['NFL', 'NBA', 'Golf'], REST = ['College football', 'Soccer', 'Politics'];
+    const restRank = e => (REST.indexOf(e.sport) + 1) || REST.length + 1;
+    el.innerHTML = [...OWN.map(sp => [sp, all.filter(e => e.sport === sp)]), ['Other', all.filter(e => !OWN.includes(e.sport)).sort((a, b) => restRank(a) - restRank(b))]]
+      .map(([title, evs]) => [title, evs.map(rowOf).join('')]).filter(([, html]) => html)
+      .map(([title, html]) => `<section class="hm-grp"><h3 class="hm-h">${title}</h3>${html}</section>`).join('');
     el.onclick = ev => { const t = ev.target.closest('[data-open]'); if (t) { ev.preventDefault(); openSeasons(t.dataset.open); } };
   }
   window.openGroupAllTime = () => {
