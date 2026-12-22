@@ -345,7 +345,7 @@ a.ss-row:hover{background:#fafaf6;}
   <div class="section-label" id="soon-label">Coming up</div>
   <div class="hm-list" id="coming-soon-grid"></div>
 
-  <div class="section-label">Archive</div>
+  <div class="section-label" id="archive">Archive</div>
   <div class="hm-list" id="archive-list"></div>
   <!-- leaders the NBA/golf scripts fill in, read by the archive -->
   <div hidden><span id="nba-card-leader"></span><span id="golf-card-leader"></span></div>
@@ -1528,7 +1528,11 @@ setTimeout(() => {
           <div class="gat-note">Each bet's losing money goes to its winners in proportion to what they won, netted between each pair. Team entries are split evenly; Others is Jake, Theo, Evan and Lex.</div></div>
 `);
   };
-  window.closeGroupAllTime = () => { const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; seasonsCat = null; if (/^#seasons-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); };
+  window.closeGroupAllTime = () => {
+    const back = window.__seasonsBack && seasonsCat; window.__seasonsBack = 1; const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; seasonsCat = null; if (/^#seasons-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+    // Came here from a season's own page: close onto the archive, not the top of Home.
+    if (back && scrollY < 50) document.getElementById('archive').scrollIntoView({ block: 'start', behavior: 'instant' });
+  };
 
   const SNAP = 'gayi_dash_snap';
   try {
@@ -1569,6 +1573,8 @@ setTimeout(() => {
     const custom = Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === page && active[cid] === true && !hidden[cid]);
     if (custom) return true;
     if (active[c] === false && !(cfgAll.cardDeleted || {})[c]) return false;
+    // A draft that hasn't started isn't on yet: it waits under Coming up.
+    if (e.status === 'soon' || e.line === 'Draft not started yet') return false;
     return e.status !== 'final';
   }
   function entries() {

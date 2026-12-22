@@ -271,7 +271,7 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .gy-stuck button { font: inherit; background: #fff; color: #1a1a1a; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
 
 /* Year and major links land just under the site bar (site.js goToHash) */
-[id^="year-"], [id^="major-"] { scroll-margin-top: 66px; }
+[id^="year-"], [id^="major-"], #archive { scroll-margin-top: 66px; }
 
 /* Season picker (site.js seasonPicker) */
 .gy-season { margin: 2px 0 10px; }
