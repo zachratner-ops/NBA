@@ -12,7 +12,6 @@
      a page yet are simply absent — add an entry when the page exists. */
   const MENU_CARDS = {
     'drinks': { href: 'drinks.html', label: 'Drinks', icon: '🍺' },
-    'dunlap-2026': { href: 'dunlap.html', label: "Matt's Goals", icon: '🦌' },
     'sunday-lines': { href: 'sunday-bets.html', label: 'Sunday Bets', icon: '🔥' },
     'nba-ous': { href: 'nba-ous.html', label: 'NBA Over/Under', icon: '🏀' },
     'midterms-2026': { href: 'midterms.html', label: 'Midterms', icon: '🗳️' },
@@ -502,7 +501,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '48';  // keep in step with sw.js CACHE (gayi-v48), so we can tell what a phone is running
+  const VERSION = '49';  // keep in step with sw.js CACHE (gayi-v49), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -652,6 +651,7 @@
     paintYou();
     requestAnimationFrame(() => you.classList.add('open'));
   }
+  GAYI.repaintYou = () => { if (you) paintYou(); };
   function closeYou() { if (you && !youInline) you.classList.remove('open'); if (!busy) youMsg = ''; }
   let youMsg = '';
   function toastYou(msg) { youMsg = msg; const el = you && you.querySelector('.gy-msg'); if (el) { el.textContent = msg; el.classList.add('show'); } }
@@ -681,9 +681,9 @@
       <div class="gy-names">${PEOPLE.map(n => `<button class="gy-name${n === me ? ' on' : ''}" data-act="name" data-v="${n}">${n}</button>`).join('')}</div>
       <div class="gy-sec">Notifications</div>
       ${push}
-      <div class="gy-sec">Test notifications</div>
+      ${sessionStorage.getItem('gayi_comm') ? `<div class="gy-sec">Test notifications · commissioner</div>
       <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}" ${notifyOn() ? '' : 'disabled'}>${l}</button>`).join('')}</div>
-      <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>
+      <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>` : ''}
       <div class="gy-sec">Drinks</div>
       <div class="gy-topics"><label class="gy-tog"><span>🍺 Quick-log button on every page<small class="gy-tog-sub">A button in the corner to log any day's drinks. Drag it to switch sides.</small></span><input type="checkbox" data-fab ${localStorage.getItem('gayi_fab') === 'on' ? 'checked' : ''} ${me ? '' : 'disabled'}><i></i></label></div>
       ${me ? '' : '<div class="gy-note">Pick your name first.</div>'}

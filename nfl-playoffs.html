@@ -1770,7 +1770,7 @@ function toggleComm() {
 function commishClose() { document.getElementById('comm-pw-modal').classList.remove('open'); document.getElementById('comm-pw-input').value = ''; document.getElementById('comm-pw-err').textContent = ''; }
 function commishConfirm() {
   if (document.getElementById('comm-pw-input').value.trim().toLowerCase() === COMMISH_PW) {
-    isComm = true; commishClose();
+    isComm = true; sessionStorage.setItem('gayi_comm', '1'); commishClose();
     document.getElementById('comm-toggle').classList.add('active');
     document.getElementById('comm-bar').classList.add('open');
     render();

@@ -720,7 +720,7 @@ window.toggleComm = function() {
 window.checkCommPw = function() {
   const val = document.getElementById('comm-pw-input').value.trim().toLowerCase();
   if (val === COMM_PW) {
-    isComm = true;
+    isComm = true; sessionStorage.setItem('gayi_comm', '1');
     document.getElementById('comm-toggle').classList.add('active');
     document.getElementById('comm-panel').style.display = '';
     closeModal('comm-pw-modal');

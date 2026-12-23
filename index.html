@@ -88,7 +88,7 @@ html.has-tabs.fab-room body{padding-bottom:calc(136px + var(--sab));}
 .at-lb .at-bar .neg,.at-lb .at-bar .pos{flex:1;}
 .at-lb.me .at-nm{color:#1565c0;}
 .at-rk{width:16px;color:#aaa;font-weight:700;font-size:12px;flex-shrink:0;}
-.at-tc{width:34px;text-align:right;color:#8a6100;font-weight:700;font-size:12px;white-space:nowrap;flex-shrink:0;}
+.at-tc{width:46px;text-align:right;color:#8a6100;font-weight:700;font-size:12px;white-space:nowrap;flex-shrink:0;}
 .at-lb-more{display:none;padding:0 0 8px 24px;}
 .at-lb.open .at-lb-more{display:block;}
 .at-lb-more div{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:#555;}
@@ -801,27 +801,6 @@ const CARDS = [
     activeLabel: '🟢 Active',
   },
   {
-    id: 'drinks',
-    sport: '🍺 Drinks',
-    color: '#C98A00',
-    name: 'Drink Log',
-    desc: 'Everyone logs their drinks, one tap a day. Set a weekly line and put money on it if you dare: miss at check-in and it goes to the group parlay.',
-    href: 'drinks.html',
-    comingSoonLabel: '🔜 Soon',
-    activeLabel: '🟢 Active',
-    staticFooter: 'Log Today + The Board →',
-  },
-  {
-    id: 'dunlap-2026',
-    sport: '🦌 Dunlap',
-    color: '#AD1457',
-    name: "Matt's Goals",
-    desc: '18.5 drinks/wk, 50% wild game, church monthly + more. Miss a goal at the quarterly check-in, $1,000 to the group parlay.',
-    href: 'dunlap.html',
-    activeLabel: '🟢 Active',
-    staticFooter: 'Goals + Drink Tracker →',
-  },
-  {
     id: 'masters-27',
     sport: '⛳ Golf',
     color: '#2E7D32',
@@ -962,6 +941,7 @@ function setWcCardVisibility(visible) {
 function toggleComm() {
   if (isComm) {
     isComm = false;
+    sessionStorage.removeItem('gayi_comm'); window.GAYI && GAYI.repaintYou && GAYI.repaintYou();
     document.getElementById('comm-toggle').classList.remove('active');
     document.getElementById('comm-panel').style.display = 'none';
     setWcCardVisibility(false);
@@ -975,6 +955,7 @@ function checkCommPw() {
   const val = document.getElementById('comm-pw-input').value.trim().toLowerCase();
   if (val === COMM_PW) {
     isComm = true;
+    sessionStorage.setItem('gayi_comm', '1'); window.GAYI && GAYI.repaintYou && GAYI.repaintYou();
     document.getElementById('comm-toggle').classList.add('active');
     document.getElementById('comm-pw-modal').style.display = 'none';
     document.getElementById('comm-pw-input').value = '';
@@ -1626,7 +1607,7 @@ setTimeout(() => {
       return `<a class="hm-row" href="${multi ? '#' : (e.allPage || ((e.seasons || []).find(x => !x.upcoming && !x.live) || e).href)}"${multi ? ` data-open="${esc(e.ledger)}"` : ''}><span class="hm-ic">${e.icon}</span><span class="hm-main"><span class="hm-t">${esc(e.name)}</span></span><span class="hm-r">${right}</span></a>`;
     };
     // Grouped by sport, always in the same order; the one-row sports share Other.
-    const all = gayiEvent.all.filter(e => !['drinks', 'matt-goals'].includes(e.id)), OWN = ['NFL', 'NBA', 'Golf'], REST = ['College football', 'Soccer', 'Politics'];
+    const all = gayiEvent.all.filter(e => !['drinks'].includes(e.id)), OWN = ['NFL', 'NBA', 'Golf'], REST = ['College football', 'Soccer', 'Politics'];
     const restRank = e => (REST.indexOf(e.sport) + 1) || REST.length + 1;
     el.innerHTML = [...OWN.map(sp => [sp, all.filter(e => e.sport === sp)]), ['Other', all.filter(e => !OWN.includes(e.sport)).sort((a, b) => restRank(a) - restRank(b))]]
       .map(([title, evs]) => [title, evs.map(rowOf).join('')]).filter(([, html]) => html)
@@ -1694,6 +1675,10 @@ setTimeout(() => {
   const evIcon = c => ((window.gayiEvent && gayiEvent.byLedger(c)) || {}).icon || '🏆';
   const yy = y => "'" + String(y).slice(2);
   const tsum = T => +T.reduce((t, x) => t + x.w, 0).toFixed(1);
+  // Titles as people say them: "14 + 1 shared" rather than 14.5. ws = each title's weight (1, or 1/n if tied).
+  const tparts = ws => { const w = ws.filter(x => x >= 1).length; return { w, s: ws.length - w }; };
+  const tfmt = ws => { const { w, s } = tparts(ws); return s ? `${w} + ${s} shared` : String(w); };
+  const tshort = ws => { const { w, s } = tparts(ws); return s ? `${w}+${s}` : String(w); };
   const pct = r => (r >= 0 ? '+' : '−') + Math.abs(Math.round(r * 100)) + '%';
 
   function chartSVG(points, W) {
@@ -1745,8 +1730,8 @@ setTimeout(() => {
       const ranked = g.people.filter(x => x.p !== 'Others'), rank = ranked.findIndex(x => x.p === me) + 1;
       // Trophy case
       const T = st.titles.slice().sort((a, b) => a.y - b.y);
-      const byCat = {}; T.forEach(t => byCat[t.cat] = +((byCat[t.cat] || 0) + t.w).toFixed(1));
-      const tn = tsum(T);
+      const byCat = {}, byCatW = {}; T.forEach(t => { byCat[t.cat] = +((byCat[t.cat] || 0) + t.w).toFixed(1); (byCatW[t.cat] = byCatW[t.cat] || []).push(t.w); });
+      const tn = tsum(T), tp = tparts(T.map(t => t.w)), tl = tfmt(T.map(t => t.w));
       const most = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0], last = T[T.length - 1];
       // Over time: running total at the end of each year
       const years = [...new Set(st.mine.map(yearOf))].sort((a, b) => a - b); let run = 0;
@@ -1761,10 +1746,10 @@ setTimeout(() => {
         card(`<div class="at-top"><div><div class="at-k">Your all-time</div><div class="at-big ${st.net >= 0 ? 'up' : 'dn'}">${money(st.net)}</div>
             <div class="at-s">${st.inv ? `$${Math.round(st.inv).toLocaleString()} in · <b>${pct(st.roi)} return</b>` : ''}</div></div>
             ${rank ? `<span class="at-rank">${rank === 1 ? '🥇 ' : ''}${ord(rank)} of ${ranked.length}</span>` : ''}</div>
-          <div class="at-stats"><div><b>${tn}</b><span>title${tn === 1 ? '' : 's'}</span></div><div><b>${st.seasons}</b><span>seasons</span></div><div><b>${st.events}</b><span>events</span></div></div>`) +
-        lab('Trophy case', T.length ? `${tn} title${tn === 1 ? '' : 's'}${T.some(t => t.w < 1) ? ' · dashed = shared' : ''}` : '') +
+          <div class="at-stats"><div><b>${tp.w}</b><span>title${tp.w === 1 ? '' : 's'}${tp.s ? ` +${tp.s} shared` : ''}</span></div><div><b>${st.seasons}</b><span>seasons</span></div><div><b>${st.events}</b><span>events</span></div></div>`) +
+        lab('Trophy case', T.length ? `${tl} title${tn === 1 ? '' : 's'}${T.some(t => t.w < 1) ? ' · dashed = shared' : ''}` : '') +
         card(T.length ? `<div class="at-trophies">${T.map(t => `<span class="at-tro${t.w < 1 ? ' shared' : ''}" title="${esc(t.cat + ' ' + t.label)}">${evIcon(t.cat)} ${yy(t.y)}</span>`).join('')}</div>
-            <div class="at-note">Most: ${evIcon(most[0])} ${esc(most[0])} ×${most[1]} · Latest: ${evIcon(last.cat)} ${esc(last.cat)}, ${last.y}</div>`
+            <div class="at-note">Most: ${evIcon(most[0])} ${esc(most[0])} ×${tfmt(byCatW[most[0]])} · Latest: ${evIcon(last.cat)} ${esc(last.cat)}, ${last.y}</div>`
           : '<div class="at-note">No titles yet. Next one\'s yours.</div>') +
         lab('Over time', 'running total') + card(chartSVG(pts, W)) +
         (riv.length ? lab('Rivals', 'your net vs each') + card(riv.map(([n, v]) => `<div class="at-riv"><span class="at-nm"><i style="background:${gcol(n)}"></i>${esc(n)}</span>${barRow(v, rmax, riv.some(x => x[1] < 0))}<b class="${v >= 0 ? 'up' : 'dn'}">${money(v)}</b></div>`).join('') + (rivNote ? `<div class="at-note">${rivNote}</div>` : '')) : '') +
@@ -1773,10 +1758,10 @@ setTimeout(() => {
       el.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); } };
     } else {
       const el = document.getElementById('at-group-body');
-      const gL = g.L, tcount = {}, lastWin = {};
-      gL.forEach(l => titleWinners(l).forEach((p, _, ws) => { tcount[p] = +((tcount[p] || 0) + 1 / ws.length).toFixed(1); lastWin[p] = Math.max(lastWin[p] || 0, yearOf(l)); }));
+      const gL = g.L, tcount = {}, lastWin = {}, tw = {};
+      gL.forEach(l => titleWinners(l).forEach((p, _, ws) => { tcount[p] = +((tcount[p] || 0) + 1 / ws.length).toFixed(1); (tw[p] = tw[p] || []).push(1 / ws.length); lastWin[p] = Math.max(lastWin[p] || 0, yearOf(l)); }));
       const max = Math.max(1, ...g.people.map(x => Math.abs(x.v)));
-      const board = g.people.map((x, i) => `<div class="at-lb${x.p === me ? ' me' : ''}"><div class="at-lb-line"><span class="at-rk">${i + 1}</span><span class="at-nm"><i style="background:${gcol(x.p)}"></i>${esc(x.p)}</span>${barRow(x.v, max, true)}<span class="at-tc">${tcount[x.p] ? '🏆' + tcount[x.p] : ''}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${money(x.v)}</b></div>
+      const board = g.people.map((x, i) => `<div class="at-lb${x.p === me ? ' me' : ''}"><div class="at-lb-line"><span class="at-rk">${i + 1}</span><span class="at-nm"><i style="background:${gcol(x.p)}"></i>${esc(x.p)}</span>${barRow(x.v, max, true)}<span class="at-tc">${tcount[x.p] ? '🏆' + tshort(tw[x.p]) : ''}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${money(x.v)}</b></div>
           <div class="at-lb-more">${x.rows.map(r => `<div><span>${esc(r.k)}</span><b class="${r.v >= 0 ? 'up' : 'dn'}">${cash(r.v)}</b></div>`).join('')}</div></div>`).join('');
       // Records
       const raw = ledgers().filter(done);
@@ -1792,17 +1777,17 @@ setTimeout(() => {
       const lname = l => `${l.cat} ${l.cat === 'Golf Majors' ? '' : l.label}`.trim();
       const recs = [
         big && ['💸', 'Biggest single win', `${big.p} ${money(big.v)}`, lname(big.l)],
-        topT && ['🏆', 'Most titles', `${mostT.join(' & ')}, ${topT}${mostT.length > 1 ? ' each' : ''}`, nextT ? `${nextT[0]} next with ${nextT[1]}` : ''],
+        topT && ['🏆', 'Most titles', `${mostT.join(' & ')}, ${tfmt(tw[mostT[0]])}${mostT.length > 1 ? ' each' : ''}`, nextT ? `${nextT[0]} next, ${tfmt(tw[nextT[0]])}` : ''],
         roi.length && ['📈', 'Best return', `${roi[0][0]} ${pct(roi[0][1])}`, roi[1] ? `${roi[1][0]} ${pct(roi[1][1])}` : ''],
         never.length ? ['🏜️', 'Still waiting on a first title', never.join(', '), ''] : oldest.length && ['🏜️', 'Longest drought', oldest.join(' & '), `No title since ${lastWin[oldest[0]]}`],
         pot && ['💰', 'Most money won in one season', `$${Math.round(pot.v).toLocaleString()}`, lname(pot.l)],
       ].filter(Boolean);
       // Who owns each event: most titles
       const rawL = ledgers();
-      const kings = [...new Set(rawL.map(l => l.cat))].map(c => { const w = {}; rawL.filter(l => l.cat === c).forEach(l => titleWinners(l).forEach((p, _, ws) => w[p] = +((w[p] || 0) + 1 / ws.length).toFixed(1))); const top = Math.max(0, ...Object.values(w)); return [c, Object.keys(w).filter(p => w[p] === top), top]; }).filter(k => k[2]).sort((a, b) => b[2] - a[2]);
-      el.innerHTML = lab('Leaderboard', 'tap a name') + card(board + `<div class="at-note">Adds up to $0. Others is ${OTHERS.join(', ')}.</div>`, 'at-tight') +
+      const kings = [...new Set(rawL.map(l => l.cat))].map(c => { const w = {}; const kw = {}; rawL.filter(l => l.cat === c).forEach(l => titleWinners(l).forEach((p, _, ws) => { w[p] = +((w[p] || 0) + 1 / ws.length).toFixed(1); (kw[p] = kw[p] || []).push(1 / ws.length); })); const top = Math.max(0, ...Object.values(w)); const ks = Object.keys(w).filter(p => w[p] === top); return [c, ks, top, ks.length ? tshort(kw[ks[0]]) : '']; }).filter(k => k[2]).sort((a, b) => b[2] - a[2]);
+      el.innerHTML = lab('Leaderboard', 'tap a name') + card(board + `<div class="at-note">Adds up to $0. 🏆 14+1 = 14 titles and 1 shared. Others is ${OTHERS.join(', ')}.</div>`, 'at-tight') +
         lab('Records') + card(recs.map(([ic, k, v, s]) => `<div class="at-rec"><span class="at-ric">${ic}</span><div><div class="at-rk2">${k}</div><b>${esc(v)}</b></div><span class="at-rs">${esc(s)}</span></div>`).join(''), 'at-tight') +
-        lab('Who owns each event', 'most titles') + card(kings.map(([c, ps, n]) => `<div class="at-king"><span>${evIcon(c)}</span><span class="at-kc">${esc(c)}</span><b>${esc(ps.join(' & '))}</b><em>×${n}</em></div>`).join(''), 'at-tight') +
+        lab('Who owns each event', 'most titles') + card(kings.map(([c, ps, n, nl]) => `<div class="at-king"><span>${evIcon(c)}</span><span class="at-kc">${esc(c)}</span><b>${esc(ps.join(' & '))}</b><em>×${nl}</em></div>`).join(''), 'at-tight') +
         lab('Money flow') + `<a class="at-link" href="#" onclick="event.preventDefault();openGroupAllTime()"><span>👥 Who paid whom</span><span>›</span></a>`;
       el.onclick = e => { const r = e.target.closest('.at-lb'); if (r) r.classList.toggle('open'); };
     }
@@ -2002,16 +1987,19 @@ setTimeout(() => {
       // A yes/no bet (unit 'side'): your side and what it pays, not a place.
       if (r && e.unit === 'side') right = `<div class="dl-rank">${esc(r.value)}</div><div class="dl-val">${esc(r.note || '')}</div>`;
       else if (e.unit === 'side') right = '<span class="hm-go">→</span>';
+      else if (r && !r.rank) right = `<div class="dl-rank">${esc(r.value || '')}</div><div class="dl-val">${esc(r.note || '')}</div>`;
       else if (r) right = `<div class="dl-rank">${ord(r.rank)}<small> of ${n}</small></div><div class="dl-val${typeof r.net === 'number' ? (r.net >= 0 ? ' up' : ' dn') : ''}">${esc(r.value)}</div>`;
       else if (name && (e.joined || []).includes(name)) right = `<span class="dl-tag">You're in</span>`;
       else if (name && e.status === 'open' && e.joined) right = `<span class="dl-tag go">Not in yet</span>`;
       else if (lead) right = `<div class="dl-val"><span class="gat-dot" style="background:${col(lead.name)}"></span>${esc(lead.name)}</div><div class="dl-val">${esc(lead.value)}</div>`;
       const sub = [];
-      if (r && lead && lead.name !== name) sub.push(`${lead.name} leads, ${lead.value}`);
+      if (r && lead && lead.name !== name) sub.push(`${lead.name} leads ${lead.value}`);
       else if (r && r.rank === 1 && e.status !== 'final') sub.push("You're leading");
+      // One short line that fits: the bet's own line, first part only (the page has the details).
+      const line = String(e.line || '').split(' · ')[0];
       // The bet's own line often already says who leads; don't say it twice.
-      if (!(lead && sub.length && String(e.line || '').startsWith(lead.name + ' lead'))) sub.push(e.line);
-      if (e.live) sub.push('live'); else if (e.at) sub.push(ago(e.at));
+      if (line && !(lead && sub.length && line.startsWith(lead.name + ' lead'))) sub.push(line);
+      if (e.live) sub.push('live');
       const html = `<a class="dl-row" href="${esc(e.href)}"><div class="dl-ic">${e.icon}</div><div class="dl-main"><div class="dl-t"><span class="st ${esc(e.status)}"></span>${esc(e.title)}</div><div class="dl-s">${esc(sub.filter(Boolean).join(' · '))}</div></div><div class="dl-me">${right}</div></a>`;
       (!name || inIt(e) ? yours : others).push(html);
     });

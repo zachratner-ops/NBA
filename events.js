@@ -72,9 +72,6 @@
       seasons: [{ label: '2026', href: 'wc-draft.html?slug=wc2026' }] },
     { id: 'drinks', name: 'Drink Log', icon: '🍺', kicker: "Everyone's log", href: 'drinks.html',
       pages: ['drinks.html'], cards: ['drinks'], dash: ['drinks'], ledger: 'Drink Log' },
-    { id: 'matt-goals', name: "Matt's Goals", icon: '🦌', kicker: 'Goals', href: 'dunlap.html',
-      pages: ['dunlap.html'], cards: ['dunlap-2026'], dash: ['dunlap*'], ledger: "Matt's Goals",
-      seasons: [{ label: '2026', href: 'dunlap.html', current: true }] },
     { id: 'charlie', sport: 'Golf', name: 'The Charlie Woods Bet', icon: '🐯', kicker: 'One-off · 2026 to 2030', href: 'charlie.html',
       pages: ['charlie.html'], cards: [], dash: ['charlie-woods'], ledger: 'Charlie Woods Bet', oneOff: true, open: true },
     // Bets run in spreadsheets before this site. Their seasons live here as records
