@@ -1,3 +1,5 @@
+/* iPhone Safari enlarges text in wordier blocks on its own; keep every size as written. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 /* ─────────────────────────────────────────────────────────────
    gyou.in shared foundation
    Design tokens + sitewide topbar. Loaded by every page after
