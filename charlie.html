@@ -410,7 +410,7 @@ function report(st) {
       rows: [{ name: 'Zach', rank: z ? 1 : 2, net: z ? STAKE * ODDS : -STAKE, value: z ? '+$300' : '−$100' },
              { name: 'Jared', rank: z ? 2 : 1, net: z ? -STAKE * ODDS : STAKE, value: z ? '−$300' : '+$100' }].sort((a, b) => a.rank - b.rank) }));
   }
-  GAYI.report('charlie-woods', Object.assign(base, { status: st.during ? 'live' : 'idle', unit: 'side',
+  GAYI.report('charlie-woods', Object.assign(base, { status: st.during ? 'live' : 'idle', unit: 'side', stakes: { Zach: STAKE, Jared: STAKE * ODDS },
     line: `${st.left.length} majors left · ${st.during ? 'playing the ' + st.next.name + ' this week' : 'next: ' + st.next.name + ', ' + MON[st.next.end.getMonth()] + ' ' + st.next.y}`,
     rows: [{ name: 'Zach', value: 'Yes', note: 'to win $300' }, { name: 'Jared', value: 'No', note: 'to win $100' }] }));
 }

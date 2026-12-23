@@ -594,6 +594,7 @@ function reportDash(ph) {
     const entries = state.picks || {};
     return GAYI.report('nba-ous', { title: 'NBA Over/Under', href: 'nba-ous.html', status: 'open',
       line: `${MEMBERS.filter(m => entries[m]).length} locked in · $${ENTRY} to enter`, joined: MEMBERS.filter(m => entries[m]),
+      stakes: Object.fromEntries(MEMBERS.filter(m => entries[m]).map(m => [m, ENTRY])),
       next: { label: 'Picks lock', at: lockAt() } });
   }
   const picks = decodedPicks();
@@ -605,7 +606,7 @@ function reportDash(ph) {
   if (!anyGames) return;
   GAYI.report('nba-ous', { title: 'NBA Over/Under', href: 'nba-ous.html', status: ph === 'final' ? 'final' : 'live',
     line: `$${(players.length * ENTRY).toLocaleString()} pot · ${pay.length > 1 ? `1st $${pay[0]}, 2nd $${pay[1]}` : `winner takes $${pay[0]}`}`,
-    unit: 'projected pts',
+    unit: 'projected pts', stakes: Object.fromEntries(players.map(m => [m, ENTRY])),
     rows: scored.map((x, i) => ({ name: x.m, rank: i + 1, value: fmtPts(x.total), note: pay[i] ? `in the $${pay[i]} spot` : '' })) });
 }
 

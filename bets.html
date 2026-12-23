@@ -435,8 +435,10 @@ function renderLeaderboard(bets) {
     const open = Object.values(bets).filter(b => b.status !== 'closed');
     const openBy = {};
     open.forEach(b => (b.participants || []).forEach(p => openBy[p] = (openBy[p] || 0) + 1));
+    const stakes = {};   // money each person has riding on bets not settled yet
+    open.forEach(b => { const n = parseStake(b.stakes); (b.participants || []).forEach(p => { if (!(b.outcomes || {})[p]) stakes[p] = (stakes[p] || 0) + n; }); });
     GAYI.report('oneoff-bets', { title: 'One-Off Bets', href: 'bets.html', status: 'live',
-      line: `${open.length} open bet${open.length === 1 ? '' : 's'}`, unit: 'net', openBy,
+      line: `${open.length} open bet${open.length === 1 ? '' : 's'}`, unit: 'net', openBy, stakes,
       rows: rows.map((r, i) => ({ name: r.name, rank: i + 1, net: r.net, value: (r.net >= 0 ? '+$' : '-$') + Math.abs(r.net), note: `${r.wins}-${r.losses}${r.ties ? '-' + r.ties : ''}` })) });
   }
   const el = document.getElementById('leaderboard');

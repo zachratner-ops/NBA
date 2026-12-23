@@ -1966,11 +1966,15 @@ setTimeout(() => {
       const myBets = list.filter(inIt);
       const cash = myBets.map(e => mine(e)).filter(r => r && typeof r.net === 'number');
       const net = cash.reduce((t, r) => t + r.net, 0);
-      const firsts = myBets.filter(e => { const r = mine(e); return r && r.rank === 1; }).length;
+      // Riding: what you have in bets that haven't paid out. Pages report it as stakes{name: $};
+      // a couple of fixed buy-ins are known here too, until those pages next report.
+      const KNOWN = { 'nba-ous': () => 50, 'charlie-woods': n => ({ Zach: 100, Jared: 300 })[n] };
+      const stakeOf = e => e.stakes && typeof e.stakes[name] === 'number' ? e.stakes[name] : (KNOWN[e.id] ? KNOWN[e.id](name) || 0 : 0);
+      const riding = myBets.filter(e => e.status !== 'final').reduce((t, e) => t + stakeOf(e), 0);
       const bits = [];
-      if (myBets.length) bits.push(`<b>${myBets.length}</b> live bet${myBets.length === 1 ? '' : 's'}`);
-      if (cash.length) bits.push(`<span class="${net >= 0 ? 'up' : 'dn'}">${money(net)}</span> so far`);
-      if (firsts) bits.push(`leading <b>${firsts}</b>`);
+      if (cash.length) bits.push(`<span class="${net >= 0 ? 'up' : 'dn'}">${money(net)}</span> live`);
+      if (riding) bits.push(`<b>${money(riding).replace('+', '')}</b> on the line`);
+      if (myBets.length) bits.push(`${myBets.length} bet${myBets.length === 1 ? '' : 's'}`);
       sum.innerHTML = bits.length ? bits.join(' · ') : 'No live bets right now.';
     }
     who.onclick = e => { const b = e.target.closest('[data-me]'); if (b && window.GAYI) GAYI.setMe(b.dataset.me); };
