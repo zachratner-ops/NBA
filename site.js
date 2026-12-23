@@ -501,7 +501,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '43';  // keep in step with sw.js CACHE (gayi-v43), so we can tell what a phone is running
+  const VERSION = '44';  // keep in step with sw.js CACHE (gayi-v44), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -744,7 +744,7 @@
       ql = document.createElement('div');
       ql.className = 'ql';
       ql.innerHTML = `<div class="ql-dim" data-q="close"></div><div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks"><span class="ql-ico">🍺</span><span class="ql-badge"></span></button>`;
-      document.body.appendChild(ql);
+      document.documentElement.appendChild(ql);   // outside <body>, so pull-to-refresh doesn't drag it along
       ql.querySelector('.ql-fab').addEventListener('click', () => ql.classList.contains('open') ? qlClose() : qlOpen());
       ql.addEventListener('click', qlClick);
       ql.addEventListener('change', e => { if (e.target.matches('.ql-pick') && e.target.value) qlGo(e.target.value > qToday() ? qToday() : e.target.value); });
