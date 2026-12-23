@@ -81,6 +81,14 @@ html.has-tabs.fab-room body{padding-bottom:calc(136px + var(--sab));}
 .at-bar .neg i,.at-bar .pos i{display:block;height:100%;}
 .at-bar .neg i{background:#ef9a9a;border-radius:3px 0 0 3px;} .at-bar .pos i{background:#81c784;border-radius:0 3px 3px 0;}
 .at-riv{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;}
+/* Person pages (#p-Name) */
+.pp-back{display:inline-block;margin:14px 0 6px;font-size:14px;font-weight:700;color:#8a6100;text-decoration:none;}
+.pp-name{display:flex;align-items:center;gap:10px;}
+.pp-name i{width:14px;height:14px;border-radius:50%;flex-shrink:0;}
+.pp-vs{display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+.pp-vs .at-big{font-size:28px;}
+[data-p]{cursor:pointer;}
+.at-lb-line .at-nm[data-p]:after,.at-riv .at-nm[data-p]:after{content:'›';color:#c4c4c4;margin-left:5px;font-weight:600;}
 .at-riv b,.at-lb-line b{width:62px;text-align:right;flex-shrink:0;font-size:13px;}
 .at-lb{border-top:.5px solid #f2f2f2;cursor:pointer;}
 .at-lb:first-child{border-top:0;}
@@ -461,6 +469,11 @@ a.ss-row:hover{background:#fafaf6;}
     <div class="section-label" id="archive">Archive</div>
     <div class="hm-list" id="archive-list"></div>
   </div>
+</section>
+
+<section class="main tabv" data-view="person" hidden>
+  <a class="pp-back" href="#alltime">‹ All-time</a>
+  <div id="pp-body"></div>
 </section>
 
 <section class="main tabv" data-view="you" hidden>
@@ -1618,17 +1631,19 @@ setTimeout(() => {
   // One page, four views (data-view), switched by the hash so Back works.
   const VIEWS = ['home', 'activity', 'alltime', 'you'];
   let view = 'home';
-  const curView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : null; };
+  const curView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : /^p-./.test(h) ? 'person' : null; };
   function route(first) {
     if (/^#seasons-/.test(location.hash)) return;            // a season panel, over whichever tab is showing
     const v = curView() || 'home', changed = v !== view;
     view = v;
     document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== v; });
-    document.querySelectorAll('#tabbar a').forEach(a => { if (a.dataset.tab === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    const tab = v === 'person' ? 'alltime' : v;   // a person page sits under All-time
+    document.querySelectorAll('#tabbar a').forEach(a => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'alltime') renderAllTime();
+    if (v === 'person') renderPerson(decodeURIComponent(location.hash.slice(3)));
     if (v === 'activity') { paintFeed(); loadFeed(); }
     if (v === 'you') mountYouTab();
-    if (changed && !first) scrollTo(0, 0);
+    if ((changed || v === 'person') && !first) scrollTo(0, 0);
   }
   window.addEventListener('hashchange', () => route(false));
   document.getElementById('tabbar').addEventListener('click', e => {
@@ -1712,6 +1727,74 @@ setTimeout(() => {
   const lab = (t, sub) => `<div class="section-label at-lab"><span>${t}</span>${sub ? `<span class="at-sub">${sub}</span>` : ''}</div>`;
   const barRow = (v, max, half) => `<span class="at-bar">${half ? `<span class="neg">${v < 0 ? `<i style="width:${Math.min(100, -v / max * 100)}%"></i>` : ''}</span><span class="mid"></span>` : ''}<span class="pos">${v > 0 ? `<i style="width:${Math.min(100, v / max * 100)}%"></i>` : ''}</span></span>`;
 
+  // One person's all-time: the You view, or anyone's page (#p-Name) with you-vs-them and their live bets.
+  function personBody(me, you, L, g, W) {
+    const viewer = (window.GAYI && GAYI.me && GAYI.me()) || '';
+    let extras = '';
+    if (!you) {
+      if (viewer && viewer !== me) {
+        const both = L.filter(l => done(l) && me in l.nets && viewer in l.nets);
+        const ahead = both.filter(l => l.nets[viewer] > l.nets[me]).length, behind = both.filter(l => l.nets[viewer] < l.nets[me]).length;
+        const vs = (rivalsFor(viewer, g).find(x => x[0] === me) || [0, 0])[1];
+        extras += lab('You vs. ' + esc(me)) + card(`<div class="pp-vs"><div><div class="at-k">Your net vs. ${esc(me)}</div><div class="at-big ${vs >= 0 ? 'up' : 'dn'}">${money(vs)}</div></div></div>
+          <div class="at-note">${both.length ? `${both.length} seasons together. You finished ahead in ${ahead}, behind in ${behind}${both.length - ahead - behind ? `, even in ${both.length - ahead - behind}` : ''}.` : 'No seasons together yet.'}</div>`);
+      }
+      const live = (window.__dashList || []).map(e => ({ e, r: (e.rows || []).find(r => r.name === me), j: (e.joined || []).includes(me) })).filter(x => x.r || x.j);
+      if (live.length) extras += lab('In right now') + card(live.map(({ e, r }) => {
+        const right = !r ? `<span class="dl-tag">In</span>` : !r.rank ? `<div class="dl-rank">${esc(r.value || '')}</div><div class="dl-val">${esc(r.note || '')}</div>`
+          : `<div class="dl-rank">${ord(r.rank)}<small> of ${(e.rows || []).length}</small></div><div class="dl-val${typeof r.net === 'number' ? (r.net >= 0 ? ' up' : ' dn') : ''}">${esc(r.value)}</div>`;
+        return `<a class="dl-row" href="${esc(e.href)}"><div class="dl-ic">${e.icon || ''}</div><div class="dl-main"><div class="dl-t"><span class="st ${esc(e.status)}"></span>${esc(e.title)}</div></div><div class="dl-me">${right}</div></a>`;
+      }).join(''), 'at-tight');
+    }
+    const st = statsFor(me, L);
+    if (!st.seasons) return card(`<div class="at-note">Nothing on the books for ${esc(me)} yet.</div>`);
+    const ranked = g.people.filter(x => x.p !== 'Others'), rank = ranked.findIndex(x => x.p === me) + 1;
+    // Trophy case
+    const T = st.titles.slice().sort((a, b) => a.y - b.y);
+    const byCat = {}, byCatW = {}; T.forEach(t => { byCat[t.cat] = +((byCat[t.cat] || 0) + t.w).toFixed(1); (byCatW[t.cat] = byCatW[t.cat] || []).push(t.w); });
+    const tn = tsum(T), tp = tparts(T.map(t => t.w)), tl = tfmt(T.map(t => t.w));
+    const most = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0], last = T[T.length - 1];
+    // Over time: running total at the end of each year
+    const years = [...new Set(st.mine.map(yearOf))].sort((a, b) => a - b); let run = 0;
+    const pts = years.map(y => { run += st.mine.filter(l => yearOf(l) === y).reduce((t, l) => t + l.nets[me], 0); return [y, Math.round(run)]; });
+    // Rivals
+    const riv = rivalsFor(me, g), rmax = Math.max(1, ...riv.map(x => Math.abs(x[1])));
+    const core = riv.filter(x => x[0] !== 'Others'), low = core[core.length - 1];
+    const rivNote = !low ? '' : low[1] < 0 ? `Nemesis: ${esc(low[0])}, ${money(low[1])} all-time.` : `Toughest: ${esc(low[0])}, only ${money(low[1])} all-time.`;
+    // Event cards (moved here from Home)
+    const tiles = you ? (window.__atList || []) : tilesFor(me, st, T);
+    return card(`<div class="at-top"><div><div class="at-k">${you ? 'Your' : esc(me) + "'s"} all-time</div><div class="at-big ${st.net >= 0 ? 'up' : 'dn'}">${money(st.net)}</div>
+          <div class="at-s">${st.inv ? `$${Math.round(st.inv).toLocaleString()} in · <b>${pct(st.roi)} return</b>` : ''}</div></div>
+          ${rank ? `<span class="at-rank">${rank === 1 ? '🥇 ' : ''}${ord(rank)} of ${ranked.length}</span>` : ''}</div>
+        <div class="at-stats"><div><b>${tp.w}</b><span>title${tp.w === 1 ? '' : 's'}${tp.s ? ` +${tp.s} shared` : ''}</span></div><div><b>${st.seasons}</b><span>seasons</span></div><div><b>${st.events}</b><span>events</span></div></div>`) + (you ? '' : extras) +
+      lab('Trophy case', T.length ? `${tl} title${tn === 1 ? '' : 's'}${T.some(t => t.w < 1) ? ' · dashed = shared' : ''}` : '') +
+      card(T.length ? `<div class="at-trophies">${T.map(t => `<span class="at-tro${t.w < 1 ? ' shared' : ''}" title="${esc(t.cat + ' ' + t.label)}">${evIcon(t.cat)} ${yy(t.y)}</span>`).join('')}</div>
+          <div class="at-note">Most: ${evIcon(most[0])} ${esc(most[0])} ×${tfmt(byCatW[most[0]])} · Latest: ${evIcon(last.cat)} ${esc(last.cat)}, ${last.y}</div>`
+        : `<div class="at-note">No titles yet.${you ? " Next one's yours." : ''}</div>`) +
+      lab('Over time', 'running total') + card(chartSVG(pts, W)) +
+      (riv.length ? lab('Rivals', you ? 'your net vs each' : 'their net vs each') + card(riv.map(([n, v]) => `<div class="at-riv"><span class="at-nm"${n !== 'Others' && n !== viewer ? ` data-p="${esc(n)}"` : ''}><i style="background:${gcol(n)}"></i>${esc(n)}</span>${barRow(v, rmax, riv.some(x => x[1] < 0))}<b class="${v >= 0 ? 'up' : 'dn'}">${money(v)}</b></div>`).join('') + (rivNote ? `<div class="at-note">${rivNote}</div>` : '')) : '') +
+      (tiles.length ? lab('By event') + `<div class="at-rot at-static">${tiles.map(a => `<a class="at-tile" href="${a.href}"${a.open ? ` data-open="${esc(a.open)}"` : ''}><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('')}</div>` : '') +
+      `<div class="at-foot">Return counts buy-in bets only (not Sunday Bets). Rivals split each bet's losing money across its winners.</div>`;
+  }
+  // By event, for anyone: titles (or seasons) and net in each event they've played.
+  function tilesFor(me, st, T) {
+    const cats = [...new Set(st.mine.map(l => l.cat))];
+    return cats.map(c => {
+      const ls = st.mine.filter(l => l.cat === c), w = T.filter(t => t.cat === c).map(t => t.w), net = ls.reduce((t, l) => t + l.nets[me], 0);
+      const ev = (window.gayiEvent && gayiEvent.byLedger(c)) || {};
+      return { k: esc(c), net, v: w.length ? `${tfmt(w)} win${w.length === 1 ? '' : 's'}` : `${ls.length} season${ls.length === 1 ? '' : 's'}`,
+        s: (w.length ? `${ls.length} season${ls.length === 1 ? '' : 's'} · ` : '') + cash(net), href: ev.href || '#', open: ev.id };
+    }).sort((a, b) => b.net - a.net);
+  }
+  window.renderPerson = function (name) {
+    const me = (window.GAYI && GAYI.me && GAYI.me()) || '';
+    if (name === me) { location.replace('#alltime'); atSeg = 'you'; return; }
+    const el = document.getElementById('pp-body'), L = ledgers(), g = groupData();
+    const W = Math.min(el.clientWidth || document.querySelector('[data-view="person"]').clientWidth - 40 || 340, 760) - 34;
+    el.innerHTML = `<div class="hero-kicker">🏆 All-time</div><h1 class="hero-title pp-name"><i style="background:${gcol(name)}"></i>${esc(name)}</h1>` + personBody(name, false, L, g, W);
+    el.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); return; } const q = e.target.closest('[data-p]'); if (q) location.hash = '#p-' + encodeURIComponent(q.dataset.p); };
+  };
+
   window.renderAllTime = renderAllTime;
   function renderAllTime() {
     if (view !== 'alltime') return;
@@ -1725,43 +1808,14 @@ setTimeout(() => {
     if (atSeg === 'you') {
       const el = document.getElementById('at-you');
       if (!me) { el.innerHTML = card('<div class="at-note">Pick your name on the You tab to see your all-time.</div>'); return; }
-      const st = statsFor(me, L);
-      if (!st.seasons) { el.innerHTML = card(`<div class="at-note">Nothing on the books for ${esc(me)} yet.</div>`); return; }
-      const ranked = g.people.filter(x => x.p !== 'Others'), rank = ranked.findIndex(x => x.p === me) + 1;
-      // Trophy case
-      const T = st.titles.slice().sort((a, b) => a.y - b.y);
-      const byCat = {}, byCatW = {}; T.forEach(t => { byCat[t.cat] = +((byCat[t.cat] || 0) + t.w).toFixed(1); (byCatW[t.cat] = byCatW[t.cat] || []).push(t.w); });
-      const tn = tsum(T), tp = tparts(T.map(t => t.w)), tl = tfmt(T.map(t => t.w));
-      const most = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0], last = T[T.length - 1];
-      // Over time: running total at the end of each year
-      const years = [...new Set(st.mine.map(yearOf))].sort((a, b) => a - b); let run = 0;
-      const pts = years.map(y => { run += st.mine.filter(l => yearOf(l) === y).reduce((t, l) => t + l.nets[me], 0); return [y, Math.round(run)]; });
-      // Rivals
-      const riv = rivalsFor(me, g), rmax = Math.max(1, ...riv.map(x => Math.abs(x[1])));
-      const core = riv.filter(x => x[0] !== 'Others'), low = core[core.length - 1];
-      const rivNote = !low ? '' : low[1] < 0 ? `Nemesis: ${esc(low[0])}, ${money(low[1])} all-time.` : `Toughest: ${esc(low[0])}, only ${money(low[1])} all-time.`;
-      // Event cards (moved here from Home)
-      const tiles = (window.__atList || []);
-      el.innerHTML =
-        card(`<div class="at-top"><div><div class="at-k">Your all-time</div><div class="at-big ${st.net >= 0 ? 'up' : 'dn'}">${money(st.net)}</div>
-            <div class="at-s">${st.inv ? `$${Math.round(st.inv).toLocaleString()} in · <b>${pct(st.roi)} return</b>` : ''}</div></div>
-            ${rank ? `<span class="at-rank">${rank === 1 ? '🥇 ' : ''}${ord(rank)} of ${ranked.length}</span>` : ''}</div>
-          <div class="at-stats"><div><b>${tp.w}</b><span>title${tp.w === 1 ? '' : 's'}${tp.s ? ` +${tp.s} shared` : ''}</span></div><div><b>${st.seasons}</b><span>seasons</span></div><div><b>${st.events}</b><span>events</span></div></div>`) +
-        lab('Trophy case', T.length ? `${tl} title${tn === 1 ? '' : 's'}${T.some(t => t.w < 1) ? ' · dashed = shared' : ''}` : '') +
-        card(T.length ? `<div class="at-trophies">${T.map(t => `<span class="at-tro${t.w < 1 ? ' shared' : ''}" title="${esc(t.cat + ' ' + t.label)}">${evIcon(t.cat)} ${yy(t.y)}</span>`).join('')}</div>
-            <div class="at-note">Most: ${evIcon(most[0])} ${esc(most[0])} ×${tfmt(byCatW[most[0]])} · Latest: ${evIcon(last.cat)} ${esc(last.cat)}, ${last.y}</div>`
-          : '<div class="at-note">No titles yet. Next one\'s yours.</div>') +
-        lab('Over time', 'running total') + card(chartSVG(pts, W)) +
-        (riv.length ? lab('Rivals', 'your net vs each') + card(riv.map(([n, v]) => `<div class="at-riv"><span class="at-nm"><i style="background:${gcol(n)}"></i>${esc(n)}</span>${barRow(v, rmax, riv.some(x => x[1] < 0))}<b class="${v >= 0 ? 'up' : 'dn'}">${money(v)}</b></div>`).join('') + (rivNote ? `<div class="at-note">${rivNote}</div>` : '')) : '') +
-        (tiles.length ? lab('By event') + `<div class="at-rot at-static">${tiles.map(a => `<a class="at-tile" href="${a.href}"${a.open ? ` data-open="${esc(a.open)}"` : ''}><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('')}</div>` : '') +
-        `<div class="at-foot">Return counts buy-in bets only (not Sunday Bets). Rivals split each bet's losing money across its winners.</div>`;
-      el.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); } };
+      el.innerHTML = personBody(me, true, L, g, W);
+      el.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); return; } const q = e.target.closest('[data-p]'); if (q) location.hash = '#p-' + encodeURIComponent(q.dataset.p); };
     } else {
       const el = document.getElementById('at-group-body');
       const gL = g.L, tcount = {}, lastWin = {}, tw = {};
       gL.forEach(l => titleWinners(l).forEach((p, _, ws) => { tcount[p] = +((tcount[p] || 0) + 1 / ws.length).toFixed(1); (tw[p] = tw[p] || []).push(1 / ws.length); lastWin[p] = Math.max(lastWin[p] || 0, yearOf(l)); }));
       const max = Math.max(1, ...g.people.map(x => Math.abs(x.v)));
-      const board = g.people.map((x, i) => `<div class="at-lb${x.p === me ? ' me' : ''}"><div class="at-lb-line"><span class="at-rk">${i + 1}</span><span class="at-nm"><i style="background:${gcol(x.p)}"></i>${esc(x.p)}</span>${barRow(x.v, max, true)}<span class="at-tc">${tcount[x.p] ? '🏆' + tshort(tw[x.p]) : ''}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${money(x.v)}</b></div>
+      const board = g.people.map((x, i) => `<div class="at-lb${x.p === me ? ' me' : ''}"><div class="at-lb-line"><span class="at-rk">${i + 1}</span><span class="at-nm"${x.p !== 'Others' ? ` data-p="${esc(x.p)}"` : ''}><i style="background:${gcol(x.p)}"></i>${esc(x.p)}</span>${barRow(x.v, max, true)}<span class="at-tc">${tcount[x.p] ? '🏆' + tshort(tw[x.p]) : ''}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${money(x.v)}</b></div>
           <div class="at-lb-more">${x.rows.map(r => `<div><span>${esc(r.k)}</span><b class="${r.v >= 0 ? 'up' : 'dn'}">${cash(r.v)}</b></div>`).join('')}</div></div>`).join('');
       // Records
       const raw = ledgers().filter(done);
@@ -1785,11 +1839,11 @@ setTimeout(() => {
       // Who owns each event: most titles
       const rawL = ledgers();
       const kings = [...new Set(rawL.map(l => l.cat))].map(c => { const w = {}; const kw = {}; rawL.filter(l => l.cat === c).forEach(l => titleWinners(l).forEach((p, _, ws) => { w[p] = +((w[p] || 0) + 1 / ws.length).toFixed(1); (kw[p] = kw[p] || []).push(1 / ws.length); })); const top = Math.max(0, ...Object.values(w)); const ks = Object.keys(w).filter(p => w[p] === top); return [c, ks, top, ks.length ? tshort(kw[ks[0]]) : '']; }).filter(k => k[2]).sort((a, b) => b[2] - a[2]);
-      el.innerHTML = lab('Leaderboard', 'tap a name') + card(board + `<div class="at-note">Adds up to $0. 🏆 14+1 = 14 titles and 1 shared. Others is ${OTHERS.join(', ')}.</div>`, 'at-tight') +
+      el.innerHTML = lab('Leaderboard', 'tap a name for their page') + card(board + `<div class="at-note">Adds up to $0. 🏆 14+1 = 14 titles and 1 shared. Others is ${OTHERS.join(', ')}.</div>`, 'at-tight') +
         lab('Records') + card(recs.map(([ic, k, v, s]) => `<div class="at-rec"><span class="at-ric">${ic}</span><div><div class="at-rk2">${k}</div><b>${esc(v)}</b></div><span class="at-rs">${esc(s)}</span></div>`).join(''), 'at-tight') +
         lab('Who owns each event', 'most titles') + card(kings.map(([c, ps, n, nl]) => `<div class="at-king"><span>${evIcon(c)}</span><span class="at-kc">${esc(c)}</span><b>${esc(ps.join(' & '))}</b><em>×${nl}</em></div>`).join(''), 'at-tight') +
         lab('Money flow') + `<a class="at-link" href="#" onclick="event.preventDefault();openGroupAllTime()"><span>👥 Who paid whom</span><span>›</span></a>`;
-      el.onclick = e => { const r = e.target.closest('.at-lb'); if (r) r.classList.toggle('open'); };
+      el.onclick = e => { const q = e.target.closest('[data-p]'); if (q) { location.hash = '#p-' + encodeURIComponent(q.dataset.p); return; } const r = e.target.closest('.at-lb'); if (r) r.classList.toggle('open'); };
     }
   }
 
@@ -1936,6 +1990,7 @@ setTimeout(() => {
   function paint() {
     if (!dash) return;
     const name = me(), list = entries();
+    window.__dashList = list;
     const hi = document.getElementById('dash-hi'), sum = document.getElementById('dash-sum'), who = document.getElementById('dash-who');
     const mine = e => (e.rows || []).find(r => r.name === name);
     const inIt = e => !!mine(e) || (e.joined || []).includes(name);
