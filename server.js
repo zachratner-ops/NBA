@@ -538,6 +538,7 @@ function bbqcBoardTimes(w) {
   return {
     slateStart: bbqcEtWallToEpoch(prev.getUTCFullYear(), prev.getUTCMonth() + 1, prev.getUTCDate(), 22, 0),
     reminder: reveal - 2 * 3600 * 1000,
+    finalCall: reveal - 30 * 60 * 1000,
     reveal: reveal
   };
 }
@@ -555,6 +556,10 @@ async function bbqcTrySlate(weekId, w) {
   if ((await notifyRef.child('slate').get()).val()) return;
   await bbqcPost(bbqcSlateMsg(w));
   await notifyRef.child('slate').set(true);
+  // Phones: the board is open, for everyone who hasn't picked yet.
+  const notIn = bbqcStillOut(w);
+  if (notIn.length) await sendPush({ topic: 'sunday', names: notIn }, { title: '🔥 Sunday Bets: ' + (w.title || "this week's board") + ' is open',
+    body: (w.poster ? w.poster + ' Edition. ' : '') + 'Pick a side on 1, 3 or 5. Picks close at ' + bbqcRevealLabel(w) + '.', url: 'sunday-bets.html', tag: 'bbqc-open-' + weekId }).catch(function(e) { console.error('[BBQC] open push error:', e.message); });
   console.log('[BBQC] slate posted for ' + (w.title || weekId));
 }
 
@@ -716,6 +721,12 @@ function bbqcLockMsg(name, count, lockedCount, w) {
     ' for ' + (w.title || 'this week') + ' — ' + lockedCount + ' participant' +
     (lockedCount > 1 ? 's' : '') + ' locked in so far.';
 }
+// Members (not the Backstop) who haven't sealed picks on this board.
+function bbqcStillOut(w) {
+  const inNames = Object.keys(w.picks || {});
+  return BBQC_MEMBERS.filter(function(m) { return m !== w.house && inNames.indexOf(m) === -1; });
+}
+function bbqcRevealLabel(w) { const hm = bbqcRevealHM(w); return bbqcFmtTime(hm.h, hm.m); }
 // #1 Reveal — who's on each side, with the $ riding on every bet.
 function bbqcOnTheLineMsg(w) {
   const d = bbqcMatchups(w);
@@ -824,8 +835,11 @@ async function bbqcHandleWeek(weekId, w) {
       const d = bbqcDecodePick(e);
       const count = d ? Object.keys(d.sides).length : 0;
       if (!count) continue;
-      await bbqcPost(bbqcLockMsg(name, count, lockedCount, w));
+      // Lock-ins go to phones now, not the GroupMe: everyone else in the group who wants them.
       await notifyRef.child('locks/' + name).set(true);
+      await sendPush({ topic: 'locks', names: BBQC_MEMBERS.filter(function(m) { return m !== name; }) },
+        { title: '🔒 ' + name + ' is in', body: bbqcLockMsg(name, count, lockedCount, w), url: 'sunday-bets.html', tag: 'bbqc-lock-' + weekId })
+        .catch(function(e) { console.error('[BBQC] lock push error:', e.message); });
     }
 
     // Live P&L as bets settle — debounced so a burst of grades posts once.
@@ -842,11 +856,22 @@ async function bbqcHandleWeek(weekId, w) {
       const weeks = (await bbqcRef('weeks').get()).val() || {};
       await bbqcPost(bbqcFinalMsg(w, weeks));
       await notifyRef.child('final').set(true);
+      await bbqcPushResults(weekId, w).catch(function(e) { console.error('[BBQC] result push error:', e.message); });
       console.log('[BBQC] finalize summary posted for ' + (w.title || weekId));
     }
   } catch (e) { console.error('[BBQC] handleWeek error:', e.message); }
 }
 
+// Phones: each player hears their own week, once the commissioner finalizes.
+async function bbqcPushResults(weekId, w) {
+  const fin = bbqcComputeWeek(w);
+  const rows = fin.players.map(function(n) { const r = fin.per[n]; return [n, r.net, r.wins + '-' + r.losses + (r.pushes ? '-' + r.pushes : '')]; });
+  if (fin.house) rows.push([fin.houseName, fin.house.net, fin.house.wins + '-' + fin.house.losses + ' as Backstop']);
+  for (const [n, net, rec] of rows) {
+    await sendPush({ topic: 'sunday', names: [n] }, { title: '🏁 ' + (w.title || 'Sunday Bets') + ': ' + (net > 0 ? 'you won ' : net < 0 ? 'you lost ' : 'you broke even') + (net ? '$' + Math.abs(net) : ''),
+      body: 'You went ' + rec + '. Tap for the full results.', url: 'sunday-bets.html', tag: 'bbqc-result-' + weekId });
+  }
+}
 // Debounced live-P&L post: grades landing within the window collapse into one
 // message. If a batch completes the board (5/5), the Finalize post covers it.
 const BBQC_LIVE_DEBOUNCE_MS = 90 * 1000;
@@ -913,8 +938,9 @@ async function nbaousHandleLock(name, e) {
     const out = NBAOUS_MEMBERS.filter(function(m) { return inNames.indexOf(m) === -1; });
     const lockAt = (cfgSnap.val() || {}).lockAt;
     const when = lockAt ? new Date(lockAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : 'opening tip';
-    await bbqcPost(nbaousLockMsg(name, inNames.length, out, when));
     await flag.set(true);
+    await sendPush({ topic: 'locks', names: NBAOUS_MEMBERS.filter(function(m) { return m !== name; }) },
+      { title: '🔒 ' + name + ' is in', body: nbaousLockMsg(name, inNames.length, out, when).split('\n').slice(0, 2).join(' '), url: 'nba-ous.html', tag: 'nbaous-lock' });
   } catch (err) { console.error('[NBA O/U] lock post error:', err.message); }
 }
 function nbaousLockMsg(name, inCount, out, when) {
@@ -947,10 +973,10 @@ async function midtermsHandleLock(name, e) {
     const out = BBQC_MEMBERS.filter(function(m) { return inNames.indexOf(m) === -1; });
     const lockAt = (cfgSnap.val() || {}).lockAt || '2026-11-03T12:00:00Z';
     const when = new Date(lockAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
-    await bbqcPost(['🗳️ ' + name + ' is locked in for the Midterms (' + inNames.length + '/' + BBQC_MEMBERS.length + ' in).',
-      out.length ? 'Still out: ' + out.join(', ') + '. Picks lock ' + when + '.' : 'Everyone is in! Picks reveal at ' + when + '.',
-      '🔗 ' + MIDTERMS_PAGE].join('\n'));
     await flag.set(true);
+    await sendPush({ topic: 'locks', names: BBQC_MEMBERS.filter(function(m) { return m !== name; }) },
+      { title: '🔒 ' + name + ' is in', body: ['🗳️ ' + name + ' is locked in for the Midterms (' + inNames.length + '/' + BBQC_MEMBERS.length + ' in).',
+        out.length ? 'Still out: ' + out.join(', ') + '. Picks lock ' + when + '.' : 'Everyone is in! Picks reveal at ' + when + '.'].join(' '), url: 'midterms.html', tag: 'midterms-lock' });
   } catch (err) { console.error('[Midterms] lock post error:', err.message); }
 }
 
@@ -965,7 +991,8 @@ if (firebaseReady) {
 // ═══════════════════════════════════════════════════════════════════
 // PUSH NOTIFICATIONS — the installed app (sw.js) shows these
 // Subscriptions: push/subs/<sha1 of endpoint> = {name, sub, topics, ua, at}
-// Topics: clock (your draft pick), mine (your team cashes), all9s (every 9s cash).
+// Topics: clock (your draft pick), mine (your team cashes), all9s (every 9s cash),
+//   sunday (Sunday board open, 30-min final call, your result), locks (someone locks in picks).
 // Needs VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (npx web-push generate-vapid-keys).
 // Without them, sends are only logged.
 // ═══════════════════════════════════════════════════════════════════
@@ -977,7 +1004,7 @@ const pushReady = !!(webpush && VAPID_PUBLIC_KEY && VAPID_PRIVATE_KEY);
 if (pushReady) webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'https://gyou.in', VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
 console.log('[PUSH] ' + (pushReady ? 'ready' : 'not configured (set VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)'));
 const pushKey = function(endpoint) { return require('crypto').createHash('sha1').update(String(endpoint)).digest('hex'); };
-const PUSH_TOPICS = ['clock', 'mine', 'all9s'];
+const PUSH_TOPICS = ['clock', 'mine', 'all9s', 'sunday', 'locks'];
 
 /* Send to everyone who wants this topic, optionally only these names.
    msg = { title, body, url, tag } */
@@ -1428,6 +1455,19 @@ async function bbqcDoReminder(id, w) {
   await notifyRef.child('reminder').set(true);
   console.log('[BBQC] reminder posted for ' + (w.title || id));
 }
+// Final call, 30 min before the reveal: GroupMe names who's still out, and their phones get a nudge.
+async function bbqcDoFinalCall(id, w) {
+  const notifyRef = bbqcRef('notify/' + id);
+  if ((await notifyRef.child('finalcall').get()).val()) return;
+  await notifyRef.child('finalcall').set(true);
+  const out = bbqcStillOut(w);
+  if (!out.length) return;   // everyone's in: nothing to chase
+  await bbqcPost(['🚨 Final call — Sunday Bets ' + (w.title || ''), 'Picks close in 30 minutes (' + bbqcRevealLabel(w) + ').',
+    '🕐 Still out: ' + out.join(', '), '', '🔗 ' + BBQC_PAGE].join('\n'));
+  await sendPush({ topic: 'sunday', names: out }, { title: '🚨 30 minutes to get your Sunday picks in', body: 'Picks close at ' + bbqcRevealLabel(w) + ', then everything reveals.', url: 'sunday-bets.html', tag: 'bbqc-final-' + id })
+    .catch(function(e) { console.error('[BBQC] final-call push error:', e.message); });
+  console.log('[BBQC] final call posted for ' + (w.title || id));
+}
 // Post the reveal (what's on the line + money on the line) once and lock the board.
 async function bbqcDoReveal(id, w) {
   const notifyRef = bbqcRef('notify/' + id);
@@ -1469,7 +1509,8 @@ async function bbqcTick() {
     if (w.date !== today) continue;         // reminder/reveal only on the board's game day
     const t = bbqcBoardTimes(w);
     const notify = (await bbqcRef('notify/' + id).get()).val() || {};
-    if (now >= t.reminder && now < t.reveal && !notify.reminder) await bbqcDoReminder(id, w);
+    if (now >= t.reminder && now < t.finalCall && !notify.reminder) await bbqcDoReminder(id, w);
+    if (now >= t.finalCall && now < t.reveal && !notify.finalcall) await bbqcDoFinalCall(id, w);
     if (now >= t.reveal && !notify.reveal) await bbqcDoReveal(id, w);
   }
 }

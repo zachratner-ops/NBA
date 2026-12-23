@@ -501,12 +501,14 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '40';  // keep in step with sw.js CACHE (gayi-v40), so we can tell what a phone is running
+  const VERSION = '41';  // keep in step with sw.js CACHE (gayi-v41), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
     ['mine', 'When one of my teams cashes'],
     ['all9s', 'Every cash in the NFL 9s'],
+    ['sunday', 'Sunday Bets: board open, last call, my result'],
+    ['locks', 'When someone locks in their picks'],
   ];
   GAYI.PEOPLE = PEOPLE;
   GAYI.me = () => localStorage.getItem('gayi_me') || '';
@@ -547,7 +549,7 @@
     });
   }
 
-  function topics() { try { return Object.assign({ clock: true, mine: true, all9s: false }, JSON.parse(localStorage.getItem('gayi_topics') || '{}')); } catch (e) { return { clock: true, mine: true, all9s: false }; } }
+  function topics() { try { return Object.assign({ clock: true, mine: true, all9s: false, sunday: true, locks: true }, JSON.parse(localStorage.getItem('gayi_topics') || '{}')); } catch (e) { return { clock: true, mine: true, all9s: false }; } }
   function notifyOn() { return localStorage.getItem('gayi_push') === 'on' && pushSupported() && Notification.permission === 'granted'; }
   function notifyLabel() { return notifyOn() ? '🔔 on' : ''; }
   async function currentSub() {
