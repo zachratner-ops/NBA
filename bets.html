@@ -619,6 +619,8 @@ window.submitNewBet = function() {
 
   const newRef = push(betsRef);
   set(newRef, bet).then(() => {
+    if (window.GAYI && GAYI.feed) GAYI.feed('oneoff-new-' + newRef.key, { kind: 'bets', icon: '🤝', who: submitter, names: participants,
+      t: `New bet: ${participants.join(' vs. ')}`, s: `${desc.length > 70 ? desc.slice(0, 68) + '…' : desc} · ${stakes}`, url: 'bets.html' });
     closeNewBet();
     resetNewBetForm();
     btn.disabled = false; btn.textContent = 'Add Bet →';
@@ -710,7 +712,12 @@ window.submitCloseout = function() {
     return;
   }
 
+  const settledId = closingBetId;
   update(ref(db, `oneoff_bets/${closingBetId}`), updates).then(() => {
+    const won = participants.filter(p => updates.outcomes[p] === 'won'), lost = participants.filter(p => updates.outcomes[p] === 'lost');
+    if (window.GAYI && GAYI.feed) GAYI.feed('oneoff-settled-' + settledId, { kind: 'result', icon: '🤝', names: participants,
+      t: won.length ? `${won.join(' & ')} won ${won.length === 1 ? 'a' : 'their'} bet${lost.length ? ' vs. ' + lost.join(' & ') : ''}` : 'Bet settled: push',
+      s: `${(bet.description || '').length > 70 ? bet.description.slice(0, 68) + '…' : bet.description || ''} · ${bet.stakes || ''}`, url: 'bets.html' });
     closeCloseout();
     btn.disabled = false; btn.textContent = 'Settle Bet →';
   }).catch(err => {

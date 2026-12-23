@@ -1444,6 +1444,8 @@ async function closeBooksImpl() {
   if (!confirm(`Close the books on the ${L} season?${champ ? `\n\n${champ.name} finishes first at ${champ.value}.` : ''}\n\nStandings get locked in and no more boards can go up in ${L}. You can reopen it if you need to.`)) return;
   const final = {}; (sm ? sm.rows : []).forEach(r => final[r.name] = r.net);
   await update(ref(db, `site_config/bbqcSeasons/seasons/${cur}`), { label: L, status: 'closed', closedAt: Date.now(), final });
+  if (champ && window.GAYI && GAYI.feed) GAYI.feed('sunday-season-' + cur, { kind: 'result', icon: '🏆', who: champ.name,
+    t: `${champ.name} wins the ${L} Sunday Bets season`, s: `${champ.value}${sm.rows[1] ? ` · ${sm.rows[1].name} 2nd, ${sm.rows[1].value}` : ''}`, url: 'sunday-bets.html' });
   if (!(meta && meta.current)) await set(ref(db, 'site_config/bbqcSeasons/current'), cur);
   showToast(`${L} books closed`);
 };

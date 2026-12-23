@@ -564,6 +564,12 @@ async function bbqcTrySlate(weekId, w) {
   console.log('[BBQC] slate posted for ' + (w.title || weekId));
 }
 
+// "masters-27" → "Masters 2027" for feed lines.
+function golfEventName(slug) {
+  const m = String(slug).match(/^([a-z-]+?)-?(\d{2,4})$/); if (!m) return String(slug);
+  const N = { masters: 'Masters', pga: 'PGA Championship', usopen: 'U.S. Open', 'us-open': 'U.S. Open', open: 'The Open', british: 'The Open' };
+  return (N[m[1]] || m[1].replace(/(^|-)(\w)/g, function(_, a, c) { return (a ? ' ' : '') + c.toUpperCase(); })) + ' ' + (m[2].length === 2 ? '20' + m[2] : m[2]);
+}
 // ── Activity feed (home page's Activity tab) ──
 // feed/<push id> = { at, icon, t, s, url, kind: sunday|locks|draft|cash|result, who }
 // The page reads the newest 100. Never throws.
@@ -1130,7 +1136,9 @@ async function nflpHandlePick(key, pick) {
     lines.push('🔗 ' + NFLP_PAGE);
     await nflpPost(lines.join('\n'));
     await flag.set(true);
+    if (i === 0) await feedAdd({ kind: 'draft', icon: '🏈', t: 'NFL Playoff Fantasy draft is underway', s: order.length + ' teams · ' + order[0] + ' picked first', url: 'nfl-playoffs.html' });
     await feedAdd({ kind: 'draft', icon: '🏈', who: pick.owner, t: pick.owner + ' took ' + p.name + ' (' + p.pos + ', ' + p.team + ')', s: 'Pick ' + (i + 1) + ' · NFL Playoff Fantasy' + (seq[i + 1] ? ' · ' + seq[i + 1].owner + ' is up' : ''), url: 'nfl-playoffs.html' });
+    if (i + 1 >= seq.length) await feedAdd({ kind: 'draft', icon: '✅', t: 'NFL Playoff Fantasy draft is done', s: seq.length + ' picks · standings go live at Wild Card kickoff', url: 'nfl-playoffs.html' });
     if (seq[i + 1]) sendPush({ topic: 'clock', names: [seq[i + 1].owner] }, { title: "🏈 You're on the clock", body: 'Pick ' + (i + 2) + ' in NFL Playoff Fantasy. ' + pick.owner + ' just took ' + p.name + '.', url: 'nfl-playoffs.html', tag: 'nflp-clock' }).catch(function() {});
   } catch (err) { console.error('[NFLP] pick post error:', err.message); }
 }
@@ -1194,6 +1202,8 @@ async function n9HandlePick(key, pick) {
     lines.push('🔗 ' + N9_PAGE);
     await n9Post(lines.join('\n'));
     await flag.set(true);
+    if (i === 0) await feedAdd({ kind: 'draft', icon: '💰', t: 'NFL Playoff 9s draft is underway', s: order.length + ' players · ' + order[0] + ' picked first', url: 'nfl-9s.html' });
+    if (i + 1 >= seq.length) await feedAdd({ kind: 'draft', icon: '✅', t: 'NFL Playoff 9s draft is done', s: seq.length + ' teams taken · every 9 cashes from Wild Card kickoff', url: 'nfl-9s.html' });
     await feedAdd({ kind: 'draft', icon: '💰', who: pick.owner, t: pick.owner + ' took the ' + n9Name(pick.team), s: 'Pick ' + (i + 1) + ' · NFL Playoff 9s' + (seq[i + 1] ? ' · ' + seq[i + 1].owner + ' is up' : ''), url: 'nfl-9s.html' });
     if (seq[i + 1]) sendPush({ topic: 'clock', names: [seq[i + 1].owner] }, { title: "🏈 You're on the clock", body: 'Pick ' + (i + 2) + ' in the NFL 9s. ' + pick.owner + ' just took the ' + n9Name(pick.team) + '.', url: 'nfl-9s.html?tab=draft', tag: 'n9-clock' }).catch(function() {});
   } catch (err) { console.error('[N9] pick post error:', err.message); }
@@ -1862,6 +1872,7 @@ app.post('/golf/:slug/start', function(req, res) {
   draft.currentPhase = 'main';
   draft.status = 'drafting';
   draft.timerStart = Date.now();
+  feedAdd({ kind: 'draft', icon: '⛳', t: 'Golf Majors draft is underway', s: golfEventName(req.params.slug) + ' · ' + draft.pickOrder[0] + ' picks first', url: 'golf-live.html?slug=' + encodeURIComponent(req.params.slug) });
   broadcast(req.params.slug, { type: 'state', draft: draft });
   res.json(draft);
 });
@@ -1877,6 +1888,7 @@ app.post('/golf/:slug/pick', function(req, res) {
   const draft = getOrCreateDraft(req.params.slug);
   if (draft.status !== 'drafting') return res.status(400).json({ error: 'Not drafting' });
   const { owner, golfer, isAutopick } = req.body;
+  const wasAlt = draft.currentPhase !== 'main', gUrl = 'golf-live.html?slug=' + encodeURIComponent(req.params.slug);
   draft.undoStack.push({ field: [...draft.field], picks: JSON.parse(JSON.stringify(draft.picks)), currentPickIndex: draft.currentPickIndex, currentPhase: draft.currentPhase, status: draft.status });
   draft.redoStack = [];
   draft.field = draft.field.filter(function(p) { return p.name !== golfer.name; });
@@ -1891,6 +1903,8 @@ app.post('/golf/:slug/pick', function(req, res) {
     if (draft.currentPhase === 'main') { draft.currentPhase = 'alternate'; draft.currentPickIndex = 0; }
     else { draft.status = 'complete'; draft.locked = true; }
   }
+  feedAdd({ kind: 'draft', icon: '⛳', who: owner, t: owner + ' took ' + golfer.name + (wasAlt ? ' as an alternate' : ''), s: golfEventName(req.params.slug), url: gUrl });
+  if (draft.status === 'complete') feedAdd({ kind: 'draft', icon: '✅', t: 'Golf Majors draft is done', s: golfEventName(req.params.slug) + ' · teams are set', url: gUrl });
   draft.timerStart = Date.now();
   broadcast(req.params.slug, { type: 'state', draft: draft });
   res.json(draft);

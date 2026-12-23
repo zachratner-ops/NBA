@@ -406,6 +406,8 @@ function report(st) {
   const base = { title: 'The Charlie Woods Bet', href: 'charlie.html', season: '2030' };
   if (st.settled) {
     const z = st.settled === 'Zach';
+    GAYI.feed('charlie-settled', { kind: 'result', icon: '🐯', names: ['Zach', 'Jared'], who: st.settled,
+      t: z ? `Charlie Woods won the ${RESULT.major}. Zach wins $300` : 'No Charlie major by 2030. Jared wins $100', s: 'The Charlie Woods Bet', url: 'charlie.html' });
     return GAYI.report('charlie-woods', Object.assign(base, { status: 'final', line: z ? `Charlie won the ${RESULT.major}` : 'No major by the 2030 Open',
       rows: [{ name: 'Zach', rank: z ? 1 : 2, net: z ? STAKE * ODDS : -STAKE, value: z ? '+$300' : '−$100' },
              { name: 'Jared', rank: z ? 2 : 1, net: z ? -STAKE * ODDS : STAKE, value: z ? '−$300' : '+$100' }].sort((a, b) => a.rank - b.rank) }));

@@ -1811,14 +1811,14 @@ setTimeout(() => {
     const b = document.getElementById('tab-badge'); if (!b) return;
     b.textContent = n > 9 ? '9+' : n; b.hidden = !n || view === 'activity';
   }
-  const ACT_FILTERS = [['all', 'All'], ['mine', 'Mine'], ['sunday', 'Sunday'], ['draft', 'Drafts'], ['cash', 'Cashes']];
+  const ACT_FILTERS = [['all', 'All'], ['mine', 'Mine'], ['sunday', 'Sunday'], ['draft', 'Drafts'], ['result', 'Results']];
   document.getElementById('act-filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { actFilter = b.dataset.f; paintFeed(); } });
   function paintFeed() {
     const box = document.getElementById('act-list'), fl = document.getElementById('act-filters');
     const me = (window.GAYI && GAYI.me && GAYI.me()) || '';
     fl.innerHTML = ACT_FILTERS.filter(([k]) => k !== 'mine' || me).map(([k, l]) => `<button data-f="${k}" class="${k === actFilter ? 'on' : ''}">${l}</button>`).join('');
     if (!feed) { box.innerHTML = '<div class="gy-skel"><i></i><i></i><i></i></div>'; return; }
-    const list = feed.filter(x => actFilter === 'all' || (actFilter === 'mine' ? x.who === me || (x.names || []).includes(me) : actFilter === 'sunday' ? x.kind === 'sunday' : x.kind === actFilter));
+    const list = feed.filter(x => actFilter === 'all' || (actFilter === 'mine' ? x.who === me || (x.names || []).includes(me) : actFilter === 'sunday' ? x.kind === 'sunday' : actFilter === 'result' ? ['result', 'cash', 'bets'].includes(x.kind) : x.kind === actFilter));
     // What's new since your last visit keeps its dot while you're here; the badge clears.
     if (feed.length) { localStorage.setItem(FEED_SEEN, String(Math.max(feed[0].at, +localStorage.getItem(FEED_SEEN) || 0))); paintBadge(); }
     if (!list.length) { box.innerHTML = `<div class="at-card"><div class="at-note">${feed.length ? 'Nothing here yet.' : 'Nothing yet. Slates, lock-ins, draft picks, cashes and results show up here as they happen.'}</div></div>`; return; }

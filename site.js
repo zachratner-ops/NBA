@@ -494,6 +494,25 @@
     } catch (e) {}
   };
 
+  /* Activity feed from a page: GAYI.feed(id, item) posts item once ever, however many
+     people open the page. id names the happening ('nba-ous-final-2026-27'); item is
+     { icon, t, s, url, kind: draft|cash|result|bets, who?, names?, at? }. Anything older than
+     3 days is history, not news, so it's skipped (pages see old results on every load). */
+  GAYI.feed = async function (id, item) {
+    try {
+      const key = String(id).replace(/[.#$\[\]\/]/g, '_'), seen = 'gayi_feed_' + key;
+      if (localStorage.getItem(seen)) return;
+      const at = item.at || Date.now();
+      if (Date.now() - at > 3 * 864e5) return;
+      const u = `${FIREBASE_BASE}/feed_ids/${encodeURIComponent(key)}.json`;
+      if (await (await fetch(u, { cache: 'no-store' })).json()) { localStorage.setItem(seen, '1'); return; }
+      await fetch(u, { method: 'PUT', body: JSON.stringify(Date.now()) });
+      const clean = {}; Object.entries(Object.assign({}, item, { at })).forEach(([k, v]) => { if (v != null && v !== '') clean[k] = v; });
+      await fetch(`${FIREBASE_BASE}/feed.json`, { method: 'POST', body: JSON.stringify(clean) });
+      localStorage.setItem(seen, '1');
+    } catch (e) {}
+  };
+
   /* ── App layer: one identity across every bet, push notifications, install ──
      Identity: localStorage gayi_me. Bet pages fall back to it when they don't
      have their own saved name yet, and set it when you pick a name there.
@@ -501,7 +520,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '49';  // keep in step with sw.js CACHE (gayi-v49), so we can tell what a phone is running
+  const VERSION = '50';  // keep in step with sw.js CACHE (gayi-v50), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

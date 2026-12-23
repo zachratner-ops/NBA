@@ -604,6 +604,8 @@ function reportDash(ph) {
   const pay = payouts(players.length);
   const anyGames = Object.values(standings).some(s => s.w + s.l > 0);
   if (!anyGames) return;
+  if (ph === 'final' && scored[0]) GAYI.feed('nba-ous-final-' + new Date(lockAt()).getFullYear(), { kind: 'result', icon: '🏀', who: scored[0].m,
+    t: `${scored[0].m} wins NBA Over/Under`, s: `${fmtPts(scored[0].total)} · $${pay[0]}${pay[1] && scored[1] ? ` · ${scored[1].m} 2nd, $${pay[1]}` : ''}`, url: 'nba-ous.html' });
   GAYI.report('nba-ous', { title: 'NBA Over/Under', href: 'nba-ous.html', status: ph === 'final' ? 'final' : 'live',
     line: `$${(players.length * ENTRY).toLocaleString()} pot · ${pay.length > 1 ? `1st $${pay[0]}, 2nd $${pay[1]}` : `winner takes $${pay[0]}`}`,
     unit: 'projected pts', stakes: Object.fromEntries(players.map(m => [m, ENTRY])),

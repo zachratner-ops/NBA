@@ -1087,6 +1087,8 @@ function reportDash() {
   const alive = cur.aliveAtStart || c.owners;
   const rows = c.owners.slice().sort((a, b) => (alive.includes(b) - alive.includes(a)) || (contest.cumulative[b] || 0) - (contest.cumulative[a] || 0))
     .map((o, i) => ({ name: o, rank: i + 1, value: fmt(contest.cumulative[o] || 0) + ' pts', note: !alive.includes(o) ? 'cut' : (cur.eliminated || []).includes(o) ? 'below the cut line' : '' }));
+  if (contest.champion) GAYI.feed('nflp-champ-' + seasonLabel(), { kind: 'result', icon: '🏆', who: contest.champion,
+    t: `${contest.champion} wins NFL Playoff Fantasy`, s: `${fmt(contest.cumulative[contest.champion] || 0)} pts · ${seasonLabel()}`, url: 'nfl-playoffs.html' });
   GAYI.report('nfl-playoffs', { season: seasonLabel(), title: 'NFL Playoff Fantasy', href: 'nfl-playoffs.html', status: contest.champion ? 'final' : 'live',
     line: contest.champion ? `${contest.champion} wins` : `${NFLP.ROUNDS[contest.currentRound].label} · ${alive.length} still alive`, unit: 'points', rows });
 }

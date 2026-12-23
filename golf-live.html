@@ -2606,6 +2606,8 @@ window.doFinalize = async function() {
   await set(histRef(), entry);
   await update(draftRef(), { status: 'final' });
   await update(liveRef(), { committedAt: new Date().toISOString() });
+  if (window.GAYI && GAYI.feed && winner) GAYI.feed('golf-final-' + SLUG, { kind: 'result', icon: '⛳', who: winner,
+    t: `${winner} wins the ${draft?.name || 'major'}`, s: `Golf Majors · $${entry.pot} pot`, url: 'golf-live.html?slug=' + encodeURIComponent(SLUG) });
   document.getElementById('finalize-modal').style.display = 'none';
   alert('Tournament committed to history ✅');
 };
