@@ -24,6 +24,93 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .hero-sub{font-size:15px;color:#666;max-width:420px;}
 
 .main{max-width:800px;margin:0 auto;padding:0 20px 60px;}
+/* ── Tabs ── */
+.tabv{padding-top:22px;}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1900;display:flex;justify-content:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:.5px solid #ddd;padding:6px 0 calc(6px + env(safe-area-inset-bottom));}
+.tabbar a{flex:1;max-width:130px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#9a9a9a;font:600 10px/1.2 var(--font);text-decoration:none;position:relative;-webkit-tap-highlight-color:transparent;padding:2px 0;}
+.tabbar svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;}
+.tabbar a[aria-current="page"]{color:#1a1a1a;}
+.tabbar a[aria-current="page"] svg{stroke-width:2.2;}
+.tab-badge{position:absolute;top:-3px;left:calc(50% + 5px);background:#d32f2f;color:#fff;border-radius:9px;font:700 9px/15px var(--font);font-style:normal;padding:0 5px;min-width:15px;text-align:center;}
+body.has-tabs{padding-bottom:calc(62px + env(safe-area-inset-bottom));}
+body.has-tabs .main[data-view="home"]{padding-bottom:24px;}
+body.has-tabs:has(.ql){padding-bottom:calc(136px + env(safe-area-inset-bottom));}
+.at-group{text-decoration:none;}
+.at-seg{display:flex;background:#e9e9e6;border-radius:10px;padding:3px;margin:12px 0 4px;}
+.at-seg button{flex:1;border:0;background:none;padding:7px 0;border-radius:8px;font:600 13px var(--font);color:#777;cursor:pointer;}
+.at-seg button.on{background:#fff;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.12);}
+.at-lab{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 6px;}
+.at-sub{text-transform:none;letter-spacing:0;font-weight:500;color:#999;}
+.at-card{background:#fff;border:.5px solid #e0e0e0;border-radius:14px;padding:14px 16px;}
+.at-card.at-tight{padding:4px 16px;}
+.at-card+.at-card{margin-top:10px;}
+#at-you>.at-card:first-child{margin-top:14px;}
+.at-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.at-big{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:2px 0;}
+.at-big.up,.at-card .up{color:#2e7d32;} .at-big.dn,.at-card .dn{color:#c62828;}
+.at-rank{background:#fff6dc;color:#8a6100;border-radius:999px;padding:4px 10px;font-weight:700;font-size:12px;white-space:nowrap;}
+.at-stats{display:flex;margin-top:14px;border-top:.5px solid #eee;padding-top:12px;}
+.at-stats div{flex:1;display:flex;flex-direction:column;}
+.at-stats b{font-size:18px;font-weight:800;} .at-stats span{font-size:11px;color:#999;}
+.at-note{font-size:12px;color:#888;margin-top:10px;line-height:1.45;}
+.at-tight .at-note{margin:8px 0 10px;}
+.at-foot{font-size:11px;color:#aaa;margin:16px 2px 0;line-height:1.5;}
+.at-trophies{display:flex;flex-wrap:wrap;gap:7px;}
+.at-tro.shared{background:#fffbef;border-style:dashed;}
+.at-tro{display:inline-flex;align-items:center;gap:4px;background:#fff6dc;border:.5px solid #f1d98a;border-radius:999px;padding:4px 9px 4px 7px;font-weight:700;font-size:12px;color:#8a6100;}
+.at-chart{display:block;overflow:visible;}
+.at-chart .zero{stroke:#ddd;stroke-dasharray:3 3;}
+.at-chart .area.up{fill:#2e7d32;opacity:.08;} .at-chart .area.dn{fill:#c62828;opacity:.08;}
+.at-chart .line{fill:none;stroke-width:2.5;stroke-linejoin:round;} .at-chart .line.up{stroke:#2e7d32;} .at-chart .line.dn{stroke:#c62828;}
+.at-chart .pt{fill:#2e7d32;stroke:#fff;stroke-width:1.5;} .at-chart .best{fill:#f9a825;stroke:#fff;stroke-width:1.5;}
+.at-chart text{font:10px var(--font);fill:#999;} .at-chart .lb{font-size:11px;font-weight:700;} .at-chart .lb.best{fill:#8a6100;stroke:none;} .at-chart .lb.worst{fill:#c62828;}
+.at-nm{display:flex;align-items:center;gap:6px;font-weight:600;width:72px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.at-nm i{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.at-bar{flex:1;display:flex;height:12px;min-width:0;}
+.at-bar .neg{flex:3;display:flex;justify-content:flex-end;} .at-bar .pos{flex:7;}
+.at-bar .mid{width:1px;background:#ccc;}
+.at-bar .neg i,.at-bar .pos i{display:block;height:100%;}
+.at-bar .neg i{background:#ef9a9a;border-radius:3px 0 0 3px;} .at-bar .pos i{background:#81c784;border-radius:0 3px 3px 0;}
+.at-riv{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;}
+.at-riv b,.at-lb-line b{width:62px;text-align:right;flex-shrink:0;font-size:13px;}
+.at-lb{border-top:.5px solid #f2f2f2;cursor:pointer;}
+.at-lb:first-child{border-top:0;}
+.at-lb-line{display:flex;align-items:center;gap:8px;padding:9px 0;font-size:13px;}
+.at-lb .at-bar .neg,.at-lb .at-bar .pos{flex:1;}
+.at-lb.me .at-nm{color:#1565c0;}
+.at-rk{width:16px;color:#aaa;font-weight:700;font-size:12px;flex-shrink:0;}
+.at-tc{width:34px;text-align:right;color:#8a6100;font-weight:700;font-size:12px;white-space:nowrap;flex-shrink:0;}
+.at-lb-more{display:none;padding:0 0 8px 24px;}
+.at-lb.open .at-lb-more{display:block;}
+.at-lb-more div{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;color:#555;}
+.at-rec{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:.5px solid #f2f2f2;}
+.at-rec:first-child{border-top:0;}
+.at-ric{font-size:18px;width:24px;text-align:center;}
+.at-rec>div{flex:1;min-width:0;} .at-rk2{font-size:12px;color:#888;} .at-rec b{font-size:14px;}
+.at-rs{font-size:11px;color:#999;text-align:right;max-width:46%;}
+.at-king{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:.5px solid #f2f2f2;font-size:13px;}
+.at-king:first-child{border-top:0;}
+.at-kc{flex:1;min-width:0;} .at-king em{font-style:normal;color:#999;width:28px;text-align:right;}
+.at-link{display:flex;justify-content:space-between;align-items:center;background:#fff;border:.5px solid #e0e0e0;border-radius:14px;padding:13px 16px;font-size:14px;color:inherit;text-decoration:none;}
+.at-link span:last-child{color:#bbb;font-size:18px;line-height:1;}
+.at-link.in{border:0;border-radius:0;padding:12px 0;border-top:.5px solid #f2f2f2;}
+.at-link.in:first-child{border-top:0;}
+.at-link em{font-style:normal;font-size:11px;color:#2e7d32;font-weight:700;margin-left:4px;}
+.at-static{margin-top:0;}
+#at-group .section-label#archive{margin-top:22px;}
+.act-filters{display:flex;gap:6px;margin:12px 0 2px;overflow-x:auto;scrollbar-width:none;}
+.act-filters::-webkit-scrollbar{display:none;}
+.act-filters button{flex-shrink:0;padding:6px 13px;border-radius:999px;border:.5px solid #ddd;background:#fff;color:#555;font:600 12px var(--font);cursor:pointer;}
+.act-filters button.on{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+.act-row{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:.5px solid #f2f2f2;color:inherit;text-decoration:none;}
+.act-row:first-child{border-top:0;}
+.act-ic{width:34px;height:34px;border-radius:10px;background:#f5f5f3;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.act-main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.act-t{font-size:14px;line-height:1.3;} .act-t b{font-weight:600;}
+.act-s{font-size:12px;color:#888;margin-top:2px;}
+.act-w{font-size:11px;color:#999;white-space:nowrap;display:flex;align-items:center;gap:5px;padding-top:2px;}
+.act-new{width:7px;height:7px;border-radius:50%;background:#d32f2f;}
+#you-panel .gy-inline{padding:0;}
 .dash .hm-list{margin-top:0;}
 .main .section-label{margin-top:28px;}
 .main .section-label:first-of-type{margin-top:0;}
@@ -324,7 +411,7 @@ a.ss-row:hover{background:#fafaf6;}
   </div>
 </header>
 
-<section class="dash" id="dash">
+<section class="dash" id="dash" data-view="home">
   <div class="dash-date" id="dash-date"></div>
   <h1 class="dash-hi" id="dash-hi">The Official Scoreboard of the GroupMe</h1>
   <script>(function(){try{var n=localStorage.getItem('gayi_me');document.getElementById('dash-hi').textContent=n?'Hey, '+n+'.':'Giesener, are you in?';}catch(e){}})()</script>
@@ -341,15 +428,43 @@ a.ss-row:hover{background:#fafaf6;}
   <div class="dash-alltime" id="dash-alltime"></div>
 </section>
 
-<div class="main">
+<div class="main" data-view="home">
   <div class="section-label" id="soon-label">Coming up</div>
   <div class="hm-list" id="coming-soon-grid"></div>
-
-  <div class="section-label" id="archive">Archive</div>
-  <div class="hm-list" id="archive-list"></div>
   <!-- leaders the NBA/golf scripts fill in, read by the archive -->
   <div hidden><span id="nba-card-leader"></span><span id="golf-card-leader"></span></div>
 </div>
+
+<section class="main tabv" data-view="activity" hidden>
+  <div class="hero-kicker">⚡ Everything, newest first</div>
+  <h1 class="hero-title">Activity</h1>
+  <div class="act-filters" id="act-filters"></div>
+  <div id="act-list"></div>
+</section>
+
+<section class="main tabv" data-view="alltime" hidden>
+  <div class="hero-kicker" id="at-kicker">🏆 All-time</div>
+  <h1 class="hero-title">All-time</h1>
+  <div class="at-seg" id="at-seg"><button type="button" data-seg="you" class="on">You</button><button type="button" data-seg="group">Group</button></div>
+  <div id="at-you"></div>
+  <div id="at-group" hidden>
+    <div id="at-group-body"></div>
+    <div class="section-label" id="archive">Archive</div>
+    <div class="hm-list" id="archive-list"></div>
+  </div>
+</section>
+
+<section class="main tabv" data-view="you" hidden>
+  <div id="you-panel"></div>
+  <div id="you-tools"></div>
+</section>
+
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <a href="#home" data-tab="home" aria-current="page"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+  <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg><span>Activity</span><em class="tab-badge" id="tab-badge" hidden></em></a>
+  <a href="#alltime" data-tab="alltime"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/></svg><span>All-time</span></a>
+  <a href="#you" data-tab="you"><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>You</span></a>
+</nav>
 
 <script>
 // ── NBA ───────────────────────────────────────────────────────────
@@ -1509,6 +1624,231 @@ setTimeout(() => {
       .map(([title, html]) => `<section class="hm-grp"><h3 class="hm-h">${title}</h3>${html}</section>`).join('');
     el.onclick = ev => { const t = ev.target.closest('[data-open]'); if (t) { ev.preventDefault(); openSeasons(t.dataset.open); } };
   }
+  // ═══ Tabs: Home · Activity · All-time · You ═══════════════════════════
+  // One page, four views (data-view), switched by the hash so Back works.
+  const VIEWS = ['home', 'activity', 'alltime', 'you'];
+  let view = 'home';
+  const curView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : null; };
+  function route(first) {
+    if (/^#seasons-/.test(location.hash)) return;            // a season panel, over whichever tab is showing
+    const v = curView() || 'home', changed = v !== view;
+    view = v;
+    document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== v; });
+    document.querySelectorAll('#tabbar a').forEach(a => { if (a.dataset.tab === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (v === 'alltime') renderAllTime();
+    if (v === 'activity') { paintFeed(); loadFeed(); }
+    if (v === 'you') mountYouTab();
+    if (changed && !first) scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', () => route(false));
+  document.getElementById('tabbar').addEventListener('click', e => {
+    const a = e.target.closest('a[data-tab]'); if (!a) return;
+    if (a.dataset.tab === view) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); }
+  });
+  document.body.classList.add('has-tabs');
+
+  // ── All-time: You and Group, from the same ledger as the P&L ──
+  let atSeg = 'you';
+  document.getElementById('at-seg').addEventListener('click', e => {
+    const b = e.target.closest('[data-seg]'); if (!b) return;
+    atSeg = b.dataset.seg; renderAllTime();
+  });
+  const yearOf = l => {
+    if (l.year) return +l.year;
+    const m = String(l.label).match(/(\d{4})(?:-(\d{2}))?/);
+    if (m) return m[2] ? 2000 + +m[2] : +m[1];
+    return l.cat === 'Bernie Bet' ? 2026 : new Date().getFullYear();
+  };
+  const done = l => !/so far/.test(String(l.label));
+  const titleWinners = l => done(l) ? winnersOf(l) : [];
+  const median = a => { const s = a.slice().sort((x, y) => x - y), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : 0; };
+  // Buy-ins aren't stored, only nets: a loser put in what they lost, a winner the usual buy-in.
+  // Sunday Bets has no buy-in (head-to-head bets), so it's left out of the return.
+  function stakeIn(l, p) {
+    if (l.cat === 'Sunday Bets') return 0;
+    const v = l.nets[p]; if (v == null) return 0;
+    if (v < 0) return -v;
+    const neg = Object.values(l.nets).filter(x => x < 0);
+    return neg.length ? -median(neg) : 0;
+  }
+  function statsFor(p, L) {
+    const mine = L.filter(l => p in l.nets);
+    const net = mine.reduce((t, l) => t + l.nets[p], 0);
+    const staked = mine.filter(l => l.cat !== 'Sunday Bets');
+    const inv = staked.reduce((t, l) => t + stakeIn(l, p), 0), back = staked.reduce((t, l) => t + l.nets[p], 0);
+    // A shared title (tied for first) counts as half, the same as the Golf Majors page.
+    const titles = mine.filter(l => titleWinners(l).includes(p)).map(l => ({ cat: l.cat, y: yearOf(l), label: l.label, w: 1 / titleWinners(l).length }));
+    return { net, inv, roi: inv ? back / inv : null, titles, seasons: mine.length, events: new Set(mine.map(l => l.cat)).size, mine };
+  }
+  const evIcon = c => ((window.gayiEvent && gayiEvent.byLedger(c)) || {}).icon || '🏆';
+  const yy = y => "'" + String(y).slice(2);
+  const tsum = T => +T.reduce((t, x) => t + x.w, 0).toFixed(1);
+  const pct = r => (r >= 0 ? '+' : '−') + Math.abs(Math.round(r * 100)) + '%';
+
+  function chartSVG(points, W) {
+    if (points.length < 2) return '<div class="at-note">Needs a second year of results.</div>';
+    const H = 118, vals = points.map(x => x[1]), mn = Math.min(0, ...vals), mx = Math.max(0, ...vals), span = (mx - mn) || 1;
+    const px = i => 10 + i * (W - 20) / (points.length - 1), py = v => 12 + (1 - (v - mn) / span) * (H - 30);
+    const path = 'M' + points.map((x, i) => px(i).toFixed(1) + ',' + py(x[1]).toFixed(1)).join('L');
+    const deltas = points.map((x, i) => [x[0], x[1] - (i ? points[i - 1][1] : 0)]);
+    const best = deltas.reduce((a, b) => b[1] > a[1] ? b : a), worst = deltas.reduce((a, b) => b[1] < a[1] ? b : a);
+    const bi = points.findIndex(x => x[0] === best[0]), wi = points.findIndex(x => x[0] === worst[0]);
+    const step = Math.ceil(points.length / 5);
+    const lbl = (i, txt, cls, below) => { const x = px(i), anchor = x > W * 0.6 ? 'end' : x < W * 0.3 ? 'start' : 'middle'; return `<text x="${x + (anchor === 'end' ? -8 : anchor === 'start' ? 8 : 0)}" y="${py(points[i][1]) + (below ? 18 : -9)}" text-anchor="${anchor}" class="${cls}">${txt}</text>`; };
+    return `<svg class="at-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <line x1="0" x2="${W}" y1="${py(0)}" y2="${py(0)}" class="zero"/>
+      <path d="${path}L${px(points.length - 1)},${py(0)}L${px(0)},${py(0)}Z" class="area ${points[points.length - 1][1] >= 0 ? 'up' : 'dn'}"/>
+      <path d="${path}" class="line ${points[points.length - 1][1] >= 0 ? 'up' : 'dn'}"/>
+      ${points.map((x, i) => `<circle cx="${px(i)}" cy="${py(x[1])}" r="${i === bi ? 4.5 : 2.5}" class="${i === bi ? 'best' : 'pt'}"/>`).join('')}
+      ${best[1] > 0 ? lbl(bi, `${best[0]} · best year ${money(best[1])}`, 'lb best') : ''}
+      ${worst[1] < 0 && wi !== bi ? lbl(wi, `${worst[0]} · ${money(worst[1])}`, 'lb worst', true) : ''}
+      ${points.map((x, i) => i % step === 0 || i === points.length - 1 ? `<text x="${px(i)}" y="${H - 2}" text-anchor="middle" class="yr">${yy(x[0])}</text>` : '').join('')}
+    </svg>`;
+  }
+  // Your net against each person: each bet's losing money goes to its winners in proportion to
+  // what they won (the same rule as Who paid whom), netted per pair.
+  function rivalsFor(me, g) {
+    const r = {};
+    g.pairs.forEach(f => { if (f.to === me) r[f.from] = (r[f.from] || 0) + f.v; else if (f.from === me) r[f.to] = (r[f.to] || 0) - f.v; });
+    return Object.entries(r).sort((a, b) => b[1] - a[1]);
+  }
+  const card = (inner, cls = '') => `<div class="at-card ${cls}">${inner}</div>`;
+  const lab = (t, sub) => `<div class="section-label at-lab"><span>${t}</span>${sub ? `<span class="at-sub">${sub}</span>` : ''}</div>`;
+  const barRow = (v, max, half) => `<span class="at-bar">${half ? `<span class="neg">${v < 0 ? `<i style="width:${Math.min(100, -v / max * 100)}%"></i>` : ''}</span><span class="mid"></span>` : ''}<span class="pos">${v > 0 ? `<i style="width:${Math.min(100, v / max * 100)}%"></i>` : ''}</span></span>`;
+
+  window.renderAllTime = renderAllTime;
+  function renderAllTime() {
+    if (view !== 'alltime') return;
+    document.querySelectorAll('#at-seg [data-seg]').forEach(b => b.classList.toggle('on', b.dataset.seg === atSeg));
+    document.getElementById('at-you').hidden = atSeg !== 'you';
+    document.getElementById('at-group').hidden = atSeg !== 'group';
+    const L = ledgers(), g = groupData(), me = (window.GAYI && GAYI.me && GAYI.me()) || '';
+    const first = Math.min(...L.map(yearOf).filter(Boolean));
+    if (isFinite(first)) document.getElementById('at-kicker').textContent = '🏆 Since ' + first;
+    const W = Math.min(document.getElementById('at-you').clientWidth || document.querySelector('[data-view="alltime"]').clientWidth - 40 || 340, 760) - 34;
+    if (atSeg === 'you') {
+      const el = document.getElementById('at-you');
+      if (!me) { el.innerHTML = card('<div class="at-note">Pick your name on the You tab to see your all-time.</div>'); return; }
+      const st = statsFor(me, L);
+      if (!st.seasons) { el.innerHTML = card(`<div class="at-note">Nothing on the books for ${esc(me)} yet.</div>`); return; }
+      const ranked = g.people.filter(x => x.p !== 'Others'), rank = ranked.findIndex(x => x.p === me) + 1;
+      // Trophy case
+      const T = st.titles.slice().sort((a, b) => a.y - b.y);
+      const byCat = {}; T.forEach(t => byCat[t.cat] = +((byCat[t.cat] || 0) + t.w).toFixed(1));
+      const tn = tsum(T);
+      const most = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0], last = T[T.length - 1];
+      // Over time: running total at the end of each year
+      const years = [...new Set(st.mine.map(yearOf))].sort((a, b) => a - b); let run = 0;
+      const pts = years.map(y => { run += st.mine.filter(l => yearOf(l) === y).reduce((t, l) => t + l.nets[me], 0); return [y, Math.round(run)]; });
+      // Rivals
+      const riv = rivalsFor(me, g), rmax = Math.max(1, ...riv.map(x => Math.abs(x[1])));
+      const core = riv.filter(x => x[0] !== 'Others'), low = core[core.length - 1];
+      const rivNote = !low ? '' : low[1] < 0 ? `Nemesis: ${esc(low[0])}, ${money(low[1])} all-time.` : `Toughest: ${esc(low[0])}, only ${money(low[1])} all-time.`;
+      // Event cards (moved here from Home)
+      const tiles = (window.__atList || []);
+      el.innerHTML =
+        card(`<div class="at-top"><div><div class="at-k">Your all-time</div><div class="at-big ${st.net >= 0 ? 'up' : 'dn'}">${money(st.net)}</div>
+            <div class="at-s">${st.inv ? `$${Math.round(st.inv).toLocaleString()} in · <b>${pct(st.roi)} return</b>` : ''}</div></div>
+            ${rank ? `<span class="at-rank">${rank === 1 ? '🥇 ' : ''}${ord(rank)} of ${ranked.length}</span>` : ''}</div>
+          <div class="at-stats"><div><b>${tn}</b><span>title${tn === 1 ? '' : 's'}</span></div><div><b>${st.seasons}</b><span>seasons</span></div><div><b>${st.events}</b><span>events</span></div></div>`) +
+        lab('Trophy case', T.length ? `${tn} title${tn === 1 ? '' : 's'}${T.some(t => t.w < 1) ? ' · dashed = shared' : ''}` : '') +
+        card(T.length ? `<div class="at-trophies">${T.map(t => `<span class="at-tro${t.w < 1 ? ' shared' : ''}" title="${esc(t.cat + ' ' + t.label)}">${evIcon(t.cat)} ${yy(t.y)}</span>`).join('')}</div>
+            <div class="at-note">Most: ${evIcon(most[0])} ${esc(most[0])} ×${most[1]} · Latest: ${evIcon(last.cat)} ${esc(last.cat)}, ${last.y}</div>`
+          : '<div class="at-note">No titles yet. Next one\'s yours.</div>') +
+        lab('Over time', 'running total') + card(chartSVG(pts, W)) +
+        (riv.length ? lab('Rivals', 'your net vs each') + card(riv.map(([n, v]) => `<div class="at-riv"><span class="at-nm"><i style="background:${gcol(n)}"></i>${esc(n)}</span>${barRow(v, rmax, riv.some(x => x[1] < 0))}<b class="${v >= 0 ? 'up' : 'dn'}">${money(v)}</b></div>`).join('') + (rivNote ? `<div class="at-note">${rivNote}</div>` : '')) : '') +
+        (tiles.length ? lab('By event') + `<div class="at-rot at-static">${tiles.map(a => `<a class="at-tile" href="${a.href}"${a.open ? ` data-open="${esc(a.open)}"` : ''}><div class="at-k">${a.k}</div><div class="at-v">${esc(a.v)}</div><div class="at-s">${esc(a.s)}</div></a>`).join('')}</div>` : '') +
+        `<div class="at-foot">Return counts buy-in bets only (not Sunday Bets). Rivals split each bet's losing money across its winners.</div>`;
+      el.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); } };
+    } else {
+      const el = document.getElementById('at-group-body');
+      const gL = g.L, tcount = {}, lastWin = {};
+      gL.forEach(l => titleWinners(l).forEach((p, _, ws) => { tcount[p] = +((tcount[p] || 0) + 1 / ws.length).toFixed(1); lastWin[p] = Math.max(lastWin[p] || 0, yearOf(l)); }));
+      const max = Math.max(1, ...g.people.map(x => Math.abs(x.v)));
+      const board = g.people.map((x, i) => `<div class="at-lb${x.p === me ? ' me' : ''}"><div class="at-lb-line"><span class="at-rk">${i + 1}</span><span class="at-nm"><i style="background:${gcol(x.p)}"></i>${esc(x.p)}</span>${barRow(x.v, max, true)}<span class="at-tc">${tcount[x.p] ? '🏆' + tcount[x.p] : ''}</span><b class="${x.v >= 0 ? 'up' : 'dn'}">${money(x.v)}</b></div>
+          <div class="at-lb-more">${x.rows.map(r => `<div><span>${esc(r.k)}</span><b class="${r.v >= 0 ? 'up' : 'dn'}">${cash(r.v)}</b></div>`).join('')}</div></div>`).join('');
+      // Records
+      const raw = ledgers().filter(done);
+      let big = null; raw.forEach(l => Object.entries(l.nets).forEach(([p, v]) => { if (!big || v > big.v) big = { p, v, l }; }));
+      const topT = Math.max(0, ...Object.values(tcount)), mostT = Object.keys(tcount).filter(p => tcount[p] === topT);
+      const nextT = Object.entries(tcount).filter(([p]) => !mostT.includes(p)).sort((a, b) => b[1] - a[1])[0];
+      const roi = g.people.filter(x => x.p !== 'Others').map(x => { const s = statsFor(x.p, gL); return [x.p, s.roi, s.inv]; }).filter(x => x[1] != null && x[2] >= 150).sort((a, b) => b[1] - a[1]);
+      const regulars = (window.GAYI && GAYI.PEOPLE) || [];
+      const never = regulars.filter(p => gL.some(l => p in l.nets) && !tcount[p]);
+      const drought = regulars.filter(p => tcount[p]).sort((a, b) => lastWin[a] - lastWin[b]);
+      const oldest = drought.length ? drought.filter(p => lastWin[p] === lastWin[drought[0]]) : [];
+      let pot = null; raw.forEach(l => { const v = Object.values(l.nets).filter(x => x > 0).reduce((a, b) => a + b, 0); if (!pot || v > pot.v) pot = { v, l }; });
+      const lname = l => `${l.cat} ${l.cat === 'Golf Majors' ? '' : l.label}`.trim();
+      const recs = [
+        big && ['💸', 'Biggest single win', `${big.p} ${money(big.v)}`, lname(big.l)],
+        topT && ['🏆', 'Most titles', `${mostT.join(' & ')}, ${topT}${mostT.length > 1 ? ' each' : ''}`, nextT ? `${nextT[0]} next with ${nextT[1]}` : ''],
+        roi.length && ['📈', 'Best return', `${roi[0][0]} ${pct(roi[0][1])}`, roi[1] ? `${roi[1][0]} ${pct(roi[1][1])}` : ''],
+        never.length ? ['🏜️', 'Still waiting on a first title', never.join(', '), ''] : oldest.length && ['🏜️', 'Longest drought', oldest.join(' & '), `No title since ${lastWin[oldest[0]]}`],
+        pot && ['💰', 'Most money won in one season', `$${Math.round(pot.v).toLocaleString()}`, lname(pot.l)],
+      ].filter(Boolean);
+      // Who owns each event: most titles
+      const rawL = ledgers();
+      const kings = [...new Set(rawL.map(l => l.cat))].map(c => { const w = {}; rawL.filter(l => l.cat === c).forEach(l => titleWinners(l).forEach((p, _, ws) => w[p] = +((w[p] || 0) + 1 / ws.length).toFixed(1))); const top = Math.max(0, ...Object.values(w)); return [c, Object.keys(w).filter(p => w[p] === top), top]; }).filter(k => k[2]).sort((a, b) => b[2] - a[2]);
+      el.innerHTML = lab('Leaderboard', 'tap a name') + card(board + `<div class="at-note">Adds up to $0. Others is ${OTHERS.join(', ')}.</div>`, 'at-tight') +
+        lab('Records') + card(recs.map(([ic, k, v, s]) => `<div class="at-rec"><span class="at-ric">${ic}</span><div><div class="at-rk2">${k}</div><b>${esc(v)}</b></div><span class="at-rs">${esc(s)}</span></div>`).join(''), 'at-tight') +
+        lab('Who owns each event', 'most titles') + card(kings.map(([c, ps, n]) => `<div class="at-king"><span>${evIcon(c)}</span><span class="at-kc">${esc(c)}</span><b>${esc(ps.join(' & '))}</b><em>×${n}</em></div>`).join(''), 'at-tight') +
+        lab('Money flow') + `<a class="at-link" href="#" onclick="event.preventDefault();openGroupAllTime()"><span>👥 Who paid whom</span><span>›</span></a>`;
+      el.onclick = e => { const r = e.target.closest('.at-lb'); if (r) r.classList.toggle('open'); };
+    }
+  }
+
+  // ── Activity: the server's feed (feed/), newest first ──
+  const FEED_SEEN = 'gayi_feed_seen';
+  let feed = null, feedSeenBefore = +localStorage.getItem(FEED_SEEN) || 0, actFilter = 'all';
+  async function loadFeed() {
+    try {
+      const r = await fetch(FB + '/feed.json?orderBy=%22%24key%22&limitToLast=100', { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status);
+      const v = await r.json();
+      feed = Object.values(v || {}).filter(x => x && x.at).sort((a, b) => b.at - a.at);
+    } catch (e) { if (!feed) feed = []; }
+    paintBadge(); if (view === 'activity') paintFeed();
+  }
+  function paintBadge() {
+    const me = (window.GAYI && GAYI.me && GAYI.me()) || '', seen = +localStorage.getItem(FEED_SEEN) || 0;
+    const n = (feed || []).filter(x => x.at > seen && x.who !== me).length;
+    const b = document.getElementById('tab-badge'); if (!b) return;
+    b.textContent = n > 9 ? '9+' : n; b.hidden = !n || view === 'activity';
+  }
+  const ACT_FILTERS = [['all', 'All'], ['mine', 'Mine'], ['sunday', 'Sunday'], ['draft', 'Drafts'], ['cash', 'Cashes']];
+  document.getElementById('act-filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { actFilter = b.dataset.f; paintFeed(); } });
+  function paintFeed() {
+    const box = document.getElementById('act-list'), fl = document.getElementById('act-filters');
+    const me = (window.GAYI && GAYI.me && GAYI.me()) || '';
+    fl.innerHTML = ACT_FILTERS.filter(([k]) => k !== 'mine' || me).map(([k, l]) => `<button data-f="${k}" class="${k === actFilter ? 'on' : ''}">${l}</button>`).join('');
+    if (!feed) { box.innerHTML = '<div class="gy-skel"><i></i><i></i><i></i></div>'; return; }
+    const list = feed.filter(x => actFilter === 'all' || (actFilter === 'mine' ? x.who === me || (x.names || []).includes(me) : actFilter === 'sunday' ? x.kind === 'sunday' : x.kind === actFilter));
+    // What's new since your last visit keeps its dot while you're here; the badge clears.
+    if (feed.length) { localStorage.setItem(FEED_SEEN, String(Math.max(feed[0].at, +localStorage.getItem(FEED_SEEN) || 0))); paintBadge(); }
+    if (!list.length) { box.innerHTML = `<div class="at-card"><div class="at-note">${feed.length ? 'Nothing here yet.' : 'Nothing yet. Slates, lock-ins, draft picks, cashes and results show up here as they happen.'}</div></div>`; return; }
+    const day = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return +d; }, today = day(Date.now());
+    const head = t => { const d = day(t); return d === today ? 'Today' : d === today - 864e5 ? 'Yesterday' : new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }); };
+    const when = t => { const m = Math.round((Date.now() - t) / 6e4); if (day(t) === today) return m < 1 ? 'now' : m < 60 ? m + 'm' : new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(' ', '').toLowerCase(); return new Date(t).toLocaleDateString('en-US', day(t) > today - 6 * 864e5 ? { weekday: 'short' } : { month: 'short', day: 'numeric' }); };
+    const groups = []; list.forEach(x => { const h = head(x.at); if (!groups.length || groups[groups.length - 1][0] !== h) groups.push([h, []]); groups[groups.length - 1][1].push(x); });
+    const bold = (t, who) => who && t.startsWith(who) ? `<b>${esc(who)}</b>${esc(t.slice(who.length))}` : `<b>${esc(t)}</b>`;
+    box.innerHTML = groups.map(([h, xs]) => `<div class="section-label at-lab"><span>${esc(h)}</span></div><div class="at-card at-tight act-card">${xs.map(x =>
+      `<a class="act-row" href="${esc(x.url || '#')}"><span class="act-ic">${esc(x.icon || '•')}</span><span class="act-main"><span class="act-t">${bold(x.t || '', x.who)}</span>${x.s ? `<span class="act-s">${esc(x.s)}</span>` : ''}</span><span class="act-w">${x.at > feedSeenBefore && x.who !== me ? '<i class="act-new"></i>' : ''}${when(x.at)}</span></a>`).join('')}</div>`).join('');
+  }
+  loadFeed(); setInterval(() => { if (!document.hidden) loadFeed(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (view !== 'activity') feedSeenBefore = +localStorage.getItem(FEED_SEEN) || 0; loadFeed(); } });
+  window.addEventListener('gayi-me', () => { paintBadge(); if (view === 'activity') paintFeed(); if (view === 'alltime') renderAllTime(); });
+
+  // ── You: the same panel the menu opens elsewhere, plus this page's tools ──
+  let youMounted = false;
+  function mountYouTab() {
+    if (!window.GAYI || !GAYI.mountYou) return setTimeout(mountYouTab, 200);
+    if (!youMounted) { GAYI.mountYou(document.getElementById('you-panel')); youMounted = true; }
+    const tools = (GAYI.tools && GAYI.tools()) || [];
+    document.getElementById('you-tools').innerHTML = tools.length ? `<div class="gy-sec">The group</div><div class="at-card at-tight">${tools.map((t, i) => `<a class="at-link in" href="#" data-ti="${i}"><span>${t.icon} ${esc(t.label)}${t.on ? ' <em>On</em>' : ''}</span><span>›</span></a>`).join('')}</div>` : '';
+    document.getElementById('you-tools').onclick = e => { const a = e.target.closest('[data-ti]'); if (!a) return; e.preventDefault(); const t = GAYI.tools()[+a.dataset.ti]; if (t) { t.click(); setTimeout(mountYouTab, 300); } };
+  }
+  route(true);
+
   window.openGroupAllTime = () => {
     const wrap = panelWrap();
     const g = groupData(), me = (window.GAYI && GAYI.me && GAYI.me()) || '';
@@ -1531,7 +1871,7 @@ setTimeout(() => {
   window.closeGroupAllTime = () => {
     const back = window.__seasonsBack && seasonsCat; window.__seasonsBack = 1; const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; seasonsCat = null; if (/^#seasons-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     // Came here from a season's own page: close onto the archive, not the top of Home.
-    if (back && scrollY < 50) document.getElementById('archive').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (back && view === 'alltime' && atSeg === 'group' && scrollY < 50) document.getElementById('archive').scrollIntoView({ block: 'start', behavior: 'instant' });
   };
 
   const SNAP = 'gayi_dash_snap';
@@ -1744,8 +2084,9 @@ setTimeout(() => {
     const box = document.getElementById('dash-alltime');
     const wasOpen = !!box.querySelector('.at-pl[open]');
     const sig = JSON.stringify(at);
-    box.innerHTML = `<div class="at-head"><div class="section-label">${at.length ? 'Your all-time' : 'All-time'}</div><button class="at-group" type="button" onclick="openGroupAllTime()">Group all-time <span aria-hidden="true">›</span></button></div>` + plTile.replace('<details class="at-pl">', `<details class="at-pl"${wasOpen ? ' open' : ''}>`) +
-      (at.length ? '<div class="at-rot" id="at-rot"></div><div class="at-dots" id="at-dots"></div>' : '');
+    // Home keeps the P&L; the event cards and the group view live on the All-time tab.
+    window.__atList = at.slice();
+    box.innerHTML = `<div class="at-head"><div class="section-label">${at.length ? 'Your all-time' : 'All-time'}</div><a class="at-group" href="#alltime">All-time <span aria-hidden="true">›</span></a></div>` + plTile.replace('<details class="at-pl">', `<details class="at-pl"${wasOpen ? ' open' : ''}>`);
     const R = window.__atRot || (window.__atRot = { pg: 0, timer: 0 });
     if (R.sig !== sig) { R.sig = sig; R.pg = 0; }
     R.list = at;
@@ -1765,6 +2106,7 @@ setTimeout(() => {
     box.onclick = e => { const t = e.target.closest('[data-open]'); if (t) { e.preventDefault(); openSeasons(t.dataset.open); } };
     renderArchive();
     refreshSeasons();
+    renderAllTime();
     document.getElementById('at-dots') && (document.getElementById('at-dots').onclick = e => { const b = e.target.closest('[data-pg]'); if (!b) return; R.pg = +b.dataset.pg; R.held = Date.now(); show(true); });
     if (!R.timer && !matchMedia('(prefers-reduced-motion: reduce)').matches) R.timer = setInterval(() => {
       if (document.hidden || pages() < 2 || Date.now() - (R.held || 0) < 12000) return;

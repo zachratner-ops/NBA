@@ -501,7 +501,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '41';  // keep in step with sw.js CACHE (gayi-v41), so we can tell what a phone is running
+  const VERSION = '42';  // keep in step with sw.js CACHE (gayi-v42), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -611,13 +611,17 @@
 
   // ── "You" panel ──
   let you = null;
-  function openYou() {
-    if (!you) {
-      you = document.createElement('div');
-      you.className = 'gy-wrap';
-      you.addEventListener('click', e => {
+  // Home's You tab shows the same panel inline (GAYI.mountYou); anywhere else it opens as a sheet.
+  let youInline = false;
+  GAYI.mountYou = function (el) {
+    if (you && !youInline) you.remove();
+    you = el; youInline = true; youWire(el); paintYou();
+  };
+  GAYI.tools = () => TOOLS.map(b => ({ label: b.getAttribute('aria-label'), icon: TOOL_ICON[b.getAttribute('aria-label')] || '•', on: b.classList.contains('active'), click: () => b.click() }));
+  function youWire(el) {
+      el.addEventListener('click', e => {
         const t = e.target.closest('[data-act]');
-        if (e.target === you || e.target.classList.contains('gy-bg')) return closeYou();
+        if (!youInline && (e.target === you || e.target.classList.contains('gy-bg'))) return closeYou();
         if (!t) return;
         const act = t.dataset.act;
         if (act === 'close') closeYou();
@@ -627,7 +631,7 @@
         else if (act === 'test') testPush(t.dataset.v);
         else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; paintYou(); }); }
       });
-      you.addEventListener('change', e => {
+      el.addEventListener('change', e => {
         if (e.target.matches('[data-fab]')) { if (e.target.checked) localStorage.setItem('gayi_fab', 'on'); else localStorage.removeItem('gayi_fab'); qlMount(); return; }
         const t = e.target.closest('[data-topic]');
         if (!t) return;
@@ -635,12 +639,19 @@
         localStorage.setItem('gayi_topics', JSON.stringify(tp));
         syncSub();
       });
+  }
+  function openYou() {
+    if (youInline) { location.hash = '#you'; return; }
+    if (!you) {
+      you = document.createElement('div');
+      you.className = 'gy-wrap';
+      youWire(you);
       document.body.appendChild(you);
     }
     paintYou();
     requestAnimationFrame(() => you.classList.add('open'));
   }
-  function closeYou() { if (you) you.classList.remove('open'); if (!busy) youMsg = ''; }
+  function closeYou() { if (you && !youInline) you.classList.remove('open'); if (!busy) youMsg = ''; }
   let youMsg = '';
   function toastYou(msg) { youMsg = msg; const el = you && you.querySelector('.gy-msg'); if (el) { el.textContent = msg; el.classList.add('show'); } }
   function paintYou() {
@@ -662,8 +673,8 @@
       if (deferredInstall) install = `<button class="gy-btn ghost" data-act="install">📲 Install the app</button>`;
       else if (isIOS) install = `<div class="gy-note">Add it to your Home Screen for the full-screen app: <b>Share</b> → <b>Add to Home Screen</b>.</div>`;
     }
-    you.innerHTML = `<div class="gy-bg"></div><div class="gy" role="dialog" aria-label="You">
-      <button class="gy-x" data-act="close" aria-label="Close">✕</button>
+    you.innerHTML = `${youInline ? '' : '<div class="gy-bg"></div>'}<div class="gy${youInline ? ' gy-inline' : ''}"${youInline ? '' : ' role="dialog" aria-label="You"'}>
+      ${youInline ? '' : '<button class="gy-x" data-act="close" aria-label="Close">✕</button>'}
       <div class="gy-h">${me ? 'Hey, ' + me : 'Who are you?'}</div>
       <div class="gy-s">Used across every bet on the site, so pages know which picks and teams are yours. Saved on this device.</div>
       <div class="gy-names">${PEOPLE.map(n => `<button class="gy-name${n === me ? ' on' : ''}" data-act="name" data-v="${n}">${n}</button>`).join('')}</div>

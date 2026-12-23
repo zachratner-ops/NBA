@@ -556,6 +556,7 @@ async function bbqcTrySlate(weekId, w) {
   if ((await notifyRef.child('slate').get()).val()) return;
   await bbqcPost(bbqcSlateMsg(w));
   await notifyRef.child('slate').set(true);
+  await feedAdd({ kind: 'sunday', icon: '🔥', t: (w.title || "This week's") + ' board is open', s: (w.poster ? w.poster + ' Edition · ' : '') + 'picks close at ' + bbqcRevealLabel(w), url: 'sunday-bets.html' });
   // Phones: the board is open, for everyone who hasn't picked yet.
   const notIn = bbqcStillOut(w);
   if (notIn.length) await sendPush({ topic: 'sunday', names: notIn }, { title: '🔥 Sunday Bets: ' + (w.title || "this week's board") + ' is open',
@@ -563,6 +564,14 @@ async function bbqcTrySlate(weekId, w) {
   console.log('[BBQC] slate posted for ' + (w.title || weekId));
 }
 
+// ── Activity feed (home page's Activity tab) ──
+// feed/<push id> = { at, icon, t, s, url, kind: sunday|locks|draft|cash|result, who }
+// The page reads the newest 100. Never throws.
+function feedAdd(item) {
+  if (!firebaseReady) return Promise.resolve();
+  const clean = {}; Object.keys(item).forEach(function(k) { if (item[k] != null && item[k] !== '') clean[k] = item[k]; });
+  return admin.database().ref('feed').push(Object.assign({ at: Date.now() }, clean)).catch(function(e) { console.error('[feed] write failed:', e.message); });
+}
 // Fire-and-forget GroupMe text post.
 function bbqcPost(text) {
   if (BBQC_DRY_RUN) { console.log('[BBQC GroupMe DRY RUN]\n' + text + '\n'); return Promise.resolve(); }
@@ -837,6 +846,7 @@ async function bbqcHandleWeek(weekId, w) {
       if (!count) continue;
       // Lock-ins go to phones now, not the GroupMe: everyone else in the group who wants them.
       await notifyRef.child('locks/' + name).set(true);
+      await feedAdd({ kind: 'sunday', icon: '🔒', who: name, t: name + ' locked in Sunday picks', s: (w.title ? w.title + ' · ' : '') + lockedCount + ' in so far', url: 'sunday-bets.html' });
       await sendPush({ topic: 'locks', names: BBQC_MEMBERS.filter(function(m) { return m !== name; }) },
         { title: '🔒 ' + name + ' is in', body: bbqcLockMsg(name, count, lockedCount, w), url: 'sunday-bets.html', tag: 'bbqc-lock-' + weekId })
         .catch(function(e) { console.error('[BBQC] lock push error:', e.message); });
@@ -856,6 +866,8 @@ async function bbqcHandleWeek(weekId, w) {
       const weeks = (await bbqcRef('weeks').get()).val() || {};
       await bbqcPost(bbqcFinalMsg(w, weeks));
       await notifyRef.child('final').set(true);
+      await feedAdd((function() { const fin = bbqcComputeWeek(w); const top = fin.players.slice().sort(function(a, b) { return fin.per[b].net - fin.per[a].net; }).slice(0, 3);
+        return { kind: 'sunday', icon: '🏁', t: (w.title || 'This week') + ' final', s: top.map(function(n) { return n + ' ' + bbqcMoney(fin.per[n].net); }).join(' · '), url: 'sunday-bets.html' }; })());
       await bbqcPushResults(weekId, w).catch(function(e) { console.error('[BBQC] result push error:', e.message); });
       console.log('[BBQC] finalize summary posted for ' + (w.title || weekId));
     }
@@ -893,6 +905,8 @@ async function bbqcPostLive(weekId) {
     const newIds = gradedLines.filter(function(id) { return !posted[id]; });
     if (!newIds.length) return;
     await bbqcPost(bbqcLiveMsg(w, newIds));
+    await feedAdd({ kind: 'sunday', icon: '📊', t: (w.title || 'Sunday Bets') + ': ' + gradedLines.length + ' of 5 in',
+      s: newIds.map(function(id) { const ln = w.lines[id], r = ln.result; return (ln.header || (ln.a + ' vs ' + ln.b)) + ' → ' + (r === 'push' ? 'Push' : r === 'a' ? ln.a : ln.b); }).join(' · '), url: 'sunday-bets.html' });
     const lines = {}; gradedLines.forEach(function(id) { lines[id] = true; });
     await notifyRef.child('live/lines').set(lines);
     console.log('[BBQC] live P&L posted for ' + (w.title || weekId) + ' (' + gradedLines.length + '/5)');
@@ -939,6 +953,7 @@ async function nbaousHandleLock(name, e) {
     const lockAt = (cfgSnap.val() || {}).lockAt;
     const when = lockAt ? new Date(lockAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : 'opening tip';
     await flag.set(true);
+    await feedAdd({ kind: 'locks', icon: '🏀', who: name, t: name + ' locked in NBA Over/Under picks', s: inNames.length + ' of ' + NBAOUS_MEMBERS.length + ' in', url: 'nba-ous.html' });
     await sendPush({ topic: 'locks', names: NBAOUS_MEMBERS.filter(function(m) { return m !== name; }) },
       { title: '🔒 ' + name + ' is in', body: nbaousLockMsg(name, inNames.length, out, when).split('\n').slice(0, 2).join(' '), url: 'nba-ous.html', tag: 'nbaous-lock' });
   } catch (err) { console.error('[NBA O/U] lock post error:', err.message); }
@@ -974,6 +989,7 @@ async function midtermsHandleLock(name, e) {
     const lockAt = (cfgSnap.val() || {}).lockAt || '2026-11-03T12:00:00Z';
     const when = new Date(lockAt).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
     await flag.set(true);
+    await feedAdd({ kind: 'locks', icon: '🗳️', who: name, t: name + ' locked in Midterms picks', s: inNames.length + ' of ' + BBQC_MEMBERS.length + ' in', url: 'midterms.html' });
     await sendPush({ topic: 'locks', names: BBQC_MEMBERS.filter(function(m) { return m !== name; }) },
       { title: '🔒 ' + name + ' is in', body: ['🗳️ ' + name + ' is locked in for the Midterms (' + inNames.length + '/' + BBQC_MEMBERS.length + ' in).',
         out.length ? 'Still out: ' + out.join(', ') + '. Picks lock ' + when + '.' : 'Everyone is in! Picks reveal at ' + when + '.'].join(' '), url: 'midterms.html', tag: 'midterms-lock' });
@@ -1114,6 +1130,7 @@ async function nflpHandlePick(key, pick) {
     lines.push('🔗 ' + NFLP_PAGE);
     await nflpPost(lines.join('\n'));
     await flag.set(true);
+    await feedAdd({ kind: 'draft', icon: '🏈', who: pick.owner, t: pick.owner + ' took ' + p.name + ' (' + p.pos + ', ' + p.team + ')', s: 'Pick ' + (i + 1) + ' · NFL Playoff Fantasy' + (seq[i + 1] ? ' · ' + seq[i + 1].owner + ' is up' : ''), url: 'nfl-playoffs.html' });
     if (seq[i + 1]) sendPush({ topic: 'clock', names: [seq[i + 1].owner] }, { title: "🏈 You're on the clock", body: 'Pick ' + (i + 2) + ' in NFL Playoff Fantasy. ' + pick.owner + ' just took ' + p.name + '.', url: 'nfl-playoffs.html', tag: 'nflp-clock' }).catch(function() {});
   } catch (err) { console.error('[NFLP] pick post error:', err.message); }
 }
@@ -1177,6 +1194,7 @@ async function n9HandlePick(key, pick) {
     lines.push('🔗 ' + N9_PAGE);
     await n9Post(lines.join('\n'));
     await flag.set(true);
+    await feedAdd({ kind: 'draft', icon: '💰', who: pick.owner, t: pick.owner + ' took the ' + n9Name(pick.team), s: 'Pick ' + (i + 1) + ' · NFL Playoff 9s' + (seq[i + 1] ? ' · ' + seq[i + 1].owner + ' is up' : ''), url: 'nfl-9s.html' });
     if (seq[i + 1]) sendPush({ topic: 'clock', names: [seq[i + 1].owner] }, { title: "🏈 You're on the clock", body: 'Pick ' + (i + 2) + ' in the NFL 9s. ' + pick.owner + ' just took the ' + n9Name(pick.team) + '.', url: 'nfl-9s.html?tab=draft', tag: 'n9-clock' }).catch(function() {});
   } catch (err) { console.error('[N9] pick post error:', err.message); }
 }
@@ -1298,9 +1316,15 @@ async function n9Tick(force) {
     for (const x of due) {
       await n9Post(n9CashMsg(x, r.L, cfg));
       await n9Ref('notify/cashes/' + n9Key(x.id)).set(true);
+      await feedAdd({ kind: 'cash', icon: '💰', who: x.owner, t: x.owner + ' cashed ' + n9Money(x.amount),
+        s: x.kind === 'sweep' ? 'Last to cash: the rest of pot ' + x.pot : n9Name(x.team) + ' ' + ({ easy: 'Easy Way', hard: 'Hard Way', final: 'Final Way' })[x.kind] + ' · ' + x.team + ' ' + x.score + ', ' + x.opp + ' ' + x.oppScore, url: 'nfl-9s.html' });
       await n9PushCash(x, cfg).catch(function(e) { console.error('[N9] push error:', e.message); });
     }
-    if (r.seasonOver && !notify.final) { await n9Post(n9StandingsMsg(r.L)); await n9Ref('notify/final').set(true); }
+    if (r.seasonOver && !notify.final) {
+      await n9Post(n9StandingsMsg(r.L)); await n9Ref('notify/final').set(true);
+      const top = r.L.standings[0];
+      if (top) await feedAdd({ kind: 'result', icon: '🏁', t: 'NFL Playoff 9s final', s: top.owner + ' wins, ' + (top.net >= 0 ? '+' : '-') + n9Money(Math.abs(top.net)), url: 'nfl-9s.html' });
+    }
     return { posted: due.length, cashes: r.L.cashes.length };
   } catch (e) {
     console.error('[N9] tick error:', e.message);
@@ -1462,6 +1486,7 @@ async function bbqcDoFinalCall(id, w) {
   await notifyRef.child('finalcall').set(true);
   const out = bbqcStillOut(w);
   if (!out.length) return;   // everyone's in: nothing to chase
+  await feedAdd({ kind: 'sunday', icon: '🚨', t: 'Final call: Sunday picks close in 30 minutes', s: 'Still out: ' + out.join(', '), url: 'sunday-bets.html' });
   await bbqcPost(['🚨 Final call — Sunday Bets ' + (w.title || ''), 'Picks close in 30 minutes (' + bbqcRevealLabel(w) + ').',
     '🕐 Still out: ' + out.join(', '), '', '🔗 ' + BBQC_PAGE].join('\n'));
   await sendPush({ topic: 'sunday', names: out }, { title: '🚨 30 minutes to get your Sunday picks in', body: 'Picks close at ' + bbqcRevealLabel(w) + ', then everything reveals.', url: 'sunday-bets.html', tag: 'bbqc-final-' + id })
@@ -1473,6 +1498,8 @@ async function bbqcDoReveal(id, w) {
   const notifyRef = bbqcRef('notify/' + id);
   if ((await notifyRef.child('reveal').get()).val()) return;
   await bbqcPost(bbqcOnTheLineMsg(w));            // #1 what's on the line (per bet + $)
+  try { const tot = bbqcMatchups(w).pairs.reduce(function(t, x) { return t + x.total; }, 0);
+    await feedAdd({ kind: 'sunday', icon: '🎯', t: (w.title || 'Sunday Bets') + ' revealed', s: '$' + tot + ' riding across the board', url: 'sunday-bets.html' }); } catch (e) {}
   const ml = bbqcMoneyLineMsg(w);                 // #2 money on the line (matchups + exposure)
   if (ml) await bbqcPost(ml);
   await notifyRef.child('reveal').set(true);
@@ -2042,6 +2069,7 @@ async function postWCPickGroupMe(draft, team, pickerOwner, pickIndex) {
       req.end();
     });
     console.log('WC GroupMe pick ' + (pickIndex + 1) + ' posted');
+    feedAdd({ kind: 'draft', icon: '⚽', who: pickerOwner, t: pickerOwner + ' took ' + team.name, s: 'Pick ' + (pickIndex + 1) + ' of ' + total + ' · World Cup' + (nextOwner ? ' · ' + nextOwner + ' is up' : ''), url: 'wc-draft.html?slug=' + (draft.slug || 'wc2026') });
   } catch(e) {
     console.error('WC GroupMe post failed:', e.message);
   }
@@ -2369,6 +2397,7 @@ async function pushWCMatchesToFirebase() {
       const fin = computeWCFinancials(merged, teamOwners, participants);
       for (const tie of newTies) {
         await postWCTieGroupMe(tie, teamOwners, fin.tiePotTotal);
+        feedAdd({ kind: 'cash', icon: '🚨', t: "There's been a tie: " + tie.homeTeam + ' ' + tie.homeScore + '–' + tie.awayScore + ' ' + tie.awayTeam, s: 'World Cup tie pot', url: 'wc-draft.html?slug=wc2026' });
       }
     }
 
