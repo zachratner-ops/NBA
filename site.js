@@ -161,6 +161,7 @@
     const blocked = t => {
       if (!(t instanceof Element)) return true;
       if (body.style.overflow === 'hidden' || root.style.overflow === 'hidden') return true;
+      if (t.closest('.ql')) return true;   // dragging the 🍺 button isn't a pull
       if (document.querySelector('.gy-wrap.open, .sheet-wrap.open, .sb-menu.open, .ql.open, .modal.open, .modal-bg.open, .modal-bg[style*="flex"], .modal-bg[style*="block"]')) return true;
       if (t.closest('[role=dialog], input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return true;
       for (let el = t; el && el !== body; el = el.parentElement) if (el.scrollTop > 0) return true; // inside something scrolled
@@ -501,7 +502,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '45';  // keep in step with sw.js CACHE (gayi-v45), so we can tell what a phone is running
+  const VERSION = '46';  // keep in step with sw.js CACHE (gayi-v46), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -684,7 +685,7 @@
       <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}" ${notifyOn() ? '' : 'disabled'}>${l}</button>`).join('')}</div>
       <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>
       <div class="gy-sec">Drinks</div>
-      <div class="gy-topics"><label class="gy-tog"><span>🍺 Quick-log button on every page<small class="gy-tog-sub">A button in the corner to log any day's drinks</small></span><input type="checkbox" data-fab ${localStorage.getItem('gayi_fab') === 'on' ? 'checked' : ''} ${me ? '' : 'disabled'}><i></i></label></div>
+      <div class="gy-topics"><label class="gy-tog"><span>🍺 Quick-log button on every page<small class="gy-tog-sub">A button in the corner to log any day's drinks. Drag it to switch sides.</small></span><input type="checkbox" data-fab ${localStorage.getItem('gayi_fab') === 'on' ? 'checked' : ''} ${me ? '' : 'disabled'}><i></i></label></div>
       ${me ? '' : '<div class="gy-note">Pick your name first.</div>'}
       ${install ? `<div class="gy-sec">App</div>${install}` : ''}
       <div class="gy-msg${youMsg ? ' show' : ''}">${youMsg.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>
@@ -745,7 +746,8 @@
       ql.className = 'ql';
       ql.innerHTML = `<div class="ql-dim" data-q="close"></div><div class="ql-card" role="dialog" aria-label="Quick drink log"></div><button class="ql-fab" aria-label="Log drinks"><span class="ql-ico">🍺</span><span class="ql-badge"></span></button>`;
       document.documentElement.appendChild(ql);   // outside <body>, so pull-to-refresh doesn't drag it along
-      ql.querySelector('.ql-fab').addEventListener('click', () => ql.classList.contains('open') ? qlClose() : qlOpen());
+      ql.querySelector('.ql-fab').addEventListener('click', () => { if (qlDragged) return; ql.classList.contains('open') ? qlClose() : qlOpen(); });
+      qlDrag(ql);
       ql.addEventListener('click', qlClick);
       ql.addEventListener('change', e => { if (e.target.matches('.ql-pick') && e.target.value) qlGo(e.target.value > qToday() ? qToday() : e.target.value); });
       document.addEventListener('click', e => { if (ql && ql.classList.contains('open') && !e.composedPath().includes(ql)) qlClose(); });   // the path, not e.target: the tapped button may be redrawn away
@@ -753,6 +755,40 @@
       window.addEventListener('online', qlFlush);
     }
     qlLoad();
+  }
+  // Drag the button sideways and let go: it snaps to whichever side is nearer, and stays there.
+  let qlDragged = false;
+  function qlDrag(ql) {
+    const fab = ql.querySelector('.ql-fab'), SIDE = 'gayi_fab_side';
+    if (localStorage.getItem(SIDE) === 'left') ql.classList.add('ql-left');
+    let x0 = null, id = null, on = false;
+    fab.addEventListener('pointerdown', e => {
+      if (ql.classList.contains('open') || (e.pointerType === 'mouse' && e.button)) return;
+      x0 = e.clientX; id = e.pointerId; on = false;
+    });
+    fab.addEventListener('pointermove', e => {
+      if (x0 === null || e.pointerId !== id) return;
+      const d = e.clientX - x0;
+      if (!on && Math.abs(d) > 8) { on = true; ql.classList.add('ql-drag'); ql.classList.remove('ql-snap'); try { fab.setPointerCapture(id); } catch (er) {} }
+      if (on) fab.style.transform = `translateX(${d}px) scale(1.06)`;
+    });
+    const up = e => {
+      if (x0 === null || (e && e.pointerId !== id)) return;
+      const was = on; x0 = null; on = false;
+      if (!was) return;
+      qlDragged = true; setTimeout(() => { qlDragged = false; }, 50);   // the click that follows a drag isn't a tap
+      const r0 = fab.getBoundingClientRect(), left = r0.left + r0.width / 2 < innerWidth / 2;
+      ql.classList.remove('ql-drag');
+      fab.style.transform = '';
+      ql.classList.toggle('ql-left', left);
+      if (left) localStorage.setItem(SIDE, 'left'); else localStorage.removeItem(SIDE);
+      // Glide from where it was let go to its new spot.
+      const r1 = fab.getBoundingClientRect();
+      fab.style.transform = `translateX(${r0.left - r1.left}px)`;
+      requestAnimationFrame(() => requestAnimationFrame(() => { ql.classList.add('ql-snap'); fab.style.transform = ''; setTimeout(() => ql.classList.remove('ql-snap'), 360); }));
+    };
+    fab.addEventListener('pointerup', up);
+    fab.addEventListener('pointercancel', e => { if (on) up(e); else x0 = null; });
   }
   function qlOpen() { qlMsg = ''; qlGo(qlNext() || qToday()); ql.classList.add('open'); qlLoad(); }
   function qlClose() { ql.classList.remove('open'); }

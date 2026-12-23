@@ -37,8 +37,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .tabbar a[aria-current="page"] svg{stroke-width:2.2;}
 .tab-badge{position:absolute;top:-3px;left:calc(50% + 5px);background:#d32f2f;color:#fff;border-radius:9px;font:700 9px/15px var(--font);font-style:normal;padding:0 5px;min-width:15px;text-align:center;}
 body.has-tabs{padding-bottom:calc(64px + var(--sab));}
-body.has-tabs .main[data-view="home"]{padding-bottom:24px;}
-html.has-tabs:has(> .ql) body{padding-bottom:calc(136px + var(--sab));}
+body.has-tabs .main{padding-bottom:16px;}
+/* Room for the 🍺 button only when the page scrolls anyway (fitCheck), so a page that fits doesn't scroll. */
+html.has-tabs.fab-room body{padding-bottom:calc(136px + var(--sab));}
 .at-group{text-decoration:none;}
 .at-seg{display:flex;background:#e9e9e6;border-radius:10px;padding:3px;margin:12px 0 4px;}
 .at-seg button{flex:1;border:0;background:none;padding:7px 0;border-radius:8px;font:600 13px var(--font);color:#777;cursor:pointer;}
@@ -1854,6 +1855,19 @@ setTimeout(() => {
     document.getElementById('you-tools').innerHTML = tools.length ? `<div class="gy-sec">The group</div><div class="at-card at-tight">${tools.map((t, i) => `<a class="at-link in" href="#" data-ti="${i}"><span>${t.icon} ${esc(t.label)}${t.on ? ' <em>On</em>' : ''}</span><span>›</span></a>`).join('')}</div>` : '';
     document.getElementById('you-tools').onclick = e => { const a = e.target.closest('[data-ti]'); if (!a) return; e.preventDefault(); const t = GAYI.tools()[+a.dataset.ti]; if (t) { t.click(); setTimeout(mountYouTab, 300); } };
   }
+  // Does this tab's content fit above the bar? If it does, nothing extra; if it scrolls anyway,
+  // leave room at the end so the last row clears the 🍺 button.
+  function fitCheck() {
+    const root = document.documentElement, bar = document.getElementById('tabbar');
+    const vis = [...document.querySelectorAll('[data-view]')].filter(e => !e.hidden);
+    const bottom = Math.max(0, ...vis.map(e => e.getBoundingClientRect().bottom + scrollY));
+    const room = innerHeight - (bar ? bar.offsetHeight : 0);
+    root.classList.toggle('fab-room', !!root.querySelector(':scope > .ql') && bottom > room);
+  }
+  window.addEventListener('resize', fitCheck);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(fitCheck)); document.querySelectorAll('[data-view]').forEach(e => ro.observe(e)); }
+  window.addEventListener('hashchange', () => requestAnimationFrame(fitCheck));
+  setTimeout(fitCheck, 600);
   route(true);
 
   window.openGroupAllTime = () => {

@@ -290,6 +290,12 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .ql-ico{font-size:26px;filter:grayscale(.55);opacity:.8;transition:filter .15s,opacity .15s;}
 .ql-fab:hover .ql-ico,.ql.open .ql-ico{filter:none;opacity:1;}
 .ql-fab:active{transform:scale(.93);}
+/* Drag the button sideways to park it on the left or right (saved). */
+.ql-fab{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.ql.ql-left{right:auto;left:max(22px,calc(env(safe-area-inset-left) + 10px));}
+.ql.ql-left .ql-fab{margin-left:0;}
+.ql.ql-drag .ql-fab{transition:none;box-shadow:0 8px 22px rgba(0,0,0,.22);cursor:grabbing;}
+.ql.ql-snap .ql-fab{transition:transform .32s cubic-bezier(.2,.9,.25,1);}
 .ql.open .ql-fab{box-shadow:0 2px 12px rgba(0,0,0,.2);}
 /* Dims the page behind the open card (inside .ql's layer, so it sits under the card and button). */
 .ql-dim{position:fixed;inset:0;z-index:-1;background:rgba(15,15,15,.45);opacity:0;pointer-events:none;transition:opacity .18s;-webkit-tap-highlight-color:transparent;}
@@ -340,7 +346,7 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
   .ql-save { margin-top: 10px; padding: 13px; }
 }
 /* Wider screens: a card in the corner, not the full width. */
-@media (min-width: 600px) { .ql-card { left: auto; width: 400px; } }
+@media (min-width: 600px) { .ql-card { left: auto; width: 400px; } .ql.ql-left .ql-card { left: max(10px, env(safe-area-inset-left)); right: auto; } }
 
 /* Home's You tab: the You panel inline, not a sheet. */
 .gy.gy-inline{position:static;transform:none;opacity:1;max-width:none;max-height:none;width:auto;overflow:visible;background:none;box-shadow:none;border-radius:0;padding:0;margin:0;transition:none;}
