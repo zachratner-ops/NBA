@@ -425,8 +425,8 @@
      iPhone's scrollIntoView, asked to bring the last thing on a page to the top, shifts the
      visible area instead, and fixed bars (the tab bar) float up mid-screen. */
   function scrollToEl(el) {
-    const m = parseFloat(getComputedStyle(el).scrollMarginTop) || 0, sc = window.__scroller || document.documentElement;
-    const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    const m = parseFloat(getComputedStyle(el).scrollMarginTop) || 0, root = document.documentElement;
+    const max = Math.max(0, root.scrollHeight - innerHeight);
     window.scrollTo(0, Math.max(0, Math.min(max, Math.round(el.getBoundingClientRect().top + scrollY - m))));
   }
   (window.GAYI = window.GAYI || {}).scrollToEl = scrollToEl;
@@ -529,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '60';  // keep in step with sw.js CACHE (gayi-v60), so we can tell what a phone is running
+  const VERSION = '61';  // keep in step with sw.js CACHE (gayi-v61), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

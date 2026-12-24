@@ -42,10 +42,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 body.has-tabs{padding-bottom:calc(64px + var(--sab));}
 body.has-tabs .main{padding-bottom:16px;}
 /* Room for the 🍺 button only when the page scrolls anyway (fitCheck), so a page that fits doesn't scroll. */
-/* Installed app: <body> is the scroller (see the tab setup in the script). */
-html.shell{height:100%;overflow:hidden;}
-html.shell body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;}
-html.shell[style*="overflow: hidden"] body{overflow:hidden;}
 html.gy-intro-on > .tabbar, html.gy-intro-on > .ql{visibility:hidden;}   /* the intro covers the screen; the bar sits outside <body> so it would show on top */
 html.has-tabs.fab-room body{padding-bottom:calc(136px + var(--sab));}
 .at-group{text-decoration:none;}
@@ -1661,19 +1657,6 @@ setTimeout(() => {
   document.body.classList.add('has-tabs'); document.documentElement.classList.add('has-tabs');
   // Pull-to-refresh moves <body>; anything fixed inside it would ride along. The bar lives on <html>, like the spinner.
   document.documentElement.appendChild(document.getElementById('tabbar'));
-  // Installed on an iPhone, the whole page scrolling lets iOS drift fixed things (the tab bar, the 🍺 button)
-  // up mid-screen when content changes height mid-scroll. So there, the page itself never scrolls: <body> does,
-  // inside a screen-sized frame, and the bar sits on a frame that never moves. window.scrollY / scrollTo
-  // are pointed at <body> so the rest of the code doesn't need to know.
-  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
-    const root = document.documentElement, body = document.body;
-    root.classList.add('shell');
-    window.__scroller = body;
-    Object.defineProperty(window, 'scrollY', { configurable: true, get: () => body.scrollTop });
-    Object.defineProperty(window, 'pageYOffset', { configurable: true, get: () => body.scrollTop });
-    window.scrollTo = window.scroll = function (x, y) { if (x && typeof x === 'object') body.scrollTo(x); else body.scrollTo(+x || 0, +y || 0); };
-    body.addEventListener('scroll', () => window.dispatchEvent(new Event('scroll')), { passive: true });
-  }
 
   // ── All-time: You and Group, from the same ledger as the P&L ──
   let atSeg = 'you';
