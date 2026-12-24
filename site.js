@@ -529,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '61';  // keep in step with sw.js CACHE (gayi-v61), so we can tell what a phone is running
+  const VERSION = '62';  // keep in step with sw.js CACHE (gayi-v62), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -646,6 +646,41 @@
     you = el; youInline = true; youWire(el); paintYou();
   };
   GAYI.tools = () => TOOLS.map(b => ({ label: b.getAttribute('aria-label'), icon: TOOL_ICON[b.getAttribute('aria-label')] || '•', on: b.classList.contains('active'), click: () => b.click() }));
+  // Tap "Version" on the You tab: what this phone is really running and how iOS sizes the screen.
+  // Read-only; it changes nothing. For screenshots when something looks off on a phone.
+  function showDiag() {
+    const old = document.getElementById('gy-diag'); if (old) { old.remove(); return; }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.documentElement.appendChild(probe);
+    const ps = getComputedStyle(probe), pr = probe.getBoundingClientRect();
+    const r = n => Math.round(n * 100) / 100, vv = window.visualViewport || {};
+    const de = document.documentElement, bd = document.body;
+    const sw = navigator.serviceWorker && navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL.split('/').pop() : 'none';
+    const rows = [
+      ['Version', VERSION], ['Service worker', sw],
+      ['Standalone', String(!!(matchMedia('(display-mode: standalone)').matches || navigator.standalone))],
+      ['Screen', `${screen.width} × ${screen.height} @${devicePixelRatio}x`],
+      ['Window', `${r(innerWidth)} × ${r(innerHeight)}`],
+      ['Visual viewport', `${r(vv.width)} × ${r(vv.height)} · offset ${r(vv.offsetLeft)}, ${r(vv.offsetTop)} · scale ${r(vv.scale)}`],
+      ['Fixed box', `${r(pr.width)} × ${r(pr.height)} at ${r(pr.left)}, ${r(pr.top)}`],
+      ['Safe area', `top ${ps.paddingTop} · right ${ps.paddingRight} · bottom ${ps.paddingBottom} · left ${ps.paddingLeft}`],
+      ['Page (html)', `${de.clientWidth} × ${de.clientHeight} · scroll ${de.scrollWidth} × ${de.scrollHeight}`],
+      ['Content (body)', `${r(bd.getBoundingClientRect().width)} wide · scroll ${bd.scrollWidth}`],
+      ['Scroll', `${r(scrollX)}, ${r(scrollY)}`],
+      ['Viewport tag', (document.querySelector('meta[name=viewport]') || {}).content || ''],
+      ['Status bar', (document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]') || {}).content || ''],
+      ['Browser', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '')],
+    ];
+    probe.remove();
+    const d = document.createElement('div');
+    d.id = 'gy-diag';
+    d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:20000;background:#fff;color:#111;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 16px;font:12px/1.45 ui-monospace,Menlo,monospace;max-height:80vh;overflow:auto;';
+    d.innerHTML = '<b style="font:700 14px -apple-system,sans-serif">Screen check</b><span style="float:right;font:600 13px -apple-system,sans-serif;color:#888">tap to close</span>' +
+      rows.map(([k, v]) => `<div style="margin-top:6px"><span style="color:#888">${k}</span><br>${String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>`).join('');
+    d.addEventListener('click', () => d.remove());
+    document.documentElement.appendChild(d);
+  }
   function youWire(el) {
       el.addEventListener('click', e => {
         const t = e.target.closest('[data-act]');
@@ -657,6 +692,7 @@
         else if (act === 'on') enablePush();
         else if (act === 'off') disablePush();
         else if (act === 'test') testPush(t.dataset.v);
+        else if (act === 'diag') showDiag();
         else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; paintYou(); }); }
       });
       el.addEventListener('change', e => {
@@ -717,7 +753,7 @@
       ${me ? '' : '<div class="gy-note">Pick your name first.</div>'}
       ${install ? `<div class="gy-sec">App</div>${install}` : ''}
       <div class="gy-msg${youMsg ? ' show' : ''}">${youMsg.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>
-      <div class="gy-ver">Version ${VERSION}</div>
+      <div class="gy-ver" data-act="diag">Version ${VERSION}</div>
     </div>`;
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYou(); });
