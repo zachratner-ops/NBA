@@ -523,17 +523,17 @@ const NBA_HISTORY = [
 const NBA_COLORS = Object.assign({}, GAYI_COLORS);
 const NBA_BUY_IN = 50;
 
-// Pre-compute NBA data once
-const _nba = (()=>{
+// Pre-compute NBA data once (again if a season finished on the site loads: nba_playoffs/history)
+const nbaTotals = ()=>{
   const wins={}, apps={}, earnings={}, wagered={};
   NBA_HISTORY.forEach(s => {
-    const pot = s.players.length * NBA_BUY_IN;
-    s.players.forEach(p => { apps[p]=(apps[p]||0)+1; wagered[p]=(wagered[p]||0)+NBA_BUY_IN; });
-    wins[s.winner]=(wins[s.winner]||0)+1;
-    earnings[s.winner]=(earnings[s.winner]||0)+pot;
+    const buyIn = s.buyIn || NBA_BUY_IN, pot = s.players.length * buyIn, ws = s.winners || [s.winner];
+    s.players.forEach(p => { apps[p]=(apps[p]||0)+1; wagered[p]=(wagered[p]||0)+buyIn; });
+    ws.forEach(w => { wins[w]=(wins[w]||0)+1/ws.length; earnings[w]=(earnings[w]||0)+pot/ws.length; });
   });
   return Object.keys(apps).map(p=>({ p, w:wins[p]||0, a:apps[p], net:(earnings[p]||0)-(wagered[p]||0) }));
-})();
+};
+let _nba = nbaTotals();
 
 // "All-time leader: X (3W)" on a history card, from [name, wins] pairs
 function cardLeader(id, wins) {
@@ -798,13 +798,13 @@ function pwCheck() {
 // ── Card definitions ─────────────────────────────────────────────
 const CARDS = [
   {
-    id: 'nba-playoff-2027',
+    id: 'nba-playoff-' + gayiEvent.nbaYear,
     sport: '🏀 NBA',
     color: '#1565C0',
     name: 'NBA Playoff Points',
-    desc: 'Pick 8 players. Your score is their total playoff points. Last team standing wins.',
+    desc: 'Draft 8 players, one per NBA team. Most total playoff points wins.',
     href: null,
-    comingSoonLabel: '🔜 Spring 2027',
+    comingSoonLabel: '🔜 Spring ' + gayiEvent.nbaYear,
     activeLabel: '🟢 Active',
   },
   {
@@ -1191,6 +1191,7 @@ function syncActive() {
   const list = document.getElementById('active-bets-grid'), shown = window.__shownCards || new Set();
   list.querySelectorAll('[data-card-id]').forEach(el => { el.style.display = shown.has(el.dataset.cardId) ? 'none' : ''; });
   const box = document.getElementById('also-box');
+  document.querySelectorAll('#coming-soon-grid [data-card-id]').forEach(el => { el.style.display = shown.has(el.dataset.cardId) ? 'none' : ''; });
   const rows = [...box.querySelectorAll('.dl-row, .hm-row')].filter(el => el.style.display !== 'none');
   rows.forEach((el, i) => el.classList.toggle('is-last', i === rows.length - 1));
   box.style.display = rows.length ? '' : 'none';
@@ -1253,6 +1254,9 @@ setTimeout(() => {
     'midterms-2026': { card: 'midterms-2026', icon: '🗳️' },
     'charlie-woods': { card: 'charlie-woods', icon: '🐯' },
   };
+  // NBA Playoff Points turns on by itself once a season's draft opens, and off when it's over (auto).
+  const NBA_Y = window.gayiEvent ? gayiEvent.nbaYear : 0;
+  META['nba-playoffs-' + NBA_Y] = { card: 'nba-playoff-' + NBA_Y, icon: '⛹️', auto: true };
   // live = games on now (pulsing red), open = taking picks, idle = in season but nothing on, final = done.
   const ORDER = { live: 0, open: 1, idle: 2, final: 3 };
   const META_IDS = Object.keys(META);
@@ -1350,6 +1354,7 @@ setTimeout(() => {
       if (Object.keys(nets).length) L.push(Object.assign({ cat, label, nets }, more));
     };
     if (typeof NBA_HISTORY !== 'undefined') NBA_HISTORY.forEach(s => {
+      if (s.people) return add('NBA Playoff Points', String(s.year), s.people);   // finished on the site: each person's share
       const raw = {}; s.players.forEach(p => raw[p] = -NBA_BUY_IN); raw[s.winner] = (raw[s.winner] || 0) + s.players.length * NBA_BUY_IN;
       add('NBA Playoff Points', String(s.year), raw);
     });
@@ -1378,11 +1383,12 @@ setTimeout(() => {
     Object.entries(dash || {}).forEach(([id, e]) => {
       if (!e || e.status !== 'final' || !(e.rows || []).some(r => typeof r.net === 'number')) return;
       const ev = window.gayiEvent && gayiEvent.byDash(id), cat = ev ? ev.ledger : e.title, season = seasonOf(e, id);
-      const raw = Object.fromEntries(e.rows.map(r => [r.name, r.net]));
+      const raw = {}; e.rows.forEach(r => (r.members || [r.name]).forEach((m, i, all) => { raw[m] = (raw[m] || 0) + r.net / all.length; }));
       // Never count a season twice: skip a report for a season already counted above
       // (same event and season, or the same standings), e.g. a stale final from a page
-      // whose season is also kept in the code.
-      const same = l => l.cat === cat && ((season && String(l.label).split(' ')[0] === season) || Object.keys(raw).every(k => !raw[k] || Math.abs((l.nets[k] || 0) - raw[k] / members(k).length) < 0.01));
+      // whose season is also kept in the code. (NBA Playoff Points always says its year, and winner-take-all
+      // years often come out the same, so there only the year counts.)
+      const same = l => l.cat === cat && ((season && String(l.label).split(' ')[0] === season) || !/^nba-playoffs/.test(id) && Object.keys(raw).every(k => !raw[k] || Math.abs((l.nets[k] || 0) - raw[k] / members(k).length) < 0.01));
       if (L.some(same)) return;
       add(cat, season, raw, placesOf(raw));
     });
@@ -1918,6 +1924,13 @@ setTimeout(() => {
   } catch (e) {}
   let snapT = 0;
   const snap = () => { clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem(SNAP, JSON.stringify({ reports, cfg: cfgAll, sunday, sunMeta })); } catch (e) {} }, 1000); };
+  // NBA seasons finished on the site join the ones written above.
+  fetch(FB + '/nba_playoffs/history.json').then(r => r.ok ? r.json() : null).then(v => {
+    const have = new Set(NBA_HISTORY.map(s => s.year)), add = Object.values(v || {}).filter(s => s && s.year && !have.has(s.year));
+    if (!add.length) return;
+    add.forEach(s => NBA_HISTORY.push({ year: s.year, winner: s.winners[0], winners: s.winners, buyIn: s.buyIn, people: s.people, players: s.owners.map(o => o.name) }));
+    _nba = nbaTotals(); update();
+  }).catch(() => {});
   stream('/dash', v => { liveIn.dash = 1; reports = v || {}; update(); snap(); });
   stream('/site_config', v => { liveIn.cfg = 1; cfgAll = v || {}; if (v) { sunMeta = cfgAll.bbqcSeasons || {}; if (window.__sunFollow) __sunFollow(); } active = cfgAll.cards || {}; hidden = cfgAll.cardHidden || {}; update(); snap(); if (v && typeof applyCardConfig === 'function') applyCardConfig(v, true); });
   if (window.BBQC) {
@@ -1947,13 +1960,13 @@ setTimeout(() => {
   const getJ = path => fetch(FB + path + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
   const withManage = href => href + (href.includes('?') ? '&' : '?') + 'manage=1';
   async function loadHub() {
-    const [n9, np, ou, mt, gk, gh] = await Promise.all([getJ('/nfl9s/9s27/config/status'), getJ('/nflp/nflp27/config/status'), getJ('/nba_ous/2026-27/config'),
+    const [nba, nbaPrev, n9, np, ou, mt, gk, gh] = await Promise.all([getJ(`/nba_playoffs/drafts/${NBA_Y}/config`), getJ(`/nba_playoffs/drafts/${NBA_Y - 1}/config`), getJ('/nfl9s/9s27/config/status'), getJ('/nflp/nflp27/config/status'), getJ('/nba_ous/2026-27/config'),
       getJ('/midterms/2026/results'), fetch(FB + '/golf.json?shallow=true').then(r => r.json()).catch(() => null), fetch(FB + '/golf/history.json?shallow=true').then(r => r.json()).catch(() => null)]);
     const slugs = Object.keys(gk || {}).filter(k => k !== 'history' && !(gh || {})[k]);
     const golf = (await Promise.all(slugs.map(async slug => { const [status, name, at] = await Promise.all([getJ(`/golf/${slug}/draft/status`), getJ(`/golf/${slug}/draft/name`), getJ(`/golf/${slug}/live/lastUpdated`)]); return status && { slug, status, name: name || slug, at: Date.parse(at) || 0 }; }))).filter(Boolean);
     const rank = ['live', 'drafting', 'complete', 'lobby', 'setup', 'final'];
     golf.sort((a, b) => rank.indexOf(a.status) - rank.indexOf(b.status));
-    hub.got = { n9, np, ou, mt, golf, golfDone: Object.keys(gh || {}), golfOk: !!gk }; __paintHub();
+    hub.got = { nba, nbaPrev, n9, np, ou, mt, golf, golfDone: Object.keys(gh || {}), golfOk: !!gk }; __paintHub();
   }
   // The next playing of each major. The names and links are the ones the history, trophies and
   // activity feed already recognize.
@@ -1976,6 +1989,21 @@ setTimeout(() => {
       if (!r.ok) throw new Error('read ' + r.status);
       // Someone may have started it since this page loaded: open theirs, never write over it.
       if (!(await r.json())) await cfgFetch(`${FB}/golf/${m.slug}/draft.json`, { method: 'PUT', body: JSON.stringify({ slug: m.slug, name: m.name, status: 'setup' }), headers: { 'Content-Type': 'application/json' } });
+      go();
+    } catch (e) { btn.disabled = false; if (/^read|fetch/i.test(e.message)) alert("Couldn't check whether it's already started. Nothing changed."); }
+  }
+  // A new NBA season starts with last season's teams, buy-in and clock; change them on its page.
+  async function startNBA(btn) {
+    const go = () => { location.href = withManage('nba-playoffs.html'); }, u = `${FB}/nba_playoffs/drafts/${NBA_Y}/config.json`, last = (hub.got || {}).nbaPrev;
+    if (!confirm(`Start NBA Playoff Points ${NBA_Y}? Next you'll check the teams and load the players. Nobody is notified until you open the draft spots.`)) return;
+    btn.disabled = true;
+    try {
+      const r = await fetch(u); if (!r.ok) throw new Error('read ' + r.status);
+      if (!(await r.json())) {                                // someone may have started it since this page loaded
+        const c = { year: NBA_Y, status: 'setup' };
+        if (last) ['entrants', 'buyIn', 'clockMinutes', 'rounds', 'quiet'].forEach(k => { if (last[k] != null) c[k] = last[k]; });
+        await cfgFetch(u, { method: 'PUT', body: JSON.stringify(c), headers: { 'Content-Type': 'application/json' } });
+      }
       go();
     } catch (e) { btn.disabled = false; if (/^read|fetch/i.test(e.message)) alert("Couldn't check whether it's already started. Nothing changed."); }
   }
@@ -2005,10 +2033,17 @@ setTimeout(() => {
     if (hub.got) st['nba-ous'] = g.ou && g.ou.open ? (D['nba-ous'] && D['nba-ous'].status === 'final' ? 'Final' : D['nba-ous'] && D['nba-ous'].status === 'open' ? 'Picks open' : 'Season under way') : 'Lines not posted';
     const gl = (g.golf || [])[0];
     if (hub.got) st.golf = gl ? `${gl.name} · ${({ setup: 'being set up', lobby: 'waiting to draft', drafting: 'draft in progress', complete: 'draft done', live: 'live', final: 'final' })[gl.status] || gl.status}` : 'Nothing running';
-    st['nba-playoffs'] = '2026 season page'; st['world-cup'] = '2026 · done';
-    const link = { golf: gl ? 'golf-live.html?slug=' + encodeURIComponent(gl.slug) : 'golf.html', 'nba-playoffs': 'nba-playoffs-2026.html' };
+    if (hub.got) {
+      const w = { setup: 'being set up', slots: 'choosing draft spots', ready: 'ready to draft', drafting: 'draft in progress', complete: 'draft done' }, live = D['nba-playoffs-' + NBA_Y];
+      st['nba-playoffs'] = !g.nba ? `${NBA_Y} · not started` : `${NBA_Y} · ` + (g.nba.finishedAt ? 'finished' : live && live.status === 'final' ? 'Finals over' : live && live.rows ? live.line : w[g.nba.status] || 'being set up');
+      const spring = now.getFullYear() === NBA_Y && now.getMonth() === 3;      // the regular season ends mid-April
+      if (spring && (!g.nba || g.nba.status === 'setup')) need.push({ icon: '⛹️', t: 'Set up NBA Playoff Points', s: 'Draft not started', b: 'Set up', href: 'nba-playoffs.html', nba: !g.nba });
+      [[NBA_Y, g.nba], [NBA_Y - 1, g.nbaPrev]].forEach(([y, c]) => { const d = D['nba-playoffs-' + y]; if (c && !c.finishedAt && d && d.ready) need.push({ icon: '🏁', t: `Finish NBA Playoff Points ${y}`, s: d.line, b: 'Finish', href: 'nba-playoffs.html?slug=' + y }); });
+    }
+    st['world-cup'] = '2026 · done';
+    const link = { golf: gl ? 'golf-live.html?slug=' + encodeURIComponent(gl.slug) : 'golf.html' };
     const bets = ['sunday', 'nfl-playoffs', 'nfl-9s', 'nba-ous', 'golf', 'nba-playoffs', 'midterms', 'world-cup'].map(id => window.gayiEvent && gayiEvent.byId(id)).filter(Boolean)
-      .map(e => ({ icon: e.icon, t: e.name, s: st[e.id] || '', href: link[e.id] || e.href, plain: e.id === 'golf' && !gl, golf: e.id === 'golf' }));
+      .map(e => ({ icon: e.icon, t: e.name, s: st[e.id] || '', href: link[e.id] || e.href, plain: e.id === 'golf' && !gl, golf: e.id === 'golf', nba: e.id === 'nba-playoffs' && !!hub.got && !g.nba }));
     return { need, bets };
   }
   window.__paintHub = function (fresh) {
@@ -2023,8 +2058,9 @@ setTimeout(() => {
     top.innerHTML = `<h1 class="hub-h">Commissioner</h1><p class="hub-sub">On for every page on this device · <button data-hub="off">Turn off</button></p>` +
       (need.length ? `<div class="gy-sec">Needs you</div><div class="at-card at-tight hub-need">${need.map(x => row(x, x.b, 1)).join('')}</div>`
         : hub.got ? '<div class="gy-sec">Needs you</div><div class="at-card at-tight"><div class="hub-r"><span class="hub-i">✅</span><span class="hub-t">Nothing right now</span></div></div>' : '') +
-      `<div class="gy-sec">Every bet</div><div class="at-card at-tight">${bets.map(x => row(x, x.plain ? 'Open' : 'Manage') + (x.golf && hub.got && hub.got.golfOk ? `<div class="hub-new"><button class="hub-b" data-hub="new" aria-expanded="${!!hub.open}">+ Start new</button>${hub.open ? nextMajors().map(m => `<button class="hub-b" data-major="${m.slug}">${esc(m.name)}${m.on ? ' · open' : ''}</button>`).join('') : ''}</div>` : '')).join('')}</div>`;
+      `<div class="gy-sec">Every bet</div><div class="at-card at-tight">${bets.map(x => row(x, x.plain ? 'Open' : 'Manage') + (x.nba ? `<div class="hub-new"><button class="hub-b" data-hub="nba">+ Start ${NBA_Y}</button></div>` : '') + (x.golf && hub.got && hub.got.golfOk ? `<div class="hub-new"><button class="hub-b" data-hub="new" aria-expanded="${!!hub.open}">+ Start new</button>${hub.open ? nextMajors().map(m => `<button class="hub-b" data-major="${m.slug}">${esc(m.name)}${m.on ? ' · open' : ''}</button>`).join('') : ''}</div>` : '')).join('')}</div>`;
     top.onclick = e => {
+      const nb = e.target.closest('[data-hub="nba"]'); if (nb) return startNBA(nb);
       if (e.target.closest('[data-hub="new"]')) { hub.open = !hub.open; return __paintHub(); }
       const mb = e.target.closest('[data-major]'); if (mb) return startMajor(nextMajors().find(m => m.slug === mb.dataset.major), mb);
       if (e.target.closest('[data-hub="off"]')) { GAYI.comm.off(); location.hash = '#you'; } };
@@ -2040,6 +2076,7 @@ setTimeout(() => {
   function betOn(id, e) {
     const c = META[id].card, page = String(e.href || '').split('?')[0];
     if (hidden[c]) return false;
+    if (META[id].auto) return e.status !== 'soon' && e.status !== 'final';
     if (active[c] === true) return true;
     const custom = Object.entries(cfgAll.customCards || {}).some(([cid, cc]) => cc && String(cc.href || '').split('?')[0] === page && active[cid] === true && !hidden[cid]);
     if (custom) return true;
@@ -2060,7 +2097,7 @@ setTimeout(() => {
     const name = me(), list = entries();
     window.__dashList = list;
     const hi = document.getElementById('dash-hi'), sum = document.getElementById('dash-sum'), who = document.getElementById('dash-who');
-    const mine = e => (e.rows || []).find(r => r.name === name);
+    const mine = e => (e.rows || []).find(r => r.name === name || (r.members || []).includes(name));
     const inIt = e => !!mine(e) || (e.joined || []).includes(name);
 
     // Greeting + one-line summary
@@ -2090,7 +2127,7 @@ setTimeout(() => {
     // Up next: things that need you, then things worth watching
     const next = [];
     list.forEach(e => {
-      if (e.clock && e.clock === name) next.push({ hot: 1, icon: '⏰', t: "You're on the clock", s: `${e.title} draft · make your pick`, href: e.href });
+      if (e.clock && (e.clockFor || [e.clock]).includes(name)) next.push({ hot: 1, icon: '⏰', t: "You're on the clock", s: `${e.title} draft · make your pick`, href: e.href });
       else if (e.clock) next.push({ icon: e.icon, t: `${e.title} draft is live`, s: `${e.clock} is picking`, href: e.href });
       if (e.status === 'open' && name && e.joined && !e.joined.includes(name) && !e.clock && e.next)
         next.push({ hot: 1, icon: e.icon, t: `${e.title}: you're not in yet`, s: `${e.next.label} in ${until(e.next.at)}`, href: e.href });
@@ -2194,7 +2231,7 @@ setTimeout(() => {
     // Any other finished bet that reported its final standings (World Cup, Midterms, later seasons).
     // Money games (ranked by dollars) show your place; winner-take-all ones show Won or your place.
     const isMe = r => r.name === name || String(r.name).split(' + ').includes(name);
-    Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final' && id !== 'sunday-bets').forEach(([id, e]) => {
+    Object.entries(dash || {}).filter(([id, e]) => e && e.status === 'final' && id !== 'sunday-bets' && !/^nba-playoffs/.test(id)).forEach(([id, e]) => {
       const r = (e.rows || []).find(isMe); if (!r) return;
       const isCash = typeof r.net === 'number', tied = (e.rows || []).filter(x => x.rank === r.rank).length > 1;
       const share = isCash ? Math.round(r.net / members(r.name).length * 100) / 100 : 0;

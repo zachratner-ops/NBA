@@ -160,7 +160,8 @@
 <script src="nba-playoffs-draft.js"></script>
 <script src="nba-playoffs-season.js"></script>
 <script type="module">
-if (!new URLSearchParams(location.search).has('practice')) {
+const q = new URLSearchParams(location.search);
+if (!q.has('practice') && (q.get('slug') || q.get('season')) !== '2026') {
   const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
   const { getDatabase, ref, onValue, set, runTransaction } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
   const db = getDatabase(initializeApp({
@@ -177,11 +178,14 @@ if (!new URLSearchParams(location.search).has('practice')) {
 //  Rules: nba-playoffs-rules.js · clock, lists, ESPN: nba-playoffs-draft.js (the server uses both too)
 //  Standings: nba-playoffs-season.js, from game points the server saves as they're played
 //  ?practice=1  a solo draft kept on this device, computer opponents, nobody notified
+//  ?season=2027 a past season, to look at · ?slug=2027 the same one with the commissioner's controls
 //  ?slug=test   a shared rehearsal (server clock and alerts, never in Activity)
 // ═══════════════════════════════════════════════════════════════
 const Q = new URLSearchParams(location.search), N = NBAP, D = NBAD;
 const PRACTICE = Q.has('practice');
-const SLUG = PRACTICE ? 'practice' : (Q.get('slug') || String(D.seasonYear(Date.now()))).replace(/[^a-z0-9_-]/gi, '');
+const SLUG = PRACTICE ? 'practice' : (Q.get('slug') || Q.get('season') || String(D.seasonYear(Date.now()))).replace(/[^a-z0-9_-]/gi, '');
+// 2026 was run by hand: its draft and scores are a file. Later seasons stay in the database.
+const FILE = SLUG === '2026' ? 'nba-playoffs-2026.json' : null;
 const REAL = /^\d{4}$/.test(SLUG), ROOT = 'nba_playoffs/drafts/' + SLUG;
 const LAST_TIME = ['Max', { name: 'Throuple', members: ['Mike', 'Adam', 'Mark'] }, 'Andrew', 'Jared', 'Zach'];
 const $ = id => document.getElementById(id);
@@ -202,7 +206,10 @@ const store = PRACTICE ? (() => {
   const save = () => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} setTimeout(() => got(d), 0); };
   return { start: () => got(d), async set(p, v) { if (!p) d = v; else { const [o, k] = at(p); o[k] = v; } save(); },
     async tx(p, fn) { const [o, k] = at(p), v = fn(o[k] == null ? null : JSON.parse(JSON.stringify(o[k]))); if (v === undefined) return false; o[k] = v; save(); return true; } };
-})() : {
+})() : FILE ? {
+  start() { fetch(FILE).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(got).catch(e => status('Couldn’t load: ' + e.message)); },
+  set: async () => {}, tx: async () => false,
+} : {
   start() { const { db, ref, onValue } = FB; onValue(ref(db, ROOT), s => got(s.val()), e => { status('Couldn’t load: ' + e.message); }); },
   set: (p, v) => FB.set(FB.ref(FB.db, ROOT + (p ? '/' + p : '')), v),
   tx: async (p, fn) => (await FB.runTransaction(FB.ref(FB.db, ROOT + '/' + p), fn)).committed,
@@ -329,6 +336,7 @@ function render() {
   if (!S) return;
   workOut();
   const c = S.config, n = S.picks.length, tot = D.sequence(S).length;
+  if (pane === 'players' && !S.pool.length && n) pane = 'board';
   Zn = c.status === 'complete' || Object.keys(S.games).length && n ? NBAS.build(S) : null;
   $('tab-st').hidden = !Zn;
   if (!tab) tab = c.status === 'complete' && !(PRACTICE && !Zn.started) ? 'standings' : 'draft';
@@ -357,7 +365,7 @@ function regions() {
   const c = S.config, seq = D.sequence(S), oc = D.onClock(S), my = myTeam(), R = { top: '', clock: '', seg: '', filters: '', list: '', board: '', teams: '' };
   if (PRACTICE) R.top += `<div class="prac"><div><b>Practice draft.</b> Only on this device. The computer picks for everyone else, and nobody is notified.</div>${practiceBtn()}</div>`;
   else if (!REAL) R.top += `<div class="prac"><div><b>Test draft.</b> Shared with anyone who has this link. Doesn’t count.</div></div>`;
-  if (c.entrants.length && !my) R.top += `<div class="card whoami"><div class="whoami-t">Who are you?</div><div class="whoami-s">So we know when it’s your pick. Saved on this device.</div><div class="whoami-btns">${c.entrants.flatMap(e => e.members).map(o => `<button style="--c:${col(o)}" onclick="setMe('${esc(o)}')">${esc(o)}</button>`).join('')}</div></div>`;
+  if (c.entrants.length && !my && c.status !== 'complete') R.top += `<div class="card whoami"><div class="whoami-t">Who are you?</div><div class="whoami-s">So we know when it’s your pick. Saved on this device.</div><div class="whoami-btns">${c.entrants.flatMap(e => e.members).map(o => `<button style="--c:${col(o)}" onclick="setMe('${esc(o)}')">${esc(o)}</button>`).join('')}</div></div>`;
   if (c.status === 'setup' && !PRACTICE) R.top += `<div class="card empty">The ${esc(c.year || SLUG)} draft hasn’t started.<br><span class="small">It opens once the regular season ends. Want to see how it works? <a href="nba-playoffs.html?practice=1">Try a practice draft</a>.</span></div>`;
   if (c.status === 'slots' || c.status === 'ready') {
     const turn = D.slotTurn(S), at = s => c.slotOrder.find(o => c.slots[D.key(o)] === s), go = turn && (turn === my || isComm);
@@ -372,7 +380,7 @@ function regions() {
       <div class="clk-strip">${my && !you && j > 0 ? `<span class="clk-mine">Your pick in ${j - oc.index}</span>` : ''}${up.map((s, i) => `<span class="nx${s.owner === my ? ' me' : ''}" style="--c:${col(s.owner)}"><b>${oc.index + 2 + i}</b>${esc(s.owner)}</span>`).join('')}</div></div>`;
   } else if (c.status === 'complete') R.clock = `<div class="clk done"><div class="clk-main"><div class="clk-l"><div class="clk-kick">${S.picks.length} picks made</div><div class="clk-who">Draft complete ✅</div></div></div></div>`;
   const res = N.resolve(S.field, S.picks), teamCount = my ? S.picks.filter(p => p.owner === my).length : 0, live = oc || S.picks.length;
-  R.seg = !live ? '' : `<div class="seg">${[['players', 'Players', ''], ['board', 'Board', `${S.picks.length}/${seq.length}`], ['teams', my ? 'My team' : 'Teams', my ? `${teamCount}/${c.rounds}` : '']].map(([k, l, n]) => `<button class="${pane === k ? 'on' : ''}" onclick="setPane('${k}')">${l}${n ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
+  R.seg = !live ? '' : `<div class="seg">${[...(S.pool.length ? [['players', 'Players', '']] : []), ['board', 'Board', `${S.picks.length}/${seq.length}`], ['teams', my ? 'My team' : 'Teams', my ? `${teamCount}/${c.rounds}` : '']].map(([k, l, n]) => `<button class="${pane === k ? 'on' : ''}" onclick="setPane('${k}')">${l}${n ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
 
   // Players
   if (S.pool.length) {
@@ -449,9 +457,9 @@ function standings() {
   if (PRACTICE) h += `<div class="prac"><div><b>Practice playoffs.</b> These games are made up.</div>${practiceBtn()}</div>`;
   if (Z.done) h += `<div class="win" style="--c:${col(top[0])}"><b>🏆 ${esc(NBAS.names(top))} ${top.length > 1 ? 'split the pot' : 'wins'}</b><span>${n0(max)} points · $${n0(Z.money.pot / top.length)}${top.length > 1 ? ' each' : ''}</span></div>`;
   if (!Z.started) h += `<div class="card empty small">Points show up here as soon as the first playoff game tips off.</div>`;
-  h += `<div class="card"><table class="lb"><thead><tr><th></th><th>Team</th><th>Left</th><th>Behind</th><th style="padding-right:0">Points</th></tr></thead><tbody>${Z.rows.map(r =>
-    `<tr class="${r.owner === my ? 'me' : ''}"><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}${r.live ? ' <span class="lv">●</span>' : ''}</td><td>${r.left}</td><td>${Z.started && r.total < max ? n0(max - r.total) : '–'}</td><td class="tt">${n0(r.total)}</td></tr>`).join('')}</tbody></table>
-    <div class="small muted" style="margin-top:.5rem">Left: players whose teams are still in.${Z.live.length ? ' <span class="lv">●</span> has someone playing now.' : ''}</div></div>`;
+  h += `<div class="card"><table class="lb"><thead><tr><th></th><th>Team</th>${Z.done ? '' : '<th>Left</th>'}<th>Behind</th><th style="padding-right:0">Points</th></tr></thead><tbody>${Z.rows.map(r =>
+    `<tr class="${r.owner === my ? 'me' : ''}"><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}${r.live ? ' <span class="lv">●</span>' : ''}</td>${Z.done ? '' : `<td>${r.left}</td>`}<td>${Z.started && r.total < max ? n0(max - r.total) : '–'}</td><td class="tt">${n0(r.total)}</td></tr>`).join('')}</tbody></table>
+    ${Z.done ? '' : `<div class="small muted" style="margin-top:.5rem">Left: players whose teams are still in.${Z.live.length ? ' <span class="lv">●</span> has someone playing now.' : ''}</div>`}</div>`;
   if (Z.started) {
     // The day being played, or the last one that was
     const act = Z.games.filter(g => g.state !== 'pre'), day = (Z.live[0] || act[act.length - 1]).day, gs = Z.games.filter(g => g.day === day);
@@ -582,7 +590,7 @@ function practicePlayIn() {
 }
 
 // ── Commissioner ──
-window.__commApply = on => { isComm = on && !PRACTICE; $('comm-bar').classList.toggle('open', isComm); render(); };
+window.__commApply = on => { isComm = on && !PRACTICE && !FILE; $('comm-bar').classList.toggle('open', isComm); render(); };
 const setCfg = o => store.set('config', Object.assign({}, S.config, { quiet: S.config.quiet || false }, o));
 const teamsText = es => es.map(e => e.members.length === 1 && e.members[0] === e.name ? e.name : `${e.name} = ${e.members.join(' + ')}`).join(', ');
 function commRead() {
@@ -604,6 +612,10 @@ const comm = {
     await setCfg({ status: 'drafting' }); },
   pause() { setCfg(S.config.paused ? { paused: false, clockFrom: Date.now() } : { paused: true }); },
   auto() { const oc = D.onClock(S), p = oc && D.autoPick(S, oc.owner); if (p && confirm(`Pick ${D.label(p)} for ${oc.owner}?${p.auto === 'list' ? ' It’s the top of their list.' : ''}`)) submit(p.lines, { auto: p.auto }); },
+  async finish() { const r = NBAS.record(S, Date.now()), y = r.year; if (!confirm(`Finish ${y}? ${NBAS.names(r.winners)} ${r.winners.length > 1 ? 'split' : 'wins'} $${r.pot}. It goes into the NBA history and the all-time money.`)) return;
+    try { await FB.set(FB.ref(FB.db, 'nba_playoffs/history/' + y), r); await setCfg({ finishedAt: r.finishedAt }); toast(`${y} is in the history`); } catch (e) { toast('Not saved: ' + e.message, 5000); } },
+  async unfinish() { if (!confirm(`Take ${S.config.year} back out of the history? Scores and picks stay.`)) return;
+    try { await FB.set(FB.ref(FB.db, 'nba_playoffs/history/' + S.config.year), null); await setCfg({ finishedAt: null }); toast('Reopened'); } catch (e) { toast('Not saved: ' + e.message, 5000); } },
   async reset() { if (!confirm('Delete every pick and go back to setup? This can’t be undone.') || !confirm('Really? All picks will be erased.')) return; await store.set('picks', null); await store.set('scores', null); await setCfg({ status: 'setup', slots: {}, slotOrder: [], order: [], paused: false }); },
   result(k, f, v) { const x = JSON.parse(JSON.stringify(S.field)); if (v) x[k][f] = v; else delete x[k][f]; if (f !== 'g8') delete x[k].g8; store.set('field', x); },
 };
@@ -611,13 +623,18 @@ function commPaint() {
   const c = S.config, st = c.status, b = (fn, t, x) => `<button class="comm-bar-btn${x === 'danger' ? ' danger' : ''}" onclick="comm.${fn}()" ${x === 'off' ? 'disabled' : ''}>${t}</button>`;
   const row = (l, h) => `<div class="comm-row"><span class="comm-bar-label">${l}</span>${h}</div>`, inp = (id, v, w) => `<input class="comm-input" id="${id}" style="width:${w}rem" value="${esc(v)}">`;
   let h = '';
+  if (c.finishedAt) {
+    h = row('Season', `<span class="comm-note">Finished, and in the NBA history.</span>${b('unfinish', 'Reopen')}`);
+    const box = $('comm-inner'); if (box._h !== h) { box.innerHTML = h; box._h = h; } return;
+  }
+  if (Zn && Zn.done && REAL) h += row('Season', NBAS.settled(S, Zn) ? b('finish', '🏁 Finish the season') : '<span class="comm-note">The Finals are over. ESPN’s last corrections come in for two days, then you can finish the season here.</span>');
   if (st === 'setup') h += row('Teams', `<input class="comm-input" id="cm-ent" style="width:100%;max-width:34rem" value="${esc(teamsText(c.entrants.length ? c.entrants : N.makeSeason({ year: 2027, entrants: LAST_TIME }).season.entrants))}"><span class="comm-note">Commas between teams. A shared team: Throuple = Mike + Adam + Mark</span>`)
     + row('Settings', `<span class="comm-note">Buy-in $</span>${inp('cm-buy', c.buyIn, 3)}<span class="comm-note">Clock (minutes)</span>${inp('cm-clk', c.clockMinutes, 3.5)}<span class="comm-note">Players each</span>${inp('cm-rds', c.rounds, 2.5)}${b('save', 'Save')}`)
     + row('Order', b('slots', '🎲 Shuffle and open draft spots'));
   if (st === 'setup' || st === 'slots' || st === 'ready') h += row('Players', `${b('load', S.pool.length ? 'Reload from ESPN' : 'Load teams and players')}<span class="comm-note">${S.pool.length ? `${S.pool.length} players, loaded ${new Date(S.poolAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Reload when the regular season ends, before any play-in game.` : 'Not loaded yet'}</span>`);
   if (st === 'ready') h += row('Draft', b('start', '🚀 Start the draft', S.pool.length ? '' : 'off'));
   if (st === 'drafting' || st === 'complete') h += row('Draft', b('undo', '↩ Undo last pick', S.picks.length ? '' : 'off') + (st === 'drafting' ? b('pause', c.paused ? '▶ Resume clock' : '⏸ Pause clock') + b('auto', 'Pick for them') + '<span class="comm-note">You can also draft for whoever is up.</span>' : ''));
-  if (st !== 'setup' && S.field.east) h += ['east', 'west'].map(k => { const f = S.field[k], s = f.seeds, lose = f.g78 && (f.g78 === s[0] ? s[1] : s[0]);
+  if (st !== 'setup' && S.field.east) h += ['east', 'west'].filter(k => S.field[k]).map(k => { const f = S.field[k], s = f.seeds, lose = f.g78 && (f.g78 === s[0] ? s[1] : s[0]);
     const sel = (g, l, ts) => `<span class="comm-note">${l}</span><select class="comm-input" onchange="comm.result('${k}','${g}',this.value)"><option value="">Not played</option>${ts.filter(Boolean).map(t => `<option${f[g] === t ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
     return row((k === 'east' ? 'East' : 'West') + ' play-in', sel('g78', `${s[0]}–${s[1]} (7 seed)`, [s[0], s[1]]) + sel('g910', `${s[2]}–${s[3]}`, [s[2], s[3]]) + (lose && f.g910 ? sel('g8', '8 seed', [lose, f.g910]) : '')); }).join('') + row('', '<span class="comm-note">Results fill in from ESPN during the draft. Change them here only if they’re wrong.</span>');
   if (st !== 'setup') h += row('', b('reset', 'Reset draft', 'danger'));
@@ -627,7 +644,7 @@ function commPaint() {
   box.querySelectorAll('input[id]').forEach(el => { el.dataset.o = el.value; if (typed[el.id] != null) el.value = typed[el.id]; });
 }
 
-if (PRACTICE) store.start(); else if (window.FB) store.start(); else window.addEventListener('fb-ready', () => store.start(), { once: true });
+if (PRACTICE || FILE) store.start(); else if (window.FB) store.start(); else window.addEventListener('fb-ready', () => store.start(), { once: true });
 </script>
 <script>
 // ── Password gate ──

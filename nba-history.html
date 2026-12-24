@@ -215,8 +215,6 @@ const NBA_DRAFT = {
   2026: { Max:1, Throuple:2, Andrew:3, Jared:4, Zach:5 },
 };
 
-const NBA_PROXY = 'https://reasonable-illumination-production-6e9a.up.railway.app';
-
 // Full NBA playoff history data
 // Each season: { year, pot, winner, owners: { name: { score, players:[{name,pts}] } } }
 let SEASONS = [
@@ -297,14 +295,13 @@ let SEASONS = [
     }
   },
   {
-    // 2026: final points load from the 2026 tracker (nba26_live) when the page opens.
-    year: 2026, pot: null, winner: 'Zach', live: 'nba26_live',
+    year: 2026, pot: null, winner: 'Zach',
     owners: {
-      Max: { score: null, players: [{name:"Shai Gilgeous-Alexander",pts:null},{name:"De'Aaron Fox",pts:null},{name:"Karl-Anthony Towns",pts:null},{name:"Derrick White",pts:null},{name:"James Harden",pts:null},{name:"Cameron Johnson",pts:null},{name:"Jabari Smith Jr.",pts:null},{name:"Deni Avdija",pts:null}] },
-      Throuple: { score: null, players: [{name:"Jaylen Brown",pts:null},{name:"Jamal Murray",pts:null},{name:"Jalen Duren",pts:null},{name:"OG Anunoby",pts:null},{name:"Brandon Ingram",pts:null},{name:"Devin Vassell",pts:null},{name:"Ajay Mitchell",pts:null},{name:"Luka Doncic",pts:null}] },
-      Andrew: { score: null, players: [{name:"Jayson Tatum",pts:null},{name:"Cade Cunningham",pts:null},{name:"Jalen Williams",pts:null},{name:"Aaron Gordon",pts:null},{name:"Evan Mobley",pts:null},{name:"Alperen Sengun",pts:null},{name:"Mikal Bridges",pts:null},{name:"Dylan Harper",pts:null}] },
-      Jared: { score: null, players: [{name:"Donovan Mitchell",pts:null},{name:"Nikola Jokic",pts:null},{name:"Kevin Durant",pts:null},{name:"Stephon Castle",pts:null},{name:"Payton Pritchard",pts:null},{name:"Jalen Johnson",pts:null},{name:"Paolo Banchero",pts:null},{name:"Julius Randle",pts:null}] },
-      Zach: { score: null, players: [{name:"Victor Wembanyama",pts:null},{name:"Jalen Brunson",pts:null},{name:"Chet Holmgren",pts:null},{name:"Anthony Edwards",pts:null},{name:"Amen Thompson",pts:null},{name:"Tobias Harris",pts:null},{name:"Tyrese Maxey",pts:null},{name:"LeBron James",pts:null}] },
+      Max: { score: 1767, players: [{name:"Shai Gilgeous-Alexander",pts:414},{name:"De'Aaron Fox",pts:327},{name:"Karl-Anthony Towns",pts:302},{name:"Derrick White",pts:78},{name:"James Harden",pts:345},{name:"Cameron Johnson",pts:85},{name:"Jabari Smith Jr.",pts:105},{name:"Deni Avdija",pts:111}] },
+      Throuple: { score: 1331, players: [{name:"Jaylen Brown",pts:180},{name:"Jamal Murray",pts:142},{name:"Jalen Duren",pts:143},{name:"OG Anunoby",pts:342},{name:"Brandon Ingram",pts:60},{name:"Devin Vassell",pts:298},{name:"Ajay Mitchell",pts:166},{name:"Luka Doncic",pts:0}] },
+      Andrew: { score: 1649, players: [{name:"Jayson Tatum",pts:140},{name:"Cade Cunningham",pts:394},{name:"Jalen Williams",pts:72},{name:"Aaron Gordon",pts:34},{name:"Evan Mobley",pts:306},{name:"Alperen Sengun",pts:122},{name:"Mikal Bridges",pts:256},{name:"Dylan Harper",pts:325}] },
+      Jared: { score: 1659, players: [{name:"Donovan Mitchell",pts:468},{name:"Nikola Jokic",pts:155},{name:"Kevin Durant",pts:23},{name:"Stephon Castle",pts:418},{name:"Payton Pritchard",pts:102},{name:"Jalen Johnson",pts:117},{name:"Paolo Banchero",pts:184},{name:"Julius Randle",pts:192}] },
+      Zach: { score: 2364, players: [{name:"Victor Wembanyama",pts:524},{name:"Jalen Brunson",pts:539},{name:"Chet Holmgren",pts:224},{name:"Anthony Edwards",pts:216},{name:"Amen Thompson",pts:115},{name:"Tobias Harris",pts:253},{name:"Tyrese Maxey",pts:261},{name:"LeBron James",pts:232}] },
     }
   },
 ];
@@ -324,19 +321,20 @@ function showTab(tab) {
 // ── All-time standings ────────────────────────────────────────────────────────
 const BUY_IN = 50; // per year, winner take all
 
+const winnersOf = s => (s.winners || [s.winner]).map(w => w === 'Triplets' ? 'Throuple' : w);
+
 function computeAtData() {
   const wins={}, apps={}, earnings={}, wagered={};
   SEASONS.forEach(s => {
     const participants = Object.keys(s.owners).length;
-    const pot = s.pot || participants * BUY_IN;
+    const buyIn = s.buyIn || BUY_IN, pot = s.pot || participants * buyIn;
     Object.keys(s.owners).forEach(o => {
       const key = o === 'Triplets' ? 'Throuple' : o;
       apps[key] = (apps[key]||0) + 1;
-      wagered[key] = (wagered[key]||0) + BUY_IN;
+      wagered[key] = (wagered[key]||0) + buyIn;
     });
-    const w = s.winner === 'Triplets' ? 'Throuple' : s.winner;
-    wins[w] = (wins[w]||0) + 1;
-    earnings[w] = (earnings[w]||0) + pot;
+    const ws = winnersOf(s);                 // a tie splits the win and the pot
+    ws.forEach(w => { wins[w] = (wins[w]||0) + 1 / ws.length; earnings[w] = (earnings[w]||0) + pot / ws.length; });
   });
   return Object.keys(apps).map(p => ({
     p, w:wins[p]||0, a:apps[p],
@@ -392,14 +390,14 @@ function buildSeasons() {
       name, ...data,
       displayName: name === 'Triplets' ? 'Throuple' : name
     }));
-    const winnerName = s.winner === 'Triplets' ? 'Throuple' : s.winner;
+    const winnerNames = winnersOf(s), winnerName = winnerNames.join(' & ');
 
     // Compute finish rank by score separately so display order stays as draft order
     const rankMap = {};
     owners.slice().sort((a,b)=>b.score-a.score).forEach((o,i)=>{ rankMap[o.name]=i+1; });
 
     const cards = owners.map((o)=>{
-      const isWinner = o.displayName === winnerName;
+      const isWinner = winnerNames.includes(o.displayName);
       const finishRank = rankMap[o.name];
       const topPlayers = o.players.slice(); // preserve draft pick order
       const playerRows = topPlayers.map(p=>
@@ -415,9 +413,9 @@ function buildSeasons() {
       </div>`;
     }).join('');
 
-    const winnerBadge = `<span class="winner-badge" style="background:${COLORS[winnerName]||'#1a1a1a'}">🏆 ${winnerName}</span>`;
-    const detailLink = s.year === 2026
-      ? `<a href="nba-playoffs-2026.html" style="font-size:.75rem;color:#1565C0;text-decoration:none;font-weight:600;white-space:nowrap;">Detailed view →</a>`
+    const winnerBadge = `<span class="winner-badge" style="background:${COLORS[winnerNames[0]]||'#1a1a1a'}">🏆 ${winnerName}</span>`;
+    const detailLink = s.year >= 2026
+      ? `<a href="nba-playoffs.html?season=${s.year}" style="font-size:.75rem;color:#1565C0;text-decoration:none;font-weight:600;white-space:nowrap;">Detailed view →</a>`
       : '';
 
     return `<div class="year-group" id="year-${s.year}">
@@ -452,15 +450,14 @@ function buildStats() {
   SEASONS.forEach(s => {
     owners.forEach(o => {
       const raw = Object.entries(s.owners).find(([k]) => normalize(k) === o);
-      if (raw) scoresByOwner[o].push({ year: s.year, score: raw[1].score, winner: normalize(s.winner) === o });
+      if (raw) scoresByOwner[o].push({ year: s.year, score: raw[1].score, winner: winnersOf(s).includes(o) });
     });
   });
 
   // Win counts
   const wins = {};
   SEASONS.forEach(s => {
-    const w = normalize(s.winner);
-    wins[w] = (wins[w]||0) + 1;
+    winnersOf(s).forEach((w, i, ws) => { wins[w] = (wins[w]||0) + 1 / ws.length; });
   });
 
   // Avg score when playing
@@ -656,7 +653,7 @@ function buildStats() {
       draftPositions[name].push(pick);
       const finishIdx = owners_ranked.findIndex(o => o.name === name);
       if (finishIdx >= 0) {
-        draftFinishes.push({ owner: name, year: s.year, pick, finish: finishIdx + 1, won: normalize(s.winner) === name });
+        draftFinishes.push({ owner: name, year: s.year, pick, finish: finishIdx + 1, won: winnersOf(s).includes(name) });
       }
     });
   });
@@ -751,30 +748,15 @@ function buildStats() {
 
 // ── Init — fetch Firebase history then render ─────────────────────────────────
 (async function() {
+  // Seasons finished on the site (2027 on): saved by "Finish the season" on nba-playoffs.html.
   try {
-    const res = await fetch(NBA_PROXY + '/nba/history');
-    if (res.ok) {
-      const remote = await res.json();
-      const existing = new Set(SEASONS.map(s => s.year));
-      Object.values(remote).forEach(s => {
-        if (s && s.year && !existing.has(s.year)) SEASONS.push(s);
-      });
-      SEASONS.sort((a, b) => a.year - b.year);
-    }
-  } catch(e) { /* network unavailable — fall back to hardcoded data */ }
-  // Seasons scored live (2026 on): fill each player's final points from the tracker's data.
-  await Promise.all(SEASONS.filter(s => s.live).map(async s => {
-    try {
-      const norm = n => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\./g, '_').replace(/[#$\/\[\]]/g, '_');
-      const r = await fetch('https://giesener-bets-default-rtdb.firebaseio.com/' + s.live + '/scores/players.json');
-      const pts = (r.ok && await r.json()) || {};
-      Object.values(s.owners).forEach(o => {
-        if (!Object.keys(pts).length) return; // not loaded: scores stay blank, stats skip the season
-        o.players.forEach(p => { const v = pts[norm(p.name)]; p.pts = typeof v === 'number' ? v : 0; });
-        o.score = o.players.reduce((t, p) => t + p.pts, 0);
-      });
-    } catch (e) {}
-  }));
+    const r = await fetch('https://giesener-bets-default-rtdb.firebaseio.com/nba_playoffs/history.json'), seen = new Set(SEASONS.map(s => s.year));
+    Object.values((r.ok && await r.json()) || {}).filter(s => s && s.year && !seen.has(s.year)).forEach(s => {
+      SEASONS.push({ year: s.year, pot: s.pot, buyIn: s.buyIn, winner: s.winners[0], winners: s.winners, owners: Object.fromEntries(s.owners.map(o => [o.name, { score: o.score, players: o.players }])) });
+      NBA_DRAFT[s.year] = Object.fromEntries(s.owners.map(o => [o.name, o.pick]));
+    });
+    SEASONS.sort((a, b) => a.year - b.year);
+  } catch (e) { /* offline: the seasons above still show */ }
   buildAllTime();
   buildJumpNav();
   buildSeasons();

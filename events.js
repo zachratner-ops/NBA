@@ -20,6 +20,11 @@
      oneOff   a single bet, not a series (no picker)
      open     still being decided: listed with the active bets, not the archive                          */
 (function () {
+  // NBA Playoff Points seasons roll over by themselves: from July 1 the page is next spring's, and the last
+  // one moves into the list. 2026 was the first with its own page.
+  const now = new Date(), NBA = now.getFullYear() + (now.getMonth() >= 6 ? 1 : 0), playing = now.getFullYear() === NBA && now.getMonth() >= 3;
+  const nbaSeasons = [{ label: String(NBA), href: 'nba-playoffs.html', [playing ? 'live' : 'upcoming']: true }];
+  for (let y = NBA - 1; y >= 2026; y--) nbaSeasons.push({ label: String(y), href: 'nba-playoffs.html?season=' + y });
   const E = [
     { id: 'sunday', sport: 'NFL', name: 'Sunday Bets', icon: '🔥', kicker: 'NFL · Every Sunday', href: 'sunday-bets.html',
       pages: ['sunday-bets.html', 'sunday-bets-archive.html'], cards: ['sunday-lines'], dash: ['sunday-bets'], ledger: 'Sunday Bets' },
@@ -54,12 +59,9 @@
         { label: '2024-25', href: 'nfl-9s.html?archive=9s25' },
       ] },
     { id: 'nba-playoffs', sport: 'NBA', name: 'NBA Playoff Points', icon: '⛹️', kicker: 'NBA · Playoffs', href: 'nba-playoffs.html',
-      pages: ['nba-playoffs.html', 'nba-history.html', 'nba-playoffs-2026.html'], cards: ['nba-playoff-2027'], dash: ['nba-playoffs*'], ledger: 'NBA Playoff Points',
+      pages: ['nba-playoffs.html', 'nba-history.html', 'nba-playoffs-2026.html'], cards: ['nba-playoff-' + NBA], dash: ['nba-playoffs*'], ledger: 'NBA Playoff Points',
       allPage: 'nba-history.html',
-      seasons: [
-        { label: '2027', href: 'nba-playoffs.html', upcoming: true },
-        { label: '2026', href: 'nba-playoffs-2026.html' },
-      ] },
+      seasons: nbaSeasons },
     { id: 'golf', sport: 'Golf', name: 'Golf Majors', icon: '⛳', kicker: 'Golf · The four majors', href: 'golf.html',
       pages: ['golf.html', 'golf-live.html'], cards: ['masters-27'], dash: ['golf*'], ledger: 'Golf Majors',
       allPage: 'golf.html',
@@ -113,6 +115,7 @@
   window.GAYI_EVENTS = E;
   window.gayiEvent = {
     all: E,
+    nbaYear: NBA,
     byId: id => E.find(e => e.id === id),
     byCard: id => E.find(e => e.cards.includes(id)),
     byDash: id => E.find(e => e.dash.some(p => match(p, id))),

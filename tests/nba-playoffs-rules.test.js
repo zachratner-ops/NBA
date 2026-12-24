@@ -118,10 +118,10 @@ test('random drafts: one owner per player, one per team, nobody empty-handed, re
 });
 
 // ── Past seasons, season setup and money ──
-test('2018–2025: totals and winners match the history page', () => {
+test('2018–2026: totals and winners match the history page', () => {
   const src = read('nba-history.html'), a = src.indexOf('let SEASONS = ['), ctx = {};
   vm.runInNewContext(src.slice(a, src.indexOf('\n];', a) + 3).replace('let SEASONS', 'SEASONS'), ctx);
-  const past = ctx.SEASONS.filter(s => !s.live); assert.equal(past.length, 8);
+  const past = ctx.SEASONS.filter(s => !s.live); assert.equal(past.length, 9);
   for (const s of past) {
     const rosters = {}, pts = {};
     for (const o in s.owners) { rosters[o] = s.owners[o].players.map(p => p.name); s.owners[o].players.forEach(p => { pts[p.name] = p.pts; }); }

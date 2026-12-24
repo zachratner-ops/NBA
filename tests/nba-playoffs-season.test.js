@@ -40,7 +40,7 @@ test('server: saves live points, fixes late corrections, closes the day, tells H
   const at = async x => { t = x; asked = []; await srv.minute(); await new Promise(r => setTimeout(r, 5)); }, G = () => db[2027].scores.games.a;
   days[day(0)] = [ev('a', 0, 'in', 40, 44), ev('b', 0, 'post', 0, 0, null, 'STATUS_POSTPONED')]; boxes.a = box({ 1: 12, 2: 9, 8: null });
   await at(T0); assert.deepEqual([G().state, G().pts, db[2027].scores.games.b], ['in', { 1: 12, 2: 9 }, undefined]);
-  assert.deepEqual([dash.at(-1)[1].status, dash.at(-1)[1].rows[0]], ['live', { name: 'Zach', rank: 1, value: '12 pts', note: '1 still playing' }]);
+  assert.deepEqual([dash.at(-1)[1].status, dash.at(-1)[1].rows[0]], ['live', { name: 'Zach', members: ['Zach'], rank: 1, value: '12 pts', note: '1 still playing' }]);
   days[day(0)][0] = ev('a', 0, 'post', 90, 100); boxes.a = box({});                    // final, box score not up yet
   await at(T0 + 60000); assert.deepEqual([G().state, G().pts], ['in', { 1: 12, 2: 9 }]);
   boxes.a = box({ 1: 31, 2: 20 }); await at(T0 + 120000); assert.deepEqual([G().state, G().pts[1]], ['post', 31]);
@@ -51,4 +51,19 @@ test('server: saves live points, fixes late corrections, closes the day, tells H
   for (let i = 3; i < 7; i++) { days[day(i)] = [ev('f' + i, i, 'post', 80, 99, 'NBA Finals - Game ' + (i - 2))]; boxes['f' + i] = box({ 1: 25, 2: 10 }); }
   await at(T0 + 7 * DAY);
   assert.deepEqual(feed.filter(x => /wins/.test(x)), ['Zach wins NBA Playoff Points']); assert.equal(dash.at(-1)[1].status, 'final');
+});
+
+test('2026 file: the real draft and games give the final scores', () => {
+  const S = D.read(require('../nba-playoffs-2026.json')), z = Z.build(S);
+  assert.deepEqual(z.rows.map(r => [r.owner, r.total]), [['Zach', 2364], ['Max', 1767], ['Jared', 1659], ['Andrew', 1649], ['Throuple', 1331]]);
+  assert.equal(z.champ, 'NYK'); assert.equal(S.picks.length, 40); assert.equal(z.games.length, 85);
+  S.picks.forEach((p, i) => assert.equal(p.owner, D.sequence(S)[i].owner));
+});
+test('finishing: only once corrections are in; a tie and a shared team split the money', () => {
+  const S = D.read(base()); S.games = {};
+  for (let i = 0; i < 4; i++) S.games['f' + i] = g(4, i, 'BOS', 90, 'OKC', 100, { 1: 10, 3: 10, 2: 1 });
+  assert.equal(Z.settled(S, Z.build(S)), false); S.days[day(3)] = 1; assert.equal(Z.settled(S, Z.build(S)), true);
+  const r = Z.record(S, 5); assert.deepEqual(r.winners.slice().sort(), ['Throuple', 'Zach']);
+  assert.deepEqual(r.people, { Zach: 25, Max: -50, Mike: 12.5, Adam: 12.5 });
+  assert.deepEqual(r.owners.map(o => [o.name, o.pick, o.score]), [['Zach', 1, 40], ['Max', 2, 4], ['Throuple', 3, 40]]);
 });

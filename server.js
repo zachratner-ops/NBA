@@ -444,7 +444,9 @@ async function pushNBAToFirebase() {
 }
 
 // ── 7am ET daily cron (11:00 UTC) ────────────────────────────────
-cron.schedule('0 14 * * *', async function() {
+// Off since the 2026 season ended: nba-draft-server.js saves scores for every season after it.
+const NBA26_DAILY = false;
+if (NBA26_DAILY) cron.schedule('0 14 * * *', async function() {
   console.log('Cron: daily NBA push starting...');
   const result = await pushNBAToFirebase();
   console.log('Cron: NBA push result:', result);

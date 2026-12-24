@@ -88,14 +88,24 @@
     const stakes = {}; c.entrants.forEach(e => e.members.forEach(m => { stakes[m] = Math.round(c.buyIn / e.members.length * 100) / 100; }));
     if (c.status === 'setup') return Object.assign(base, { status: 'soon', line: 'Draft not started yet' });
     const oc = D.onClock(S), t = D.slotTurn(S), who = (oc && oc.owner) || t, e = who && D.entrantOf(S, who);
-    if (c.status !== 'complete') return Object.assign(base, { status: 'open', stakes, clock: e ? (e.members.length === 1 ? e.members[0] : e.name) : null,
+    if (c.status !== 'complete') return Object.assign(base, { status: 'open', stakes, clock: e ? (e.members.length === 1 ? e.members[0] : e.name) : null, clockFor: e ? e.members : [],
       line: oc ? `Draft live · pick ${oc.index + 1} of ${D.sequence(S).length}` : t ? 'Choosing draft spots' : 'Draft order is set' });
     const Z = build(S);
     if (!Z.started) return Object.assign(base, { status: 'live', stakes, line: 'Draft done · waiting for the playoffs' });
     return Object.assign(base, { status: Z.done ? 'final' : 'live', stakes, live: Z.live.length > 0, unit: 'points',
       line: Z.done ? names(leaders(Z)) + (leaders(Z).length > 1 ? ' split the pot' : ' wins') : ROUNDS[Z.round - 1],
-      rows: Z.rows.map(r => Object.assign({ name: r.owner, rank: r.place, value: r.total.toLocaleString('en-US') + ' pts' },
+      ready: settled(S, Z),   // the Commissioner page asks to finish it
+      rows: Z.rows.map(r => Object.assign({ name: r.owner, members: (D.entrantOf(S, r.owner) || { members: [r.owner] }).members, rank: r.place, value: r.total.toLocaleString('en-US') + ' pts' },
         Z.done ? { net: Z.money.teams[r.owner] } : { note: r.left + ' still playing' })) });   // net: All-time picks the season up from here
+  }
+
+  // ESPN's corrections are in once the last game's day is closed; then the season can be finished.
+  const settled = (S, Z) => Z.done && Z.games.length > 0 && !!S.days[Z.games[Z.games.length - 1].day];
+  // What a finished season leaves in the history (nba_playoffs/history/<year>).
+  function record(S, at) {
+    const Z = build(S), top = leaders(Z);
+    return { year: S.config.year, buyIn: S.config.buyIn, pot: Z.money.pot, winners: top, people: Z.money.people, finishedAt: at,
+      owners: S.config.order.map((o, i) => { const r = Z.rows.find(x => x.owner === o), e = D.entrantOf(S, o); return { name: o, members: e ? e.members : [o], pick: i + 1, score: r.total, players: r.players.map(p => ({ name: p.name, team: p.team, pts: p.pts })) }; }) };
   }
 
   // ── Practice: play out a round with made-up games ──
@@ -122,6 +132,6 @@
     return games;
   }
 
-  const API = { ROUNDS, SHORT, roundOf, parseEvent, parseBox, seriesOf, build, race, names, leaders, summary, simRound };
+  const API = { ROUNDS, SHORT, roundOf, parseEvent, parseBox, seriesOf, build, race, names, leaders, summary, settled, record, simRound };
   if (node) module.exports = API; else root.NBAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
