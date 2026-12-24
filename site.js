@@ -44,7 +44,7 @@
     menu.innerHTML = [
       `<a href="#" data-you><span>👤</span>${meName ? meName : 'Who are you?'}<em class="sb-you-sub">${notifyLabel()}</em></a>`,
       itemHtml({ href: 'index.html', label: 'Home', icon: '🏠' }, here),
-      // Past bets all live in the archive on Home, so the menu needs just the one link.
+      // Past bets all live in the archive (All-time → Group), so the menu needs just the one link.
       '<a href="index.html#archive"><span>🗄️</span>Archive</a>',
       // Not a bet with a season: everyone's drink log is always one tap away.
       itemHtml({ href: 'drinks.html', label: 'Drinks', icon: '🍺' }, here),
@@ -520,7 +520,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '53';  // keep in step with sw.js CACHE (gayi-v53), so we can tell what a phone is running
+  const VERSION = '54';  // keep in step with sw.js CACHE (gayi-v54), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

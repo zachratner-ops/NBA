@@ -1633,10 +1633,11 @@ setTimeout(() => {
   // One page, four views (data-view), switched by the hash so Back works.
   const VIEWS = ['home', 'activity', 'alltime', 'you'];
   let view = 'home';
-  const curView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : /^p-./.test(h) ? 'person' : null; };
+  const curView = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : /^p-./.test(h) ? 'person' : h === 'archive' ? 'alltime' : null; };
   function route(first) {
     if (/^#seasons-/.test(location.hash)) return;            // a season panel, over whichever tab is showing
     const v = curView() || 'home', changed = v !== view;
+    if (location.hash === '#archive') atSeg = 'group';   // the archive lives under All-time → Group (menu link)
     view = v;
     document.querySelectorAll('[data-view]').forEach(e => { e.hidden = e.dataset.view !== v; });
     const tab = v === 'person' ? 'alltime' : v;   // a person page sits under All-time
