@@ -532,7 +532,7 @@ const tonight = () => { const today = new Date().toDateString(); return new Set(
 function seriesNote(p) {
   const s = p.team && NBAS.standing(Zn, p.team); if (!s) return { cls: p.out ? 'o' : '', text: '' };
   const wl = `${s.w}–${s.l}`, d = s.w - s.l, sc = `${Math.max(s.w, s.l)}–${Math.min(s.w, s.l)}`;
-  if (s.over === 'lost') return Zn.done ? { cls: '', text: `Lost ${sc} to ${s.opp}`, wl } : { cls: 'o', text: `Out · lost ${sc} to ${s.opp}`, wl };
+  if (s.over === 'lost') return { cls: 'o', text: `Out · lost ${sc} to ${s.opp}`, wl };
   if (s.over === 'won') return { cls: 'won', text: s.r === 4 ? `🏆 Champions · beat ${s.opp} ${sc}` : `Through · beat ${s.opp} ${sc}`, wl };
   return { cls: d >= 3 ? 'u3' : d === 2 ? 'u2' : d <= -3 ? 'd3' : d === -2 ? 'd2' : '', text: `${s.w + s.l ? `${d > 0 ? 'Up' : d < 0 ? 'Down' : 'Tied'} ${sc}` : 'Series starts'} vs ${s.opp}`, wl };
 }
@@ -595,10 +595,10 @@ function sideBySide(playing, on) {
   const cell = p => {
     if (!p) return '<td></td>';
     const s = seriesNote(p), hu = !p.out && !Z.done && hurt[N.norm(p.name)];
-    return `<td class="${s.cls}" title="${esc(p.name)}${s.text ? ' · ' + esc(s.text) : ''}"><div class="nm"><span class="fu">${esc(p.name)}</span><span class="la">${esc(p.open ? p.name : short(p.name))}</span></div><div class="ln">${p.team ? logo(p.team, '') : ''}<b${p.live !== null ? ' class="lv"' : ''}>${n0(p.pts)}</b></div><div class="wl">${s.cls === 'o' ? 'Out' : s.wl || '&nbsp;'}${playing.has(p.team) ? ' 🏀' : ''}${hu ? ' 🚑' : ''}</div></td>`;
+    return `<td class="${s.cls}" title="${esc(p.name)}${s.text ? ' · ' + esc(s.text) : ''}"><div class="nm"><span class="fu">${esc(p.name)}</span><span class="la">${esc(p.open ? p.name : short(p.name))}</span></div><div class="ln">${p.team ? logo(p.team, '') : ''}<b${p.live !== null ? ' class="lv"' : ''}>${n0(p.pts)}</b></div><div class="wl">${s.cls === 'o' && !Z.done ? 'Out' : s.wl || '&nbsp;'}${playing.has(p.team) ? ' 🏀' : ''}${hu ? ' 🚑' : ''}</div></td>`;
   };
   return `<div class="card sbs${on ? ' on' : ''}"><table><thead><tr><th class="rd"></th>${rows.map((r, i) => `<th style="--c:${col(r.owner)}"><button onclick="shownTeam=drafted()[${i}].owner;render()">${esc(r.owner)}<b>${n0(r.total)}</b></button></th>`).join('')}</tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td class="rd">${i + 1}</td>${rows.map(r => cell(r.players[i])).join('')}</tr>`).join('')}</tbody></table>
-    <div class="small muted" style="margin-top:.5rem">${Z.done ? 'Teams in draft order, a row per round. Under each: how their last series ended. Green: champions.' : 'Teams in draft order, a row per round. Under each: series score. Green is up two or more, red is down two or more. 🏀 plays tonight · 🚑 injury list'}</div></div>`;
+    <div class="small muted" style="margin-top:.5rem">${Z.done ? 'Teams in draft order, a row per round. Under each: how their last series ended. Green: champions. Gray: knocked out.' : 'Teams in draft order, a row per round. Under each: series score. Green is up two or more, red is down two or more. 🏀 plays tonight · 🚑 injury list'}</div></div>`;
 }
 // Every roster on a computer; one at a time on a phone, yours first.
 let shownTeam = null;
