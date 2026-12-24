@@ -1167,13 +1167,14 @@ if (firebaseReady) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// NBA PLAYOFF POINTS DRAFT — "you're up" alerts, the clock, automatic picks and
-// play-in results. All in nba-draft-server.js; rules shared with the page.
+// NBA PLAYOFF POINTS — draft alerts, the clock, automatic picks, play-in results,
+// and every playoff game's points. All in nba-draft-server.js; rules shared with the page.
 // ═══════════════════════════════════════════════════════════════════
 if (firebaseReady) {
   const nbaDraft = require('./nba-draft-server.js')({
     ref: function(p) { return admin.database().ref('nba_playoffs/drafts/' + p); },
     sendPush: sendPush, feedOnce: feedOnce,
+    setDash: function(id, sum) { return admin.database().ref('dash/' + id).set(Object.assign({ at: Date.now() }, sum)); },
     getJSON: async function(u) {
       const x = new URL(u), r = await httpsGet(x.hostname, x.pathname + x.search, { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' });
       if (r.status !== 200) throw new Error('ESPN ' + r.status);

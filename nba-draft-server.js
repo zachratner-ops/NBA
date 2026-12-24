@@ -1,10 +1,11 @@
-/* NBA Playoff Points draft — the server's half: tells people when they're up, warns them before time
+/* NBA Playoff Points — the server's half. Draft: tells people when they're up, warns them before time
    runs out, and picks for them if it does (their saved list, else the best scorer left).
+   Season: saves every playoff game's points as it's played, and keeps Home and Activity up to date.
    Watches this spring's draft and the shared rehearsal (?slug=test). Rehearsals never post to Activity. */
-const D = require('./nba-playoffs-draft.js');
+const D = require('./nba-playoffs-draft.js'), Z = require('./nba-playoffs-season.js');
 const WARN = 15 * 60000;
 
-module.exports = function ({ ref, sendPush, feedOnce, getJSON, log, now }) {
+module.exports = function ({ ref, sendPush, feedOnce, setDash, getJSON, log, now }) {
   now = now || Date.now; log = log || console.log;
   const live = {};                                        // slug → { S, busy, again, fed, checkedAt }
 
@@ -27,7 +28,7 @@ module.exports = function ({ ref, sendPush, feedOnce, getJSON, log, now }) {
 
   async function step(slug, L) {
     const S = L.S, t = now();
-    if (real(slug)) await feed(slug, L);
+    if (real(slug)) { await feed(slug, L); await dash(slug, L); }
     const st = D.slotTurn(S);
     if (st && !D.quietLeft(t, D.zoneOf(S, st), S.config.quiet) && await once(slug, 'slot_' + D.key(st) + '_' + (S.config.slotsAt || 0)))
       await push(S, slug, st, '⛹️ Choose your draft spot', 'NBA Playoff Points: ' + S.config.slotOrder.length + ' spots, you’re next.');
@@ -77,6 +78,57 @@ module.exports = function ({ ref, sendPush, feedOnce, getJSON, log, now }) {
     L.fed = n;
   }
 
+  // Home's line for this bet.
+  async function dash(slug, L) {
+    if (!setDash) return;
+    const sum = JSON.parse(JSON.stringify(Z.summary(L.S, slug))), k = JSON.stringify(sum);
+    if (k !== L.dash) { await setDash('nba-playoffs-' + slug, sum); L.dash = k; }
+  }
+
+  // Points. Each day's games are saved as they're played; two days later the day is checked once more
+  // for ESPN's corrections and closed. Works through any days it missed.
+  const etDay = t => new Date(t).toLocaleDateString('en-CA', { timeZone: D.HOME_ZONE }).replace(/-/g, '');
+  async function scores(slug) {
+    const L = live[slug], S = L && L.S, t = now();
+    if (!S || !S.picks.length || !['drafting', 'complete'].includes(S.config.status) || L.scoring || t < (L.scoreAt || 0)) return;
+    if (!S.config.startedAt || t - S.config.startedAt > 120 * 864e5) return;
+    L.scoring = true; let soon = false;
+    try {
+      const today = etDay(t), yesterday = etDay(t - 864e5), days = [];
+      for (let x = S.config.startedAt; etDay(x) <= today; x += 864e5) days.push(etDay(x));
+      if (!days.includes(today)) days.push(today);
+      if (Z.build(S).done && days.every(d => d >= yesterday || S.days[d])) { L.scoreAt = t + 60 * 60000; return; }
+      for (const day of days) {
+        if (S.days[day]) continue;
+        const closing = day < yesterday, evs = (await getJSON(D.URLS.day(day))).events || []; let open = false;
+        for (const e of evs) {
+          const g = Z.parseEvent(e, day), old = S.games[e.id]; if (!g) continue;
+          if (g.state !== 'post') open = true;
+          if (g.state === 'in' || (g.state === 'pre' && g.at - t < 12 * 60000)) soon = true;
+          const pts = g.state === 'pre' ? {} : g.state === 'in' || closing || !old || old.state !== 'post' ? Z.parseBox(await getJSON(D.URLS.game(e.id))) : old.pts || {};
+          // A finished game whose box score isn't up yet: keep what we have, ask again in a minute.
+          if (g.state === 'post' && !Object.keys(pts).length) { soon = true; open = true; g.state = 'in'; }
+          g.pts = Object.keys(pts).length ? pts : (old && old.pts) || {};
+          const clean = JSON.stringify(g, (k, v) => k === 'pts' && !Object.keys(v).length ? undefined : v);
+          if (!old || clean !== L.saved?.[e.id]) { await ref(slug + '/scores/games/' + e.id).set(JSON.parse(clean)); (L.saved = L.saved || {})[e.id] = clean; }
+        }
+        if (closing && !open) await ref(slug + '/scores/days/' + day).set(1);
+      }
+      L.scoreAt = t + (soon ? 45000 : 10 * 60000);
+    } catch (e) { L.scoreAt = t + 2 * 60000; throw e; }
+    finally { L.scoring = false; }
+    if (real(slug)) await news(slug, L);
+  }
+  // Activity: the end of each round, and the winner.
+  async function news(slug, L) {
+    const S = L.S, z = Z.build(S), say = async (k, item) => { L.said = L.said || {}; if (!L.said[k]) { await feedOnce('nbap-' + slug + '-' + k, Object.assign({ kind: 'result', url: url(slug) }, item)); L.said[k] = 1; } };
+    if (S.config.status !== 'complete' || !z.started) return;
+    const top = Z.leaders(z), first = z.rows[0], next = z.rows.find(r => r.place > 1), by = next ? ' by ' + (first.total - next.total) : '';
+    if (z.done) return say('champ', { icon: '🏆', who: top.length === 1 ? top[0] : null, t: top.length === 1 ? top[0] + ' wins NBA Playoff Points' : Z.names(top) + ' tie and split the pot', s: first.total.toLocaleString('en-US') + ' points · $' + z.money.pot + ' pot' });
+    const r = z.doneRounds.lastIndexOf(true);
+    if (r >= 0 && r < 3) await say('r' + (r + 1), { icon: '⛹️', t: Z.ROUNDS[r] + (r === 2 ? ' are over: ' : ' is over: ') + Z.names(top) + (top.length > 1 ? ' tied for the lead' : ' leads' + by), s: 'NBA Playoff Points' });
+  }
+
   // Play-in results, every 5 minutes from the end of the season until all are known.
   async function playIn(slug) {
     const L = live[slug], S = L && L.S; if (!S || !['drafting', 'complete'].includes(S.config.status)) return;
@@ -99,7 +151,7 @@ module.exports = function ({ ref, sendPush, feedOnce, getJSON, log, now }) {
   }
   async function minute() {
     watch(String(D.seasonYear(now()))); watch('test');
-    for (const slug of Object.keys(live)) { await tick(slug); await playIn(slug).catch(e => log('[NBA draft] play-in: ' + e.message)); }
+    for (const slug of Object.keys(live)) { await tick(slug); await playIn(slug).catch(e => log('[NBA draft] play-in: ' + e.message)); await scores(slug).catch(e => log('[NBA] scores: ' + e.message)); }
   }
-  return { minute, watch, tick, live };
+  return { minute, watch, tick, scores, live };
 };

@@ -67,6 +67,52 @@
 .auto{font-size:10px;font-weight:700;color:#999;}
 .rules li{margin:0 0 .625rem 1.125rem;line-height:1.5;}
 .comm-bar .comm-note{font-size:.75rem;color:#888;}
+.lb{width:100%;border-collapse:collapse;font-size:.875rem;}
+.lb th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#999;text-align:right;padding:0 .375rem .5rem;}
+.lb td{padding:.6875rem .375rem;border-top:.5px solid #f0f0ee;text-align:right;font-variant-numeric:tabular-nums;color:#666;}
+.lb th:nth-child(2),.lb td:nth-child(2){text-align:left;}
+.lb .rk{width:1.25rem;padding-left:0;font-weight:800;color:#999;text-align:left;}
+.lb .mg{font-weight:700;color:#1a1a1a;}
+.lb .tt{font-weight:800;color:#1a1a1a;padding-right:0;}
+.lb tr.me td{background:#fafaf8;}
+.sw{display:inline-block;width:.625rem;height:.625rem;border-radius:50%;margin-right:.5rem;}
+.lv{color:#c62828;font-weight:800;white-space:nowrap;}
+.st{display:grid;gap:.75rem;}
+.st .section-label{margin:.75rem 0 0;}
+.win{background:#1a1a1a;color:#fff;border-radius:.875rem;padding:1rem 1.125rem;border-left:.375rem solid var(--c);}
+.win b{display:block;font-size:1.25rem;font-weight:800;letter-spacing:-.02em;}
+.win span{font-size:.8125rem;color:#bbb;}
+.gm-list{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));}
+.gm{padding:.75rem .875rem;}
+.gm-t{display:flex;align-items:center;gap:.5rem;font-size:.875rem;font-weight:700;padding:.125rem 0;}
+.gm-t img{width:1.375rem;height:1.375rem;object-fit:contain;}
+.gm-t b{margin-left:auto;font-variant-numeric:tabular-nums;}
+.gm-t.l{color:#888;}
+.gm-s{font-size:max(10px,.6875rem);font-weight:700;color:#888;margin-bottom:.25rem;}
+.gm-p{display:flex;flex-wrap:wrap;gap:.25rem .75rem;border-top:.5px solid #f0f0ee;margin-top:.5rem;padding-top:.5rem;font-size:.75rem;color:#666;}
+.gm-p b{color:#1a1a1a;}
+.gm-p .sw{width:.5rem;height:.5rem;margin-right:.3125rem;}
+.rs{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));}
+.rs .card{padding:.875rem .875rem .5rem;border-top:.25rem solid var(--c);}
+.rs-h{display:flex;justify-content:space-between;align-items:baseline;font-size:1.0625rem;font-weight:800;margin-bottom:.5rem;}
+.rs-h small{font-size:.75rem;font-weight:600;color:#888;}
+.pt{width:100%;border-collapse:collapse;font-size:.8125rem;table-layout:fixed;}
+.pt th{font-size:10px;font-weight:700;color:#999;text-align:right;padding-bottom:.25rem;width:2.125rem;}
+.pt th:first-child{width:auto;}
+.pt td{border-top:.5px solid #f0f0ee;padding:.4375rem 0;text-align:right;font-variant-numeric:tabular-nums;color:#777;}
+.pt td:last-child{font-weight:800;color:#1a1a1a;}
+.pt .n{display:flex;align-items:center;gap:.4375rem;text-align:left;font-weight:700;color:#1a1a1a;line-height:1.25;}
+.pt .n img{width:1.25rem;height:1.25rem;object-fit:contain;flex-shrink:0;}
+.pt tr.o .n{color:#999;font-weight:600;}
+.pt tr.o img{opacity:.4;filter:grayscale(1);}
+.race{position:relative;}
+.race svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;}
+.race text{font-size:11px;fill:#888;font-family:inherit;}
+.race .en{font-weight:700;fill:#1a1a1a;}
+.rtip{position:absolute;top:0;background:#fff;border:1px solid #e0e0e0;border-radius:.625rem;box-shadow:0 4px 14px rgba(0,0,0,.12);padding:.5rem .625rem;font-size:.75rem;pointer-events:none;display:none;white-space:nowrap;z-index:2;}
+.rtip div{display:flex;align-items:center;gap:.375rem;color:#666;padding:1px 0;}
+.rtip i{width:.75rem;height:2px;}
+.rtip b{color:#1a1a1a;min-width:2.25rem;text-align:right;font-variant-numeric:tabular-nums;}
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
@@ -101,6 +147,7 @@
     <div class="status-pill" id="status-pill"><span class="dot"></span><span>Loading…</span></div>
   </div>
   <div class="tabs" id="tabs">
+    <button class="tab" data-tab="standings" id="tab-st" onclick="setTab('standings')" hidden>Standings</button>
     <button class="tab" data-tab="draft" onclick="setTab('draft')">Draft</button>
     <button class="tab" data-tab="rules" onclick="setTab('rules')">Rules</button>
   </div>
@@ -111,6 +158,7 @@
 
 <script src="nba-playoffs-rules.js"></script>
 <script src="nba-playoffs-draft.js"></script>
+<script src="nba-playoffs-season.js"></script>
 <script type="module">
 if (!new URLSearchParams(location.search).has('practice')) {
   const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
@@ -125,8 +173,9 @@ if (!new URLSearchParams(location.search).has('practice')) {
 </script>
 <script>
 // ═══════════════════════════════════════════════════════════════
-//  NBA Playoff Points: the draft
+//  NBA Playoff Points: the draft and the season
 //  Rules: nba-playoffs-rules.js · clock, lists, ESPN: nba-playoffs-draft.js (the server uses both too)
+//  Standings: nba-playoffs-season.js, from game points the server saves as they're played
 //  ?practice=1  a solo draft kept on this device, computer opponents, nobody notified
 //  ?slug=test   a shared rehearsal (server clock and alerts, never in Activity)
 // ═══════════════════════════════════════════════════════════════
@@ -141,7 +190,7 @@ const col = o => gayiColor(o);
 const logo = (t, cls) => `<img class="${cls}" src="https://a.espncdn.com/i/teamlogos/nba/500/${D.espnAbbr(t)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2800); }
 
-let S = null, tab = 'draft', pane = 'players', isComm = false, sheet = null, teamView = '', lastAlert = null, wake = null, openFn = null, haveAll = {};
+let S = null, tab = ['draft', 'rules', 'standings'].includes(Q.get('tab')) ? Q.get('tab') : null, pane = 'players', isComm = false, sheet = null, teamView = '', lastAlert = null, wake = null, openFn = null, haveAll = {};
 let filter = { q: '', show: 'all', team: '', hide: true };
 let me = localStorage.getItem('gayi_me') || '';
 const myTeam = () => { const e = S && D.entrantOf(S, me); return e ? e.name : null; };
@@ -274,15 +323,21 @@ function workOut() {
 
 // ── Page ──
 function setTab(t) { tab = t; render(); }
+let Zn = null;                       // the season so far, once the draft is done
 function status(text, live) { $('status-pill').innerHTML = `<span class="dot${live ? ' live' : ''}"></span><span>${esc(text)}</span>`; }
 function render() {
   if (!S) return;
   workOut();
   const c = S.config, n = S.picks.length, tot = D.sequence(S).length;
+  Zn = c.status === 'complete' || Object.keys(S.games).length && n ? NBAS.build(S) : null;
+  $('tab-st').hidden = !Zn;
+  if (!tab) tab = c.status === 'complete' && !(PRACTICE && !Zn.started) ? 'standings' : 'draft';
+  if (tab === 'standings' && !Zn) tab = 'draft';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  status(c.status === 'drafting' ? `Draft live · pick ${Math.min(n + 1, tot)} of ${tot}${c.paused ? ' · paused' : ''}` : c.status === 'slots' ? 'Choosing draft spots' : c.status === 'ready' ? 'Draft order is set' : c.status === 'complete' ? 'Draft complete' : 'Draft not started yet', c.status === 'drafting' && !c.paused);
+  status(c.status === 'drafting' ? `Draft live · pick ${Math.min(n + 1, tot)} of ${tot}${c.paused ? ' · paused' : ''}` : c.status === 'slots' ? 'Choosing draft spots' : c.status === 'ready' ? 'Draft order is set' : c.status === 'complete' ? (Zn.done ? 'Final' : Zn.live.length ? `${Zn.live.length} game${Zn.live.length > 1 ? 's' : ''} on now` : Zn.started ? NBAS.ROUNDS[Zn.round - 1] : 'Draft complete') : 'Draft not started yet', c.status === 'drafting' && !c.paused || !!(Zn && Zn.live.length));
   const v = $('view');
-  if (tab === 'rules') { v.innerHTML = rules(); v._s = 0; } else {
+  if (tab === 'rules') v.innerHTML = rules();
+  else if (tab === 'standings') { const h = standings(); if (v._h !== h || !v.querySelector('.st')) { v.innerHTML = h; v._h = h; raceHover(); } } else {
     if (!$('draft-root')) v.innerHTML = shell();
     Object.entries(regions()).forEach(([k, h]) => { const el = $('d-' + k); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } });
     $('draft-root').className = 'pane-' + pane + (['setup', 'slots', 'ready'].includes(c.status) ? ' is-setup' : '') + (S.pool.length ? '' : ' no-pool');
@@ -291,7 +346,7 @@ function render() {
   document.body.classList.toggle('tab-draft', tab === 'draft');
   document.body.classList.toggle('draft-live', tab === 'draft' && c.status === 'drafting');
   if (isComm) commPaint();
-  turnAlert(); tickClock(); report();
+  turnAlert(); tickClock();
   if (sheet) paintSheet();
 }
 const shell = () => `<div id="draft-root"><div id="d-top"></div><div class="d-sticky"><div id="d-clock"></div><div id="d-seg"></div></div>
@@ -386,6 +441,61 @@ function rules() {
     <li><b>Name players when you pick,</b> not after the play-in.</li></ul></div>`;
 }
 
+// ── Standings ──
+const n0 = x => x.toLocaleString('en-US'), dayText = (d, o) => new Date(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' });
+function standings() {
+  const Z = Zn, my = myTeam(), top = NBAS.leaders(Z), max = Z.rows[0] ? Z.rows[0].total : 0;
+  let h = '<div class="st">';
+  if (PRACTICE) h += `<div class="prac"><div><b>Practice playoffs.</b> These games are made up.</div>${practiceBtn()}</div>`;
+  if (Z.done) h += `<div class="win" style="--c:${col(top[0])}"><b>🏆 ${esc(NBAS.names(top))} ${top.length > 1 ? 'split the pot' : 'wins'}</b><span>${n0(max)} points · $${n0(Z.money.pot / top.length)}${top.length > 1 ? ' each' : ''}</span></div>`;
+  if (!Z.started) h += `<div class="card empty small">Points show up here as soon as the first playoff game tips off.</div>`;
+  h += `<div class="card"><table class="lb"><thead><tr><th></th><th>Team</th><th>Left</th><th>Behind</th><th style="padding-right:0">Points</th></tr></thead><tbody>${Z.rows.map(r =>
+    `<tr class="${r.owner === my ? 'me' : ''}"><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}${r.live ? ' <span class="lv">●</span>' : ''}</td><td>${r.left}</td><td>${Z.started && r.total < max ? n0(max - r.total) : '–'}</td><td class="tt">${n0(r.total)}</td></tr>`).join('')}</tbody></table>
+    <div class="small muted" style="margin-top:.5rem">Left: players whose teams are still in.${Z.live.length ? ' <span class="lv">●</span> has someone playing now.' : ''}</div></div>`;
+  if (Z.started) {
+    // The day being played, or the last one that was
+    const act = Z.games.filter(g => g.state !== 'pre'), day = (Z.live[0] || act[act.length - 1]).day, gs = Z.games.filter(g => g.day === day);
+    const who = {}; Z.rows.forEach(r => r.players.forEach(p => { if (p.id) who[p.id] = { o: r.owner, n: p.name }; }));
+    h += `<div class="section-label">${dayText(day)}</div><div class="gm-list">${gs.map(g => {
+      const ps = Object.entries(g.pts).filter(([id]) => who[id]).sort((a, b) => b[1] - a[1]), fin = g.state === 'post';
+      const t = (x, y) => `<div class="gm-t${fin && x.s < y.s ? ' l' : ''}">${logo(x.t, '')}${x.t}${g.state === 'pre' ? '' : `<b>${x.s}</b>`}</div>`;
+      return `<div class="card gm"><div class="gm-s">${g.state === 'in' ? `<span class="lv">● ${esc(g.detail)}</span>` : g.state === 'pre' ? new Date(g.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : esc(g.detail)} · ${NBAS.ROUNDS[g.r - 1]}</div>${t(g.a, g.h)}${t(g.h, g.a)}${ps.length ? `<div class="gm-p">${ps.map(([id, v]) => `<span><span class="sw" style="background:${col(who[id].o)}"></span>${esc(who[id].n)} <b>${v}</b></span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+    h += raceChart() + `<div class="section-label">Points by round</div><div class="card"><table class="lb"><thead><tr><th></th><th>Team</th>${NBAS.SHORT.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${Z.rows.map(r => `<tr><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}</td>${r.rounds.map((v, i) => { const best = Math.max(...Z.rows.map(x => x.rounds[i])); return `<td>${i < Z.round ? (v === best && v ? `<b style="color:#1a1a1a">${n0(v)}</b>` : n0(v)) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  }
+  h += `<div class="section-label">Teams</div><div class="rs">${Z.rows.map(r => `<div class="card" style="--c:${col(r.owner)}"><div class="rs-h">${esc(r.owner)}<span>${n0(r.total)} <small>pts</small></span></div>
+    <table class="pt"><thead><tr><th></th>${NBAS.SHORT.map(x => `<th>${x === 'Finals' ? 'Fin' : x}</th>`).join('')}<th>Pts</th></tr></thead><tbody>${r.players.slice().sort((a, b) => b.pts - a.pts).map(p =>
+      `<tr class="${p.out ? 'o' : ''}"><td><div class="n">${p.team ? logo(p.team, '') : ''}<span>${esc(p.name)}${p.live !== null ? ` <span class="lv">● ${p.live}</span>` : ''}${p.open ? ' <span class="pi">play-in</span>' : ''}</span></div></td>${p.rounds.map((v, i) => `<td>${v || (i < Z.round && !p.out ? 0 : '')}</td>`).join('')}<td>${n0(p.pts)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
+  return h + '</div>';
+}
+// Total points by day, one line per team, named at the right-hand end.
+let raceData = null;
+function raceChart() {
+  const pts = NBAS.race(S, Zn); if (pts.length < 2) { raceData = null; return ''; }
+  const phone = innerWidth < 700, W = phone ? 360 : 1040, H = phone ? 240 : 300, L = 34, R = 74, T = 8, B = 22, top = Zn.rows[0].total || 1;
+  const step = [50, 100, 200, 250, 500, 1000, 2000].find(x => top / x <= 5) || 5000, X = i => L + i * (W - L - R) / (pts.length - 1), Y = v => T + (H - T - B) * (1 - v / top);
+  let g = ''; for (let v = 0; v <= top; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ececea"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end">${n0(v)}</text>`;
+  const ends = Zn.rows.map(r => ({ o: r.owner, y: Y(r.total) })); ends.forEach((e, i) => { e.ly = i ? Math.max(e.y, ends[i - 1].ly + 14) : e.y; });
+  for (let i = ends.length - 1, m = H - B + 4; i >= 0; i--, m -= 14) ends[i].ly = Math.min(ends[i].ly, m);
+  const n = phone ? 3 : 6; for (let k = 0; k < n; k++) { const i = Math.round(k * (pts.length - 1) / (n - 1)); g += `<text x="${X(i)}" y="${H - 4}" text-anchor="${k ? k === n - 1 ? 'end' : 'middle' : 'start'}">${dayText(pts[i].day, { month: 'short', day: 'numeric' })}</text>`; }
+  raceData = { pts, X, W, H, T, B };
+  return `<div class="section-label">The race</div><div class="card race" id="race"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Total points by day for each team">${g}
+    ${Zn.rows.slice().reverse().map(r => `<polyline points="${pts.map((p, i) => X(i).toFixed(1) + ',' + Y(p.totals[r.owner]).toFixed(1)).join(' ')}" fill="none" stroke="${col(r.owner)}" stroke-width="2" stroke-linejoin="round"/>`).join('')}
+    ${ends.map(e => `<circle cx="${W - R}" cy="${e.y}" r="4" fill="${col(e.o)}" stroke="#fff" stroke-width="2"/><line x1="${W - R + 5}" y1="${e.y}" x2="${W - R + 11}" y2="${e.ly}" stroke="${col(e.o)}"/><text class="en" x="${W - R + 14}" y="${e.ly + 4}">${esc(e.o)}</text>`).join('')}
+    <line id="race-x" y1="${T}" y2="${H - B}" stroke="#999" visibility="hidden"/></svg><div class="rtip" id="race-tip"></div></div>`;
+}
+function raceHover() {
+  const box = $('race'), d = raceData; if (!box || !d) return;
+  const svg = box.querySelector('svg'), tip = $('race-tip'), ln = $('race-x'), hide = () => { tip.style.display = 'none'; ln.setAttribute('visibility', 'hidden'); };
+  const show = e => {
+    const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) * d.W / r.width; let i = 0;
+    d.pts.forEach((_, k) => { if (Math.abs(d.X(k) - x) < Math.abs(d.X(i) - x)) i = k; });
+    ln.setAttribute('x1', d.X(i)); ln.setAttribute('x2', d.X(i)); ln.setAttribute('visibility', 'visible');
+    const p = d.pts[i]; tip.innerHTML = `<div>${dayText(p.day)}</div>` + Object.entries(p.totals).sort((a, b) => b[1] - a[1]).map(([o, v]) => `<div><i style="background:${col(o)}"></i><b>${n0(v)}</b>${esc(o)}</div>`).join('');
+    tip.style.display = 'block'; const px = d.X(i) * r.width / d.W + svg.offsetLeft, w = tip.offsetWidth; tip.style.left = (px + w + 16 > box.offsetWidth ? px - w - 10 : px + 10) + 'px';
+  };
+  svg.addEventListener('pointermove', show); svg.addEventListener('pointerdown', show); svg.addEventListener('pointerleave', hide);
+}
+
 // ── Clock and alerts ──
 function tickClock() {
   const el = $('clock-timer'); if (!el || !S) return;
@@ -403,14 +513,6 @@ function turnAlert() {
   else if (oc && lastAlert === null) lastAlert = -1;
   document.title = (yours ? '🔴 Your pick · ' : '') + 'NBA Playoff Points · Giesener, Are You In?';
 }
-// Home's list of bets. The real draft only.
-function report() {
-  if (!REAL || !window.GAYI || !GAYI.report || !['slots', 'ready', 'drafting'].includes(S.config.status)) return;
-  const oc = D.onClock(S), t = D.slotTurn(S), who = (oc && oc.owner) || t, e = who && D.entrantOf(S, who);
-  GAYI.report('nba-playoffs-' + SLUG, { season: SLUG, title: 'NBA Playoff Points', href: 'nba-playoffs.html', status: 'open', clock: e ? (e.members.length === 1 ? e.members[0] : e.name) : null,
-    line: oc ? `Draft live · pick ${oc.index + 1} of ${D.sequence(S).length}` : t ? 'Choosing draft spots' : 'Draft order is set', joined: S.config.entrants.flatMap(x => x.members) });
-}
-
 // ── ESPN ──
 async function espn(year) {
   const j = async u => { const r = await fetch(u); if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); };
@@ -425,6 +527,7 @@ function practiceBtn() {
   const c = S.config;
   if (c.status === 'setup') return `<button class="btn" onclick="practiceStart()">Start</button>`;
   if (c.status === 'complete' && ['east', 'west'].some(k => S.field[k] && !S.field[k].g8)) return '<button class="btn" onclick="practicePlayIn()">Play the play-in</button>';
+  if (c.status === 'complete' && Zn && !Zn.done) return `<button class="btn" onclick="practiceRound()">Play ${['round 1', 'round 2', 'the conference finals', 'the Finals'][Zn.doneRounds.indexOf(false)]}</button>`;
   return '<button class="btn outline" onclick="practiceStart()">Start over</button>';
 }
 async function practiceStart() {
@@ -435,7 +538,7 @@ async function practiceStart() {
     const data = await espn(D.seasonYear(Date.now()));
     let ent = N.makeSeason({ year: D.seasonYear(Date.now()), entrants: LAST_TIME }).season.entrants;
     if (!ent.some(e => e.members.includes(me))) ent = ent.slice(0, 4).concat({ name: me, members: [me] });
-    lastAlert = null; pane = 'players';
+    lastAlert = null; pane = 'players'; tab = 'draft';
     await store.set('', Object.assign(data, { config: { year: D.seasonYear(Date.now()), entrants: ent, slotOrder: shuffled(ent.map(e => e.name)), status: 'slots', rounds: 8, buyIn: 50, clockMinutes: 3, quiet: false }, lists: S.lists }));
     toast('Practice draft ready');
   } catch (e) { toast('Couldn’t load ESPN’s players. Try again in a minute.', 5000); }
@@ -471,6 +574,7 @@ function robot(oc) {
   }
   return left[Math.floor(Math.random() * Math.random() * left.length)] || D.autoPick(S, oc.owner).lines;
 }
+function practiceRound() { tab = 'standings'; store.set('scores', { games: Object.assign({}, S.games, NBAS.simRound(S, Math.random)) }); }
 function practicePlayIn() {
   const f = JSON.parse(JSON.stringify(S.field)), coin = (a, b) => Math.random() < .6 ? a : b;
   ['east', 'west'].forEach(k => { const c = f[k], s = c.seeds; c.g78 = coin(s[0], s[1]); c.g910 = coin(s[2], s[3]); c.g8 = coin(c.g78 === s[0] ? s[1] : s[0], c.g910); });
@@ -500,7 +604,7 @@ const comm = {
     await setCfg({ status: 'drafting' }); },
   pause() { setCfg(S.config.paused ? { paused: false, clockFrom: Date.now() } : { paused: true }); },
   auto() { const oc = D.onClock(S), p = oc && D.autoPick(S, oc.owner); if (p && confirm(`Pick ${D.label(p)} for ${oc.owner}?${p.auto === 'list' ? ' It’s the top of their list.' : ''}`)) submit(p.lines, { auto: p.auto }); },
-  async reset() { if (!confirm('Delete every pick and go back to setup? This can’t be undone.') || !confirm('Really? All picks will be erased.')) return; await store.set('picks', null); await setCfg({ status: 'setup', slots: {}, slotOrder: [], order: [], paused: false }); },
+  async reset() { if (!confirm('Delete every pick and go back to setup? This can’t be undone.') || !confirm('Really? All picks will be erased.')) return; await store.set('picks', null); await store.set('scores', null); await setCfg({ status: 'setup', slots: {}, slotOrder: [], order: [], paused: false }); },
   result(k, f, v) { const x = JSON.parse(JSON.stringify(S.field)); if (v) x[k][f] = v; else delete x[k][f]; if (f !== 'g8') delete x[k].g8; store.set('field', x); },
 };
 function commPaint() {

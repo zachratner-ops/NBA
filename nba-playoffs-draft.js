@@ -31,7 +31,8 @@
     const f = d.field || {}, lists = {};
     Object.entries(d.lists || {}).forEach(([k, l]) => { lists[k] = { auto: !!l.auto, items: arr(l.items).map(cleanPick) }; });
     return { config: c, field: { teams: arr(f.teams), east: conf(f.east), west: conf(f.west) }, seeds: d.seeds || {},
-      pool: arr(d.pool), picks: arr(d.picks).map(p => Object.assign({}, p, cleanPick(p))), lists, zones: d.zones || {}, poolAt: d.poolAt || 0 };
+      pool: arr(d.pool), picks: arr(d.picks).map(p => Object.assign({}, p, cleanPick(p))), lists, zones: d.zones || {}, poolAt: d.poolAt || 0,
+      games: (d.scores && d.scores.games) || {}, days: (d.scores && d.scores.days) || {} };
   }
   // Only what a pick needs, and nothing the database would refuse (undefined).
   function cleanPick(p) {
@@ -134,6 +135,7 @@
     standings: y => 'https://site.api.espn.com/apis/v2/sports/basketball/nba/standings?season=' + y,
     stats: y => 'https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba/statistics/byathlete?region=us&lang=en&contentorigin=espn&isqualified=false&limit=600&sort=offensive.avgPoints%3Adesc&seasontype=2&season=' + y,
     injuries: 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/injuries',
+    game: id => 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + id,
     day: d => 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=' + d,
   };
   function fieldFromStandings(json) {
