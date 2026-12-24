@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -708,7 +708,7 @@ function tipAt(e, html){
   chartTip.style.left = Math.min(Math.max(e.clientX, 90), innerWidth - 90) + 'px'; chartTip.style.top = e.clientY + 'px';
   clearTimeout(tipAt.t); if(e.pointerType !== 'mouse') tipAt.t = setTimeout(() => chartTip.style.opacity = '0', 2200);
 }
-document.addEventListener('scroll', () => chartTip.style.opacity = '0', { passive:true });
+window.addEventListener('scroll', () => chartTip.style.opacity = '0', { passive:true });
 
 function toggleHtml(id, opts, cur){
   return `<div class="qtoggle" id="${id}">${opts.map(o => `<button data-v="${o.v}"${o.ok ? '' : ' disabled'} class="${o.v === cur ? 'active' : ''}">${o.label}</button>`).join('')}</div>`;

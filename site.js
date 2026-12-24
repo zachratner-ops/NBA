@@ -305,6 +305,27 @@
     return 'index.html#' + (ev.allPage || past.length > 1 ? 'seasons-' + ev.id : 'archive');
   }
 
+  /* The bottom tab bar on every page but Home, which has its own (index.html; keep the two in step).
+     No tab is lit: a bet page isn't one of the four. Installed on an iPhone, the page itself must not
+     scroll or iOS lets the bar drift up the screen, so <body> scrolls inside a fixed frame, as on Home. */
+  function tabBar() {
+    const root = document.documentElement, body = document.body;
+    if (document.getElementById('tabbar')) return;
+    const T = [['home', 'Home', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ['activity', 'Activity', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'],
+      ['alltime', 'All-time', '<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H5a3 3 0 003 4M16 6h3a3 3 0 01-3 4M12 13v4M8 20h8M10 17h4"/>'], ['you', 'You', '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>']];
+    const nav = document.createElement('nav');
+    nav.className = 'tabbar'; nav.id = 'tabbar'; nav.setAttribute('aria-label', 'Sections');
+    nav.innerHTML = T.map(([id, label, d]) => `<a href="index.html#${id}"><svg viewBox="0 0 24 24" width="1.5rem" height="1.5rem">${d}</svg><span>${label}</span></a>`).join('');
+    root.appendChild(nav);   // outside <body>, so pull-to-refresh doesn't drag it along
+    root.classList.add('has-tabs', 'tabs-out'); body.classList.add('has-tabs');
+    if (!(matchMedia('(display-mode: standalone)').matches || navigator.standalone)) return;
+    root.classList.add('shell');
+    window.__scroller = body;
+    ['scrollY', 'pageYOffset'].forEach(k => Object.defineProperty(window, k, { configurable: true, get: () => body.scrollTop }));
+    window.scrollTo = window.scroll = function (x, y) { if (x && typeof x === 'object') body.scrollTo(x); else body.scrollTo(+x || 0, +y || 0); };
+    body.addEventListener('scroll', () => window.dispatchEvent(new Event('scroll')), { passive: true });
+  }
+
   function init() {
     const bar = document.querySelector('.sitebar');
     if (!bar) return;
@@ -312,6 +333,7 @@
     if (!actions) return;
     bar.querySelectorAll('.sb-home, .sb-btn').forEach(iconify);
     brand(bar);
+    tabBar();
     // Wait a beat: most pages paint their heading from script after load.
     // Try now (heading in the markup); else again once scripts have painted it; else just show the title.
     if (!collapseTitle(bar)) setTimeout(() => { if (!collapseTitle(bar)) { const t = bar.querySelector('.sb-title'); t && t.classList.add('sb-static'); } }, 600);
@@ -529,7 +551,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '69';  // keep in step with sw.js CACHE (gayi-v69), so we can tell what a phone is running
+  const VERSION = '70';  // keep in step with sw.js CACHE (gayi-v70), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],

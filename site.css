@@ -371,3 +371,32 @@ html.has-tabs .ql-card{bottom:calc(4.625rem + 3.5rem + .75rem + var(--sab,env(sa
 #gy-comm{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:1.25rem;}
 #gy-comm form{background:#fff;color:#1a1a1a;border-radius:1rem;padding:1.375rem;width:100%;max-width:22.5rem;} #gy-comm h3{font-size:1.1875rem;font-weight:800;} #gy-comm p{font-size:.875rem;color:#666;line-height:1.45;margin:.375rem 0 1rem;}
 #gy-comm input{width:100%;border:1px solid #ccc;border-radius:.625rem;padding:.6875rem .8125rem;font-family:inherit;} #gy-comm .err{color:#c62828;font-size:.8125rem;min-height:1.25rem;margin:.375rem 0;}
+
+/* ── Bottom tab bar, every page (Home has its own copy of the markup; elsewhere site.js adds it) ── */
+/* --sab: room for the iPhone home indicator. viewport-fit=cover makes env() report it;
+   installed, never less than 1.375rem in case it doesn't. */
+:root{--sab:env(safe-area-inset-bottom,0px);}
+@media (display-mode: standalone){:root{--sab:max(env(safe-area-inset-bottom,0px),22px);}}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1900;display:flex;justify-content:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(.875rem);backdrop-filter:blur(.875rem);border-top:.5px solid #ddd;padding:.4375rem 0 calc(.4375rem + var(--sab));}
+.tabbar a{flex:1;max-width:8.125rem;display:flex;flex-direction:column;align-items:center;gap:2px;color:#9a9a9a;font:600 10px/1.2 var(--font);text-decoration:none;position:relative;-webkit-tap-highlight-color:transparent;padding:2px 0;}
+.tabbar svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;}
+.tabbar a[aria-current="page"]{color:#1a1a1a;}
+.tabbar a[aria-current="page"] svg{stroke-width:2.2;}
+.tab-badge{position:absolute;top:-.1875rem;left:calc(50% + .3125rem);background:#d32f2f;color:#fff;border-radius:.5625rem;font:700 9px/.9375rem var(--font);font-style:normal;padding:0 .3125rem;min-width:.9375rem;text-align:center;}
+body.has-tabs{padding-bottom:calc(4rem + var(--sab));}
+/* Installed app: <body> is the scroller, inside a frame that never moves (Home's tab setup; site.js elsewhere). */
+html.shell{height:100%;overflow:hidden;}
+html.shell body{height:100%;min-height:0;overflow-y:auto;overscroll-behavior-y:none;}
+html.shell[style*="overflow: hidden"] body{overflow:hidden;}
+/* Full-screen covers (password gate, panels, dialogs) hide the bar and 🍺 button too. */
+html:has(.pw-gate.show, .gat-wrap.open, .sheet-wrap.open, .overlay.open, .modal-overlay.open, .fb-overlay.open, #gy-comm, .fb-overlay[style*="flex"], .modal-bg[style*="flex"], .modal-bg[style*="block"], .gy-wrap.open) > .tabbar,
+html:has(.pw-gate.show, .gat-wrap.open, .sheet-wrap.open, .overlay.open, .modal-overlay.open, .fb-overlay.open, #gy-comm, .fb-overlay[style*="flex"], .modal-bg[style*="flex"], .modal-bg[style*="block"]) > .ql{visibility:hidden;}
+html.gy-intro-on > .tabbar, html.gy-intro-on > .ql{visibility:hidden;}   /* the intro covers the screen; the bar sits outside <body> so it would show on top */
+/* Bet pages (tabs-out): room for the 🍺 button, notes above the bar, no bar in a live draft. */
+html.tabs-out:has(> .ql) body{padding-bottom:calc(8.5rem + var(--sab));}
+html.tabs-out .toast{bottom:calc(4.75rem + var(--sab));}
+html.tabs-out .toast:not(.show){opacity:0;pointer-events:none;}
+html.tabs-out .gy-stuck{bottom:calc(4.75rem + var(--sab));}
+html.tabs-out:has(.draft-screen, body.draft-live) > .tabbar{display:none;}
+html.tabs-out:has(.draft-screen) body{padding-bottom:0;}
+html.tabs-out body.draft-live{padding-bottom:var(--sab);}

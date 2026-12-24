@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -1043,6 +1043,7 @@ function render() {
   else v.innerHTML = renderReplay() + renderStandings();
   if (isComm) renderComm();
   ['standings', 'bracket', 'draft', 'rules'].forEach(t => document.body.classList.toggle('tab-' + t, tab === t));
+  document.body.classList.toggle('draft-live', tab === 'draft' && c.status === 'drafting');   // no tab bar in a live draft
   turnAlert();
   if (sheetKey) paintSheet();
   reportDash();

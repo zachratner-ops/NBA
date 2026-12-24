@@ -28,28 +28,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 .main{max-width:50rem;margin:0 auto;padding:0 1.25rem 3.75rem;}
 /* ── Tabs ── */
-/* --sab: room for the iPhone home indicator. viewport-fit=cover makes env() report it;
-   installed, never less than 1.375rem in case it doesn't. */
-:root{--sab:env(safe-area-inset-bottom,0px);}
-@media (display-mode: standalone){:root{--sab:max(env(safe-area-inset-bottom,0px),22px);}}
 .tabv{padding-top:1.375rem;}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:1900;display:flex;justify-content:center;background:rgba(255,255,255,.94);-webkit-backdrop-filter:blur(.875rem);backdrop-filter:blur(.875rem);border-top:.5px solid #ddd;padding:.4375rem 0 calc(.4375rem + var(--sab));}
-.tabbar a{flex:1;max-width:8.125rem;display:flex;flex-direction:column;align-items:center;gap:2px;color:#9a9a9a;font:600 10px/1.2 var(--font);text-decoration:none;position:relative;-webkit-tap-highlight-color:transparent;padding:2px 0;}
-.tabbar svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;}
-.tabbar a[aria-current="page"]{color:#1a1a1a;}
-.tabbar a[aria-current="page"] svg{stroke-width:2.2;}
-.tab-badge{position:absolute;top:-.1875rem;left:calc(50% + .3125rem);background:#d32f2f;color:#fff;border-radius:.5625rem;font:700 9px/.9375rem var(--font);font-style:normal;padding:0 .3125rem;min-width:.9375rem;text-align:center;}
-body.has-tabs{padding-bottom:calc(4rem + var(--sab));}
 body.has-tabs .main{padding-bottom:1rem;}
 /* Room for the 🍺 button only when the page scrolls anyway (fitCheck), so a page that fits doesn't scroll. */
-/* Installed app: <body> is the scroller (see the tab setup in the script). */
-html.shell{height:100%;overflow:hidden;}
-html.shell body{height:100%;overflow-y:auto;overscroll-behavior-y:none;}
-html.shell[style*="overflow: hidden"] body{overflow:hidden;}
-/* Full-screen covers (password gate, panels, dialogs) hide the bar and 🍺 button too. */
-html:has(.pw-gate.show, .gat-wrap.open, .gy-wrap.open, .fb-overlay[style*="flex"], .modal-bg[style*="flex"], .modal-bg[style*="block"]) > .tabbar,
-html:has(.pw-gate.show, .gat-wrap.open, .fb-overlay[style*="flex"], .modal-bg[style*="flex"], .modal-bg[style*="block"]) > .ql{visibility:hidden;}
-html.gy-intro-on > .tabbar, html.gy-intro-on > .ql{visibility:hidden;}   /* the intro covers the screen; the bar sits outside <body> so it would show on top */
 html.has-tabs.fab-room body{padding-bottom:calc(8.5rem + var(--sab));}
 .at-group{text-decoration:none;}
 .at-seg{display:flex;background:#e9e9e6;border-radius:.625rem;padding:.1875rem;margin:.75rem 0 .25rem;}
