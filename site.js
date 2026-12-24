@@ -265,43 +265,6 @@
     document.addEventListener('focusout', () => setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) reset(); }, 120));
   })();
 
-  // Screen check, part 1: how wide the page is from the first moment, and what (if anything)
-  // overflows while it loads. Read-only; kept in sessionStorage for the screen check card.
-  (function widthTimeline() {
-    const T0 = performance.now(), log = [], r = n => Math.round(n * 100) / 100;
-    const note = what => log.push(`${Math.round(performance.now())}ms ${what}: ${r(innerWidth)} (scale ${window.visualViewport ? r(visualViewport.scale) : '?'})`);
-    if (window.__w0) log.push(`head: ${window.__w0[0]}`);
-    note('site.js');
-    window.__wNote = note;
-    let caught = '';
-    const W = screen.width;
-    function look() {
-      const de = document.documentElement;
-      if (!caught && (de.scrollWidth > innerWidth + 1 || innerWidth > W + 1)) {
-        const out = [], keep = de.style.width, was = r(innerWidth);
-        de.style.width = W + 'px';   // pin to the screen for a moment; whatever still reaches past it is the cause
-        document.querySelectorAll('body *').forEach(e => {
-          const b = e.getBoundingClientRect(), pb = e.parentElement && e.parentElement.getBoundingClientRect();
-          if (getComputedStyle(e).position === 'fixed' && b.left <= 1 && Math.abs(b.right - innerWidth) <= 1) return;
-          if (b.width && b.right > W + 1 && !(pb && pb.right > W + 1 && e.parentElement !== document.body)) {
-            const name = e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '');
-            out.push(`${name} ${r(b.left)}..${r(b.right)} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`);
-          }
-        });
-        de.style.width = keep;
-        caught = `${Math.round(performance.now())}ms page ${was} wide: ` + (out.slice(0, 5).join(' / ') || 'no element found');
-      }
-      if (performance.now() - T0 < 5000) requestAnimationFrame(look);
-      else save();
-    }
-    function save() {
-      try { sessionStorage.setItem('gayi_wlog', JSON.stringify({ page: location.pathname.split('/').pop() || 'index.html', log, caught: caught || 'nothing overflowed in the first 5s' })); } catch (e) {}
-    }
-    requestAnimationFrame(() => { note('first frame'); look(); });
-    document.addEventListener('DOMContentLoaded', () => note('ready'));
-    addEventListener('load', () => { note('loaded'); setTimeout(() => note('+1s'), 1000); setTimeout(() => { note('+3s'); save(); }, 3000); });
-  })();
-
   (function noTapZoom() {
     const iOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (!iOS) return;
@@ -309,7 +272,6 @@
     if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
     const c = (m.content || 'width=device-width, initial-scale=1').replace(/,?\s*maximum-scale=[^,]*/g, '');
     m.content = c + ', maximum-scale=1';
-    if (window.__wNote) { window.__wNote('after max-scale'); requestAnimationFrame(() => window.__wNote('frame after max-scale')); }
   })();
 
   /* The mark: Giesener in white line (icons/giesener.svg, drawn as a CSS mask
@@ -463,8 +425,8 @@
      iPhone's scrollIntoView, asked to bring the last thing on a page to the top, shifts the
      visible area instead, and fixed bars (the tab bar) float up mid-screen. */
   function scrollToEl(el) {
-    const m = parseFloat(getComputedStyle(el).scrollMarginTop) || 0, root = document.documentElement;
-    const max = Math.max(0, root.scrollHeight - innerHeight);
+    const m = parseFloat(getComputedStyle(el).scrollMarginTop) || 0, sc = window.__scroller || document.documentElement;
+    const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
     window.scrollTo(0, Math.max(0, Math.min(max, Math.round(el.getBoundingClientRect().top + scrollY - m))));
   }
   (window.GAYI = window.GAYI || {}).scrollToEl = scrollToEl;
@@ -567,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '64';  // keep in step with sw.js CACHE (gayi-v64), so we can tell what a phone is running
+  const VERSION = '65';  // keep in step with sw.js CACHE (gayi-v65), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -726,8 +688,6 @@
     });
     de.style.width = keep;
     rows.splice(2, 0, ['Sticks out past ' + W, wide.length ? wide.slice(0, 8).join('\n') : 'nothing']);
-    let wl = null; try { wl = JSON.parse(sessionStorage.getItem('gayi_wlog') || 'null'); } catch (e) {}
-    if (wl) rows.splice(3, 0, ['Width while ' + wl.page + ' loaded', wl.log.join('\n')], ['Overflow while loading', wl.caught]);
     const d = document.createElement('div');
     d.id = 'gy-diag';
     d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:20000;background:#fff;color:#111;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 16px;font:12px/1.45 ui-monospace,Menlo,monospace;max-height:80vh;overflow:auto;';
