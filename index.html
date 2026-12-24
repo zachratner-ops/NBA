@@ -2031,6 +2031,7 @@ setTimeout(() => {
     document.getElementById('hub-diag').onclick = GAYI.showDiag;
     GAYI.mountTests(document.getElementById('hub-tests'));
   };
+  if (view === 'comm') __paintHub(true);   // opened straight to this page: the first route ran before this existed
 
   // Follows the commissioner's card switches. Hidden or deactivated: gone.
   // Active (its own card, or a custom card that links to the same page): shown.

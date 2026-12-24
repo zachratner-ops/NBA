@@ -551,7 +551,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '70';  // keep in step with sw.js CACHE (gayi-v70), so we can tell what a phone is running
+  const VERSION = '71';  // keep in step with sw.js CACHE (gayi-v71), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -804,7 +804,8 @@
       let d = document.getElementById('gy-comm'); if (d) d.remove();
       d = document.createElement('div'); d.id = 'gy-comm';
       d.innerHTML = `<form><h3>Commissioner</h3><p>Log in once. It stays on for every page on this device until you turn it off.</p>
-        <input type="password" placeholder="Commissioner password" aria-label="Commissioner password" autocomplete="off"><div class="err" role="alert"></div>
+        <!-- Not type=password: that makes the browser offer to save it every time. CSS shows dots instead. -->
+        <input type="text" class="gy-dots" name="gy-code" placeholder="Commissioner code" aria-label="Commissioner code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" data-bwignore><div class="err" role="alert"></div>
         <div class="gy-row"><button type="button" class="gy-btn ghost">Cancel</button><button class="gy-btn">Log in</button></div></form>`;
       const inp = d.querySelector('input'), close = () => d.remove();
       d.addEventListener('click', e => { if (e.target === d || e.target.closest('.ghost')) close(); });
@@ -812,7 +813,7 @@
       d.querySelector('form').addEventListener('submit', async e => {
         e.preventDefault();
         if (await login(inp.value)) { close(); if (isHome) location.hash = '#commissioner'; }
-        else { d.querySelector('.err').textContent = 'Wrong password.'; inp.value = ''; inp.focus(); }
+        else { d.querySelector('.err').textContent = 'Wrong code.'; inp.value = ''; inp.focus(); }
       });
       document.body.appendChild(d); inp.focus();
     }
