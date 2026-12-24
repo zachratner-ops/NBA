@@ -1316,7 +1316,8 @@ setTimeout(() => {
   // Paint the last standings this phone saw straight away; the live streams take over in a moment.
   // ── All-time money: one ledger entry per season / major / bet, with everyone's net in dollars.
   // Feeds your P&L, the group totals and the who-paid-whom flows, so they always agree.
-  const cash = n => (n >= 0 ? '+$' : '−$') + (Math.abs(n) % 1 ? Math.abs(n).toFixed(2) : Math.abs(n).toLocaleString());
+  // Whole dollars: only the display rounds, totals still add up the exact amounts.
+  const cash = n => { const d = Math.round(Math.abs(n)); return (n >= 0 || !d ? '+$' : '−$') + d.toLocaleString(); };
   const rankIn = (obj, v) => ({ rk: Object.values(obj).filter(x => x > v).length + 1, tied: Object.values(obj).filter(x => x === v).length > 1 });
   // Teams that entered as one: their result is split evenly among the members.
   const THROUPLE = ['Mike', 'Adam', 'Mark'];

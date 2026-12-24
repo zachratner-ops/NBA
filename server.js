@@ -162,6 +162,8 @@ async function getSeriesStandings(roundStart) {
   }
 }
 
+// NOTE: golf-live.html does NOT use the /golf routes here. Live golf runs on its own server, repo
+// zachratner-ops/Golf-Proxy (saves drafts to Firebase, polls ESPN, posts to GroupMe). Change golf there.
 // ── Golf state ────────────────────────────────────────────────────
 const drafts = {};
 const historyStore = {};

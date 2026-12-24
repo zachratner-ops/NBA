@@ -689,7 +689,7 @@ function reportDash() {
   GAYI.report('nfl-9s', { season: seasonLabel(), title: 'NFL Playoff 9s', href: 'nfl-9s.html', status: over ? 'final' : 'live',
     line: over ? 'Season over' : `Pot ${R.L.current.no}: ${$$2(R.L.current.remaining)} left`, unit: 'net',
     stakes: Object.fromEntries(c.owners.map(o => [o, (+c.buyIn || 0) * (R.L.charged || 1)])),
-    rows: R.L.standings.map((x, i) => ({ name: x.owner, rank: i + 1, net: x.net, value: (x.net >= 0 ? '+' : '-') + $$2(Math.abs(x.net)), note: x.count ? `${x.count} cash${x.count === 1 ? '' : 'es'}` : '' })) });
+    rows: R.L.standings.map((x, i) => ({ name: x.owner, rank: i + 1, net: x.net, value: (x.net >= 0 ? '+' : '-') + '$' + Math.round(Math.abs(x.net)).toLocaleString(), note: x.count ? `${x.count} cash${x.count === 1 ? '' : 'es'}` : '' })) });
 }
 
 // ── Pot tab ────────────────────────────────────────────────────

@@ -504,7 +504,9 @@ function connectWS() {
   ws = new WebSocket(url);
   ws.onmessage = e => {
     const msg = JSON.parse(e.data);
-    if (msg.type === 'state') pushDraftToFirebase(msg.draft);
+    // Just after a restart the golf server hands out a blank draft until it has reloaded the real one.
+    // Saving that blank would wipe the real draft, so never save one. (Reset writes its own blank.)
+    if (msg.type === 'state' && msg.draft && msg.draft.status !== 'setup') pushDraftToFirebase(msg.draft);
   };
   ws.onclose = () => { ws = null; if (draft?.status === 'drafting') setTimeout(connectWS, 2000); };
   ws.onerror = () => ws?.close();
@@ -732,7 +734,7 @@ window.submitSetup = async function() {
 window.setupImportOdds = async function() {
   const autopickList = [...document.querySelectorAll('.assign-check:checked')].map(el => ({ name: el.value }));
   connectWS();
-  await proxyApi('/setup', 'POST', { name: setupName, field: setupField, autopickList, owners: setupOwners });
+  await proxyApi('/setup', 'POST', { name: setupName, field: setupField, autopickList, owners: setupOwners, espnEventId: setupEventId });
   window.importOdds();
 };
 
@@ -830,7 +832,9 @@ window.orderDragEnd = function() { _dragIdx = null; _dragList = null; };
 window.startDraft = async function() {
   if (!previewOrder || !previewAltOrder) return;
   connectWS();
-  await proxyApi('/start', 'POST', { pickOrder: previewOrder, altOrder: previewAltOrder, timerDuration: lobbyTimer });
+  const d = await proxyApi('/start', 'POST', { pickOrder: previewOrder, altOrder: previewAltOrder, timerDuration: lobbyTimer });
+  if (d && !d.error && window.GAYI && GAYI.feed) GAYI.feed(`golf-${SLUG}-${d.timerStart}`, { kind: 'draft', icon: '⛳', t: 'Golf Majors draft is underway',
+    s: `${d.name || SLUG} · ${d.pickOrder?.[0]} picks first`, url: 'golf-live.html?slug=' + encodeURIComponent(SLUG) });
 };
 
 // ── DRAFT ──────────────────────────────────────────────────────────
@@ -1158,9 +1162,20 @@ window.confirmPick = async function() {
   if (!cur) return;
   const g = selectedPlayer;
   selectedPlayer = null; searchQuery = '';
+  const r = await proxyApi('/pick', 'POST', { owner: cur.owner, golfer: g }).catch(() => ({ error: 'no answer' }));
+  if (!r || r.error) { showToast(`${g.name} didn't go through. Wait a few seconds and pick again.`, 5000); return; }
   showToast(`✓ ${cur.owner} picked ${g.name}`);
-  await proxyApi('/pick', 'POST', { owner: cur.owner, golfer: g });
+  feedPick(cur.owner, g.name, r);
 };
+
+// Activity: the golf server (its own repo, Golf-Proxy) doesn't post there, so the phone that picks does.
+function feedPick(owner, golfer, d) {
+  if (!window.GAYI || !GAYI.feed) return;
+  const url = 'golf-live.html?slug=' + encodeURIComponent(SLUG), s = d.name || SLUG, p = d.picks?.[owner] || {};
+  const alt = p.alternate?.name === golfer, id = `golf-${SLUG}-${d.timerStart}`;
+  GAYI.feed(id, { kind: 'draft', icon: '⛳', who: owner, t: `${owner} took ${golfer}${alt ? ' as an alternate' : ''}`, s, url });
+  if (d.status === 'complete') GAYI.feed(id + '-done', { kind: 'draft', icon: '✅', t: 'Golf Majors draft is done', s: s + ' · teams are set', url });
+}
 
 // Bad golfer assign — marks slot as makeup-pending
 window.apModalPick = async function(name) {
