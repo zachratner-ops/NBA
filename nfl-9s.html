@@ -306,17 +306,6 @@ body.sheet-open{overflow:hidden;}
 .fix .kb{font-size:9px;}
 .comm-bar .kb-hard{background:#fff;color:#1a1a1a;}
 .fix button{margin-left:auto;}
-.comm-pw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:1.25rem;}
-.comm-pw-modal.open{display:flex;}
-.comm-pw-box{background:#1a1a1a;border:1px solid #333;border-radius:1rem;padding:1.75rem;width:100%;max-width:21.25rem;}
-.comm-pw-box h2{font-size:1rem;font-weight:700;color:#fff;margin-bottom:.25rem;}
-.comm-pw-box p{font-size:.8125rem;color:#666;margin-bottom:1rem;}
-.comm-pw-box input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:.5rem;padding:.625rem .75rem;font-size:.875rem;color:#fff;font-family:inherit;}
-.comm-pw-btns{display:flex;gap:.5rem;margin-top:.75rem;}
-.comm-pw-btns button{flex:1;border:none;border-radius:.5rem;padding:.625rem;font-size:.8125rem;font-weight:700;cursor:pointer;}
-.comm-pw-cancel{background:#2a2a2a;color:#aaa;}
-.comm-pw-confirm{background:#fff;color:#1a1a1a;}
-.comm-pw-err{font-size:.75rem;color:#e53935;margin-top:.5rem;min-height:.875rem;}
 
 /* Password gate */
 .pw-gate{display:none;position:fixed;inset:0;background:#1a1a1a;z-index:9999;align-items:center;justify-content:center;}
@@ -385,19 +374,6 @@ body.sheet-open{overflow:hidden;}
 </header>
 
 <div class="comm-bar" id="comm-bar"><div class="comm-inner" id="comm-inner"></div></div>
-
-<div class="comm-pw-modal" id="comm-pw-modal">
-  <div class="comm-pw-box">
-    <h2>Commissioner Only</h2>
-    <p>Enter the commissioner password to unlock setup, draft and cash controls.</p>
-    <input type="password" id="comm-pw-input" placeholder="password" onkeydown="if(event.key==='Enter')commishConfirm();if(event.key==='Escape')commishClose()">
-    <div class="comm-pw-err" id="comm-pw-err"></div>
-    <div class="comm-pw-btns">
-      <button class="comm-pw-cancel" onclick="commishClose()">Cancel</button>
-      <button class="comm-pw-confirm" onclick="commishConfirm()">Unlock →</button>
-    </div>
-  </div>
-</div>
 
 <div class="main">
   <div class="hero">
@@ -1070,22 +1046,13 @@ function renderPast() {
 }
 
 // ── Commissioner ───────────────────────────────────────────────
-const COMMISH_PW = 'nfl';
-function toggleComm() {
-  if (ARCHIVE) { toast('Archived seasons are read-only.'); return; }
-  if (isComm) { isComm = false; document.getElementById('comm-toggle').classList.remove('active'); document.getElementById('comm-bar').classList.remove('open'); render(); return; }
-  document.getElementById('comm-pw-modal').classList.add('open');
-  setTimeout(() => document.getElementById('comm-pw-input').focus(), 50);
-}
-function commishClose() { document.getElementById('comm-pw-modal').classList.remove('open'); document.getElementById('comm-pw-input').value = ''; document.getElementById('comm-pw-err').textContent = ''; }
-function commishConfirm() {
-  if (document.getElementById('comm-pw-input').value.trim().toLowerCase() === COMMISH_PW) {
-    isComm = true; sessionStorage.setItem('gayi_comm', '1'); commishClose();
-    document.getElementById('comm-toggle').classList.add('active');
-    document.getElementById('comm-bar').classList.add('open');
-    render();
-  } else document.getElementById('comm-pw-err').textContent = 'Wrong password.';
-}
+// Commissioner mode is shared by every page (site.js GAYI.comm). It calls this when the controls
+// here are shown or put away; put away, this page treats you like anyone else.
+window.__commApply = on => {
+  isComm = on && !ARCHIVE;   // archived seasons are read-only
+  document.getElementById('comm-bar').classList.toggle('open', isComm);
+  render();
+};
 let commTeams = null, commSeeds = null;
 function renderComm() {
   const c = cfg();

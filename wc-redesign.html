@@ -387,19 +387,6 @@ body{background:var(--nu-paper);color:var(--nu-ink);}
 <div class="toast" id="toast"></div>
 
 
-<div class="modal-bg" id="comm-pw-modal" style="display:none;">
-  <div class="modal" style="max-width:22.5rem;">
-    <h3>Commissioner Mode</h3>
-    <div class="modal-sub">Enter the commissioner password</div>
-    <input type="password" id="comm-pw-input" placeholder="password" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;margin-bottom:.75rem;" onkeydown="if(event.key==='Enter')checkCommPw()">
-    <div style="display:flex;gap:.5rem;">
-      <button class="btn btn-green" onclick="checkCommPw()">Enter</button>
-      <button class="btn btn-outline" onclick="document.getElementById('comm-pw-modal').style.display='none'">Cancel</button>
-    </div>
-    <div id="comm-pw-error" style="font-size:.75rem;color:#e53935;margin-top:.5rem;min-height:1rem;"></div>
-  </div>
-</div>
-
 <div class="modal-bg" id="reset-modal" style="display:none;">
   <div class="modal">
     <h3>Reset Draft?</h3>
@@ -538,7 +525,6 @@ function flagImg(code) {
   if (!code) return '';
   return `<img src="https://flagcdn.com/20x15/${code}.png" width="20" height="15" style="border-radius:2px;vertical-align:middle;display:inline-block;">`;
 }
-const PW_COMM = 'golf';
 const FORMSPREE_ID = 'mnjlwlgy';
 
 const fbApp = initializeApp(FIREBASE_CONFIG);
@@ -657,31 +643,9 @@ function color(o) { return ALL_COLORS[o] || '#555'; }
 function owners() { return draft?.owners || ALL_OWNERS; }
 
 
-window.toggleCommMode = function() {
-  if (isComm) {
-    isComm = false;
-    document.getElementById('comm-toggle').classList.remove('active');
-    renderScreen();
-  } else {
-    document.getElementById('comm-pw-modal').style.display = 'flex';
-    setTimeout(() => document.getElementById('comm-pw-input').focus(), 50);
-  }
-};
-window.checkCommPw = function() {
-  const val = document.getElementById('comm-pw-input').value.trim().toLowerCase();
-  if (val === PW_COMM) {
-    isComm = true; sessionStorage.setItem('gayi_comm', '1');
-    document.getElementById('comm-toggle').classList.add('active');
-    document.getElementById('comm-pw-modal').style.display = 'none';
-    document.getElementById('comm-pw-input').value = '';
-    document.getElementById('comm-pw-error').textContent = '';
-    renderScreen();
-  } else {
-    document.getElementById('comm-pw-error').textContent = 'Wrong password.';
-    document.getElementById('comm-pw-input').value = '';
-    setTimeout(() => { document.getElementById('comm-pw-error').textContent = ''; }, 2000);
-  }
-};
+// Commissioner mode is shared by every page (site.js GAYI.comm). It calls this when the controls
+// here are shown or put away; put away, this page treats you like anyone else.
+window.__commApply = on => { isComm = on; renderScreen(); };
 
 // ── Render router ──────────────────────────────────────────────────
 function renderScreen() {

@@ -622,7 +622,7 @@
       if (!sub) sub = await within(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(publicKey) }), 15000, "your phone didn't hand back a notification address. Try again.");
       await within(post('/push/subscribe', { name: GAYI.me(), sub: sub.toJSON(), topics: topics(), ua: navigator.userAgent.slice(0, 120) }), 10000, "the notification server isn't answering. Try again in a minute.");
       localStorage.setItem('gayi_push', 'on');
-      youMsg = '🔔 Notifications on. Try a test below.';
+      youMsg = '🔔 Notifications on. ';
     } catch (e) { localStorage.removeItem('gayi_push'); youMsg = "Couldn't turn on notifications: " + e.message; }
     busy = false;
     paintYou(); loadActiveCards();
@@ -633,8 +633,8 @@
     paintYou(); loadActiveCards();
   }
   async function testPush(kind) {
-    try { const sub = await currentSub(); if (!sub) throw new Error('not subscribed'); await post('/push/test', { endpoint: sub.endpoint, kind: kind || 'basic', name: GAYI.me() }); toastYou('Test sent to this phone only. It should pop up in a few seconds.'); }
-    catch (e) { toastYou('Test failed: ' + e.message); }
+    try { const sub = await currentSub(); if (!sub) throw new Error('not subscribed'); await post('/push/test', { endpoint: sub.endpoint, kind: kind || 'basic', name: GAYI.me() }); return 'Test sent to this phone only. It should pop up in a few seconds.'; }
+    catch (e) { return 'Test failed: ' + e.message; }
   }
 
   // ── "You" panel ──
@@ -706,8 +706,6 @@
         else if (act === 'name') { GAYI.setMe(t.dataset.v === GAYI.me() ? '' : t.dataset.v); paintYou(); }
         else if (act === 'on') enablePush();
         else if (act === 'off') disablePush();
-        else if (act === 'test') testPush(t.dataset.v);
-        else if (act === 'diag') showDiag();
         else if (act === 'install' && deferredInstall) { deferredInstall.prompt(); deferredInstall.userChoice.finally(() => { deferredInstall = null; paintYou(); }); }
       });
       el.addEventListener('change', e => {
@@ -730,7 +728,80 @@
     paintYou();
     requestAnimationFrame(() => you.classList.add('open'));
   }
+  GAYI.VERSION = VERSION; GAYI.showDiag = showDiag;
+  // The commissioner page's test buttons; each sends a sample to this phone only.
+  GAYI.mountTests = function (el) {
+    const ok = notifyOn();
+    el.innerHTML = `<div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', '⏰ On the clock'], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-v="${k}" ${ok ? '' : 'disabled'}>${l}</button>`).join('')}</div><div class="gy-note">${ok ? 'Lock the phone or switch apps to see it pop up.' : 'Turn on notifications on the You tab first.'}</div>`;
+    el.onclick = async e => { const b = e.target.closest('[data-v]'); if (!b || b.disabled) return; const n = el.querySelector('.gy-note'); n.textContent = 'Sending…'; n.textContent = await testPush(b.dataset.v); };
+  };
   GAYI.repaintYou = () => { if (you) paintYou(); };
+
+  // ═══ Commissioner mode: one login for every page ═══════════════════════
+  // On until turned off, on this phone. It keeps honest people honest; it isn't security.
+  // A bet page starts like it does for anyone, with a strip to show its controls. Manage links
+  // (?manage=1) open with them showing, and a refresh keeps them that way.
+  (function commissioner() {
+    const KEY = 'gayi_comm', PASS = '625fe74cad4600b5e8b76a9283333eb79052ae50d6af7f660feb4831d87af5d2';
+    const page = location.pathname.split('/').pop() || 'index.html', isHome = page === 'index.html';
+    const MANAGE = 'gayi_manage_' + page;
+    const on = () => localStorage.getItem(KEY) === '1';
+    const q = new URLSearchParams(location.search);
+    if (q.has('manage')) {
+      if (on()) sessionStorage.setItem(MANAGE, '1');
+      q.delete('manage');
+      history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash);
+    }
+    const past = q.has('archive') || q.has('season');              // past seasons are read-only: no controls
+    const shown = () => on() && !past && (isHome || sessionStorage.getItem(MANAGE) === '1');
+    function paint() {
+      const bar = document.querySelector('.sitebar'); if (!bar) return;
+      const btn = document.getElementById('comm-toggle'); if (btn) btn.classList.toggle('active', on());
+      let pill = bar.querySelector('.sb-comm');
+      if (on() && !pill) {
+        pill = document.createElement('a'); pill.className = 'sb-comm'; pill.href = 'index.html#commissioner'; pill.textContent = '⚙ On';
+        pill.setAttribute('aria-label', 'Commissioner mode is on: open the commissioner page');
+        bar.querySelector('.sb-actions').prepend(pill);
+      } else if (!on() && pill) pill.remove();
+      let strip = document.querySelector('.gy-cstrip');
+      if (!on() || isHome || !btn || past) { if (strip) strip.remove(); return; }
+      if (!strip) {
+        strip = document.createElement('div'); strip.className = 'gy-cstrip'; bar.after(strip);
+        strip.addEventListener('click', e => { if (!e.target.closest('button')) return; if (shown()) sessionStorage.removeItem(MANAGE); else sessionStorage.setItem(MANAGE, '1'); apply(); });
+      }
+      strip.innerHTML = `<div><b>Commissioner</b><small>${shown() ? 'Controls are showing' : 'Seeing this like everyone else'}</small></div><button type="button">${shown() ? 'Hide controls' : 'Show controls'}</button>`;
+    }
+    function apply() { paint(); if (window.__commApply) window.__commApply(shown()); }
+    async function login(pw) {
+      const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pw).trim().toLowerCase()));
+      if ([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('') !== PASS) return false;
+      localStorage.setItem(KEY, '1'); if (!isHome) sessionStorage.setItem(MANAGE, '1');
+      apply(); return true;
+    }
+    function ask() {
+      let d = document.getElementById('gy-comm'); if (d) d.remove();
+      d = document.createElement('div'); d.id = 'gy-comm';
+      d.innerHTML = `<form><h3>Commissioner</h3><p>Log in once. It stays on for every page on this device until you turn it off.</p>
+        <input type="password" placeholder="Commissioner password" aria-label="Commissioner password" autocomplete="off"><div class="err" role="alert"></div>
+        <div class="gy-row"><button type="button" class="gy-btn ghost">Cancel</button><button class="gy-btn">Log in</button></div></form>`;
+      const inp = d.querySelector('input'), close = () => d.remove();
+      d.addEventListener('click', e => { if (e.target === d || e.target.closest('.ghost')) close(); });
+      d.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+      d.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (await login(inp.value)) { close(); if (isHome) location.hash = '#commissioner'; }
+        else { d.querySelector('.err').textContent = 'Wrong password.'; inp.value = ''; inp.focus(); }
+      });
+      document.body.appendChild(d); inp.focus();
+    }
+    function off() { localStorage.removeItem(KEY); Object.keys(sessionStorage).filter(k => k.startsWith('gayi_manage_')).forEach(k => sessionStorage.removeItem(k)); apply(); }
+    GAYI.comm = { on, ask, off };
+    // Each page's "Commissioner mode" menu item presses its (hidden) ⚙ button, which calls this.
+    window.toggleComm = window.toggleCommMode = () => { if (!on()) ask(); else if (isHome) location.hash = '#commissioner'; else location.href = 'index.html#commissioner'; };
+    window.addEventListener('storage', e => { if (e.key === KEY) apply(); });
+    const start = () => { if (on()) apply(); };
+    if (document.readyState === 'complete' || document.readyState === 'interactive' && window.__commApply) start(); else document.addEventListener('DOMContentLoaded', start);
+  })();
   function closeYou() { if (you && !youInline) you.classList.remove('open'); if (!busy) youMsg = ''; }
   let youMsg = '';
   function toastYou(msg) { youMsg = msg; const el = you && you.querySelector('.gy-msg'); if (el) { el.textContent = msg; el.classList.add('show'); } }
@@ -760,15 +831,11 @@
       <div class="gy-names">${PEOPLE.map(n => `<button class="gy-name${n === me ? ' on' : ''}" data-act="name" data-v="${n}">${n}</button>`).join('')}</div>
       <div class="gy-sec">Notifications</div>
       ${push}
-      ${sessionStorage.getItem('gayi_comm') ? `<div class="gy-sec">Test notifications · commissioner</div>
-      <div class="gy-row gy-tests">${[['basic', '🔔 Basic'], ['clock', "⏰ On the clock"], ['cash', '💰 You cashed'], ['other', '💰 Someone cashed']].map(([k, l]) => `<button class="gy-btn ghost" data-act="test" data-v="${k}" ${notifyOn() ? '' : 'disabled'}>${l}</button>`).join('')}</div>
-      <div class="gy-note">${notifyOn() ? 'Sends a sample to this phone only. Lock the phone or switch apps to see it pop up.' : 'Turn on notifications above first, then these send a sample to this phone only.'}</div>` : ''}
       <div class="gy-sec">Drinks</div>
       <div class="gy-topics"><label class="gy-tog"><span>🍺 Quick-log button on every page<small class="gy-tog-sub">A button in the corner to log any day's drinks. Drag it to switch sides.</small></span><input type="checkbox" data-fab ${localStorage.getItem('gayi_fab') === 'on' ? 'checked' : ''} ${me ? '' : 'disabled'}><i></i></label></div>
       ${me ? '' : '<div class="gy-note">Pick your name first.</div>'}
       ${install ? `<div class="gy-sec">App</div>${install}` : ''}
       <div class="gy-msg${youMsg ? ' show' : ''}">${youMsg.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>
-      ${sessionStorage.getItem('gayi_comm') ? `<div class="gy-ver" data-act="diag">Version ${VERSION} · commissioner</div>` : ''}
     </div>`;
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeYou(); });

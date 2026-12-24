@@ -406,19 +406,6 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
   </div>
 </div>
 
-<!-- Comm password modal -->
-<div class="overlay" id="comm-pw-modal">
-  <div class="modal" style="max-width:21.25rem;">
-    <h2>Commissioner Mode</h2>
-    <div class="field"><input id="comm-pw-input" type="password" placeholder="password" onkeydown="if(event.key==='Enter')checkCommPw()"></div>
-    <div id="comm-pw-error" style="font-size:.75rem;color:#c62828;min-height:1rem;"></div>
-    <div class="modal-actions">
-      <button class="btn btn-outline" onclick="closeModal('comm-pw-modal')">Cancel</button>
-      <button class="btn" onclick="checkCommPw()">Enter</button>
-    </div>
-  </div>
-</div>
-
 <div class="toast" id="toast"></div>
 
 <script type="module">
@@ -438,7 +425,6 @@ const firebaseConfig = {
 const MEMBERS = BBQC.MEMBERS;
 const COLORS = Object.assign({}, GAYI_COLORS);
 const { BASE, SWEEP } = BBQC;
-const COMM_PW = 'golf';
 // Seasons: site_config/bbqcSeasons says which one is current and which are closed (see bbqc-core.js).
 let meta = null;
 let SEASON = null;                 // the season being viewed (current unless picked)
@@ -1276,31 +1262,12 @@ window.unlockMember = async function(weekId, name) {
 };
 
 // ── Commissioner ───────────────────────────────────────────────────
-window.toggleComm = function() {
-  if (isComm) {
-    isComm = false;
-    document.getElementById('comm-toggle').classList.remove('active');
-    document.getElementById('comm-panel').style.display = 'none';
-    render();
-  } else {
-    document.getElementById('comm-pw-modal').classList.add('open');
-    setTimeout(() => document.getElementById('comm-pw-input').focus(), 50);
-  }
-};
-
-window.checkCommPw = function() {
-  const val = document.getElementById('comm-pw-input').value.trim().toLowerCase();
-  if (val === COMM_PW) {
-    isComm = true; sessionStorage.setItem('gayi_comm', '1');
-    document.getElementById('comm-toggle').classList.add('active');
-    document.getElementById('comm-panel').style.display = '';
-    closeModal('comm-pw-modal');
-    document.getElementById('comm-pw-input').value = '';
-    render();
-  } else {
-    document.getElementById('comm-pw-error').textContent = 'Wrong password.';
-    setTimeout(() => document.getElementById('comm-pw-error').textContent = '', 2000);
-  }
+// Commissioner mode is shared by every page (site.js GAYI.comm). It calls this when the controls
+// here are shown or put away; put away, this page treats you like anyone else.
+window.__commApply = on => {
+  isComm = on;
+  document.getElementById('comm-panel').style.display = on ? '' : 'none';
+  if (!document.querySelector('#content .gy-skel')) render();   // still loading: the first render picks it up
 };
 
 function fillHouseSelect(val) {

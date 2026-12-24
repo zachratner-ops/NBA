@@ -362,3 +362,12 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 /* With the tab bar, the quick drink log sits above it. */
 html.has-tabs .ql{bottom:calc(4.625rem + var(--sab,env(safe-area-inset-bottom)));}
 html.has-tabs .ql-card{bottom:calc(4.625rem + 3.5rem + .75rem + var(--sab,env(safe-area-inset-bottom)));max-height:calc(100dvh - 4.625rem - 3.5rem - 2.5rem - var(--sab,env(safe-area-inset-bottom)));}
+
+/* Commissioner mode: header pill, bet-page strip, login (site.js GAYI.comm) */
+.sitebar .sb-comm{display:inline-flex;align-items:center;font-size:.75rem;font-weight:700;color:#1a1a1a;background:#eeac47;border-radius:1.25rem;padding:.375rem .6875rem;text-decoration:none;white-space:nowrap;}
+.gy-cstrip{display:flex;align-items:center;gap:.75rem;background:#fffaf0;border-bottom:1px solid #eeac47;padding:.625rem max(1rem,calc((100% - 60rem)/2));font-size:.875rem;color:#1a1a1a;}
+.gy-cstrip div{flex:1;min-width:0;} .gy-cstrip small{display:block;font-size:.78125rem;color:#7a6a48;margin-top:1px;}
+.gy-cstrip button{font:inherit;font-size:.8125rem;font-weight:700;background:#fff;color:#1a1a1a;border:1px solid #ddd;border-radius:1.25rem;padding:.5rem .875rem;cursor:pointer;white-space:nowrap;}
+#gy-comm{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:1.25rem;}
+#gy-comm form{background:#fff;color:#1a1a1a;border-radius:1rem;padding:1.375rem;width:100%;max-width:22.5rem;} #gy-comm h3{font-size:1.1875rem;font-weight:800;} #gy-comm p{font-size:.875rem;color:#666;line-height:1.45;margin:.375rem 0 1rem;}
+#gy-comm input{width:100%;border:1px solid #ccc;border-radius:.625rem;padding:.6875rem .8125rem;font-family:inherit;} #gy-comm .err{color:#c62828;font-size:.8125rem;min-height:1.25rem;margin:.375rem 0;}
