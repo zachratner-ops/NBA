@@ -529,6 +529,17 @@ async function sha256hex(s) {
 }
 const { deobf, decodedPicks, computeWeek } = BBQC; // bbqc-core.js
 
+// Activity: "This week's board is open" with the five bets, once per board (the server posts the same id).
+function feedSlate(w) {
+  if (!w || !window.GAYI || !GAYI.feed) return;
+  const lines = BBQC.LINE_IDS.map(id => { const ln = w.lines && w.lines[id]; return ln ? (ln.header ? ln.header + ': ' : '') + ln.a + ' vs ' + ln.b : null; }).filter(Boolean);
+  if (!lines.length) return;
+  const t = String(w.revealET || '13:00').split(':'), h = +t[0] || 13, m = +t[1] || 0;
+  const close = `${h % 12 || 12}${m ? ':' + String(m).padStart(2, '0') : ''}${h < 12 ? 'am' : 'pm'} ET`;
+  GAYI.feed('sunday-slate-' + w.id, { kind: 'sunday', icon: '🔥', t: `${w.title || "This week's"} board is open`,
+    s: `${w.poster ? w.poster + ' Edition · ' : ''}picks close at ${close}`, lines, url: 'sunday-bets.html' });
+}
+
 // ── Rendering ──────────────────────────────────────────────────────
 function render() {
   const el = document.getElementById('content');
@@ -538,6 +549,7 @@ function render() {
   const finalWeeks = entries.filter(w => w.status === 'final');
   if (!SEASON) return;
   reportDash(activeWeeks, finalWeeks);
+  feedSlate(activeWeeks.find(w => w.status === 'open'));
   renderComm(activeWeeks);
 
   const keys = BBQC.seasonList(meta);

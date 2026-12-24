@@ -556,7 +556,8 @@ async function bbqcTrySlate(weekId, w) {
   if ((await notifyRef.child('slate').get()).val()) return;
   await bbqcPost(bbqcSlateMsg(w));
   await notifyRef.child('slate').set(true);
-  await feedAdd({ kind: 'sunday', icon: '🔥', t: (w.title || "This week's") + ' board is open', s: (w.poster ? w.poster + ' Edition · ' : '') + 'picks close at ' + bbqcRevealLabel(w), url: 'sunday-bets.html' });
+  await feedOnce('sunday-slate-' + weekId, { kind: 'sunday', icon: '🔥', t: (w.title || "This week's") + ' board is open', s: (w.poster ? w.poster + ' Edition · ' : '') + 'picks close at ' + bbqcRevealLabel(w),
+    lines: bbqcSlateLines(w), url: 'sunday-bets.html' });
   // Phones: the board is open, for everyone who hasn't picked yet.
   const notIn = bbqcStillOut(w);
   if (notIn.length) await sendPush({ topic: 'sunday', names: notIn }, { title: '🔥 Sunday Bets: ' + (w.title || "this week's board") + ' is open',
@@ -577,6 +578,15 @@ function feedAdd(item) {
   if (!firebaseReady) return Promise.resolve();
   const clean = {}; Object.keys(item).forEach(function(k) { if (item[k] != null && item[k] !== '') clean[k] = item[k]; });
   return admin.database().ref('feed').push(Object.assign({ at: Date.now() }, clean)).catch(function(e) { console.error('[feed] write failed:', e.message); });
+}
+// Post once per id, shared with pages' GAYI.feed (feed_ids/<id>), so the page and server never both post it.
+async function feedOnce(id, item) {
+  if (!firebaseReady) return;
+  try {
+    const ref = admin.database().ref('feed_ids/' + String(id).replace(/[.#$\[\]\/]/g, '_'));
+    const r = await ref.transaction(function(v) { return v ? undefined : Date.now(); });
+    if (r.committed) await feedAdd(item);
+  } catch (e) { console.error('[feed] once failed:', e.message); }
 }
 // Fire-and-forget GroupMe text post.
 function bbqcPost(text) {
@@ -718,6 +728,10 @@ function bbqcMatchups(w) {
 const bbqcGradedIds = function(w) { return BBQC_LINE_IDS.filter(function(id) { return w.lines && w.lines[id] && w.lines[id].result; }); };
 
 // ── Message builders ──────────────────────────────────────────────
+// The five bets as short lines, for the Activity feed.
+function bbqcSlateLines(w) {
+  return BBQC_LINE_IDS.map(function(lid) { const ln = w.lines && w.lines[lid]; return ln ? (ln.header ? ln.header + ': ' : '') + ln.a + ' vs ' + ln.b : null; }).filter(Boolean);
+}
 function bbqcSlateMsg(w) {
   const bets = BBQC_LINE_IDS.map(function(lid, i) {
     const ln = w.lines && w.lines[lid];
