@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -15,24 +14,24 @@
 <title>Golf Draft & Live Tracker</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:.875rem;}
 
-.topbar{background:#1a1a1a;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:50;}
-.topbar-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.topbar-nav{display:flex;align-items:center;gap:12px;flex-shrink:0;}
-.topbar-nav a{color:#aaa;font-size:13px;text-decoration:none;white-space:nowrap;}
+.topbar{background:#1a1a1a;color:#fff;padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-nav{display:flex;align-items:center;gap:.75rem;flex-shrink:0;}
+.topbar-nav a{color:#aaa;font-size:.8125rem;text-decoration:none;white-space:nowrap;}
 .topbar-nav a:hover{color:#fff;}
-.comm-toggle{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;}
+.comm-toggle{font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:1.25rem;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;}
 .comm-toggle.active{background:#f9a825;color:#1a1a1a;border-color:#f9a825;}
 
-.main{max-width:1400px;margin:0 auto;padding:20px;}
-.main-narrow{max-width:600px;margin:0 auto;padding:40px 20px;}
+.main{max-width:87.5rem;margin:0 auto;padding:1.25rem;}
+.main-narrow{max-width:37.5rem;margin:0 auto;padding:2.5rem 1.25rem;}
 
-.card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:16px;}
-.btn{background:#1a1a1a;color:#fff;border:none;font-size:13px;font-weight:600;padding:8px 16px;border-radius:7px;cursor:pointer;transition:background .15s;}
+.card{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1rem;}
+.btn{background:#1a1a1a;color:#fff;border:none;font-size:.8125rem;font-weight:600;padding:.5rem 1rem;border-radius:.4375rem;cursor:pointer;transition:background .15s;}
 .btn:hover{background:#333;}
 .btn:disabled{opacity:0.4;cursor:not-allowed;}
-.btn-sm{font-size:12px;padding:5px 11px;border-radius:5px;}
+.btn-sm{font-size:.75rem;padding:.3125rem .6875rem;border-radius:.3125rem;}
 .btn-outline{background:transparent;color:#1a1a1a;border:1px solid #ccc;}
 .btn-outline:hover{background:#f0f0ee;}
 .btn-green{background:#2e7d32;color:#fff;border:none;}
@@ -42,218 +41,218 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .btn-amber{background:#e65100;color:#fff;border:none;}
 .btn-amber:hover{background:#bf360c;}
 
-.form-group{margin-bottom:16px;}
-.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666;margin-bottom:6px;}
-.form-group input,.form-group textarea{width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1a1a1a;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666;margin-bottom:.375rem;}
+.form-group input,.form-group textarea{width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;color:#1a1a1a;}
 .form-group input:focus,.form-group textarea:focus{outline:none;border-color:#1a1a1a;}
-.form-group textarea{height:180px;resize:vertical;font-size:12px;}
-.owner-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
-.owner-check{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f5f5f3;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;}
-.owner-check input{width:16px;height:16px;cursor:pointer;}
+.form-group textarea{height:11.25rem;resize:vertical;font-size:.75rem;}
+.owner-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.25rem;}
+.owner-check{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;background:#f5f5f3;border-radius:.4375rem;cursor:pointer;font-size:.8125rem;font-weight:500;}
+.owner-check input{width:1rem;height:1rem;cursor:pointer;}
 
 /* Draft */
-.draft-layout{display:grid;grid-template-columns:180px 1fr 380px;gap:14px;}
+.draft-layout{display:grid;grid-template-columns:11.25rem 1fr 23.75rem;gap:.875rem;}
 @media(max-width:900px){.draft-layout{grid-template-columns:1fr;}}
 /* Desktop draft viewport fit */
 @media(min-width:701px){
-  .draft-screen{display:flex;flex-direction:column;height:calc(100dvh - 41px);padding:12px 20px 0;overflow:hidden;}
+  .draft-screen{display:flex;flex-direction:column;height:calc(100dvh - 2.5625rem);padding:.75rem 1.25rem 0;overflow:hidden;}
   .draft-screen .timer-bar{flex-shrink:0;}
   .draft-screen .makeup-notice{flex-shrink:0;}
-  .draft-screen .draft-layout{flex:1;min-height:0;margin-bottom:8px;}
+  .draft-screen .draft-layout{flex:1;min-height:0;margin-bottom:.5rem;}
   .draft-screen .card.draft-col{display:flex;flex-direction:column;min-height:0;}
   .draft-screen #pick-order-list{flex:1;min-height:0;max-height:none;overflow-y:auto;}
   .draft-screen .pool-list{flex:1;min-height:0;max-height:none;overflow-y:auto;}
   .draft-screen .ap-list{flex:1;min-height:0;max-height:none;overflow-y:auto;}
-  .draft-screen .roster-grid{flex-shrink:0;padding-bottom:12px;}
+  .draft-screen .roster-grid{flex-shrink:0;padding-bottom:.75rem;}
 }
-.pick-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;margin-bottom:3px;font-size:12px;}
+.pick-item{display:flex;align-items:center;gap:.5rem;padding:.375rem .625rem;border-radius:.375rem;margin-bottom:.1875rem;font-size:.75rem;}
 .pick-item.current{background:#fff3cd;font-weight:700;border:1.5px solid #ffc107;}
 .pick-item.done{opacity:0.35;text-decoration:line-through;}
 .pick-item.upcoming{background:#f5f5f3;}
 .pick-item.makeup{background:#fce4ec;border:1.5px solid #e57373;}
-.pick-num{font-size:calc(10px * var(--tiny,1));color:#aaa;width:18px;flex-shrink:0;}
-.pick-phase-alt{font-size:calc(9px * var(--tiny,1));background:#fff3cd;color:#856404;padding:1px 4px;border-radius:3px;margin-left:auto;}
-.pick-makeup-badge{font-size:calc(9px * var(--tiny,1));background:#fce4ec;color:#c62828;padding:1px 4px;border-radius:3px;margin-left:auto;}
-.timer-bar{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:12px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
-.timer-val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;}
+.pick-num{font-size:10px;color:#aaa;width:1.125rem;flex-shrink:0;}
+.pick-phase-alt{font-size:9px;background:#fff3cd;color:#856404;padding:1px .25rem;border-radius:.1875rem;margin-left:auto;}
+.pick-makeup-badge{font-size:9px;background:#fce4ec;color:#c62828;padding:1px .25rem;border-radius:.1875rem;margin-left:auto;}
+.timer-bar{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:.75rem 1.25rem;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;}
+.timer-val{font-size:1.625rem;font-weight:700;font-variant-numeric:tabular-nums;}
 .timer-val.warn{color:#e65100;}
 .timer-val.danger{color:#c62828;}
-.player-card{background:#f5f5f3;border-radius:8px;padding:9px 10px;cursor:pointer;border:1.5px solid transparent;transition:border-color .1s;margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.player-card{background:#f5f5f3;border-radius:.5rem;padding:.5625rem .625rem;cursor:pointer;border:1.5px solid transparent;transition:border-color .1s;margin-bottom:.3125rem;display:flex;align-items:center;gap:.375rem;}
 .player-card:hover{border-color:#bbb;}
 .player-card.selected{border-color:#2e7d32;background:#e8f5e9;}
-.player-name{font-size:13px;font-weight:600;flex:1;}
-.odds-row{display:flex;gap:4px;flex-shrink:0;min-width:140px;justify-content:flex-end;}
-.odds-pill{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:3px 0;border-radius:4px;display:flex;flex-direction:column;align-items:center;gap:0px;line-height:1.2;width:46px;flex-shrink:0;text-align:center;}
-.odds-pill .odds-label{font-size:calc(8px * var(--tiny,1));font-weight:600;opacity:0.75;text-transform:uppercase;letter-spacing:.04em;}
+.player-name{font-size:.8125rem;font-weight:600;flex:1;}
+.odds-row{display:flex;gap:.25rem;flex-shrink:0;min-width:8.75rem;justify-content:flex-end;}
+.odds-pill{font-size:10px;font-weight:700;padding:.1875rem 0;border-radius:.25rem;display:flex;flex-direction:column;align-items:center;gap:0px;line-height:1.2;width:2.875rem;flex-shrink:0;text-align:center;}
+.odds-pill .odds-label{font-size:8px;font-weight:600;opacity:0.75;text-transform:uppercase;letter-spacing:.04em;}
 .fd{background:#1a3a8c;color:#fff;}
 .dk{background:#1a6b2e;color:#fff;}
 .odds-top5{background:#2e8b45;color:#fff;}
 .odds-top10{background:#4aab62;color:#111;}
 .odds-cut{background:#5c1a1a;color:#fff;}
-.pool-list{max-height:350px;overflow-y:auto;}
-#pick-order-list{max-height:350px;overflow-y:auto;}
-.ap-list{max-height:350px;overflow-y:auto;}
-.pool-search{width:100%;border:1px solid #ddd;border-radius:7px;padding:8px 12px;font-size:13px;margin-bottom:10px;}
+.pool-list{max-height:21.875rem;overflow-y:auto;}
+#pick-order-list{max-height:21.875rem;overflow-y:auto;}
+.ap-list{max-height:21.875rem;overflow-y:auto;}
+.pool-search{width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5rem .75rem;font-size:.8125rem;margin-bottom:.625rem;}
 .pool-search:focus{outline:none;border-color:#1a1a1a;}
-.ap-item{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#f5f5f3;border-radius:7px;margin-bottom:5px;font-size:12px;}
-.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px;}
-.roster-col{background:#fff;border-radius:10px;border:0.5px solid #e0e0e0;overflow:hidden;}
-.roster-makeup-btn{padding:6px 8px;background:#fff3cd;border-top:1px solid #ffc107;}
-.owner-header{font-size:11px;font-weight:700;padding:6px 10px;color:#fff;text-align:center;}
-.roster-slot{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:0.5px solid #f0f0f0;font-size:11px;}
+.ap-item{display:flex;align-items:center;gap:.375rem;padding:.375rem .5rem;background:#f5f5f3;border-radius:.4375rem;margin-bottom:.3125rem;font-size:.75rem;}
+.roster-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.375rem,1fr));gap:.5rem;margin-top:.875rem;}
+.roster-col{background:#fff;border-radius:.625rem;border:0.5px solid #e0e0e0;overflow:hidden;}
+.roster-makeup-btn{padding:.375rem .5rem;background:#fff3cd;border-top:1px solid #ffc107;}
+.owner-header{font-size:max(10px,.6875rem);font-weight:700;padding:.375rem .625rem;color:#fff;text-align:center;}
+.roster-slot{display:flex;align-items:center;gap:.375rem;padding:.3125rem .625rem;border-bottom:0.5px solid #f0f0f0;font-size:max(10px,.6875rem);}
 .roster-slot.empty{color:#ccc;font-style:italic;}
 .roster-slot.makeup{background:#fff3cd;}
-.slot-label{font-size:calc(9px * var(--tiny,1));color:#aaa;width:12px;flex-shrink:0;}
+.slot-label{font-size:9px;color:#aaa;width:.75rem;flex-shrink:0;}
 .alt-divider{border-top:2px dashed #f0f0f0;}
-.order-preview{background:#f5f5f3;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:12px;line-height:2;}
-.owner-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f5f5f3;border-radius:8px;margin-bottom:6px;}
-.complete-banner{background:#2e7d32;color:#fff;border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;}
-.makeup-notice{background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:10px 14px;font-size:12px;color:#856404;margin-bottom:10px;}
+.order-preview{background:#f5f5f3;border-radius:.5rem;padding:.625rem .75rem;margin-top:.5rem;font-size:.75rem;line-height:2;}
+.owner-item{display:flex;align-items:center;gap:.625rem;padding:.5625rem .75rem;background:#f5f5f3;border-radius:.5rem;margin-bottom:.375rem;}
+.complete-banner{background:#2e7d32;color:#fff;border-radius:.75rem;padding:1.25rem;text-align:center;margin-bottom:1rem;}
+.makeup-notice{background:#fff3cd;border:1px solid #ffc107;border-radius:.5rem;padding:.625rem .875rem;font-size:.75rem;color:#856404;margin-bottom:.625rem;}
 
 /* Live tracker - history style */
-.pot-bar{background:#1a1a1a;color:#fff;border-radius:12px;padding:14px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
-.pot-total{font-size:28px;font-weight:800;}
-.pot-meta{font-size:12px;color:#aaa;margin-top:2px;}
-.round-bar{background:#fff;border-radius:10px;border:0.5px solid #e0e0e0;padding:10px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
-.live-tabs{display:flex;gap:0;border-bottom:1px solid #e8e8e8;margin-bottom:16px;}
-.live-tab{padding:8px 22px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.01em;}
+.pot-bar{background:#1a1a1a;color:#fff;border-radius:.75rem;padding:.875rem 1.25rem;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.625rem;}
+.pot-total{font-size:1.75rem;font-weight:800;}
+.pot-meta{font-size:.75rem;color:#aaa;margin-top:2px;}
+.round-bar{background:#fff;border-radius:.625rem;border:0.5px solid #e0e0e0;padding:.625rem 1rem;margin-bottom:.875rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;}
+.live-tabs{display:flex;gap:0;border-bottom:1px solid #e8e8e8;margin-bottom:1rem;}
+.live-tab{padding:.5rem 1.375rem;font-size:.8125rem;font-weight:700;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.01em;}
 .live-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;}
-.lb-table{width:100%;border-collapse:collapse;font-size:13px;}
-.lb-table th{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:6px 8px;border-bottom:0.5px solid #e0e0e0;text-align:left;}
+.lb-table{width:100%;border-collapse:collapse;font-size:.8125rem;}
+.lb-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:.375rem .5rem;border-bottom:0.5px solid #e0e0e0;text-align:left;}
 .lb-table th.r{text-align:center;}
-.lb-table td{padding:7px 8px;border-bottom:0.5px solid #f0f0f0;color:#1a1a1a;vertical-align:middle;}
+.lb-table td{padding:.4375rem .5rem;border-bottom:0.5px solid #f0f0f0;color:#1a1a1a;vertical-align:middle;}
 .lb-table td.r{text-align:center;}
 .lb-table tr.cut-row td{color:#bbb;}
 .lb-cut-line{background:#fafafa;border-top:0.5px dashed #ccc;border-bottom:0.5px dashed #ccc;}
-.lb-cut-line td{font-size:11px;color:#aaa;padding:4px 8px;}
-.owner-chip{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;}
-.lb-filter-row{display:flex;align-items:center;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
-.lb-owner-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;cursor:pointer;border:1.5px solid transparent;transition:background .15s,border-color .15s;white-space:nowrap;user-select:none;}
+.lb-cut-line td{font-size:max(10px,.6875rem);color:#aaa;padding:.25rem .5rem;}
+.owner-chip{display:inline-flex;align-items:center;font-size:max(10px,.6875rem);font-weight:700;padding:2px .5rem;border-radius:1.25rem;white-space:nowrap;}
+.lb-filter-row{display:flex;align-items:center;gap:.375rem;margin-bottom:.75rem;flex-wrap:wrap;}
+.lb-owner-pill{display:inline-flex;align-items:center;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:1.25rem;cursor:pointer;border:1.5px solid transparent;transition:background .15s,border-color .15s;white-space:nowrap;user-select:none;}
 .lb-th-sort{cursor:pointer;user-select:none;}
 .lb-th-sort:hover{background:#f0f0ee;}
-.sort-arrow{margin-left:2px;font-size:calc(9px * var(--tiny,1));color:#ccc;vertical-align:middle;}
+.sort-arrow{margin-left:2px;font-size:9px;color:#ccc;vertical-align:middle;}
 .sort-arrow.on{color:#1a1a1a;}
-.sub-window-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;}
+.sub-window-badge{font-size:max(10px,.6875rem);font-weight:700;padding:.25rem .75rem;border-radius:1.25rem;}
 .sub-open-r1{background:#e3f2fd;color:#1565c0;}
 .sub-open-r2{background:#fff3cd;color:#856404;}
 .sub-closed{background:#f5f5f3;color:#aaa;}
 
 /* History-style result cards */
-.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;background:transparent;}
-.result-card{background:#fff;padding:16px;border-radius:10px;border:0.5px solid #e0e0e0;}
+.results-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14.375rem,1fr));gap:.75rem;background:transparent;}
+.result-card{background:#fff;padding:1rem;border-radius:.625rem;border:0.5px solid #e0e0e0;}
 .result-card.won{background:#f0faf0;}
 .result-card.out{opacity:0.55;}
-.result-card.leading{border:2px solid #2e7d32;box-shadow:0 2px 10px rgba(46,125,50,.1);}
-.rc-header{font-size:13px;font-weight:700;margin-bottom:7px;padding-bottom:7px;border-bottom:2px solid;display:flex;align-items:center;justify-content:space-between;}
-.rc-score{font-size:26px;font-weight:800;margin-bottom:2px;}
+.result-card.leading{border:2px solid #2e7d32;box-shadow:0 2px .625rem rgba(46,125,50,.1);}
+.rc-header{font-size:.8125rem;font-weight:700;margin-bottom:.4375rem;padding-bottom:.4375rem;border-bottom:2px solid;display:flex;align-items:center;justify-content:space-between;}
+.rc-score{font-size:1.625rem;font-weight:800;margin-bottom:2px;}
 .rc-score.under{color:#2e7d32;}
 .rc-score.over{color:#c62828;}
 .rc-score.even{color:#1a1a1a;}
-.rc-score.out-txt{color:#aaa;font-size:14px;}
-.rc-rank{font-size:11px;color:#888;margin-bottom:9px;}
-.rc-round-meta{font-size:calc(10px * var(--tiny,1));color:#bbb;margin-bottom:6px;}
-.round-score-box{display:inline-flex;align-items:center;justify-content:center;gap:2px;background:#f5f5f3;border:1px solid #e0e0e0;border-radius:3px;padding:1px 5px;font-size:calc(10px * var(--tiny,1));color:#888;white-space:nowrap;width:60px;}
-.rc-player{font-size:12px;padding:4px 0;min-height:24px;display:grid;grid-template-columns:1fr 52px 44px;align-items:center;color:#555;border-bottom:0.5px solid #f5f5f3;gap:4px;}
+.rc-score.out-txt{color:#aaa;font-size:.875rem;}
+.rc-rank{font-size:max(10px,.6875rem);color:#888;margin-bottom:.5625rem;}
+.rc-round-meta{font-size:10px;color:#bbb;margin-bottom:.375rem;}
+.round-score-box{display:inline-flex;align-items:center;justify-content:center;gap:2px;background:#f5f5f3;border:1px solid #e0e0e0;border-radius:.1875rem;padding:1px .3125rem;font-size:10px;color:#888;white-space:nowrap;width:3.75rem;}
+.rc-player{font-size:.75rem;padding:.25rem 0;min-height:1.5rem;display:grid;grid-template-columns:1fr 3.25rem 2.75rem;align-items:center;color:#555;border-bottom:0.5px solid #f5f5f3;gap:.25rem;}
 .rc-player:last-child{border-bottom:none;}
 .rc-player.cut{color:#bbb;text-decoration:line-through;}
 .rc-player.sub{font-style:italic;color:#1565c0;}
-.rc-player.counting{background:#e8f5e9;border-radius:3px;padding:2px 4px;margin:-2px -4px;border-bottom:1px solid #fff !important;}
-.rc-player.alt{border-top:1.5px solid #eee;margin-top:3px;padding-top:3px;}
+.rc-player.counting{background:#e8f5e9;border-radius:.1875rem;padding:2px .25rem;margin:-2px -.25rem;border-bottom:1px solid #fff !important;}
+.rc-player.alt{border-top:1.5px solid #eee;margin-top:.1875rem;padding-top:.1875rem;}
 .rc-score-val{font-weight:600;text-align:right;}
 .rc-score-val.under{color:#2e7d32;}
 .rc-score-val.over{color:#c62828;}
-.alt-lbl{font-size:calc(9px * var(--tiny,1));font-weight:700;color:#856404;margin-right:2px;}
-.live-card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:14px;}
-.live-card-header{padding:12px 16px;border-bottom:0.5px solid #eee;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
-.live-card-title{font-size:15px;font-weight:700;}
-.sub-btn-wrap{display:flex;padding:10px 0 0 0;}
+.alt-lbl{font-size:9px;font-weight:700;color:#856404;margin-right:2px;}
+.live-card{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:.875rem;}
+.live-card-header{padding:.75rem 1rem;border-bottom:0.5px solid #eee;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.375rem;}
+.live-card-title{font-size:.9375rem;font-weight:700;}
+.sub-btn-wrap{display:flex;padding:.625rem 0 0 0;}
 .sub-btn-wrap .btn{width:100%;text-align:center;}
 
 /* Sparkline */
-.spark-card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:16px;margin-top:14px;}
-.spark-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:12px;}
+.spark-card{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1rem;margin-top:.875rem;}
+.spark-title{font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.75rem;}
 .spark-scroll-card{overflow-x:auto;-webkit-overflow-scrolling:touch;}
 .spark-svg-chart{width:100%;display:block;overflow:visible;}
 
 /* Commissioner panel */
-.comm-panel{background:#1a1a1a;border-radius:12px;padding:14px 16px;margin-bottom:14px;}
-.comm-label{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:10px;}
-.comm-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.comm-panel{background:#1a1a1a;border-radius:.75rem;padding:.875rem 1rem;margin-bottom:.875rem;}
+.comm-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:.625rem;}
+.comm-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
 
 /* Modals */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;}
-.modal{background:#fff;border-radius:14px;padding:24px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;}
-.modal h3{font-size:18px;font-weight:700;margin-bottom:4px;}
-.modal-sub{font-size:13px;color:#888;margin-bottom:18px;}
-.golfer-option{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f5f5f3;border-radius:8px;margin-bottom:6px;cursor:pointer;border:1.5px solid transparent;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:1.25rem;}
+.modal{background:#fff;border-radius:.875rem;padding:1.5rem;max-width:27.5rem;width:100%;max-height:85vh;overflow-y:auto;}
+.modal h3{font-size:1.125rem;font-weight:700;margin-bottom:.25rem;}
+.modal-sub{font-size:.8125rem;color:#888;margin-bottom:1.125rem;}
+.golfer-option{display:flex;align-items:center;justify-content:space-between;padding:.625rem .75rem;background:#f5f5f3;border-radius:.5rem;margin-bottom:.375rem;cursor:pointer;border:1.5px solid transparent;}
 .golfer-option:hover{border-color:#ccc;}
 .golfer-option.selected{border-color:#1565c0;background:#e3f2fd;}
 
 /* Password gate */
 .pw-gate{display:none;position:fixed;inset:0;background:#1a1a1a;z-index:9999;align-items:center;justify-content:center;}
 .pw-gate.show{display:flex;}
-.pw-box{text-align:center;padding:40px 20px;max-width:340px;width:100%;}
-.pw-title{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px;}
-.pw-sub{font-size:14px;color:#666;margin-bottom:32px;}
-.pw-input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:10px;padding:13px 16px;font-size:16px;color:#fff;font-family:inherit;text-align:center;letter-spacing:.08em;}
+.pw-box{text-align:center;padding:2.5rem 1.25rem;max-width:21.25rem;width:100%;}
+.pw-title{font-size:1.625rem;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:.375rem;}
+.pw-sub{font-size:.875rem;color:#666;margin-bottom:2rem;}
+.pw-input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:.625rem;padding:.8125rem 1rem;font-size:1rem;color:#fff;font-family:inherit;text-align:center;letter-spacing:.08em;}
 .pw-input:focus{outline:none;border-color:#555;}
 .pw-input::placeholder{color:#555;letter-spacing:0;}
-.pw-btn{margin-top:12px;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;}
+.pw-btn{margin-top:.75rem;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:.625rem;padding:.8125rem;font-size:.875rem;font-weight:700;cursor:pointer;}
 .pw-btn:hover{background:#ddd;}
-.pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
+.pw-error{font-size:.75rem;color:#e53935;margin-top:.625rem;min-height:1rem;}
 
-.section-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:10px;}
-.fb-link{font-size:12px;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:5px;padding:4px 10px;}
+.section-hdr{font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.625rem;}
+.fb-link{font-size:.75rem;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:.3125rem;padding:.25rem .625rem;}
 .fb-link:hover{color:#fff;border-color:#888;}
-.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:1.25rem;}
 .fb-overlay.open{display:flex;}
-.fb-modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;position:relative;}
-.fb-modal h2{font-size:18px;font-weight:700;margin-bottom:4px;}
-.fb-modal p{font-size:13px;color:#888;margin-bottom:20px;}
-.fb-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;}
-.fb-field{margin-bottom:14px;}
-.fb-field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:5px;}
-.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;}
-.fb-field textarea{height:90px;resize:vertical;}
-.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;}
+.fb-modal{background:#fff;border-radius:1rem;padding:1.75rem;width:100%;max-width:26.25rem;position:relative;}
+.fb-modal h2{font-size:1.125rem;font-weight:700;margin-bottom:.25rem;}
+.fb-modal p{font-size:.8125rem;color:#888;margin-bottom:1.25rem;}
+.fb-close{position:absolute;top:.875rem;right:1rem;background:none;border:none;font-size:1.25rem;color:#aaa;cursor:pointer;}
+.fb-field{margin-bottom:.875rem;}
+.fb-field label{display:block;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.3125rem;}
+.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:.5rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;}
+.fb-field textarea{height:5.625rem;resize:vertical;}
+.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:.5rem;padding:.6875rem;font-size:.875rem;font-weight:700;cursor:pointer;}
 .fb-submit:disabled{opacity:.5;cursor:not-allowed;}
 
 @media(max-width:700px){
   .draft-layout{grid-template-columns:1fr;}
   .roster-grid{grid-template-columns:repeat(2,1fr);}
-  .pot-bar{padding:10px 14px;}
-  .pot-total{font-size:26px;}
-  .sub-window-badge{font-size:calc(9px * var(--tiny,1));padding:3px 8px;}
-  .spark-scroll-card{height:180px;}
-  .spark-svg-chart{width:600px;min-width:600px;height:100%;}
+  .pot-bar{padding:.625rem .875rem;}
+  .pot-total{font-size:1.625rem;}
+  .sub-window-badge{font-size:9px;padding:.1875rem .5rem;}
+  .spark-scroll-card{height:11.25rem;}
+  .spark-svg-chart{width:37.5rem;min-width:37.5rem;height:100%;}
   .draft-tabs{display:flex;}
   .draft-col{display:none!important;}
   .draft-col.active{display:block!important;}
-  .pool-list{max-height:calc(100dvh - 220px);overflow-y:auto;}
-  #pick-order-list{max-height:252px;overflow-y:auto;}
-  .topbar-title{font-size:14px;}
-  .topbar{padding:6px 12px;}
+  .pool-list{max-height:calc(100dvh - 13.75rem);overflow-y:auto;}
+  #pick-order-list{max-height:15.75rem;overflow-y:auto;}
+  .topbar-title{font-size:.875rem;}
+  .topbar{padding:.375rem .75rem;}
   .topbar-hide-mobile{display:none;}
-  .odds-pill{font-size:calc(9px * var(--tiny,1));}
-  .lb-table{font-size:11px;}
-  .lb-table td:nth-child(2){font-size:11px;}
+  .odds-pill{font-size:9px;}
+  .lb-table{font-size:max(10px,.6875rem);}
+  .lb-table td:nth-child(2){font-size:max(10px,.6875rem);}
 }
-.draft-tabs{display:none;gap:0;margin-bottom:12px;border-radius:8px;overflow:hidden;border:1px solid #ddd;}
-.draft-tab{flex:1;padding:9px;text-align:center;font-size:12px;font-weight:700;background:#f5f5f3;border:none;cursor:pointer;color:#888;}
+.draft-tabs{display:none;gap:0;margin-bottom:.75rem;border-radius:.5rem;overflow:hidden;border:1px solid #ddd;}
+.draft-tab{flex:1;padding:.5625rem;text-align:center;font-size:.75rem;font-weight:700;background:#f5f5f3;border:none;cursor:pointer;color:#888;}
 .draft-tab.active{background:#1a1a1a;color:#fff;}
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:.625rem 1.25rem;border-radius:1.25rem;font-size:.8125rem;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
 .toast.show{opacity:1;}
-.stale-warning{color:#e65100;font-size:11px;}
-.refresh-btn{background:#1a1a1a;color:#fff;border:none;font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:background .15s;}
+.stale-warning{color:#e65100;font-size:max(10px,.6875rem);}
+.refresh-btn{background:#1a1a1a;color:#fff;border:none;font-size:.75rem;font-weight:600;padding:.375rem .875rem;border-radius:1.25rem;cursor:pointer;display:inline-flex;align-items:center;gap:.3125rem;transition:background .15s;}
 .refresh-btn:hover{background:#333;}
 .refresh-btn:disabled{opacity:0.5;cursor:not-allowed;}
 .refresh-btn.spinning svg{animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
-.cut-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:3px;font-size:calc(9px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fff3cd;color:#856404;border:1px solid #ffc107;margin-left:3px;}
+.cut-badge{display:inline-flex;align-items:center;padding:1px .3125rem;border-radius:.1875rem;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fff3cd;color:#856404;border:1px solid #ffc107;margin-left:.1875rem;}
 .cut-badge.danger{background:#fce4ec;color:#c62828;border-color:#e57373;}
-.buyin-pill{font-size:calc(9px * var(--tiny,1));font-weight:700;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#666;white-space:nowrap;}
-.rc-trend{display:flex;flex-direction:column;gap:1px;margin-top:8px;padding-top:8px;border-top:0.5px solid #f0f0f0;}
-.rc-trend-row{font-size:calc(10px * var(--tiny,1));line-height:1.5;white-space:nowrap;}
+.buyin-pill{font-size:9px;font-weight:700;padding:2px .4375rem;border-radius:1.25rem;background:#f0f0f0;color:#666;white-space:nowrap;}
+.rc-trend{display:flex;flex-direction:column;gap:1px;margin-top:.5rem;padding-top:.5rem;border-top:0.5px solid #f0f0f0;}
+.rc-trend-row{font-size:10px;line-height:1.5;white-space:nowrap;}
 
 </style>
 <script src="people.js"></script>
@@ -277,15 +276,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- Commissioner password modal -->
 <div class="modal-bg" id="comm-pw-modal" style="display:none;">
-  <div class="modal" style="max-width:360px;">
+  <div class="modal" style="max-width:22.5rem;">
     <h3>Commissioner Mode</h3>
     <div class="modal-sub">Enter the commissioner password</div>
-    <input type="password" id="comm-pw-input" placeholder="password" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;margin-bottom:12px;" onkeydown="if(event.key==='Enter')checkCommPw()">
-    <div style="display:flex;gap:8px;">
+    <input type="password" id="comm-pw-input" placeholder="password" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;margin-bottom:.75rem;" onkeydown="if(event.key==='Enter')checkCommPw()">
+    <div style="display:flex;gap:.5rem;">
       <button class="btn btn-green" onclick="checkCommPw()">Enter</button>
       <button class="btn btn-outline" onclick="document.getElementById('comm-pw-modal').style.display='none'">Cancel</button>
     </div>
-    <div id="comm-pw-error" style="font-size:12px;color:#e53935;margin-top:8px;min-height:16px;"></div>
+    <div id="comm-pw-error" style="font-size:.75rem;color:#e53935;margin-top:.5rem;min-height:1rem;"></div>
   </div>
 </div>
 
@@ -307,16 +306,16 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <h3>Make a Substitution</h3>
     <div class="modal-sub" id="sub-modal-sub"></div>
     <div id="sub-step-1">
-      <div style="font-size:12px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Which golfer do you want to swap OUT?</div>
+      <div style="font-size:.75rem;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem;">Which golfer do you want to swap OUT?</div>
       <div id="sub-swap-out-list"></div>
-      <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="document.getElementById('sub-modal').style.display='none'">Cancel</button>
+      <button class="btn btn-outline btn-sm" style="margin-top:.625rem;" onclick="document.getElementById('sub-modal').style.display='none'">Cancel</button>
     </div>
     <div id="sub-step-2" style="display:none;">
-      <div style="font-size:12px;font-weight:700;color:#1565c0;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Swapping IN:</div>
-      <div id="sub-alt-display" style="font-size:14px;font-weight:700;padding:10px 12px;background:#e3f2fd;border-radius:8px;margin-bottom:12px;"></div>
-      <div style="font-size:12px;font-weight:700;color:#c62828;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Swapping OUT:</div>
-      <div id="sub-confirm-out" style="font-size:14px;font-weight:700;padding:10px 12px;background:#fce4ec;border-radius:8px;margin-bottom:20px;"></div>
-      <div style="display:flex;gap:8px;">
+      <div style="font-size:.75rem;font-weight:700;color:#1565c0;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Swapping IN:</div>
+      <div id="sub-alt-display" style="font-size:.875rem;font-weight:700;padding:.625rem .75rem;background:#e3f2fd;border-radius:.5rem;margin-bottom:.75rem;"></div>
+      <div style="font-size:.75rem;font-weight:700;color:#c62828;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.25rem;">Swapping OUT:</div>
+      <div id="sub-confirm-out" style="font-size:.875rem;font-weight:700;padding:.625rem .75rem;background:#fce4ec;border-radius:.5rem;margin-bottom:1.25rem;"></div>
+      <div style="display:flex;gap:.5rem;">
         <button class="btn btn-green" onclick="confirmSub()">Confirm Sub</button>
         <button class="btn btn-outline" onclick="document.getElementById('sub-step-1').style.display='';document.getElementById('sub-step-2').style.display='none';">Back</button>
         <button class="btn btn-outline" onclick="document.getElementById('sub-modal').style.display='none'">Cancel</button>
@@ -327,12 +326,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- Makeup pick modal -->
 <div class="modal-bg" id="makeup-modal" style="display:none;">
-  <div class="modal" style="max-width:500px;">
+  <div class="modal" style="max-width:31.25rem;">
     <h3>Make Your Pick</h3>
     <div class="modal-sub" id="makeup-modal-sub"></div>
     <input class="pool-search" id="makeup-search" placeholder="Search players…" oninput="renderMakeupPool(this.value)">
-    <div style="max-height:360px;overflow-y:auto;" id="makeup-pool"></div>
-    <div style="display:flex;gap:8px;margin-top:12px;">
+    <div style="max-height:22.5rem;overflow-y:auto;" id="makeup-pool"></div>
+    <div style="display:flex;gap:.5rem;margin-top:.75rem;">
       <button class="btn btn-green" id="makeup-confirm-btn" onclick="confirmMakeupPick()" disabled>Pick…</button>
       <button class="btn btn-outline" onclick="document.getElementById('makeup-modal').style.display='none'">Cancel</button>
     </div>
@@ -345,7 +344,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
     <h3>Timer expired</h3>
     <div class="modal-sub">Assign a bad golfer placeholder for <strong id="ap-owner-name"></strong>. They can replace it with a real pick later.</div>
     <div id="ap-modal-list"></div>
-    <button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="document.getElementById('autopick-modal').style.display='none'">Cancel</button>
+    <button class="btn btn-outline btn-sm" style="margin-top:.75rem;" onclick="document.getElementById('autopick-modal').style.display='none'">Cancel</button>
   </div>
 </div>
 
@@ -353,8 +352,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 <div class="modal-bg" id="reset-modal" style="display:none;">
   <div class="modal">
     <h3>Reset Draft?</h3>
-    <p style="color:#888;font-size:13px;margin-bottom:20px;">Wipes all picks and returns to setup. Cannot be undone.</p>
-    <div style="display:flex;gap:8px;">
+    <p style="color:#888;font-size:.8125rem;margin-bottom:1.25rem;">Wipes all picks and returns to setup. Cannot be undone.</p>
+    <div style="display:flex;gap:.5rem;">
       <button class="btn btn-red" onclick="doReset()">Yes, Reset</button>
       <button class="btn btn-outline" onclick="document.getElementById('reset-modal').style.display='none'">Cancel</button>
     </div>
@@ -363,19 +362,19 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 <!-- Odds modal -->
 <div class="modal-bg" id="odds-modal" style="display:none;">
-  <div class="modal" style="max-width:500px;">
+  <div class="modal" style="max-width:31.25rem;">
     <h3>Odds Import</h3>
-    <div id="odds-content" style="margin-top:12px;"></div>
+    <div id="odds-content" style="margin-top:.75rem;"></div>
   </div>
 </div>
 
 <!-- Finalize modal -->
 <div class="modal-bg" id="finalize-modal" style="display:none;">
-  <div class="modal" style="max-width:480px;">
+  <div class="modal" style="max-width:30rem;">
     <h3>Finalize Tournament</h3>
-    <p style="color:#888;font-size:13px;margin:8px 0 16px;">Commits final results to history. Make sure all scores are locked.</p>
+    <p style="color:#888;font-size:.8125rem;margin:.5rem 0 1rem;">Commits final results to history. Make sure all scores are locked.</p>
     <div id="finalize-summary"></div>
-    <div style="display:flex;gap:8px;margin-top:16px;">
+    <div style="display:flex;gap:.5rem;margin-top:1rem;">
       <button class="btn btn-green" onclick="doFinalize()">Commit to History ✓</button>
       <button class="btn btn-outline" onclick="document.getElementById('finalize-modal').style.display='none'">Cancel</button>
     </div>
@@ -429,17 +428,17 @@ const SLUG = params.get('slug');
 // No slug → show a simple picker instead of silently defaulting
 if (!SLUG) {
   document.getElementById('screen').innerHTML = `
-    <div class="main-narrow" style="padding-top:80px;">
+    <div class="main-narrow" style="padding-top:5rem;">
       <div class="card" style="text-align:center;">
-        <div style="font-size:28px;margin-bottom:8px;">⛳</div>
-        <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;">Golf Draft</h2>
-        <p style="font-size:13px;color:#888;margin-bottom:24px;">Enter a tournament slug to continue.</p>
-        <div style="display:flex;gap:8px;max-width:320px;margin:0 auto;">
-          <input id="slug-input" type="text" placeholder="e.g. pga-2026" style="flex:1;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;"
+        <div style="font-size:1.75rem;margin-bottom:.5rem;">⛳</div>
+        <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:.375rem;">Golf Draft</h2>
+        <p style="font-size:.8125rem;color:#888;margin-bottom:1.5rem;">Enter a tournament slug to continue.</p>
+        <div style="display:flex;gap:.5rem;max-width:20rem;margin:0 auto;">
+          <input id="slug-input" type="text" placeholder="e.g. pga-2026" style="flex:1;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;"
             onkeydown="if(event.key==='Enter')goToSlug()">
           <button class="btn btn-green" onclick="goToSlug()">Go →</button>
         </div>
-        <div id="slug-error" style="font-size:12px;color:#c62828;margin-top:8px;min-height:16px;"></div>
+        <div id="slug-error" style="font-size:.75rem;color:#c62828;margin-top:.5rem;min-height:1rem;"></div>
       </div>
     </div>`;
   document.getElementById('tb-title').textContent = 'Golf Draft';
@@ -598,7 +597,7 @@ function renderScreen() {
   else if (status === 'final') renderLive(true);
   } catch(e) {
     console.error('[renderScreen] ERROR:', e);
-    document.getElementById('screen').innerHTML = '<div class="main"><p style="color:red;padding:40px;text-align:center;">Render error: ' + e.message + '</p></div>';
+    document.getElementById('screen').innerHTML = '<div class="main"><p style="color:red;padding:2.5rem;text-align:center;">Render error: ' + e.message + '</p></div>';
   }
 }
 
@@ -632,13 +631,13 @@ function renderSetup() {
   document.getElementById('screen').innerHTML = `
     <div class="main-narrow">
       <div class="card">
-        <h2 style="font-size:22px;font-weight:700;margin-bottom:20px;">Commissioner Setup</h2>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:1.25rem;">Commissioner Setup</h2>
         ${setupStep === 1 ? `
         <div class="form-group"><label>Tournament name</label>
           <input type="text" id="s-name" placeholder="e.g. 2026 PGA Championship" value="${draft?.name||''}"></div>
         <div class="form-group"><label>ESPN Event ID</label>
           <input type="text" id="s-espn" placeholder="e.g. 401811944" value="${draft?.espnEventId||''}" style="font-family:monospace;">
-          <div style="font-size:11px;color:#888;margin-top:4px;">Find at espn.com/golf — in the URL of the leaderboard page</div>
+          <div style="font-size:max(10px,.6875rem);color:#888;margin-top:.25rem;">Find at espn.com/golf — in the URL of the leaderboard page</div>
         </div>
         <div class="form-group"><label>Participants</label>
           <div class="owner-check-grid">${ALL_OWNERS.map(o => `
@@ -649,28 +648,28 @@ function renderSetup() {
         </div>
         <div class="form-group"><label>Player field (one name per line)</label>
           <textarea id="s-field" placeholder="Scottie Scheffler&#10;Rory McIlroy&#10;…">${setupField.map(p=>p.name).join('\n')}</textarea></div>
-        <div class="form-group"><label>Paste odds from DraftKings / FanDuel <span style="font-size:11px;color:#888;font-weight:400;">(optional — to win, top 5, top 10)</span></label>
-          <textarea id="s-odds" placeholder="Scottie Scheffler&#10;+345&#10;-132&#10;-265&#10;Rory McIlroy&#10;+800&#10;…" style="height:120px;font-family:monospace;font-size:11px;"></textarea>
-          <div style="font-size:11px;color:#888;margin-top:4px;">Copy directly from DK or FD — paste as-is, the parser handles the format</div>
+        <div class="form-group"><label>Paste odds from DraftKings / FanDuel <span style="font-size:max(10px,.6875rem);color:#888;font-weight:400;">(optional — to win, top 5, top 10)</span></label>
+          <textarea id="s-odds" placeholder="Scottie Scheffler&#10;+345&#10;-132&#10;-265&#10;Rory McIlroy&#10;+800&#10;…" style="height:7.5rem;font-family:monospace;font-size:max(10px,.6875rem);"></textarea>
+          <div style="font-size:max(10px,.6875rem);color:#888;margin-top:.25rem;">Copy directly from DK or FD — paste as-is, the parser handles the format</div>
         </div>
         <button class="btn btn-green" onclick="window.setupStep1Next()">Next: Set Assign List →</button>
         ` : `
-        <div style="margin-bottom:16px;">
-          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px;">
-            <div style="font-size:13px;font-weight:700;">Select players for the quick-assign list</div>
-            <div id="assign-count" style="font-size:12px;color:#2e7d32;font-weight:700;">0 selected</div>
+        <div style="margin-bottom:1rem;">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:.25rem;">
+            <div style="font-size:.8125rem;font-weight:700;">Select players for the quick-assign list</div>
+            <div id="assign-count" style="font-size:.75rem;color:#2e7d32;font-weight:700;">0 selected</div>
           </div>
-          <div style="font-size:12px;color:#888;margin-bottom:14px;">These appear on the right during the draft as easy placeholder picks. They stay in the main field too.</div>
-          <input class="pool-search" id="assign-search" placeholder="Search…" oninput="window.filterAssignList(this.value)" style="margin-bottom:10px;">
-          <div id="assign-list" style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+          <div style="font-size:.75rem;color:#888;margin-bottom:.875rem;">These appear on the right during the draft as easy placeholder picks. They stay in the main field too.</div>
+          <input class="pool-search" id="assign-search" placeholder="Search…" oninput="window.filterAssignList(this.value)" style="margin-bottom:.625rem;">
+          <div id="assign-list" style="max-height:22.5rem;overflow-y:auto;display:flex;flex-direction:column;gap:.25rem;">
             ${setupField.map(p => `
-              <label style="display:flex;align-items:center;gap:10px;padding:7px 10px;background:#f5f5f3;border-radius:7px;cursor:pointer;">
-                <input type="checkbox" class="assign-check" value="${p.name.replace(/"/g,'&quot;')}" style="width:16px;height:16px;" onchange="window.updateAssignCount()">
-                <span style="font-size:13px;">${p.name}</span>
+              <label style="display:flex;align-items:center;gap:.625rem;padding:.4375rem .625rem;background:#f5f5f3;border-radius:.4375rem;cursor:pointer;">
+                <input type="checkbox" class="assign-check" value="${p.name.replace(/"/g,'&quot;')}" style="width:1rem;height:1rem;" onchange="window.updateAssignCount()">
+                <span style="font-size:.8125rem;">${p.name}</span>
               </label>`).join('')}
           </div>
         </div>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:.5rem;">
           <button class="btn btn-outline" style="color:#1a1a1a;border-color:#ccc;" onclick="window.setupStepBack()">← Back</button>
           <button class="btn btn-green" onclick="window.submitSetup()">Open Lobby →</button>
           <button class="btn btn-outline" style="color:#1a1a1a;border-color:#ccc;" onclick="window.setupImportOdds()">↻ Import Odds</button>
@@ -785,42 +784,42 @@ function renderLobby() {
     const fwd = previewOrder; const rev = [...previewOrder].reverse();
     const rounds = [fwd, rev, fwd, rev]; // 4 rounds snake
     const picks = rounds.flatMap(r => r).slice(0, 8);
-    return picks.map((o,i) => `<span style="color:${color(o)};font-weight:600;font-size:11px;">${i+1}. ${o}</span>`).join(' → ');
+    return picks.map((o,i) => `<span style="color:${color(o)};font-weight:600;font-size:max(10px,.6875rem);">${i+1}. ${o}</span>`).join(' → ');
   })() : '';
   document.getElementById('screen').innerHTML = `
     <div class="main-narrow">
       <div class="card">
-        <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">${draft.name}</h2>
-        <p style="color:#888;font-size:13px;margin-bottom:18px;">Share: <code style="background:#f5f5f3;padding:2px 6px;border-radius:4px;font-size:11px;">${location.href}</code></p>
-        <div style="margin-bottom:16px;">${owners().map(o =>
-          `<div class="owner-item"><div style="width:8px;height:8px;border-radius:50%;background:${color(o)}"></div>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:.375rem;">${draft.name}</h2>
+        <p style="color:#888;font-size:.8125rem;margin-bottom:1.125rem;">Share: <code style="background:#f5f5f3;padding:2px .375rem;border-radius:.25rem;font-size:max(10px,.6875rem);">${location.href}</code></p>
+        <div style="margin-bottom:1rem;">${owners().map(o =>
+          `<div class="owner-item"><div style="width:.5rem;height:.5rem;border-radius:50%;background:${color(o)}"></div>
            <span style="color:${color(o)};font-weight:700;">${o}</span></div>`).join('')}</div>
-        <div style="margin-bottom:12px;">
-          <label style="font-size:12px;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:6px;">Pick Timer</label>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div style="margin-bottom:.75rem;">
+          <label style="font-size:.75rem;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.04em;display:block;margin-bottom:.375rem;">Pick Timer</label>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
             ${[['2 min','120'],['5 min','300'],['10 min','600'],['4 hr','14400']].map(([label,val]) =>
               `<button class="btn btn-sm ${(lobbyTimer||14400)==val?'btn-amber':'btn-outline'}" style="${(lobbyTimer||14400)==val?'':'color:#555;border-color:#ddd;'}" onclick="window.setLobbyTimer(${val})">${label}</button>`
             ).join('')}
-            <div style="display:flex;align-items:center;gap:4px;">
-              <input type="number" id="custom-timer-input" min="1" placeholder="min" style="width:60px;border:1px solid #ddd;border-radius:6px;padding:4px 8px;font-size:12px;text-align:center;">
+            <div style="display:flex;align-items:center;gap:.25rem;">
+              <input type="number" id="custom-timer-input" min="1" placeholder="min" style="width:3.75rem;border:1px solid #ddd;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;text-align:center;">
               <button class="btn btn-sm btn-outline" style="color:#555;border-color:#ddd;" onclick="window.setCustomTimer()">Set</button>
             </div>
           </div>
-          ${![120,300,600,14400].includes(lobbyTimer||14400) ? `<div style="font-size:11px;color:#2e7d32;margin-top:5px;">Custom: ${Math.floor(lobbyTimer/60)}m ${lobbyTimer%60>0?lobbyTimer%60+'s':''}</div>` : ''}
+          ${![120,300,600,14400].includes(lobbyTimer||14400) ? `<div style="font-size:max(10px,.6875rem);color:#2e7d32;margin-top:.3125rem;">Custom: ${Math.floor(lobbyTimer/60)}m ${lobbyTimer%60>0?lobbyTimer%60+'s':''}</div>` : ''}
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <div style="display:flex;gap:.375rem;margin-bottom:.375rem;">
           <button class="btn btn-outline" style="flex:1;" onclick="window.genMain()">${previewOrder?'Re-randomize':'Randomize'} Main</button>
           ${!previewOrder ? `<button class="btn btn-outline" style="flex:1;" onclick="window.setManualMain()">Set Manually</button>` : ''}
         </div>
         ${previewOrder ? renderDragList(previewOrder, 'main') : ''}
-        ${snakePreview ? `<div style="font-size:11px;color:#888;margin-top:4px;margin-bottom:12px;">Snake: ${snakePreview} →...</div>` : ''}
-        <div style="display:flex;gap:6px;margin-bottom:6px;margin-top:${previewOrder?'0':'12px'};">
+        ${snakePreview ? `<div style="font-size:max(10px,.6875rem);color:#888;margin-top:.25rem;margin-bottom:.75rem;">Snake: ${snakePreview} →...</div>` : ''}
+        <div style="display:flex;gap:.375rem;margin-bottom:.375rem;margin-top:${previewOrder?'0':'.75rem'};">
           <button class="btn btn-outline" style="flex:1;" onclick="window.genAlt()">${previewAltOrder?'Re-randomize':'Randomize'} Alt</button>
           ${!previewAltOrder ? `<button class="btn btn-outline" style="flex:1;" onclick="window.setManualAlt()">Set Manually</button>` : ''}
         </div>
         ${previewAltOrder ? renderDragList(previewAltOrder, 'alt') : ''}
-        <button class="btn btn-green" style="width:100%;padding:12px;margin-top:16px;" onclick="window.startDraft()" ${canStart?'':'disabled'}>${canStart?'Start Draft →':'Randomize both orders first'}</button>
-        <button class="btn btn-outline btn-sm" style="margin-top:16px;color:#c62828;border-color:#eee;" onclick="document.getElementById('reset-modal').style.display='flex'">Reset to Setup</button>
+        <button class="btn btn-green" style="width:100%;padding:.75rem;margin-top:1rem;" onclick="window.startDraft()" ${canStart?'':'disabled'}>${canStart?'Start Draft →':'Randomize both orders first'}</button>
+        <button class="btn btn-outline btn-sm" style="margin-top:1rem;color:#c62828;border-color:#eee;" onclick="document.getElementById('reset-modal').style.display='flex'">Reset to Setup</button>
       </div>
     </div>`;
 }
@@ -842,13 +841,13 @@ window.setManualAlt  = function() { if (!previewAltOrder) previewAltOrder = [...
 function renderDragList(arr, listName) {
   return arr.map((o, i) =>
     `<div draggable="true"
-      style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid #e8e8e8;border-radius:7px;margin-bottom:4px;cursor:grab;user-select:none;"
+      style="display:flex;align-items:center;gap:.5rem;padding:.4375rem .625rem;background:#fff;border:1px solid #e8e8e8;border-radius:.4375rem;margin-bottom:.25rem;cursor:grab;user-select:none;"
       ondragstart="window.orderDragStart(event,${i},'${listName}')"
       ondragover="window.orderDragOver(event)"
       ondrop="window.orderDrop(event,${i},'${listName}')"
       ondragend="window.orderDragEnd()">
-      <span style="color:#bbb;font-size:13px;letter-spacing:-1px;">⠿⠿</span>
-      <span style="color:#aaa;font-size:12px;min-width:16px;">${i + 1}.</span>
+      <span style="color:#bbb;font-size:.8125rem;letter-spacing:-1px;">⠿⠿</span>
+      <span style="color:#aaa;font-size:.75rem;min-width:1rem;">${i + 1}.</span>
       <span style="color:${color(o)};font-weight:700;">${o}</span>
     </div>`
   ).join('');
@@ -951,12 +950,12 @@ function renderDraft() {
     .map(p => `<div class="player-card ${selectedPlayer?.name===p.name?'selected':''}" onclick="window.selectPlayer(this.dataset.p)" data-p='${JSON.stringify(p).replace(/'/g,"&apos;")}'>
       <div class="player-name">${p.name}</div>
       <div class="odds-row">
-        ${isComm ? `<button onclick="event.stopPropagation();window.removeFromField('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:12px;line-height:1;padding:2px 4px;border-radius:4px;margin-left:2px;flex-shrink:0;" title="Remove from field">✕</button><button onclick="event.stopPropagation();window.openOddsEdit('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px;flex-shrink:0;" title="Edit odds">✎</button>` : ''}${p.odds_fd?`<span class="odds-pill fd"><span class="odds-label">FD Win</span>${p.odds_fd}</span>`:''}${p.odds_dk?`<span class="odds-pill dk"><span class="odds-label">Win</span>${p.odds_dk}</span>`:''}${p.odds_top5?`<span class="odds-pill odds-top5"><span class="odds-label">Top 5</span>${p.odds_top5}</span>`:''}${p.odds_top10?`<span class="odds-pill odds-top10"><span class="odds-label">Top 10</span>${p.odds_top10}</span>`:''}</div>
+        ${isComm ? `<button onclick="event.stopPropagation();window.removeFromField('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:.75rem;line-height:1;padding:2px .25rem;border-radius:.25rem;margin-left:2px;flex-shrink:0;" title="Remove from field">✕</button><button onclick="event.stopPropagation();window.openOddsEdit('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:.8125rem;line-height:1;padding:2px .25rem;border-radius:.25rem;flex-shrink:0;" title="Edit odds">✎</button>` : ''}${p.odds_fd?`<span class="odds-pill fd"><span class="odds-label">FD Win</span>${p.odds_fd}</span>`:''}${p.odds_dk?`<span class="odds-pill dk"><span class="odds-label">Win</span>${p.odds_dk}</span>`:''}${p.odds_top5?`<span class="odds-pill odds-top5"><span class="odds-label">Top 5</span>${p.odds_top5}</span>`:''}${p.odds_top10?`<span class="odds-pill odds-top10"><span class="odds-label">Top 10</span>${p.odds_top10}</span>`:''}</div>
     </div>`).join('');
 
   const apHtml = (draft.autopickList || []).map(p =>
     `<div class="ap-item"><span>${p.name}</span>${cur?`<button class="btn btn-sm btn-red" onclick="window.assignAP('${p.name.replace(/'/g,"\\'")}')">Assign</button>`:''}</div>`
-  ).join('') || '<div style="color:#aaa;font-size:12px;padding:4px;">No list set</div>';
+  ).join('') || '<div style="color:#aaa;font-size:.75rem;padding:.25rem;">No list set</div>';
 
   const seenOwners = new Set();
   const pickSeqOrder = (Array.isArray(draft.pickSequence) ? draft.pickSequence : Object.values(draft.pickSequence || {}))
@@ -979,7 +978,7 @@ function renderDraft() {
         return `<div class="roster-slot ${g?'':'empty'} ${isMakeupSlot?'makeup':''}">
           <span class="slot-label">${i+1}</span>
           <span>${g ? (g.isBadGolfer ? `⚠ ${g.name}` : g.name) : '—'}</span>
-          ${g?.pickNumber ? `<span style="font-size:calc(9px * var(--tiny,1));color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
+          ${g?.pickNumber ? `<span style="font-size:9px;color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
         </div>`;
       }).join('')}
       <div class="alt-divider">
@@ -988,14 +987,14 @@ function renderDraft() {
           <span>${picks.alternate?picks.alternate.name:'—'}</span>
         </div>
       </div>
-      ${hasMakeup ? `<div style="padding:6px 8px;background:#fff3cd;border-top:2px solid #ffc107;display:block;"><button class="btn btn-sm btn-amber" style="width:100%;font-size:11px;font-weight:700;display:block;" onclick="window.openMakeupModal('${o}')">⚠ Make Pick</button></div>` : ''}
+      ${hasMakeup ? `<div style="padding:.375rem .5rem;background:#fff3cd;border-top:2px solid #ffc107;display:block;"><button class="btn btn-sm btn-amber" style="width:100%;font-size:max(10px,.6875rem);font-weight:700;display:block;" onclick="window.openMakeupModal('${o}')">⚠ Make Pick</button></div>` : ''}
       ${hasMakeup && !isComm ? '' : ''}
     </div>`;
   }).join('');
 
   document.getElementById('screen').innerHTML = `
     <div class="main draft-screen">
-      <div style="flex-shrink:0;display:flex;gap:8px;justify-content:flex-end;align-items:center;padding-bottom:8px;">
+      <div style="flex-shrink:0;display:flex;gap:.5rem;justify-content:flex-end;align-items:center;padding-bottom:.5rem;">
         <button class="btn btn-sm btn-outline" onclick="window.doUndo()" ${(draft.currentPickIndex > 0 || draft.currentPhase === 'alternate') ? '' : 'disabled'} style="color:#1a1a1a;border-color:#ccc;">↩ Undo</button>
         <button class="btn btn-sm btn-outline" onclick="window.doRedo()" style="color:#1a1a1a;border-color:#ccc;">↪ Redo</button>
         ${isComm ? `<button class="btn btn-sm btn-red" onclick="document.getElementById('reset-modal').style.display='flex'">Reset Draft</button>` : ''}
@@ -1005,11 +1004,11 @@ function renderDraft() {
       ${makeupOwners.length ? `<div class="makeup-notice">⚠️ <strong>${makeupOwners.join(', ')}</strong> ${makeupOwners.length===1?'has':'have'} a pending makeup pick. Click "Make Pick" on their roster card.</div>` : ''}
       <div class="timer-bar">
         <div>
-          <div style="font-size:11px;color:#888;">${isAlt?'ALTERNATE ROUND':`Round ${cur?.round||''} of 4`}</div>
-          <div style="font-size:17px;font-weight:700;color:${cur?color(cur.owner):'#2e7d32'}">${cur?`${cur.owner} is on the clock`:'Draft complete!'}</div>
+          <div style="font-size:max(10px,.6875rem);color:#888;">${isAlt?'ALTERNATE ROUND':`Round ${cur?.round||''} of 4`}</div>
+          <div style="font-size:1.0625rem;font-weight:700;color:${cur?color(cur.owner):'#2e7d32'}">${cur?`${cur.owner} is on the clock`:'Draft complete!'}</div>
         </div>
         <div style="text-align:right;">
-          <div style="font-size:11px;color:#888;" id="timer-label">${(draft.frozenSecsRemaining != null || isNightHours()) ? 'Paused &middot; Resumes 8am ET' : 'Time remaining'}</div>
+          <div style="font-size:max(10px,.6875rem);color:#888;" id="timer-label">${(draft.frozenSecsRemaining != null || isNightHours()) ? 'Paused &middot; Resumes 8am ET' : 'Time remaining'}</div>
           <div class="timer-val" id="timer-display">4:00:00</div>
         </div>
       </div>
@@ -1021,19 +1020,19 @@ function renderDraft() {
       <div class="draft-layout">
         <div class="card draft-col active">
           <div class="section-hdr">Pick Order</div>
-          ${makeupHtml ? `<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #eee;">${makeupHtml}</div>` : ''}
+          ${makeupHtml ? `<div style="margin-bottom:.5rem;padding-bottom:.5rem;border-bottom:1px dashed #eee;">${makeupHtml}</div>` : ''}
           <div id="pick-order-list">${pickOrderHtml}</div>
         </div>
         <div class="card draft-col active">
-          <div style="margin-bottom:10px;">
-            <div class="section-hdr" style="margin-bottom:8px;">Available (${draft.field?.length||0})</div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
-              <div style="display:flex;border:1px solid #ddd;border-radius:6px;overflow:hidden;flex-shrink:0;">
-                <button onclick="window.setPoolSort('fd')" style="font-size:11px;font-weight:700;padding:4px 9px;border:none;cursor:pointer;background:${poolSortMode==='fd'?'#1a3a8c':'#f5f5f3'};color:${poolSortMode==='fd'?'#fff':'#888'};">FD Win</button>
-                <button onclick="window.setPoolSort('dk')" style="font-size:11px;font-weight:700;padding:4px 9px;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='dk'?'#1a6b2e':'#f5f5f3'};color:${poolSortMode==='dk'?'#fff':'#888'};">Win</button>
-                <button onclick="window.setPoolSort('top5')" style="font-size:11px;font-weight:700;padding:4px 9px;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='top5'?'#2e8b45':'#f5f5f3'};color:${poolSortMode==='top5'?'#fff':'#888'};">Top 5</button>
-                <button onclick="window.setPoolSort('top10')" style="font-size:11px;font-weight:700;padding:4px 9px;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='top10'?'#4aab62':'#f5f5f3'};color:${poolSortMode==='top10'?'#111':'#888'};">Top 10</button>
-                <button onclick="window.setPoolSort('name')" style="font-size:11px;font-weight:700;padding:4px 9px;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='name'?'#1a1a1a':'#f5f5f3'};color:${poolSortMode==='name'?'#fff':'#888'};">A–Z</button>
+          <div style="margin-bottom:.625rem;">
+            <div class="section-hdr" style="margin-bottom:.5rem;">Available (${draft.field?.length||0})</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:.375rem;">
+              <div style="display:flex;border:1px solid #ddd;border-radius:.375rem;overflow:hidden;flex-shrink:0;">
+                <button onclick="window.setPoolSort('fd')" style="font-size:max(10px,.6875rem);font-weight:700;padding:.25rem .5625rem;border:none;cursor:pointer;background:${poolSortMode==='fd'?'#1a3a8c':'#f5f5f3'};color:${poolSortMode==='fd'?'#fff':'#888'};">FD Win</button>
+                <button onclick="window.setPoolSort('dk')" style="font-size:max(10px,.6875rem);font-weight:700;padding:.25rem .5625rem;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='dk'?'#1a6b2e':'#f5f5f3'};color:${poolSortMode==='dk'?'#fff':'#888'};">Win</button>
+                <button onclick="window.setPoolSort('top5')" style="font-size:max(10px,.6875rem);font-weight:700;padding:.25rem .5625rem;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='top5'?'#2e8b45':'#f5f5f3'};color:${poolSortMode==='top5'?'#fff':'#888'};">Top 5</button>
+                <button onclick="window.setPoolSort('top10')" style="font-size:max(10px,.6875rem);font-weight:700;padding:.25rem .5625rem;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='top10'?'#4aab62':'#f5f5f3'};color:${poolSortMode==='top10'?'#111':'#888'};">Top 10</button>
+                <button onclick="window.setPoolSort('name')" style="font-size:max(10px,.6875rem);font-weight:700;padding:.25rem .5625rem;border:none;border-left:1px solid #ddd;cursor:pointer;background:${poolSortMode==='name'?'#1a1a1a':'#f5f5f3'};color:${poolSortMode==='name'?'#fff':'#888'};">A–Z</button>
               </div>
               <button class="btn btn-sm btn-green" id="pick-btn" onclick="window.confirmPick()" ${selectedPlayer?'':'disabled'}>${selectedPlayer?`Pick ${selectedPlayer.name}`:'Pick...'}</button>
             </div>
@@ -1043,15 +1042,15 @@ function renderDraft() {
         </div>
         <div class="card draft-col active">
           <div class="section-hdr">Assign List</div>
-          <p style="font-size:11px;color:#888;margin-bottom:10px;">Assign as placeholder — owner makes a real pick later.</p>
+          <p style="font-size:max(10px,.6875rem);color:#888;margin-bottom:.625rem;">Assign as placeholder — owner makes a real pick later.</p>
           <div class="ap-list">${(draft.autopickList || [])
             .filter(p => (draft.field || []).some(f => f.name === p.name))
             .map(p => {
               const fd = (draft.field || []).find(f => f.name === p.name) || {};
-              const oddsPill = fd.odds_dk ? `<span class="odds-pill dk" style="margin-right:4px;"><span class="odds-label">To Win</span>${fd.odds_dk}</span>` : '';
+              const oddsPill = fd.odds_dk ? `<span class="odds-pill dk" style="margin-right:.25rem;"><span class="odds-label">To Win</span>${fd.odds_dk}</span>` : '';
               return `<div class="ap-item"><span style="flex:1;">${p.name}</span>${oddsPill}${cur?`<button class="btn btn-sm btn-red" onclick="window.assignAP('${p.name.replace(/'/g,"\\'")}')">Assign</button>`:''}</div>`;
             })
-            .join('') || '<div style="color:#aaa;font-size:12px;padding:4px;">All assigned or none set</div>'}</div>
+            .join('') || '<div style="color:#aaa;font-size:.75rem;padding:.25rem;">All assigned or none set</div>'}</div>
         </div>
       </div>
       <div class="roster-grid">${rosterHtml}</div>
@@ -1124,7 +1123,7 @@ function showAutopick() {
   if (!cur) return;
   document.getElementById('ap-owner-name').textContent = cur.owner;
   document.getElementById('ap-modal-list').innerHTML = (draft.autopickList||[]).map(p =>
-    `<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 10px;background:#f5f5f3;border-radius:7px;margin-bottom:6px;">
+    `<div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem .625rem;background:#f5f5f3;border-radius:.4375rem;margin-bottom:.375rem;">
       <span>${p.name}</span>
       <button class="btn btn-sm btn-red" onclick="window.apModalPick('${p.name.replace(/'/g,"\\'")}')">Assign</button>
     </div>`).join('') || '<div style="color:#aaa;">No list set</div>';
@@ -1160,7 +1159,7 @@ window.setPoolSort = function(mode) {
       .filter(p => !q || p.name.toLowerCase().includes(q))
       .map(p => `<div class="player-card ${selectedPlayer?.name===p.name?'selected':''}" onclick="window.selectPlayer(this.dataset.p)" data-p='${JSON.stringify(p).replace(/'/g,"&apos;")}'>
         <div class="player-name">${p.name}</div>
-        <div class="odds-row">${isComm ? `<button onclick="event.stopPropagation();window.removeFromField('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:12px;line-height:1;padding:2px 4px;border-radius:4px;margin-left:2px;flex-shrink:0;" title="Remove from field">✕</button><button onclick="event.stopPropagation();window.openOddsEdit('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px;flex-shrink:0;" title="Edit odds">✎</button>` : ''}${p.odds_fd?`<span class="odds-pill fd"><span class="odds-label">FD Win</span>${p.odds_fd}</span>`:''}${p.odds_dk?`<span class="odds-pill dk"><span class="odds-label">Win</span>${p.odds_dk}</span>`:''}${p.odds_top5?`<span class="odds-pill odds-top5"><span class="odds-label">Top 5</span>${p.odds_top5}</span>`:''}${p.odds_top10?`<span class="odds-pill odds-top10"><span class="odds-label">Top 10</span>${p.odds_top10}</span>`:''}</div>
+        <div class="odds-row">${isComm ? `<button onclick="event.stopPropagation();window.removeFromField('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:.75rem;line-height:1;padding:2px .25rem;border-radius:.25rem;margin-left:2px;flex-shrink:0;" title="Remove from field">✕</button><button onclick="event.stopPropagation();window.openOddsEdit('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:.8125rem;line-height:1;padding:2px .25rem;border-radius:.25rem;flex-shrink:0;" title="Edit odds">✎</button>` : ''}${p.odds_fd?`<span class="odds-pill fd"><span class="odds-label">FD Win</span>${p.odds_fd}</span>`:''}${p.odds_dk?`<span class="odds-pill dk"><span class="odds-label">Win</span>${p.odds_dk}</span>`:''}${p.odds_top5?`<span class="odds-pill odds-top5"><span class="odds-label">Top 5</span>${p.odds_top5}</span>`:''}${p.odds_top10?`<span class="odds-pill odds-top10"><span class="odds-label">Top 10</span>${p.odds_top10}</span>`:''}</div>
       </div>`).join('');
   }
   // Update toggle button styles
@@ -1186,7 +1185,7 @@ window.onSearch = function(val) {
     .map(p => `<div class="player-card ${selectedPlayer?.name===p.name?'selected':''}" onclick="window.selectPlayer(this.dataset.p)" data-p='${JSON.stringify(p).replace(/'/g,"&apos;")}'>
       <div class="player-name">${p.name}</div>
       <div class="odds-row">
-        ${isComm ? `<button onclick="event.stopPropagation();window.removeFromField('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:12px;line-height:1;padding:2px 4px;border-radius:4px;margin-left:2px;flex-shrink:0;" title="Remove from field">✕</button><button onclick="event.stopPropagation();window.openOddsEdit('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:13px;line-height:1;padding:2px 4px;border-radius:4px;flex-shrink:0;" title="Edit odds">✎</button>` : ''}${p.odds_fd?`<span class="odds-pill fd"><span class="odds-label">FD Win</span>${p.odds_fd}</span>`:''}${p.odds_dk?`<span class="odds-pill dk"><span class="odds-label">Win</span>${p.odds_dk}</span>`:''}${p.odds_top5?`<span class="odds-pill odds-top5"><span class="odds-label">Top 5</span>${p.odds_top5}</span>`:''}${p.odds_top10?`<span class="odds-pill odds-top10"><span class="odds-label">Top 10</span>${p.odds_top10}</span>`:''}</div>
+        ${isComm ? `<button onclick="event.stopPropagation();window.removeFromField('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:.75rem;line-height:1;padding:2px .25rem;border-radius:.25rem;margin-left:2px;flex-shrink:0;" title="Remove from field">✕</button><button onclick="event.stopPropagation();window.openOddsEdit('${p.name.replace(/'/g,"\'").replace(/"/g,'&quot;')}')" style="background:none;border:none;cursor:pointer;color:#aaa;font-size:.8125rem;line-height:1;padding:2px .25rem;border-radius:.25rem;flex-shrink:0;" title="Edit odds">✎</button>` : ''}${p.odds_fd?`<span class="odds-pill fd"><span class="odds-label">FD Win</span>${p.odds_fd}</span>`:''}${p.odds_dk?`<span class="odds-pill dk"><span class="odds-label">Win</span>${p.odds_dk}</span>`:''}${p.odds_top5?`<span class="odds-pill odds-top5"><span class="odds-label">Top 5</span>${p.odds_top5}</span>`:''}${p.odds_top10?`<span class="odds-pill odds-top10"><span class="odds-label">Top 10</span>${p.odds_top10}</span>`:''}</div>
     </div>`).join('');
   poolEl.innerHTML = poolHtml;
 };
@@ -1241,7 +1240,7 @@ window.renderMakeupPool = function(q) {
   document.getElementById('makeup-pool').innerHTML = pool.map(p =>
     `<div class="player-card ${makeupSelected?.name===p.name?'selected':''}" onclick="window.selectMakeup(this.dataset.p)" data-p='${JSON.stringify(p).replace(/'/g,"&apos;")}'>
       <div class="player-name">${p.name}</div>
-    </div>`).join('') || '<div style="color:#aaa;padding:8px;">No players found</div>';
+    </div>`).join('') || '<div style="color:#aaa;padding:.5rem;">No players found</div>';
 };
 
 window.selectMakeup = function(pJson) {
@@ -1302,7 +1301,7 @@ function renderComplete() {
         return `<div class="roster-slot ${isMakeupSlot?'makeup':''}">
           <span class="slot-label">${i+1}</span>
           <span>${g.isBadGolfer ? `⚠ ${g.name}` : g.name}</span>
-          ${g?.pickNumber ? `<span style="font-size:calc(9px * var(--tiny,1));color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
+          ${g?.pickNumber ? `<span style="font-size:9px;color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
         </div>`;
       }).join('')}
       <div class="alt-divider">
@@ -1311,7 +1310,7 @@ function renderComplete() {
           <span>${picks.alternate?picks.alternate.name:'—'}</span>
         </div>
       </div>
-      ${hasMakeup ? `<div class="roster-makeup-btn"><button class="btn btn-sm btn-amber" style="width:100%;font-size:11px;" onclick="window.openMakeupModal('${o}')">Make Pick</button></div>` : ''}
+      ${hasMakeup ? `<div class="roster-makeup-btn"><button class="btn btn-sm btn-amber" style="width:100%;font-size:max(10px,.6875rem);" onclick="window.openMakeupModal('${o}')">Make Pick</button></div>` : ''}
     </div>`;
   }).join('');
 
@@ -1327,8 +1326,8 @@ function renderComplete() {
   document.getElementById('screen').innerHTML = `
     <div class="main">
       <div class="complete-banner">
-        <div style="font-size:22px;font-weight:800;">Draft Complete! 🏌️</div>
-        <div style="margin-top:6px;opacity:.85;">All picks locked. Commissioner opens the live tracker when the tournament begins.</div>
+        <div style="font-size:1.375rem;font-weight:800;">Draft Complete! 🏌️</div>
+        <div style="margin-top:.375rem;opacity:.85;">All picks locked. Commissioner opens the live tracker when the tournament begins.</div>
       </div>
       ${makeupOwners.length ? `<div class="makeup-notice">⚠️ <strong>${makeupOwners.join(', ')}</strong> ${makeupOwners.length===1?'has':'have'} a pending makeup pick. Click "Make Pick" on their roster card.</div>` : ''}
       ${commSection}
@@ -1357,7 +1356,7 @@ window.goLive = async function() {
 
 // ── LIVE TRACKER ───────────────────────────────────────────────────
 function renderLive(isFinal) {
-  if (!live) { document.getElementById('screen').innerHTML = '<div class="main"><p style="color:#888;padding:40px;text-align:center;">Loading live data…</p></div>'; return; }
+  if (!live) { document.getElementById('screen').innerHTML = '<div class="main"><p style="color:#888;padding:2.5rem;text-align:center;">Loading live data…</p></div>'; return; }
 
   // Poll scores every 5 min (the Golf-Proxy server owns chart snapshots)
   if (!scoreRefreshInterval) {
@@ -1388,9 +1387,9 @@ function renderLive(isFinal) {
     <div class="comm-panel">
       <div class="comm-label">Commissioner Controls</div>
       <div class="comm-actions">
-        <div style="display:flex;gap:6px;align-items:center;">
-          <span style="font-size:11px;color:#888;">ESPN ID:</span>
-          <span style="font-size:12px;color:#fff;font-family:monospace;">${live.espnEventId || '<span style="color:#555">not set</span>'}</span>
+        <div style="display:flex;gap:.375rem;align-items:center;">
+          <span style="font-size:max(10px,.6875rem);color:#888;">ESPN ID:</span>
+          <span style="font-size:.75rem;color:#fff;font-family:monospace;">${live.espnEventId || '<span style="color:#555">not set</span>'}</span>
           <button class="btn btn-sm btn-outline" style="color:#aaa;border-color:#444;" onclick="window.promptEspnId()">Change</button>
         </div>
         <button class="btn btn-sm ${subOpen&&subRound===1?'btn-red':subOpen&&subRound===2?'btn-outline':'btn-amber'}" style="${subOpen&&subRound===2?'color:#555;border-color:#555;cursor:not-allowed;opacity:0.45;':''}" onclick="window.toggleSubR1()" ${subOpen&&subRound===2?'disabled':''}>R1 Sub Window ($5) ${subOpen&&subRound===1?'— Close':subOpen&&subRound===2?'— Locked':'— Open'}</button>
@@ -1398,52 +1397,52 @@ function renderLive(isFinal) {
         ${subs.length > 0 ? `<button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.undoSub()">↩ Undo Last Sub</button>` : ''}
         <button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.markRoundEnd()">📍 Mark Round End</button>
         <button class="btn btn-sm btn-outline" id="force-poll-btn" style="color:#fff;border-color:#444;" onclick="window.forcePoll()">↻ Refresh Scores</button>
-        <span style="font-size:calc(10px * var(--tiny,1));color:#555;">Round auto-detected from ESPN</span>
+        <span style="font-size:10px;color:#555;">Round auto-detected from ESPN</span>
         <button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.importOdds()">↻ Refresh Odds</button>
         <button class="btn btn-sm btn-outline" style="color:${showRenamePanel?'#e65100':'#aaa'};border-color:${showRenamePanel?'#e65100':'#444'};" onclick="window.toggleRenamePanel()">✎ Rename Player</button>
         <button class="btn btn-sm btn-outline" style="color:${showOverridePanel?'#e65100':'#aaa'};border-color:${showOverridePanel?'#e65100':'#444'};" onclick="window.toggleScoreOverride()">${showOverridePanel?'✎ Close Override':'✎ Override Score'}</button>
         ${!isFinal
           ? '<button class="btn btn-sm btn-green" onclick="window.openFinalize()">Finalize →</button>'
           : live.committedAt
-            ? '<span style="font-size:11px;color:#aaa;">Committed ' + new Date(live.committedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + '</span><button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.undoCommit()">Undo Commit</button>'
+            ? '<span style="font-size:max(10px,.6875rem);color:#aaa;">Committed ' + new Date(live.committedAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) + '</span><button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.undoCommit()">Undo Commit</button>'
             : '<button class="btn btn-sm btn-green" onclick="window.openFinalize()">Commit to History →</button><button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.undoFinalize()">Undo Finalize</button>'
         }
       </div>
       ${showOverridePanel ? `
-      <div style="background:#111;border-top:1px solid #333;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <span style="font-size:11px;color:#888;font-weight:700;flex-shrink:0;">OVERRIDE SCORE</span>
-        <input id="override-player" list="override-players" placeholder="Player name…" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;width:180px;">
+      <div style="background:#111;border-top:1px solid #333;padding:.625rem 1.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:max(10px,.6875rem);color:#888;font-weight:700;flex-shrink:0;">OVERRIDE SCORE</span>
+        <input id="override-player" list="override-players" placeholder="Player name…" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;width:11.25rem;">
         <datalist id="override-players">
           ${Object.values(draft?.picks||{}).flatMap(p=>[...p.golfers.map(g=>g.name), p.alternate?.name].filter(Boolean)).map(n=>`<option value="${n}">`).join('')}
         </datalist>
-        <input id="override-score" type="number" placeholder="e.g. -5" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;width:90px;">
-        <label style="display:flex;align-items:center;gap:4px;color:#aaa;font-size:11px;cursor:pointer;"><input type="checkbox" id="override-cut"> CUT</label>
+        <input id="override-score" type="number" placeholder="e.g. -5" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;width:5.625rem;">
+        <label style="display:flex;align-items:center;gap:.25rem;color:#aaa;font-size:max(10px,.6875rem);cursor:pointer;"><input type="checkbox" id="override-cut"> CUT</label>
         <button class="btn btn-sm btn-green" onclick="window.submitOverride()">Apply</button>
-        <span style="font-size:11px;color:#555;">Bypasses ESPN — writes directly to Firebase</span>
+        <span style="font-size:max(10px,.6875rem);color:#555;">Bypasses ESPN — writes directly to Firebase</span>
         ${Object.keys(live.manualOverrides||{}).length ? `
-        <div style="width:100%;margin-top:6px;border-top:1px solid #222;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <span style="font-size:calc(10px * var(--tiny,1));color:#666;font-weight:700;">ACTIVE OVERRIDES:</span>
+        <div style="width:100%;margin-top:.375rem;border-top:1px solid #222;padding-top:.375rem;display:flex;flex-wrap:wrap;gap:.375rem;align-items:center;">
+          <span style="font-size:10px;color:#666;font-weight:700;">ACTIVE OVERRIDES:</span>
           ${Object.entries(live.manualOverrides||{}).map(([key,name]) =>
-            `<span style="display:inline-flex;align-items:center;gap:4px;background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:11px;color:#e65100;">
+            `<span style="display:inline-flex;align-items:center;gap:.25rem;background:#1a1a1a;border:1px solid #333;border-radius:.25rem;padding:2px .375rem;font-size:max(10px,.6875rem);color:#e65100;">
               ${name}
-              <button onclick="window.clearOverride('${key}','${name}')" style="background:none;border:none;color:#666;cursor:pointer;font-size:11px;padding:0 0 0 2px;">✕</button>
+              <button onclick="window.clearOverride('${key}','${name}')" style="background:none;border:none;color:#666;cursor:pointer;font-size:max(10px,.6875rem);padding:0 0 0 2px;">✕</button>
             </span>`
           ).join('')}
         </div>` : ''}
       </div>` : ''}
       ${showRenamePanel ? `
-      <div style="background:#111;border-top:1px solid #333;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <span style="font-size:11px;color:#888;font-weight:700;flex-shrink:0;">RENAME PLAYER</span>
-        <input id="rename-old" list="rename-players" placeholder="Current name…" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;width:200px;">
+      <div style="background:#111;border-top:1px solid #333;padding:.625rem 1.25rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
+        <span style="font-size:max(10px,.6875rem);color:#888;font-weight:700;flex-shrink:0;">RENAME PLAYER</span>
+        <input id="rename-old" list="rename-players" placeholder="Current name…" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;width:12.5rem;">
         <datalist id="rename-players">
           ${[...(draft?.field||[]).map(p=>p.name),
              ...Object.values(draft?.picks||{}).flatMap(p=>[...p.golfers.map(g=>g.name), p.alternate?.name].filter(Boolean))]
             .filter((v,i,a)=>a.indexOf(v)===i).sort().map(n=>`<option value="${n}">`).join('')}
         </datalist>
-        <span style="color:#555;font-size:14px;">→</span>
-        <input id="rename-new" placeholder="New name…" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;width:200px;">
+        <span style="color:#555;font-size:.875rem;">→</span>
+        <input id="rename-new" placeholder="New name…" style="border:1px solid #444;background:#1a1a1a;color:#fff;border-radius:.375rem;padding:.25rem .5rem;font-size:.75rem;width:12.5rem;">
         <button class="btn btn-sm btn-green" onclick="window.submitRename()">Rename</button>
-        <span style="font-size:11px;color:#555;">Updates field, picks, alternates &amp; scores</span>
+        <span style="font-size:max(10px,.6875rem);color:#555;">Updates field, picks, alternates &amp; scores</span>
       </div>` : ''}
     </div>` : '';
 
@@ -1498,18 +1497,18 @@ function renderLive(isFinal) {
       if (rs === null && (!thruStr || thruStr.includes('T') || thruStr.includes(':'))) {
         const rawTime = g.teeTime || (thruStr && (thruStr.includes('T') || /^\d/.test(thruStr)) ? thruStr : null);
         const formatted = fmtTeeTime(rawTime);
-        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:calc(9px * var(--tiny,1));">${formatted}</span>`;
+        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:9px;">${formatted}</span>`;
         return `<span class="round-score-box" style="color:#ccc;">—</span>`;
       }
       // Scheduled but has a prior round score — show tee time only, no round score
       if (g.status === 'STATUS_SCHEDULED') {
         const rawTime = g.teeTime || null;
         const formatted = fmtTeeTime(rawTime);
-        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:calc(9px * var(--tiny,1));">${formatted}</span>`;
+        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:9px;">${formatted}</span>`;
         return `<span class="round-score-box" style="color:#ccc;">—</span>`;
       }
       const displayThru = thruStr && (thruStr.match(/^\d{4}-/) || (thruStr.includes('T') && thruStr.includes('Z'))) ? (fmtTeeTime(thruStr) || thruStr) : thruStr;
-      return `<span class="round-score-box">${rs !== null ? `<span class="rc-score-val ${rsCls}" style="font-size:calc(10px * var(--tiny,1));">${rs}</span>` : ''}${displayThru ? `<span style="color:#bbb;${rs!==null?'margin-left:2px;':''}">${displayThru}</span>` : ''}</span>`;
+      return `<span class="round-score-box">${rs !== null ? `<span class="rc-score-val ${rsCls}" style="font-size:10px;">${rs}</span>` : ''}${displayThru ? `<span style="color:#bbb;${rs!==null?'margin-left:2px;':''}">${displayThru}</span>` : ''}</span>`;
     };
 
     const cutLineVal = typeof live?.cutLine === 'number' ? live.cutLine : null;
@@ -1522,8 +1521,8 @@ function renderLive(isFinal) {
       // Cut line badge — show if player is on or near the cut line (R1/R2 only)
       let cutBadge = '';
       if (!g.cut && cutLineVal !== null && isR2 && g.liveScore !== undefined) {
-        if (g.liveScore === cutLineVal) cutBadge = `<span title="On the cut line" style="margin-left:3px;font-size:11px;">⚠️</span>`;
-        else if (g.liveScore > cutLineVal) cutBadge = `<span title="Below the cut line" style="margin-left:3px;font-size:11px;">❌</span>`;
+        if (g.liveScore === cutLineVal) cutBadge = `<span title="On the cut line" style="margin-left:.1875rem;font-size:max(10px,.6875rem);">⚠️</span>`;
+        else if (g.liveScore > cutLineVal) cutBadge = `<span title="Below the cut line" style="margin-left:.1875rem;font-size:max(10px,.6875rem);">❌</span>`;
       }
       return `<div class="rc-player ${g.cut?'cut':''} ${g.sub?'sub':''} ${isCounting?'counting':''}">
         <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${g.name}${cutBadge}</span>
@@ -1542,8 +1541,8 @@ function renderLive(isFinal) {
       const altLabelColor = isBenched ? '#aaa' : '#856404';
       let altCutBadge = '';
       if (!alt.cut && !isBenched && cutLineVal !== null && isR2 && alt.liveScore !== undefined) {
-        if (alt.liveScore === cutLineVal) altCutBadge = `<span title="On the cut line" style="margin-left:3px;font-size:11px;">⚠️</span>`;
-        else if (alt.liveScore > cutLineVal) altCutBadge = `<span title="Below the cut line" style="margin-left:3px;font-size:11px;">❌</span>`;
+        if (alt.liveScore === cutLineVal) altCutBadge = `<span title="On the cut line" style="margin-left:.1875rem;font-size:max(10px,.6875rem);">⚠️</span>`;
+        else if (alt.liveScore > cutLineVal) altCutBadge = `<span title="Below the cut line" style="margin-left:.1875rem;font-size:max(10px,.6875rem);">❌</span>`;
       }
       altRow = `<div class="rc-player alt ${alt.cut?'cut':''}" style="${isBenched?'color:#bbb;':''}">
         <span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="alt-lbl" style="color:${altLabelColor}">${altLabel}</span>${alt.name}${altCutBadge}</span>
@@ -1567,7 +1566,7 @@ function renderLive(isFinal) {
     // Draft pick number: first pick in pickSequence for this owner
     const pickSeq = draft?.pickSequence || [];
     const pickNum = pickSeq.findIndex(p => p.owner === entry.owner) + 1;
-    const pickPill = pickNum > 0 ? `<span style="font-size:calc(9px * var(--tiny,1));font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:20px;background:#f0f0f0;color:#888;">PICK #${pickNum}</span>` : '';
+    const pickPill = pickNum > 0 ? `<span style="font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px .375rem;border-radius:1.25rem;background:#f0f0f0;color:#888;">PICK #${pickNum}</span>` : '';
     const buyin = buyinMap[entry.owner] || 25;
     const buyinPill = `<span class="buyin-pill">$${buyin}</span>`;
 
@@ -1640,7 +1639,7 @@ function renderLive(isFinal) {
     return `<div class="result-card ${isWinner?'won':''} ${isLeader&&!isFinal?'leading':''} ${entry.out?'out':''}">
       <div class="rc-header" style="color:${color(entry.owner)};border-color:${color(entry.owner)};display:flex;align-items:center;justify-content:space-between;">
         <span>${isWinner?'🏆 ':''}${entry.owner}</span>
-        <span style="display:flex;align-items:center;gap:4px;">${pickPill}${buyinPill}</span>
+        <span style="display:flex;align-items:center;gap:.25rem;">${pickPill}${buyinPill}</span>
       </div>
       <div class="rc-score ${scoreCls}">${scoreVal}</div>
       <div class="rc-rank">${rankTxt}</div>
@@ -1657,17 +1656,17 @@ function renderLive(isFinal) {
       ${commHtml}
       <div class="pot-bar">
         <div>
-          <div style="font-size:11px;color:#aaa;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">Total Pot</div>
+          <div style="font-size:max(10px,.6875rem);color:#aaa;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px;">Total Pot</div>
           <div class="pot-total">$${pot}</div>
           ${potSubText ? `<div class="pot-meta">${potSubText}</div>` : ''}
         </div>
-        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
-            <div style="font-size:calc(10px * var(--tiny,1));white-space:nowrap;" id="updated-ago-display">
+        <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:.375rem;">
+          <div style="display:flex;align-items:center;gap:.375rem;flex-wrap:nowrap;">
+            <div style="font-size:10px;white-space:nowrap;" id="updated-ago-display">
               ${(() => { const mins = live.lastUpdated ? Math.floor((Date.now()-new Date(live.lastUpdated))/60000) : null; return `<span class="${mins!==null&&mins>45?'stale-warning':''}" style="color:${mins!==null&&mins>45?'':'#aaa'}">${updatedAgo(live.lastUpdated)}${mins!==null&&mins>45?' ⚠':''}` + '</span>'; })()}
             </div>
             <button class="refresh-btn" id="refresh-btn" onclick="window.manualRefresh()" ${live.espnEventId ? '' : 'title="No ESPN event ID set" disabled'}>
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              <svg width="0.6875rem" height="0.6875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               Refresh
             </button>
             ${subBadge}
@@ -1675,27 +1674,27 @@ function renderLive(isFinal) {
         </div>
       </div>
       <div class="round-bar">
-        <div style="display:flex;flex-direction:column;gap:6px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div style="font-size:15px;font-weight:800;">Round ${live.round||1}</div>
+        <div style="display:flex;flex-direction:column;gap:.375rem;">
+          <div style="display:flex;align-items:center;gap:.625rem;">
+            <div style="font-size:.9375rem;font-weight:800;">Round ${live.round||1}</div>
           </div>
           ${live.cutLine !== undefined && live.cutLine !== null && (live.round || 1) === 2 ? (() => {
             const cl = live.cutLine;
             const display = typeof cl === 'number' ? (cl === 0 ? 'E' : cl > 0 ? `+${cl}` : `${cl}`) : cl;
-            return `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <span style="display:inline-flex;align-items:center;gap:4px;background:#fff3cd;border:1px solid #ffc107;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;color:#856404;">✂ Current Cut: ${display}</span>
-                      <span style="font-size:11px;color:#aaa;display:flex;align-items:center;gap:6px;">
+            return `<div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;">
+                      <span style="display:inline-flex;align-items:center;gap:.25rem;background:#fff3cd;border:1px solid #ffc107;border-radius:1.25rem;padding:2px .625rem;font-size:max(10px,.6875rem);font-weight:700;color:#856404;">✂ Current Cut: ${display}</span>
+                      <span style="font-size:max(10px,.6875rem);color:#aaa;display:flex;align-items:center;gap:.375rem;">
                         <span>⚠️ on cut line</span>
                         <span>❌ below cut</span>
                       </span>
                     </div>`;
           })() : ''}
         </div>
-        <div style="font-size:12px;color:#888;display:flex;align-items:center;gap:8px;">
+        <div style="font-size:.75rem;color:#888;display:flex;align-items:center;gap:.5rem;">
           <span>${owners().length} players · ${subs.length} sub${subs.length!==1?'s':''} used</span>
-          <div style="display:flex;gap:3px;">
-            <button class="btn btn-sm" style="padding:2px 8px;font-size:calc(10px * var(--tiny,1));${lbSortMode==='score'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('score')">Score</button>
-            <button class="btn btn-sm" style="padding:2px 8px;font-size:calc(10px * var(--tiny,1));${lbSortMode==='pick'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('pick')">Pick Order</button>
+          <div style="display:flex;gap:.1875rem;">
+            <button class="btn btn-sm" style="padding:2px .5rem;font-size:10px;${lbSortMode==='score'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('score')">Score</button>
+            <button class="btn btn-sm" style="padding:2px .5rem;font-size:10px;${lbSortMode==='pick'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('pick')">Pick Order</button>
           </div>
         </div>
       </div>
@@ -1929,11 +1928,11 @@ function buildLeaderboardTab() {
     const posDisplay = posMap.get(key) ?? '—';
 
     return `${cutHtml}<tr class="${isCut ? 'cut-row' : ''}">
-      <td class="r" style="color:#aaa;font-size:12px;min-width:32px;">${posDisplay}</td>
+      <td class="r" style="color:#aaa;font-size:.75rem;min-width:2rem;">${posDisplay}</td>
       <td style="font-weight:500;">${espnName}</td>
       <td class="r" style="font-weight:700;color:${scoreColor};">${display}</td>
-      <td class="r" style="color:#888;font-size:12px;">${thru}</td>
-      <td class="r" style="color:${rdColor};font-size:12px;">${rd}</td>
+      <td class="r" style="color:#888;font-size:.75rem;">${thru}</td>
+      <td class="r" style="color:${rdColor};font-size:.75rem;">${rd}</td>
       <td>${chips}</td>
     </tr>`;
   }).join('');
@@ -1953,8 +1952,8 @@ function buildLeaderboardTab() {
 
   return `<div class="lb-filter-row">
     ${pills}
-    ${lbFilterOwners.size > 0 ? `<span style="font-size:11px;color:#aaa;cursor:pointer;" onclick="window.clearLbFilter()">✕ clear</span>` : ''}
-    <span style="font-size:11px;color:#ccc;margin-left:2px;">${filtered.length} player${filtered.length!==1?'s':''}</span>
+    ${lbFilterOwners.size > 0 ? `<span style="font-size:max(10px,.6875rem);color:#aaa;cursor:pointer;" onclick="window.clearLbFilter()">✕ clear</span>` : ''}
+    <span style="font-size:max(10px,.6875rem);color:#ccc;margin-left:2px;">${filtered.length} player${filtered.length!==1?'s':''}</span>
   </div>
   <div style="overflow-x:auto;">
   <table class="lb-table">
@@ -2095,20 +2094,20 @@ function buildSparklines(lbData) {
     const isLive = scrubIndex === null || scrubIndex === scoreHistory.length - 1;
     const snap = scoreHistory[idx];
     const ts = snap ? new Date(snap.ts).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
-    return `<div style="padding:8px 20px 12px;display:flex;align-items:center;gap:12px;">
-      <span style="font-size:calc(10px * var(--tiny,1));color:#888;white-space:nowrap;flex-shrink:0;">Earlier</span>
+    return `<div style="padding:.5rem 1.25rem .75rem;display:flex;align-items:center;gap:.75rem;">
+      <span style="font-size:10px;color:#888;white-space:nowrap;flex-shrink:0;">Earlier</span>
       <input type="range" min="0" max="${scoreHistory.length - 1}" value="${idx}"
         style="flex:1;accent-color:#1a6b2e;cursor:pointer;"
         oninput="window.setScrubIndex(parseInt(this.value))">
-      <span style="font-size:calc(10px * var(--tiny,1));color:#888;white-space:nowrap;flex-shrink:0;">Now</span>
-      <span id="scrub-ts" style="font-size:calc(10px * var(--tiny,1));font-weight:700;color:${isLive?'#2a9d5c':'#e65100'};white-space:nowrap;min-width:130px;text-align:right;">${isLive ? '● Live' : '⏪ ' + ts}</span>
-      <button id="scrub-back-btn" onclick="window.setScrubIndex(null)" style="display:${isLive?'none':'inline-block'};background:none;border:1px solid #ccc;border-radius:6px;font-size:calc(10px * var(--tiny,1));padding:2px 8px;cursor:pointer;color:#555;">Back to live</button>
+      <span style="font-size:10px;color:#888;white-space:nowrap;flex-shrink:0;">Now</span>
+      <span id="scrub-ts" style="font-size:10px;font-weight:700;color:${isLive?'#2a9d5c':'#e65100'};white-space:nowrap;min-width:8.125rem;text-align:right;">${isLive ? '● Live' : '⏪ ' + ts}</span>
+      <button id="scrub-back-btn" onclick="window.setScrubIndex(null)" style="display:${isLive?'none':'inline-block'};background:none;border:1px solid #ccc;border-radius:.375rem;font-size:10px;padding:2px .5rem;cursor:pointer;color:#555;">Back to live</button>
     </div>`;
   })() : '';
 
-  return `<div style="margin-top:14px;">
-    <div class="spark-title" style="margin-bottom:6px;">Score Trend</div>
-    <div class="spark-card spark-scroll-card" style="padding:16px 20px 14px;">
+  return `<div style="margin-top:.875rem;">
+    <div class="spark-title" style="margin-bottom:.375rem;">Score Trend</div>
+    <div class="spark-card spark-scroll-card" style="padding:1rem 1.25rem .875rem;">
     <svg id="spark-svg" class="spark-svg-chart" viewBox="0 0 ${W} ${H}" style="display:block;overflow:visible;">
       ${gridLines}
       ${markerLines}
@@ -2173,7 +2172,7 @@ window.manualRefresh = async function() {
   if (!live?.espnEventId) { showToast('No ESPN event ID set — ask the commissioner'); return; }
   btn.disabled = true;
   btn.classList.add('spinning');
-  btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Fetching…`;
+  btn.innerHTML = `<svg width="0.6875rem" height="0.6875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Fetching…`;
   try {
     await window.refreshScores();
     showToast('✓ Scores updated');
@@ -2182,7 +2181,7 @@ window.manualRefresh = async function() {
   } finally {
     btn.disabled = false;
     btn.classList.remove('spinning');
-    btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh`;
+    btn.innerHTML = `<svg width="0.6875rem" height="0.6875rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Refresh`;
   }
 };
 
@@ -2525,7 +2524,7 @@ window.openSubModal = function(owner) {
     .map(g => {
       const sv = live?.scores?.[g.name]?.display || '—';
       return `<div class="golfer-option" onclick="window.selectSwapOut('${g.name.replace(/'/g,"\\'")}')">
-        <span style="font-weight:600;">${g.name}</span><span style="color:#888;font-size:11px;">${sv}</span>
+        <span style="font-weight:600;">${g.name}</span><span style="color:#888;font-size:max(10px,.6875rem);">${sv}</span>
       </div>`;
     }).join('');
   document.getElementById('sub-step-1').style.display = '';
@@ -2559,7 +2558,7 @@ window.openFinalize = function() {
   const lbData = buildLeaderboard();
   const winner = lbData.find(e => !e.out);
   const summaryHtml = lbData.map((e, i) => `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid #f0f0f0;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.5rem 0;border-bottom:0.5px solid #f0f0f0;">
       <span style="color:${color(e.owner)};font-weight:700;">${i===0&&!e.out?'🏆 ':''}${e.owner}</span>
       <span style="font-weight:700;color:${e.out?'#aaa':e.teamScore<0?'#2e7d32':e.teamScore>0?'#c62828':'#1a1a1a'}">${e.out?'OUT':fmtScore(e.teamScore)}</span>
     </div>`).join('');
@@ -2637,10 +2636,10 @@ window.doReset = async function() {
 // ── Odds ───────────────────────────────────────────────────────────
 function showOddsResult(data) {
   const unmatchedHtml = (data.unmatched||[]).map(p => `
-    <div style="margin-bottom:10px;">
-      <div style="font-weight:600;font-size:13px;margin-bottom:4px;">${p.name}</div>
-      <div style="display:flex;gap:6px;">
-        <select id="sel-${p.name.replace(/\s/g,'_')}" style="flex:1;border:1px solid #ddd;border-radius:5px;padding:4px 8px;font-size:12px;">
+    <div style="margin-bottom:.625rem;">
+      <div style="font-weight:600;font-size:.8125rem;margin-bottom:.25rem;">${p.name}</div>
+      <div style="display:flex;gap:.375rem;">
+        <select id="sel-${p.name.replace(/\s/g,'_')}" style="flex:1;border:1px solid #ddd;border-radius:.3125rem;padding:.25rem .5rem;font-size:.75rem;">
           <option value="">-- no match --</option>
           ${(data.availableOdds||[]).map(o=>`<option value="${o.name}">${o.name} (Win:${o.dk||'—'} T10:${o.dk_top10||'—'} Cut:${o.dk_cut||'—'})</option>`).join('')}
         </select>
@@ -2648,9 +2647,9 @@ function showOddsResult(data) {
       </div>
     </div>`).join('');
   document.getElementById('odds-content').innerHTML =
-    `<p style="margin-bottom:12px;"><span style="color:#2e7d32;font-weight:600;">${data.matched} matched</span>${data.unmatched?.length?` · <span style="color:#c62828;font-weight:600;">${data.unmatched.length} unmatched</span>`:''}</p>
+    `<p style="margin-bottom:.75rem;"><span style="color:#2e7d32;font-weight:600;">${data.matched} matched</span>${data.unmatched?.length?` · <span style="color:#c62828;font-weight:600;">${data.unmatched.length} unmatched</span>`:''}</p>
     ${unmatchedHtml}
-    <button class="btn btn-outline btn-sm" style="margin-top:12px;width:100%;" onclick="document.getElementById('odds-modal').style.display='none'">Done</button>`;
+    <button class="btn btn-outline btn-sm" style="margin-top:.75rem;width:100%;" onclick="document.getElementById('odds-modal').style.display='none'">Done</button>`;
 }
 
 
@@ -2663,12 +2662,12 @@ window.importOdds = async function() {
     if (data.error) {
       document.getElementById('odds-content').innerHTML =
         `<p style="color:#c62828;">${data.error}</p>
-        <button class="btn btn-outline btn-sm" style="margin-top:12px;display:block;" onclick="document.getElementById('odds-modal').style.display='none'">Close</button>`;
+        <button class="btn btn-outline btn-sm" style="margin-top:.75rem;display:block;" onclick="document.getElementById('odds-modal').style.display='none'">Close</button>`;
       return;
     }
     showOddsResult(data);
   } catch(e) {
-    document.getElementById('odds-content').innerHTML = `<p style="color:#c62828;">Error: ${e.message}</p><button class="btn btn-outline btn-sm" style="margin-top:12px;" onclick="document.getElementById('odds-modal').style.display='none'">Close</button>`;
+    document.getElementById('odds-content').innerHTML = `<p style="color:#c62828;">Error: ${e.message}</p><button class="btn btn-outline btn-sm" style="margin-top:.75rem;" onclick="document.getElementById('odds-modal').style.display='none'">Close</button>`;
   }
 };
 
@@ -2678,18 +2677,18 @@ window.openOddsEdit = function(playerName) {
   const p = (draft.field || []).find(f => f.name === playerName) || {};
   document.getElementById('odds-modal').querySelector('h3').textContent = 'Edit Odds';
   document.getElementById('odds-content').innerHTML = `
-    <p style="font-weight:700;margin-bottom:12px;">${playerName}</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-      <div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">Win (DK)</label>
-        <input id="oe-dk" value="${p.odds_dk||''}" placeholder="+450" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;box-sizing:border-box;"></div>
-      <div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">Win (FD)</label>
-        <input id="oe-fd" value="${p.odds_fd||''}" placeholder="+500" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;box-sizing:border-box;"></div>
-      <div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">Top 5</label>
-        <input id="oe-top5" value="${p.odds_top5||''}" placeholder="-130" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;box-sizing:border-box;"></div>
-      <div><label style="font-size:11px;color:#888;display:block;margin-bottom:3px;">Top 10</label>
-        <input id="oe-top10" value="${p.odds_top10||''}" placeholder="-265" style="width:100%;border:1px solid #ddd;border-radius:6px;padding:6px 8px;font-size:13px;box-sizing:border-box;"></div>
+    <p style="font-weight:700;margin-bottom:.75rem;">${playerName}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.875rem;">
+      <div><label style="font-size:max(10px,.6875rem);color:#888;display:block;margin-bottom:.1875rem;">Win (DK)</label>
+        <input id="oe-dk" value="${p.odds_dk||''}" placeholder="+450" style="width:100%;border:1px solid #ddd;border-radius:.375rem;padding:.375rem .5rem;font-size:.8125rem;box-sizing:border-box;"></div>
+      <div><label style="font-size:max(10px,.6875rem);color:#888;display:block;margin-bottom:.1875rem;">Win (FD)</label>
+        <input id="oe-fd" value="${p.odds_fd||''}" placeholder="+500" style="width:100%;border:1px solid #ddd;border-radius:.375rem;padding:.375rem .5rem;font-size:.8125rem;box-sizing:border-box;"></div>
+      <div><label style="font-size:max(10px,.6875rem);color:#888;display:block;margin-bottom:.1875rem;">Top 5</label>
+        <input id="oe-top5" value="${p.odds_top5||''}" placeholder="-130" style="width:100%;border:1px solid #ddd;border-radius:.375rem;padding:.375rem .5rem;font-size:.8125rem;box-sizing:border-box;"></div>
+      <div><label style="font-size:max(10px,.6875rem);color:#888;display:block;margin-bottom:.1875rem;">Top 10</label>
+        <input id="oe-top10" value="${p.odds_top10||''}" placeholder="-265" style="width:100%;border:1px solid #ddd;border-radius:.375rem;padding:.375rem .5rem;font-size:.8125rem;box-sizing:border-box;"></div>
     </div>
-    <div style="display:flex;gap:8px;">
+    <div style="display:flex;gap:.5rem;">
       <button class="btn btn-green" style="flex:1;" onclick="window.saveOddsEdit()">Save</button>
       <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('odds-modal').style.display='none'">Cancel</button>
     </div>`;

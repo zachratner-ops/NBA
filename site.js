@@ -80,9 +80,9 @@
       .catch(() => {});
   }
 
-  /* Line icons for the bar (18px, currentColor). Pages keep writing emoji
+  /* Line icons for the bar (1.125rem, currentColor). Pages keep writing emoji
      in their markup; init() swaps the known ones so every page matches. */
-  const svg = d => `<svg class="sb-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const svg = d => `<svg class="sb-ic" viewBox="0 0 24 24" width="1.125rem" height="1.125rem" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const ICONS = {
     home: svg('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'),
     menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
@@ -133,7 +133,7 @@
     const ptr = document.createElement('div');
     ptr.className = 'gy-ptr';
     // iOS activity spinner: 8 spokes that appear one by one as you pull, then spin.
-    ptr.innerHTML = `<span class="gy-ptr-ic"><svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">${
+    ptr.innerHTML = `<span class="gy-ptr-ic"><svg viewBox="0 0 28 28" width="1.75rem" height="1.75rem" aria-hidden="true">${
       Array.from({ length: 8 }, (_, i) => `<line x1="14" y1="3.5" x2="14" y2="8.5" transform="rotate(${i * 45} 14 14)" style="--i:${i}"/>`).join('')}</svg></span>`;
     root.appendChild(ptr);
     const ic = ptr.firstChild, spokes = [...ic.querySelectorAll('line')];
@@ -224,7 +224,7 @@
 
   // iPhone/iPad zoom in when a text box is tapped and stay zoomed. A viewport
   // capped at scale 1 stops that, and iOS still allows pinch-zoom with it.
-  // (Android would lose pinch-zoom, so it's iOS only; there the 16px rule
+  // (Android would lose pinch-zoom, so it's iOS only; there the 1rem rule
   // in site.css does the job.)
   // Phones: a text box in a pop-up (commissioner password, site password,
   // any modal) shouldn't end up under the keyboard. iOS doesn't move fixed
@@ -267,7 +267,7 @@
 
   (function noTapZoom() {
     const iOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (!iOS || window.__scaled) return;   // scale.js already caps it
+    if (!iOS) return;
     let m = document.querySelector('meta[name=viewport]');
     if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
     const c = (m.content || 'width=device-width, initial-scale=1').replace(/,?\s*maximum-scale=[^,]*/g, '');
@@ -405,7 +405,7 @@
     if (!box) { box = document.createElement('div'); box.className = 'gy-season'; title.insertAdjacentElement('afterend', box); }
     const cur = opts.find(o => o.sel);
     box.innerHTML = opts.length < 2 ? `<span class="gy-season-pill">${cur.label}</span>`
-      : `<label class="gy-season-pill"><span>${cur.label}</span><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      : `<label class="gy-season-pill"><span>${cur.label}</span><svg viewBox="0 0 12 12" width="0.625rem" height="0.625rem" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
          <select aria-label="Season">${opts.map((o, i) => `<option value="${i}"${o.sel ? ' selected' : ''}>${o.label}</option>`).join('')}</select></label>`;
     const sel = box.querySelector('select');
     if (sel) sel.onchange = () => {
@@ -529,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '67';  // keep in step with sw.js CACHE (gayi-v67), so we can tell what a phone is running
+  const VERSION = '68';  // keep in step with sw.js CACHE (gayi-v68), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -674,7 +674,7 @@
     ];
     probe.remove();
     // What sticks out: pin the page to the screen's width for a moment and list whatever still reaches past it.
-    const W = window.__pageW || screen.width, keep = de.style.width, wide = [];
+    const W = screen.width, keep = de.style.width, wide = [];
     de.style.width = W + 'px';
     document.querySelectorAll('body *, html > *:not(body):not(head)').forEach(e => {
       if (e.id === 'gy-diag') return;
@@ -690,9 +690,9 @@
     rows.splice(2, 0, ['Sticks out past ' + W, wide.length ? wide.slice(0, 8).join('\n') : 'nothing']);
     const d = document.createElement('div');
     d.id = 'gy-diag';
-    d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:20000;background:#fff;color:#111;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 16px;font:12px/1.45 ui-monospace,Menlo,monospace;max-height:80vh;overflow:auto;';
-    d.innerHTML = '<b style="font:700 14px -apple-system,sans-serif">Screen check</b><span style="float:right;font:600 13px -apple-system,sans-serif;color:#888">tap to close</span>' +
-      rows.map(([k, v]) => `<div style="margin-top:6px"><span style="color:#888">${k}</span><br>${String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>')}</div>`).join('');
+    d.style.cssText = 'position:fixed;left:.625rem;right:.625rem;top:calc(env(safe-area-inset-top) + .625rem);z-index:20000;background:#fff;color:#111;border-radius:.875rem;box-shadow:0 .5rem 1.875rem rgba(0,0,0,.3);padding:.875rem 1rem;font:.75rem/1.45 ui-monospace,Menlo,monospace;max-height:80vh;overflow:auto;';
+    d.innerHTML = '<b style="font:700 .875rem -apple-system,sans-serif">Screen check</b><span style="float:right;font:600 .8125rem -apple-system,sans-serif;color:#888">tap to close</span>' +
+      rows.map(([k, v]) => `<div style="margin-top:.375rem"><span style="color:#888">${k}</span><br>${String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>')}</div>`).join('');
     d.addEventListener('click', () => d.remove());
     document.documentElement.appendChild(d);
   }

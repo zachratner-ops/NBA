@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -15,130 +14,130 @@
 <title>One-Off Bets · Giesener, Are You In?</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;min-height:100vh;}
-.topbar{background:#1a1a1a;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;}
-.topbar-title{font-size:16px;font-weight:700;letter-spacing:-.01em;}
-.topbar-nav{display:flex;gap:16px;align-items:center;}
-.topbar-nav a{color:#aaa;font-size:13px;text-decoration:none;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:.875rem;min-height:100vh;}
+.topbar{background:#1a1a1a;color:#fff;padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{font-size:1rem;font-weight:700;letter-spacing:-.01em;}
+.topbar-nav{display:flex;gap:1rem;align-items:center;}
+.topbar-nav a{color:#aaa;font-size:.8125rem;text-decoration:none;}
 .topbar-nav a:hover{color:#fff;}
-.fb-link{font-size:12px;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:5px;padding:4px 10px;transition:color .15s,border-color .15s;}
+.fb-link{font-size:.75rem;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:.3125rem;padding:.25rem .625rem;transition:color .15s,border-color .15s;}
 .fb-link:hover{color:#fff;border-color:#888;}
-.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:1.25rem;}
 .fb-overlay.open{display:flex;}
-.fb-modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25);}
-.fb-modal h2{font-size:18px;font-weight:700;margin-bottom:4px;}
-.fb-modal p{font-size:13px;color:#888;margin-bottom:20px;line-height:1.4;}
-.fb-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;line-height:1;}
+.fb-modal{background:#fff;border-radius:1rem;padding:1.75rem;width:100%;max-width:26.25rem;position:relative;box-shadow:0 1.25rem 3.75rem rgba(0,0,0,.25);}
+.fb-modal h2{font-size:1.125rem;font-weight:700;margin-bottom:.25rem;}
+.fb-modal p{font-size:.8125rem;color:#888;margin-bottom:1.25rem;line-height:1.4;}
+.fb-close{position:absolute;top:.875rem;right:1rem;background:none;border:none;font-size:1.25rem;color:#aaa;cursor:pointer;line-height:1;}
 .fb-close:hover{color:#1a1a1a;}
-.fb-field{margin-bottom:14px;}
-.fb-field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:5px;}
-.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1a1a1a;background:#fff;transition:border-color .15s;}
+.fb-field{margin-bottom:.875rem;}
+.fb-field label{display:block;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.3125rem;}
+.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:.5rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;color:#1a1a1a;background:#fff;transition:border-color .15s;}
 .fb-field input:focus,.fb-field textarea:focus,.fb-field select:focus{outline:none;border-color:#1a1a1a;}
-.fb-field textarea{height:100px;resize:vertical;}
-.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+.fb-field textarea{height:6.25rem;resize:vertical;}
+.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:.5rem;padding:.6875rem;font-size:.875rem;font-weight:700;cursor:pointer;transition:background .15s;}
 .fb-submit:hover{background:#333;}
 .fb-submit:disabled{opacity:.5;cursor:not-allowed;}
-.fb-success{display:none;text-align:center;padding:12px 0;}
-.fb-success-icon{font-size:36px;margin-bottom:8px;}
-.fb-success p{font-size:14px;color:#2e7d32;font-weight:600;}
-.new-bet-btn{background:#1a1a1a;color:#fff;border:none;border-radius:9px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;white-space:nowrap;}
+.fb-success{display:none;text-align:center;padding:.75rem 0;}
+.fb-success-icon{font-size:2.25rem;margin-bottom:.5rem;}
+.fb-success p{font-size:.875rem;color:#2e7d32;font-weight:600;}
+.new-bet-btn{background:#1a1a1a;color:#fff;border:none;border-radius:.5625rem;padding:.625rem 1.25rem;font-size:.875rem;font-weight:700;cursor:pointer;transition:background .15s;white-space:nowrap;}
 .new-bet-btn:hover{background:#333;}
 
-.hero{padding:40px 20px 28px;max-width:860px;margin:0 auto;}
-.hero-title{font-size:28px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:6px;}
-.hero-sub{font-size:14px;color:#666;max-width:500px;}
+.hero{padding:2.5rem 1.25rem 1.75rem;max-width:53.75rem;margin:0 auto;}
+.hero-title{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:.375rem;}
+.hero-sub{font-size:.875rem;color:#666;max-width:31.25rem;}
 
-.main{max-width:860px;margin:0 auto;padding:0 20px 60px;}
+.main{max-width:53.75rem;margin:0 auto;padding:0 1.25rem 3.75rem;}
 
 /* ── Leaderboard ── */
-.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;margin-bottom:12px;margin-top:32px;}
-.lb-card{background:#fff;border-radius:14px;border:.5px solid #e0e0e0;padding:20px;margin-bottom:24px;}
-.lb-row{display:flex;align-items:center;padding:7px 0;border-bottom:.5px solid #f5f5f3;}
+.section-label{font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#888;margin-bottom:.75rem;margin-top:2rem;}
+.lb-card{background:#fff;border-radius:.875rem;border:.5px solid #e0e0e0;padding:1.25rem;margin-bottom:1.5rem;}
+.lb-row{display:flex;align-items:center;padding:.4375rem 0;border-bottom:.5px solid #f5f5f3;}
 .lb-row:last-child{border-bottom:none;}
-.lb-rank{font-size:12px;font-weight:700;color:#ccc;width:22px;flex-shrink:0;}
+.lb-rank{font-size:.75rem;font-weight:700;color:#ccc;width:1.375rem;flex-shrink:0;}
 .lb-rank.gold{color:#f9a825;}
-.lb-name{font-size:13px;font-weight:600;flex:1;}
-.lb-bets{font-size:11px;color:#aaa;width:36px;text-align:right;}
-.lb-net{font-size:12px;font-weight:700;width:60px;text-align:right;}
-.lb-wagered{font-size:11px;color:#aaa;width:64px;text-align:right;}
-.lb-empty{color:#aaa;font-size:13px;padding:12px 0;}
+.lb-name{font-size:.8125rem;font-weight:600;flex:1;}
+.lb-bets{font-size:max(10px,.6875rem);color:#aaa;width:2.25rem;text-align:right;}
+.lb-net{font-size:.75rem;font-weight:700;width:3.75rem;text-align:right;}
+.lb-wagered{font-size:max(10px,.6875rem);color:#aaa;width:4rem;text-align:right;}
+.lb-empty{color:#aaa;font-size:.8125rem;padding:.75rem 0;}
 
 /* ── Leaderboard header ── */
-.lb-header{display:flex;align-items:center;padding:0 0 8px;border-bottom:.5px solid #e8e8e8;margin-bottom:2px;}
-.lb-header-col{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#bbb;}
+.lb-header{display:flex;align-items:center;padding:0 0 .5rem;border-bottom:.5px solid #e8e8e8;margin-bottom:2px;}
+.lb-header-col{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#bbb;}
 
 /* ── Bets list ── */
-.bets-section{margin-top:4px;}
-.bets-filter-row{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
-.bets-filter{display:flex;gap:6px;}
-.filter-btn{font-size:12px;font-weight:600;padding:5px 12px;border-radius:20px;border:1px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;transition:all .15s;}
+.bets-section{margin-top:.25rem;}
+.bets-filter-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.875rem;flex-wrap:wrap;}
+.bets-filter{display:flex;gap:.375rem;}
+.filter-btn{font-size:.75rem;font-weight:600;padding:.3125rem .75rem;border-radius:1.25rem;border:1px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;transition:all .15s;}
 .filter-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.filter-divider{width:1px;height:20px;background:#e0e0e0;flex-shrink:0;}
-.pf-chip{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.filter-divider{width:1px;height:1.25rem;background:#e0e0e0;flex-shrink:0;}
+.pf-chip{font-size:max(10px,.6875rem);font-weight:600;padding:.25rem .625rem;border-radius:1.25rem;border:1.5px solid #e0e0e0;background:#fff;color:#666;cursor:pointer;transition:all .15s;white-space:nowrap;}
 .pf-chip.active{color:#fff;border-color:transparent;}
 
-.bet-list{display:flex;flex-direction:column;gap:10px;}
-.bet-item{background:#fff;border-radius:12px;border:.5px solid #e0e0e0;overflow:hidden;transition:box-shadow .15s;}
-.bet-item:hover{box-shadow:0 3px 14px rgba(0,0,0,.07);}
-.bet-stripe{height:3px;}
-.bet-body{padding:14px 16px;}
-.bet-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px;}
-.bet-title{font-size:15px;font-weight:700;letter-spacing:-.01em;flex:1;}
-.bet-status{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.bet-list{display:flex;flex-direction:column;gap:.625rem;}
+.bet-item{background:#fff;border-radius:.75rem;border:.5px solid #e0e0e0;overflow:hidden;transition:box-shadow .15s;}
+.bet-item:hover{box-shadow:0 .1875rem .875rem rgba(0,0,0,.07);}
+.bet-stripe{height:.1875rem;}
+.bet-body{padding:.875rem 1rem;}
+.bet-header{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;margin-bottom:.375rem;}
+.bet-title{font-size:.9375rem;font-weight:700;letter-spacing:-.01em;flex:1;}
+.bet-status{font-size:max(10px,.6875rem);font-weight:700;padding:.1875rem .5625rem;border-radius:1.25rem;white-space:nowrap;flex-shrink:0;}
 .status-open{background:#e8f5e9;color:#2e7d32;}
 .status-closed{background:#f5f5f3;color:#888;}
-.bet-desc{font-size:12px;color:#666;line-height:1.45;margin-bottom:10px;}
-.bet-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;}
-.bet-meta-item{font-size:11px;color:#888;}
+.bet-desc{font-size:.75rem;color:#666;line-height:1.45;margin-bottom:.625rem;}
+.bet-meta{display:flex;flex-wrap:wrap;gap:.625rem;align-items:center;}
+.bet-meta-item{font-size:max(10px,.6875rem);color:#888;}
 .bet-meta-item strong{color:#1a1a1a;font-weight:600;}
-.bet-participants{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
-.participant-tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;background:#f0f0f0;color:#444;}
-.bet-actions{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:.5px solid #f0f0f0;}
-.btn-close{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:none;background:#1a1a1a;color:#fff;cursor:pointer;transition:background .15s;}
+.bet-participants{display:flex;flex-wrap:wrap;gap:.3125rem;margin-bottom:.625rem;}
+.participant-tag{font-size:max(10px,.6875rem);font-weight:600;padding:2px .5rem;border-radius:.75rem;background:#f0f0f0;color:#444;}
+.bet-actions{display:flex;gap:.5rem;margin-top:.625rem;padding-top:.625rem;border-top:.5px solid #f0f0f0;}
+.btn-close{font-size:.75rem;font-weight:600;padding:.3125rem .75rem;border-radius:.4375rem;border:none;background:#1a1a1a;color:#fff;cursor:pointer;transition:background .15s;}
 .btn-close:hover{background:#333;}
-.btn-reopen{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer;transition:all .15s;}
+.btn-reopen{font-size:.75rem;font-weight:600;padding:.3125rem .75rem;border-radius:.4375rem;border:1px solid #ddd;background:#fff;color:#666;cursor:pointer;transition:all .15s;}
 .btn-reopen:hover{border-color:#999;color:#1a1a1a;}
-.btn-delete{font-size:12px;font-weight:600;padding:5px 12px;border-radius:7px;border:1px solid #fdd;background:#fff;color:#c62828;cursor:pointer;transition:all .15s;}
+.btn-delete{font-size:.75rem;font-weight:600;padding:.3125rem .75rem;border-radius:.4375rem;border:1px solid #fdd;background:#fff;color:#c62828;cursor:pointer;transition:all .15s;}
 .btn-delete:hover{background:#fdd;}
-.bet-result{margin-top:8px;padding:8px 12px;background:#f5f5f3;border-radius:8px;font-size:12px;}
+.bet-result{margin-top:.5rem;padding:.5rem .75rem;background:#f5f5f3;border-radius:.5rem;font-size:.75rem;}
 .bet-result strong{font-weight:700;}
-.bet-empty{text-align:center;padding:48px 20px;color:#aaa;}
-.bet-empty-icon{font-size:32px;margin-bottom:10px;}
-.bet-date{font-size:calc(10px * var(--tiny,1));color:#bbb;}
+.bet-empty{text-align:center;padding:3rem 1.25rem;color:#aaa;}
+.bet-empty-icon{font-size:2rem;margin-bottom:.625rem;}
+.bet-date{font-size:10px;color:#bbb;}
 
 /* ── Modal ── */
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:1.25rem;}
 .modal-overlay.open{display:flex;}
-.modal{background:#fff;border-radius:18px;padding:28px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.25);}
-.modal h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px;}
-.modal-sub{font-size:13px;color:#888;margin-bottom:22px;}
-.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;line-height:1;}
+.modal{background:#fff;border-radius:1.125rem;padding:1.75rem;width:100%;max-width:30rem;max-height:90vh;overflow-y:auto;position:relative;box-shadow:0 1.25rem 3.75rem rgba(0,0,0,.25);}
+.modal h2{font-size:1.1875rem;font-weight:800;letter-spacing:-.01em;margin-bottom:.25rem;}
+.modal-sub{font-size:.8125rem;color:#888;margin-bottom:1.375rem;}
+.modal-close{position:absolute;top:.875rem;right:1rem;background:none;border:none;font-size:1.25rem;color:#aaa;cursor:pointer;line-height:1;}
 .modal-close:hover{color:#1a1a1a;}
-.field{margin-bottom:16px;}
-.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:5px;}
-.field input,.field textarea,.field select{width:100%;border:1px solid #ddd;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1a1a1a;background:#fff;transition:border-color .15s;}
+.field{margin-bottom:1rem;}
+.field label{display:block;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.3125rem;}
+.field input,.field textarea,.field select{width:100%;border:1px solid #ddd;border-radius:.5rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;color:#1a1a1a;background:#fff;transition:border-color .15s;}
 .field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:#1a1a1a;}
-.field textarea{height:80px;resize:vertical;}
-.field-hint{font-size:11px;color:#aaa;margin-top:4px;}
+.field textarea{height:5rem;resize:vertical;}
+.field-hint{font-size:max(10px,.6875rem);color:#aaa;margin-top:.25rem;}
 
 /* Multi-select participants */
-.participants-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:2px;}
-.p-chip{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;border:1.5px solid #e0e0e0;background:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;color:#555;user-select:none;}
+.participants-grid{display:flex;flex-wrap:wrap;gap:.4375rem;margin-top:2px;}
+.p-chip{display:flex;align-items:center;gap:.3125rem;padding:.3125rem .625rem;border-radius:1.25rem;border:1.5px solid #e0e0e0;background:#fff;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .15s;color:#555;user-select:none;}
 .p-chip.selected{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
 .p-chip input{display:none;}
 
-.modal-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:9px;padding:12px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;margin-top:4px;}
+.modal-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:.5625rem;padding:.75rem;font-size:.875rem;font-weight:700;cursor:pointer;transition:background .15s;margin-top:.25rem;}
 .modal-submit:hover{background:#333;}
 .modal-submit:disabled{opacity:.5;cursor:not-allowed;}
 
 /* Close-out modal */
-.winner-grid{display:flex;flex-direction:column;gap:6px;}
-.winner-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;background:#f9f9f9;border:1.5px solid transparent;transition:border-color .15s;}
+.winner-grid{display:flex;flex-direction:column;gap:.375rem;}
+.winner-row{display:flex;align-items:center;gap:.625rem;padding:.5rem .625rem;border-radius:.5rem;background:#f9f9f9;border:1.5px solid transparent;transition:border-color .15s;}
 .winner-row.won{border-color:#2e7d32;background:#f1f8f2;}
 .winner-row.lost{border-color:#c62828;background:#fdf3f3;}
-.winner-label{font-size:12px;font-weight:600;flex:1;}
-.outcome-btns{display:flex;gap:5px;}
-.outcome-btn{font-size:11px;font-weight:700;padding:3px 9px;border-radius:6px;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;transition:all .15s;}
+.winner-label{font-size:.75rem;font-weight:600;flex:1;}
+.outcome-btns{display:flex;gap:.3125rem;}
+.outcome-btn{font-size:max(10px,.6875rem);font-weight:700;padding:.1875rem .5625rem;border-radius:.375rem;border:1.5px solid #e0e0e0;background:#fff;cursor:pointer;transition:all .15s;}
 .outcome-btn.won{border-color:#2e7d32;background:#e8f5e9;color:#2e7d32;}
 .outcome-btn.lost{border-color:#c62828;background:#fdf3f3;color:#c62828;}
 .outcome-btn.push{border-color:#f9a825;background:#fffde7;color:#f9a825;}
@@ -146,21 +145,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 /* Password gate */
 .pw-gate{display:none;position:fixed;inset:0;background:#1a1a1a;z-index:9999;align-items:center;justify-content:center;}
 .pw-gate.show{display:flex;}
-.pw-box{text-align:center;padding:40px 20px;max-width:340px;width:100%;}
-.pw-title{font-size:26px;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:6px;}
-.pw-sub{font-size:14px;color:#666;margin-bottom:32px;}
-.pw-input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:10px;padding:13px 16px;font-size:16px;color:#fff;font-family:inherit;text-align:center;letter-spacing:.08em;transition:border-color .15s;}
+.pw-box{text-align:center;padding:2.5rem 1.25rem;max-width:21.25rem;width:100%;}
+.pw-title{font-size:1.625rem;font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:.375rem;}
+.pw-sub{font-size:.875rem;color:#666;margin-bottom:2rem;}
+.pw-input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:.625rem;padding:.8125rem 1rem;font-size:1rem;color:#fff;font-family:inherit;text-align:center;letter-spacing:.08em;transition:border-color .15s;}
 .pw-input:focus{outline:none;border-color:#555;}
 .pw-input::placeholder{color:#555;letter-spacing:0;}
-.pw-btn{margin-top:12px;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
+.pw-btn{margin-top:.75rem;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:.625rem;padding:.8125rem;font-size:.875rem;font-weight:700;cursor:pointer;transition:background .15s;}
 .pw-btn:hover{background:#ddd;}
-.pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
+.pw-error{font-size:.75rem;color:#e53935;margin-top:.625rem;min-height:1rem;}
 
 /* Loading */
-.loading{text-align:center;padding:40px;color:#aaa;font-size:13px;}
+.loading{text-align:center;padding:2.5rem;color:#aaa;font-size:.8125rem;}
 
 @media(max-width:600px){
-  .bet-header{flex-direction:column;align-items:flex-start;gap:6px;}
+  .bet-header{flex-direction:column;align-items:flex-start;gap:.375rem;}
   .bet-actions{flex-wrap:wrap;}
 }
 </style>
@@ -191,20 +190,20 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 </header>
 
 <div class="hero">
-  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1.25rem;flex-wrap:wrap;">
     <div>
       <div class="hero-kicker">🤝 One-offs · Between members</div>
       <h1 class="hero-title">Ongoing Individual Bets</h1>
       <div class="hero-sub">Track any bet between group members — from NFL spreads to long-running propositions. Anyone can add, anyone can settle.</div>
     </div>
-    <button class="new-bet-btn" onclick="openNewBet()" style="flex-shrink:0;margin-top:6px;">+ New Bet</button>
+    <button class="new-bet-btn" onclick="openNewBet()" style="flex-shrink:0;margin-top:.375rem;">+ New Bet</button>
   </div>
 </div>
 
 <div class="main">
 
   <!-- Firebase config warning -->
-  <div id="firebase-warning" style="display:none;background:#fff3cd;border:.5px solid #ffc107;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:13px;line-height:1.5;">
+  <div id="firebase-warning" style="display:none;background:#fff3cd;border:.5px solid #ffc107;border-radius:.625rem;padding:.875rem 1.125rem;margin-bottom:1.25rem;font-size:.8125rem;line-height:1.5;">
     ⚠️ <strong>Firebase not configured yet.</strong> Open <code>bets.html</code> and replace the Firebase config at the top of the script with your project's config. See the setup instructions in the README.
   </div>
 
@@ -222,7 +221,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
         <button class="filter-btn" id="filter-closed" onclick="setFilter('closed', this)">✅ Settled</button>
       </div>
       <div class="filter-divider"></div>
-      <div id="participant-filters" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <div id="participant-filters" style="display:flex;gap:.375rem;flex-wrap:wrap;"></div>
     </div>
     <div class="bet-list" id="bet-list">
       <div class="gy-skel"><i></i><i></i></div>
@@ -285,7 +284,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
     <div class="field">
       <label>Notes <span style="font-weight:400;text-transform:none;letter-spacing:0">(optional)</span></label>
-      <textarea id="co-notes" placeholder="Any context on how it resolved…" style="height:60px;"></textarea>
+      <textarea id="co-notes" placeholder="Any context on how it resolved…" style="height:3.75rem;"></textarea>
     </div>
 
     <button class="modal-submit" onclick="submitCloseout()">Settle Bet →</button>
@@ -452,7 +451,7 @@ function renderLeaderboard(bets) {
     <div class="lb-header">
       <div class="lb-rank"></div>
       <div class="lb-name lb-header-col">Player</div>
-      <div class="lb-record lb-header-col" style="width:52px;text-align:right;font-size:calc(10px * var(--tiny,1));">W-L-T</div>
+      <div class="lb-record lb-header-col" style="width:3.25rem;text-align:right;font-size:10px;">W-L-T</div>
       <div class="lb-wagered lb-header-col">Wagered</div>
       <div class="lb-net lb-header-col">Net</div>
     </div>`;
@@ -460,7 +459,7 @@ function renderLeaderboard(bets) {
     <div class="lb-row">
       <div class="lb-rank ${i === 0 ? 'gold' : ''}">${i + 1}</div>
       <div class="lb-name" style="color:${COLORS[r.name] || '#1a1a1a'}">${r.name}</div>
-      <div class="lb-record" style="width:52px;text-align:right;font-size:11px;color:#888;">${r.wins}-${r.losses}-${r.ties}</div>
+      <div class="lb-record" style="width:3.25rem;text-align:right;font-size:max(10px,.6875rem);color:#888;">${r.wins}-${r.losses}-${r.ties}</div>
       <div class="lb-wagered">$${r.wagered}</div>
       <div class="lb-net" style="color:${r.net >= 0 ? '#2e7d32' : '#c62828'}">${r.net >= 0 ? '+' : ''}$${r.net}</div>
     </div>`).join('');

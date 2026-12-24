@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -15,24 +14,24 @@
 <title>World Cup 2026 Draft</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:.875rem;}
 
-.topbar{background:#1a1a1a;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:50;}
-.topbar-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.topbar-nav{display:flex;align-items:center;gap:12px;flex-shrink:0;}
-.topbar-nav a{color:#aaa;font-size:13px;text-decoration:none;white-space:nowrap;}
+.topbar{background:#1a1a1a;color:#fff;padding:.75rem 1.25rem;display:flex;align-items:center;justify-content:space-between;gap:.5rem;position:sticky;top:0;z-index:50;}
+.topbar-title{font-size:1rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.topbar-nav{display:flex;align-items:center;gap:.75rem;flex-shrink:0;}
+.topbar-nav a{color:#aaa;font-size:.8125rem;text-decoration:none;white-space:nowrap;}
 .topbar-nav a:hover{color:#fff;}
-.comm-toggle{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;}
+.comm-toggle{font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:1.25rem;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;}
 .comm-toggle.active{background:#f9a825;color:#1a1a1a;border-color:#f9a825;}
 
-.main{max-width:1400px;margin:0 auto;padding:20px;}
-.main-narrow{max-width:600px;margin:0 auto;padding:40px 20px;}
+.main{max-width:87.5rem;margin:0 auto;padding:1.25rem;}
+.main-narrow{max-width:37.5rem;margin:0 auto;padding:2.5rem 1.25rem;}
 
-.card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:16px;}
-.btn{background:#1a1a1a;color:#fff;border:none;font-size:13px;font-weight:600;padding:8px 16px;border-radius:7px;cursor:pointer;transition:background .15s;}
+.card{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1rem;}
+.btn{background:#1a1a1a;color:#fff;border:none;font-size:.8125rem;font-weight:600;padding:.5rem 1rem;border-radius:.4375rem;cursor:pointer;transition:background .15s;}
 .btn:hover{background:#333;}
 .btn:disabled{opacity:0.4;cursor:not-allowed;}
-.btn-sm{font-size:12px;padding:5px 11px;border-radius:5px;}
+.btn-sm{font-size:.75rem;padding:.3125rem .6875rem;border-radius:.3125rem;}
 .btn-outline{background:transparent;color:#1a1a1a;border:1px solid #ccc;}
 .btn-outline:hover{background:#f0f0ee;}
 .btn-green{background:#2e7d32;color:#fff;border:none;}
@@ -42,269 +41,269 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .btn-amber{background:#e65100;color:#fff;border:none;}
 .btn-amber:hover{background:#bf360c;}
 
-.form-group{margin-bottom:16px;}
-.form-group label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666;margin-bottom:6px;}
-.form-group input{width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;color:#1a1a1a;}
+.form-group{margin-bottom:1rem;}
+.form-group label{display:block;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#666;margin-bottom:.375rem;}
+.form-group input{width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;color:#1a1a1a;}
 .form-group input:focus{outline:none;border-color:#1a1a1a;}
-.owner-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;}
-.owner-check{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#f5f5f3;border-radius:7px;cursor:pointer;font-size:13px;font-weight:500;}
-.owner-check input{width:16px;height:16px;cursor:pointer;}
+.owner-check-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.25rem;}
+.owner-check{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;background:#f5f5f3;border-radius:.4375rem;cursor:pointer;font-size:.8125rem;font-weight:500;}
+.owner-check input{width:1rem;height:1rem;cursor:pointer;}
 
 /* Draft layout */
-.draft-layout{display:grid;grid-template-columns:200px 1fr 340px;gap:12px;}
+.draft-layout{display:grid;grid-template-columns:12.5rem 1fr 21.25rem;gap:.75rem;}
 @media(max-width:900px){.draft-layout{grid-template-columns:1fr;}}
 @media(min-width:901px){
-  .draft-screen{display:flex;flex-direction:column;height:calc(100dvh - 41px);padding:12px 20px 0;overflow:hidden;}
+  .draft-screen{display:flex;flex-direction:column;height:calc(100dvh - 2.5625rem);padding:.75rem 1.25rem 0;overflow:hidden;}
   .draft-screen .header-bar{flex-shrink:0;position:relative;top:auto;}
-  .draft-screen .draft-layout{flex:1;min-height:0;margin-bottom:8px;}
+  .draft-screen .draft-layout{flex:1;min-height:0;margin-bottom:.5rem;}
   .draft-screen .card.draft-col{display:flex;flex-direction:column;min-height:0;}
   .draft-screen #pick-order-list{flex:1;min-height:0;max-height:none;overflow-y:auto;}
   .draft-screen .team-grid-wrap{flex:1;min-height:0;overflow-y:auto;}
   .draft-screen .roster-grid-wrap{flex:1;min-height:0;overflow-y:auto;}
 }
 
-.pick-item{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;margin-bottom:3px;font-size:12px;}
+.pick-item{display:flex;align-items:center;gap:.5rem;padding:.375rem .625rem;border-radius:.375rem;margin-bottom:.1875rem;font-size:.75rem;}
 .pick-item.current{background:#fff3cd;font-weight:700;border:1.5px solid #ffc107;}
 .pick-item.done{opacity:0.35;text-decoration:line-through;}
 .pick-item.upcoming{background:#f5f5f3;}
-.pick-num{font-size:calc(10px * var(--tiny,1));color:#aaa;width:24px;flex-shrink:0;}
-#pick-order-list{max-height:350px;overflow-y:auto;}
+.pick-num{font-size:10px;color:#aaa;width:1.5rem;flex-shrink:0;}
+#pick-order-list{max-height:21.875rem;overflow-y:auto;}
 
 /* Team grid */
-.pool-search{width:100%;border:1px solid #ddd;border-radius:7px;padding:8px 12px;font-size:13px;margin-bottom:10px;}
+.pool-search{width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5rem .75rem;font-size:.8125rem;margin-bottom:.625rem;}
 .pool-search:focus{outline:none;border-color:#1a1a1a;}
-.group-pills{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;}
-.group-pill{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;cursor:pointer;border:1.5px solid transparent;background:#f5f5f3;color:#666;transition:background .1s;}
+.group-pills{display:flex;flex-wrap:wrap;gap:.25rem;margin-bottom:.625rem;}
+.group-pill{font-size:max(10px,.6875rem);font-weight:700;padding:.1875rem .625rem;border-radius:1.25rem;cursor:pointer;border:1.5px solid transparent;background:#f5f5f3;color:#666;transition:background .1s;}
 .group-pill.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.group-section{margin-bottom:16px;}
-.group-label{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #f0f0f0;}
-.group-teams{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
-.team-card{padding:8px 10px;border-radius:8px;cursor:pointer;border:1.5px solid transparent;transition:border-color .1s,background .1s;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:#f5f5f3;}
+.group-section{margin-bottom:1rem;}
+.group-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#aaa;margin-bottom:.375rem;padding-bottom:.25rem;border-bottom:1px solid #f0f0f0;}
+.group-teams{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;}
+.team-card{padding:.5rem .625rem;border-radius:.5rem;cursor:pointer;border:1.5px solid transparent;transition:border-color .1s,background .1s;display:flex;align-items:center;gap:.375rem;font-size:.8125rem;font-weight:500;background:#f5f5f3;}
 .team-card:hover{border-color:#bbb;}
 .team-card.selected{border-color:#2e7d32;background:#e8f5e9;}
 .team-card.picked{cursor:default;opacity:0.45;}
 .team-card.picked:hover{border-color:transparent;}
 .team-flag{flex-shrink:0;line-height:1;display:inline-flex;align-items:center;}
-.team-flag img{width:20px;height:15px;border-radius:2px;display:block;}
+.team-flag img{width:1.25rem;height:.9375rem;border-radius:2px;display:block;}
 .team-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.owner-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.owner-dot{width:.5rem;height:.5rem;border-radius:50%;flex-shrink:0;}
 
 /* Roster */
-.roster-grid{display:grid;grid-template-columns:1fr;gap:6px;}
-.roster-col{background:#fff;border-radius:10px;border:0.5px solid #e0e0e0;overflow:hidden;}
-.owner-header{font-size:11px;font-weight:700;padding:6px 10px;color:#fff;text-align:center;}
-.roster-team{display:flex;align-items:center;gap:6px;padding:4px 10px;border-bottom:0.5px solid #f0f0f0;font-size:11px;}
+.roster-grid{display:grid;grid-template-columns:1fr;gap:.375rem;}
+.roster-col{background:#fff;border-radius:.625rem;border:0.5px solid #e0e0e0;overflow:hidden;}
+.owner-header{font-size:max(10px,.6875rem);font-weight:700;padding:.375rem .625rem;color:#fff;text-align:center;}
+.roster-team{display:flex;align-items:center;gap:.375rem;padding:.25rem .625rem;border-bottom:0.5px solid #f0f0f0;font-size:max(10px,.6875rem);}
 .roster-team:last-child{border-bottom:none;}
 .roster-team.empty{color:#ccc;font-style:italic;}
 
 /* Complete */
-.complete-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
-.complete-col{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;}
-.complete-team-row{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:0.5px solid #f0f0f0;font-size:12px;}
+.complete-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.75rem,1fr));gap:.75rem;}
+.complete-col{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;}
+.complete-team-row{display:flex;align-items:center;gap:.5rem;padding:.375rem .875rem;border-bottom:0.5px solid #f0f0f0;font-size:.75rem;}
 .complete-team-row:last-child{border-bottom:none;}
-.complete-banner{background:#2e7d32;color:#fff;border-radius:12px;padding:20px;text-align:center;margin-bottom:16px;}
+.complete-banner{background:#2e7d32;color:#fff;border-radius:.75rem;padding:1.25rem;text-align:center;margin-bottom:1rem;}
 
 /* Order preview */
-.order-preview{background:#f5f5f3;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:12px;line-height:2;}
-.owner-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f5f5f3;border-radius:8px;margin-bottom:6px;}
+.order-preview{background:#f5f5f3;border-radius:.5rem;padding:.625rem .75rem;margin-top:.5rem;font-size:.75rem;line-height:2;}
+.owner-item{display:flex;align-items:center;gap:.625rem;padding:.5625rem .75rem;background:#f5f5f3;border-radius:.5rem;margin-bottom:.375rem;}
 
 /* Mobile tabs */
-.draft-tabs{display:none;gap:0;margin-bottom:12px;border-radius:8px;overflow:hidden;border:1px solid #ddd;}
-.draft-tab{flex:1;padding:9px;text-align:center;font-size:12px;font-weight:700;background:#f5f5f3;border:none;cursor:pointer;color:#888;}
+.draft-tabs{display:none;gap:0;margin-bottom:.75rem;border-radius:.5rem;overflow:hidden;border:1px solid #ddd;}
+.draft-tab{flex:1;padding:.5625rem;text-align:center;font-size:.75rem;font-weight:700;background:#f5f5f3;border:none;cursor:pointer;color:#888;}
 .draft-tab.active{background:#1a1a1a;color:#fff;}
 @media(max-width:900px){
   .draft-tabs{display:flex;}
   .draft-col{display:none!important;}
   .draft-col.active{display:block!important;}
-  .team-grid-wrap{max-height:calc(100dvh - 200px);overflow-y:auto;}
-  #pick-order-list{max-height:260px;}
+  .team-grid-wrap{max-height:calc(100dvh - 12.5rem);overflow-y:auto;}
+  #pick-order-list{max-height:16.25rem;}
   .roster-grid{grid-template-columns:1fr 1fr;}
 }
 
-.header-bar{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:12px 20px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;position:sticky;top:41px;z-index:40;box-shadow:0 2px 8px rgba(0,0,0,0.06);}
-.section-hdr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:10px;}
+.header-bar{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:.75rem 1.25rem;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;position:sticky;top:2.5625rem;z-index:40;box-shadow:0 2px .5rem rgba(0,0,0,0.06);}
+.section-hdr{font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.625rem;}
 
 
 /* Modals */
-.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px;}
-.modal{background:#fff;border-radius:14px;padding:24px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;}
-.modal h3{font-size:18px;font-weight:700;margin-bottom:4px;}
-.modal-sub{font-size:13px;color:#888;margin-bottom:18px;}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:1.25rem;}
+.modal{background:#fff;border-radius:.875rem;padding:1.5rem;max-width:27.5rem;width:100%;max-height:85vh;overflow-y:auto;}
+.modal h3{font-size:1.125rem;font-weight:700;margin-bottom:.25rem;}
+.modal-sub{font-size:.8125rem;color:#888;margin-bottom:1.125rem;}
 
-.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:.625rem 1.25rem;border-radius:1.25rem;font-size:.8125rem;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;}
 .toast.show{opacity:1;}
 
 /* Feedback */
-.fb-link{font-size:12px;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:5px;padding:4px 10px;}
+.fb-link{font-size:.75rem;color:#aaa;text-decoration:none;white-space:nowrap;border:0.5px solid #444;border-radius:.3125rem;padding:.25rem .625rem;}
 .fb-link:hover{color:#fff;border-color:#888;}
-.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.fb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:1.25rem;}
 .fb-overlay.open{display:flex;}
-.fb-modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:420px;position:relative;}
-.fb-modal h2{font-size:18px;font-weight:700;margin-bottom:4px;}
-.fb-modal p{font-size:13px;color:#888;margin-bottom:20px;}
-.fb-close{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;color:#aaa;cursor:pointer;}
-.fb-field{margin-bottom:14px;}
-.fb-field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:5px;}
-.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:8px;padding:9px 12px;font-size:14px;font-family:inherit;}
-.fb-field textarea{height:90px;resize:vertical;}
-.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:8px;padding:11px;font-size:14px;font-weight:700;cursor:pointer;}
+.fb-modal{background:#fff;border-radius:1rem;padding:1.75rem;width:100%;max-width:26.25rem;position:relative;}
+.fb-modal h2{font-size:1.125rem;font-weight:700;margin-bottom:.25rem;}
+.fb-modal p{font-size:.8125rem;color:#888;margin-bottom:1.25rem;}
+.fb-close{position:absolute;top:.875rem;right:1rem;background:none;border:none;font-size:1.25rem;color:#aaa;cursor:pointer;}
+.fb-field{margin-bottom:.875rem;}
+.fb-field label{display:block;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;margin-bottom:.3125rem;}
+.fb-field input,.fb-field textarea,.fb-field select{width:100%;border:1px solid #ddd;border-radius:.5rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;}
+.fb-field textarea{height:5.625rem;resize:vertical;}
+.fb-submit{width:100%;background:#1a1a1a;color:#fff;border:none;border-radius:.5rem;padding:.6875rem;font-size:.875rem;font-weight:700;cursor:pointer;}
 
 .topbar-hide-mobile{display:none;}
 @media(min-width:600px){.topbar-hide-mobile{display:inline;}}
 
 /* ── Live tracker styles ────────────────────────────────────────── */
-.tracker-wrap{max-width:1200px;margin:0 auto;padding:20px;}
-.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:24px;}
-.lb-card{background:#fff;border-radius:14px;border:0.5px solid #e0e0e0;overflow:hidden;}
-.lb-stripe{height:4px;}
-.lb-body{padding:16px;}
-.lb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px;}
-.lb-rank{font-size:calc(10px * var(--tiny,1));font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px;}
-.lb-name{font-size:16px;font-weight:800;letter-spacing:-.01em;}
-.lb-net{font-size:22px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;}
+.tracker-wrap{max-width:75rem;margin:0 auto;padding:1.25rem;}
+.lb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.125rem,1fr));gap:.75rem;margin-bottom:1.5rem;}
+.lb-card{background:#fff;border-radius:.875rem;border:0.5px solid #e0e0e0;overflow:hidden;}
+.lb-stripe{height:.25rem;}
+.lb-body{padding:1rem;}
+.lb-top{display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;margin-bottom:.75rem;}
+.lb-rank{font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.1875rem;}
+.lb-name{font-size:1rem;font-weight:800;letter-spacing:-.01em;}
+.lb-net{font-size:1.375rem;font-weight:800;letter-spacing:-.02em;white-space:nowrap;}
 .lb-net.pos{color:#2e7d32;} .lb-net.neg{color:#c62828;} .lb-net.zero{color:#1a1a1a;}
-.lb-stats{border-top:0.5px solid #f0f0f0;padding-top:10px;display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
-.lb-stat{display:flex;align-items:center;gap:6px;font-size:12px;}
-.lb-stat-icon{width:16px;text-align:center;flex-shrink:0;}
+.lb-stats{border-top:0.5px solid #f0f0f0;padding-top:.625rem;display:flex;flex-direction:column;gap:.4375rem;margin-bottom:.625rem;}
+.lb-stat{display:flex;align-items:center;gap:.375rem;font-size:.75rem;}
+.lb-stat-icon{width:1rem;text-align:center;flex-shrink:0;}
 .lb-stat-label{flex:1;color:#666;font-weight:500;}
-.lb-stat-sub{font-size:calc(10px * var(--tiny,1));color:#bbb;font-weight:400;margin-left:3px;}
-.lb-stat-val{font-size:12px;font-weight:700;white-space:nowrap;}
+.lb-stat-sub{font-size:10px;color:#bbb;font-weight:400;margin-left:.1875rem;}
+.lb-stat-val{font-size:.75rem;font-weight:700;white-space:nowrap;}
 .lb-stat-val.pos{color:#2e7d32;} .lb-stat-val.neg{color:#c62828;} .lb-stat-val.zero{color:#aaa;}
-.lb-teams{border-top:0.5px solid #f0f0f0;padding-top:8px;font-size:11px;color:#888;display:flex;align-items:center;gap:5px;}
-.lb-teams-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
-.tiepot-card{background:#fff;border-radius:14px;border:0.5px solid #e0e0e0;margin-bottom:24px;overflow:hidden;}
-.tiepot-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;}
-.tiepot-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:3px;}
-.tiepot-sub{font-size:12px;color:#aaa;}
-.tiepot-total{font-size:28px;font-weight:800;color:#1a1a1a;letter-spacing:-.02em;}
+.lb-teams{border-top:0.5px solid #f0f0f0;padding-top:.5rem;font-size:max(10px,.6875rem);color:#888;display:flex;align-items:center;gap:.3125rem;}
+.lb-teams-dot{width:.4375rem;height:.4375rem;border-radius:50%;flex-shrink:0;}
+.tiepot-card{background:#fff;border-radius:.875rem;border:0.5px solid #e0e0e0;margin-bottom:1.5rem;overflow:hidden;}
+.tiepot-head{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;}
+.tiepot-label{font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:.1875rem;}
+.tiepot-sub{font-size:.75rem;color:#aaa;}
+.tiepot-total{font-size:1.75rem;font-weight:800;color:#1a1a1a;letter-spacing:-.02em;}
 .tiepot-winners{display:flex;flex-direction:column;gap:0;border-top:0.5px solid #f0f0f0;}
-.tiepot-winner{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:0.5px solid #f5f5f3;}
+.tiepot-winner{display:flex;align-items:center;gap:.625rem;padding:.625rem 1.25rem;border-bottom:0.5px solid #f5f5f3;}
 .tiepot-winner:last-child{border-bottom:none;}
-.tiepot-winner-name{flex:1;font-size:13px;font-weight:600;color:#1a1a1a;}
-.tiepot-winner-count{font-size:12px;color:#aaa;}
-.tiepot-payout{font-size:13px;font-weight:700;color:#2e7d32;}
-.tiepot-bars{padding:12px 20px;border-top:0.5px solid #f0f0f0;}
-.tiepot-row{display:flex;align-items:center;gap:10px;padding:4px 0;font-size:12px;}
-.tiepot-name{font-weight:700;width:80px;white-space:nowrap;}
-.tiepot-bar-wrap{flex:1;height:5px;background:#f0f0f0;border-radius:3px;overflow:hidden;}
-.tiepot-bar{height:5px;border-radius:3px;}
-.tiepot-count{font-size:12px;font-weight:700;width:16px;text-align:right;color:#888;}
-.tiepot-badge{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:1px 6px;border-radius:20px;margin-left:4px;}
+.tiepot-winner-name{flex:1;font-size:.8125rem;font-weight:600;color:#1a1a1a;}
+.tiepot-winner-count{font-size:.75rem;color:#aaa;}
+.tiepot-payout{font-size:.8125rem;font-weight:700;color:#2e7d32;}
+.tiepot-bars{padding:.75rem 1.25rem;border-top:0.5px solid #f0f0f0;}
+.tiepot-row{display:flex;align-items:center;gap:.625rem;padding:.25rem 0;font-size:.75rem;}
+.tiepot-name{font-weight:700;width:5rem;white-space:nowrap;}
+.tiepot-bar-wrap{flex:1;height:.3125rem;background:#f0f0f0;border-radius:.1875rem;overflow:hidden;}
+.tiepot-bar{height:.3125rem;border-radius:.1875rem;}
+.tiepot-count{font-size:.75rem;font-weight:700;width:1rem;text-align:right;color:#888;}
+.tiepot-badge{font-size:10px;font-weight:700;padding:1px .375rem;border-radius:1.25rem;margin-left:.25rem;}
 .tiepot-most{background:#f9a825;color:#1a1a1a;} .tiepot-least{background:#1565c0;color:#fff;} .tiepot-clinched{background:#15803d;color:#fff;}
-.groups-grid{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:24px;}
+.groups-grid{display:grid;grid-template-columns:1fr;gap:.875rem;margin-bottom:1.5rem;}
 @media(min-width:820px){.groups-grid{grid-template-columns:1fr 1fr;}}
 @media(min-width:1200px){.groups-grid{grid-template-columns:1fr 1fr 1fr;}}
-.group-card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;}
-.group-card-hdr{padding:8px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;background:#fafafa;border-bottom:0.5px solid #e0e0e0;}
-.group-table{width:100%;border-collapse:collapse;font-size:11px;table-layout:fixed;}
-.group-table th{padding:4px 6px;color:#aaa;font-weight:700;font-size:calc(10px * var(--tiny,1));text-align:center;border-bottom:0.5px solid #f0f0f0;}
-.group-table td{padding:5px 6px;border-top:0.5px solid #f5f5f3;text-align:center;vertical-align:middle;}
-.grp-scenarios{border-top:0.5px solid #eee;background:#fcfcfb;padding:7px 12px 9px;display:flex;flex-direction:column;gap:4px;}
-.grp-scn-hint{font-size:calc(8.5px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#b0b5be;}
-.grp-scn-odds-note{font-weight:600;color:#cdd2d8;margin-left:4px;}
-.grp-scn-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;}
-.grp-scn-name{font-weight:600;color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:flex;align-items:baseline;gap:6px;}
-.grp-scn-adv{font-size:calc(9.5px * var(--tiny,1));font-weight:700;color:#15803d;white-space:nowrap;flex-shrink:0;}
-.grp-scn-pills{display:inline-flex;gap:6px;flex-shrink:0;align-items:flex-start;}
-.grp-pill-col{display:inline-flex;flex-direction:column;align-items:center;gap:1px;width:20px;flex-shrink:0;}
-.grp-pill-pct{font-size:calc(7.5px * var(--tiny,1));font-weight:600;color:#9aa0a8;font-variant-numeric:tabular-nums;line-height:1;text-align:center;}
-.grp-pill{display:inline-flex;align-items:center;justify-content:center;width:16px;height:15px;border-radius:3px;font-size:calc(9px * var(--tiny,1));font-weight:800;box-sizing:border-box;line-height:1;}
-.grp-dot{display:inline-block;width:8px;height:8px;border-radius:2px;}
-.grp-live{border-top:0.5px solid #f3d9cc;background:#fff8f4;padding:7px 12px 8px;display:flex;flex-direction:column;gap:2px;}
-.grp-live-hdr{font-size:calc(8.5px * var(--tiny,1));font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#e65100;display:flex;align-items:center;gap:5px;margin-bottom:2px;flex-wrap:wrap;}
-.grp-live-dot{width:6px;height:6px;border-radius:50%;background:#e65100;animation:livePulse 1.2s infinite;flex-shrink:0;}
+.group-card{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;}
+.group-card-hdr{padding:.5rem .875rem;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;background:#fafafa;border-bottom:0.5px solid #e0e0e0;}
+.group-table{width:100%;border-collapse:collapse;font-size:max(10px,.6875rem);table-layout:fixed;}
+.group-table th{padding:.25rem .375rem;color:#aaa;font-weight:700;font-size:10px;text-align:center;border-bottom:0.5px solid #f0f0f0;}
+.group-table td{padding:.3125rem .375rem;border-top:0.5px solid #f5f5f3;text-align:center;vertical-align:middle;}
+.grp-scenarios{border-top:0.5px solid #eee;background:#fcfcfb;padding:.4375rem .75rem .5625rem;display:flex;flex-direction:column;gap:.25rem;}
+.grp-scn-hint{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#b0b5be;}
+.grp-scn-odds-note{font-weight:600;color:#cdd2d8;margin-left:.25rem;}
+.grp-scn-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:max(10px,.6875rem);}
+.grp-scn-name{font-weight:600;color:#444;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:flex;align-items:baseline;gap:.375rem;}
+.grp-scn-adv{font-size:9.5px;font-weight:700;color:#15803d;white-space:nowrap;flex-shrink:0;}
+.grp-scn-pills{display:inline-flex;gap:.375rem;flex-shrink:0;align-items:flex-start;}
+.grp-pill-col{display:inline-flex;flex-direction:column;align-items:center;gap:1px;width:1.25rem;flex-shrink:0;}
+.grp-pill-pct{font-size:7.5px;font-weight:600;color:#9aa0a8;font-variant-numeric:tabular-nums;line-height:1;text-align:center;}
+.grp-pill{display:inline-flex;align-items:center;justify-content:center;width:1rem;height:.9375rem;border-radius:.1875rem;font-size:9px;font-weight:800;box-sizing:border-box;line-height:1;}
+.grp-dot{display:inline-block;width:.5rem;height:.5rem;border-radius:2px;}
+.grp-live{border-top:0.5px solid #f3d9cc;background:#fff8f4;padding:.4375rem .75rem .5rem;display:flex;flex-direction:column;gap:2px;}
+.grp-live-hdr{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#e65100;display:flex;align-items:center;gap:.3125rem;margin-bottom:2px;flex-wrap:wrap;}
+.grp-live-dot{width:.375rem;height:.375rem;border-radius:50%;background:#e65100;animation:livePulse 1.2s infinite;flex-shrink:0;}
 .grp-live-score{font-weight:600;text-transform:none;letter-spacing:0;color:#b85c2a;}
-.grp-live-row{display:flex;align-items:center;gap:6px;font-size:11px;padding:1px 0;}
+.grp-live-row{display:flex;align-items:center;gap:.375rem;font-size:max(10px,.6875rem);padding:1px 0;}
 .grp-live-row.q .glv-name{font-weight:700;color:#15803d;}
 .grp-live-row.t3 .glv-name{font-weight:600;color:#b45309;}
 .grp-live-row.out .glv-name{color:#aab0ba;text-decoration:line-through;font-weight:500;}
-.glv-rank{width:12px;text-align:center;font-size:calc(9px * var(--tiny,1));color:#bbb;font-weight:600;flex-shrink:0;}
-.glv-mv{width:10px;text-align:center;font-size:calc(9px * var(--tiny,1));flex-shrink:0;}
+.glv-rank{width:.75rem;text-align:center;font-size:9px;color:#bbb;font-weight:600;flex-shrink:0;}
+.glv-mv{width:.625rem;text-align:center;font-size:9px;flex-shrink:0;}
 .glv-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:#333;}
 .glv-pts{font-weight:700;color:#333;flex-shrink:0;}
-.glv-lbl{font-size:calc(7px * var(--tiny,1));color:#bbb;font-weight:500;margin-left:1px;}
-.glv-gd{width:26px;text-align:right;font-size:calc(10px * var(--tiny,1));color:#888;flex-shrink:0;}
-.third-race-card{margin-top:18px;background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;width:100%;}
-.third-race-hdr{padding:9px 14px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;background:#fafafa;border-bottom:0.5px solid #e0e0e0;}
-.third-race-hdr span{font-size:calc(10px * var(--tiny,1));font-weight:400;color:#bbb;text-transform:none;letter-spacing:0;margin-left:4px;}
-.third-race-list{padding:4px 0;}
-.third-race-row{display:flex;align-items:center;gap:7px;padding:5px 14px;font-size:12px;}
+.glv-lbl{font-size:7px;color:#bbb;font-weight:500;margin-left:1px;}
+.glv-gd{width:1.625rem;text-align:right;font-size:10px;color:#888;flex-shrink:0;}
+.third-race-card{margin-top:1.125rem;background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;width:100%;}
+.third-race-hdr{padding:.5625rem .875rem;font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;background:#fafafa;border-bottom:0.5px solid #e0e0e0;}
+.third-race-hdr span{font-size:10px;font-weight:400;color:#bbb;text-transform:none;letter-spacing:0;margin-left:.25rem;}
+.third-race-list{padding:.25rem 0;}
+.third-race-row{display:flex;align-items:center;gap:.4375rem;padding:.3125rem .875rem;font-size:.75rem;}
 .third-race-row.out{opacity:.5;}
-.third-race-row .tr-rank{width:16px;text-align:center;font-size:calc(10px * var(--tiny,1));color:#bbb;font-weight:600;flex-shrink:0;}
+.third-race-row .tr-rank{width:1rem;text-align:center;font-size:10px;color:#bbb;font-weight:600;flex-shrink:0;}
 .third-race-row .tr-name{font-weight:600;color:#1a1a1a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .third-race-row.clinched .tr-name{color:#15803d;}
-.third-race-row .tr-clinch{color:#15803d;font-size:calc(10px * var(--tiny,1));font-weight:800;margin-left:4px;}
-.third-race-row .tr-grp{font-size:calc(9px * var(--tiny,1));font-weight:700;color:#bbb;background:#f2f3f5;border-radius:3px;padding:1px 4px;flex-shrink:0;}
-.third-race-row .tr-prov{color:#d97706;font-size:12px;line-height:1;flex-shrink:0;}
-.third-race-row .tr-stat{margin-left:auto;font-weight:700;color:#333;font-size:12px;flex-shrink:0;min-width:34px;text-align:right;}
-.third-race-row .tr-stat:last-child{margin-left:10px;min-width:30px;}
-.third-race-row .tr-stat-lbl{font-size:calc(8px * var(--tiny,1));font-weight:500;color:#bbb;margin-left:1px;}
-.third-race-cut{display:flex;align-items:center;justify-content:center;margin:2px 14px;border-top:1.5px dashed #16a34a;}
-.third-race-cut span{font-size:calc(8px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#16a34a;background:#fff;padding:0 8px;transform:translateY(-7px);}
-.third-race-foot{padding:7px 14px 9px;font-size:calc(9px * var(--tiny,1));color:#b0b5be;border-top:0.5px solid #f0f0f0;}
-.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:24px;}
-.teams-card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;}
-.teams-card-header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;}
-.teams-card-name{font-size:14px;font-weight:700;}
-.teams-card-net{font-size:13px;font-weight:700;}
+.third-race-row .tr-clinch{color:#15803d;font-size:10px;font-weight:800;margin-left:.25rem;}
+.third-race-row .tr-grp{font-size:9px;font-weight:700;color:#bbb;background:#f2f3f5;border-radius:.1875rem;padding:1px .25rem;flex-shrink:0;}
+.third-race-row .tr-prov{color:#d97706;font-size:.75rem;line-height:1;flex-shrink:0;}
+.third-race-row .tr-stat{margin-left:auto;font-weight:700;color:#333;font-size:.75rem;flex-shrink:0;min-width:2.125rem;text-align:right;}
+.third-race-row .tr-stat:last-child{margin-left:.625rem;min-width:1.875rem;}
+.third-race-row .tr-stat-lbl{font-size:8px;font-weight:500;color:#bbb;margin-left:1px;}
+.third-race-cut{display:flex;align-items:center;justify-content:center;margin:2px .875rem;border-top:1.5px dashed #16a34a;}
+.third-race-cut span{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#16a34a;background:#fff;padding:0 .5rem;transform:translateY(-.4375rem);}
+.third-race-foot{padding:.4375rem .875rem .5625rem;font-size:9px;color:#b0b5be;border-top:0.5px solid #f0f0f0;}
+.teams-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(16.25rem,1fr));gap:.75rem;margin-bottom:1.5rem;}
+.teams-card{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;}
+.teams-card-header{padding:.625rem .875rem;display:flex;align-items:center;justify-content:space-between;}
+.teams-card-name{font-size:.875rem;font-weight:700;}
+.teams-card-net{font-size:.8125rem;font-weight:700;}
 .teams-card-net.pos{color:#2e7d32;} .teams-card-net.neg{color:#c62828;}
-.team-row{display:grid;grid-template-columns:16px 22px 1fr 14px 28px 14px 42px 32px;align-items:center;gap:3px;padding:6px 14px;border-top:0.5px solid #f5f5f3;font-size:12px;}
-.team-name-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px;}
-.team-emoji{font-size:11px;text-align:right;line-height:1;}
-.team-goals{font-size:11px;font-weight:700;color:#2e7d32;text-align:left;white-space:nowrap;}
-.team-record{font-size:calc(10px * var(--tiny,1));color:#aaa;text-align:left;white-space:nowrap;}
-.team-group{font-size:calc(10px * var(--tiny,1));color:#bbb;text-align:right;}
-.match-table-wrap{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:24px;}
-.match-table{width:100%;border-collapse:collapse;font-size:12px;}
-.match-table th{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:8px 12px;border-bottom:0.5px solid #e0e0e0;text-align:left;white-space:nowrap;}
+.team-row{display:grid;grid-template-columns:1rem 1.375rem 1fr .875rem 1.75rem .875rem 2.625rem 2rem;align-items:center;gap:.1875rem;padding:.375rem .875rem;border-top:0.5px solid #f5f5f3;font-size:.75rem;}
+.team-name-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:.375rem;}
+.team-emoji{font-size:max(10px,.6875rem);text-align:right;line-height:1;}
+.team-goals{font-size:max(10px,.6875rem);font-weight:700;color:#2e7d32;text-align:left;white-space:nowrap;}
+.team-record{font-size:10px;color:#aaa;text-align:left;white-space:nowrap;}
+.team-group{font-size:10px;color:#bbb;text-align:right;}
+.match-table-wrap{background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:1.5rem;}
+.match-table{width:100%;border-collapse:collapse;font-size:.75rem;}
+.match-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:.5rem .75rem;border-bottom:0.5px solid #e0e0e0;text-align:left;white-space:nowrap;}
 .match-table th.c,.match-table td.c{text-align:center;}
-.match-table td{padding:7px 12px;border-bottom:0.5px solid #f5f5f3;vertical-align:middle;}
+.match-table td{padding:.4375rem .75rem;border-bottom:0.5px solid #f5f5f3;vertical-align:middle;}
 .match-table tr:last-child td{border-bottom:none;}
 .match-table tr.tie-row td{background:#fffdf0;}
-.score-cell{font-size:14px;font-weight:800;text-align:center;white-space:nowrap;}
-.owner-chip{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;}
+.score-cell{font-size:.875rem;font-weight:800;text-align:center;white-space:nowrap;}
+.owner-chip{display:inline-flex;align-items:center;font-size:max(10px,.6875rem);font-weight:700;padding:2px .5rem;border-radius:1.25rem;white-space:nowrap;}
 .money-pos{color:#2e7d32;font-weight:700;} .money-neg{color:#c62828;font-weight:700;} .money-tie{color:#e65100;font-weight:700;}
-.stage-badge{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:2px 7px;border-radius:20px;background:#f5f5f3;color:#888;}
-.ml{font-size:calc(10px * var(--tiny,1));font-weight:700;color:#1565c0;font-variant-numeric:tabular-nums;}
-.ml-draw{font-size:calc(9px * var(--tiny,1));font-weight:600;color:#9aa0a8;font-variant-numeric:tabular-nums;margin-top:1px;}
-.mct-ml{font-size:calc(10px * var(--tiny,1));font-weight:700;color:#1565c0;font-variant-numeric:tabular-nums;margin-top:1px;}
-.pk-badge{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:2px 6px;border-radius:20px;background:#fff3cd;color:#856404;}
-.tracker-tabs{display:flex;gap:0;border-bottom:1px solid #e8e8e8;margin-bottom:20px;}
-.tracker-tab{padding:8px 22px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.stage-badge{font-size:10px;font-weight:700;padding:2px .4375rem;border-radius:1.25rem;background:#f5f5f3;color:#888;}
+.ml{font-size:10px;font-weight:700;color:#1565c0;font-variant-numeric:tabular-nums;}
+.ml-draw{font-size:9px;font-weight:600;color:#9aa0a8;font-variant-numeric:tabular-nums;margin-top:1px;}
+.mct-ml{font-size:10px;font-weight:700;color:#1565c0;font-variant-numeric:tabular-nums;margin-top:1px;}
+.pk-badge{font-size:10px;font-weight:700;padding:2px .375rem;border-radius:1.25rem;background:#fff3cd;color:#856404;}
+.tracker-tabs{display:flex;gap:0;border-bottom:1px solid #e8e8e8;margin-bottom:1.25rem;}
+.tracker-tab{padding:.5rem 1.375rem;font-size:.8125rem;font-weight:700;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;}
 .tracker-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;}
-.comm-panel{background:#1a1a1a;border-radius:12px;padding:14px 16px;margin-bottom:20px;}
-.comm-label{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:10px;}
-.comm-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
-.refresh-btn{background:#1a1a1a;color:#fff;border:none;font-size:12px;font-weight:600;padding:6px 14px;border-radius:20px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;}
+.comm-panel{background:#1a1a1a;border-radius:.75rem;padding:.875rem 1rem;margin-bottom:1.25rem;}
+.comm-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:.625rem;}
+.comm-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
+.refresh-btn{background:#1a1a1a;color:#fff;border:none;font-size:.75rem;font-weight:600;padding:.375rem .875rem;border-radius:1.25rem;cursor:pointer;display:inline-flex;align-items:center;gap:.3125rem;}
 .refresh-btn:hover{background:#333;} .refresh-btn.spinning svg{animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
 @keyframes livePulse{0%,100%{opacity:1;}50%{opacity:.3;}}
-.updated-txt{font-size:11px;color:#aaa;}
+.updated-txt{font-size:max(10px,.6875rem);color:#aaa;}
 /* Mobile match cards */
 .match-cards{display:none;}
 .match-mobile-sections{display:none;}
-.match-card{background:#fff;border-radius:10px;border:0.5px solid #e0e0e0;padding:11px 13px;margin-bottom:8px;}
+.match-card{background:#fff;border-radius:.625rem;border:0.5px solid #e0e0e0;padding:.6875rem .8125rem;margin-bottom:.5rem;}
 .match-card.tie-card{background:#fffdf0;border-color:#ffe082;}
-.match-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:calc(10px * var(--tiny,1));color:#aaa;}
-.match-card-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;}
-.match-card-team{display:flex;align-items:flex-start;gap:5px;font-size:12px;font-weight:500;min-width:0;}
+.match-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;font-size:10px;color:#aaa;}
+.match-card-teams{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.375rem;}
+.match-card-team{display:flex;align-items:flex-start;gap:.3125rem;font-size:.75rem;font-weight:500;min-width:0;}
 .match-card-team.away{flex-direction:row-reverse;}
 .mct-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;}
 .match-card-team.away .mct-info{text-align:right;align-items:flex-end;}
 .mct-name{white-space:normal;line-height:1.3;word-break:normal;}
-.mct-owner{font-size:calc(10px * var(--tiny,1));font-weight:700;line-height:1;}
-.match-card-score{font-size:18px;font-weight:800;text-align:center;white-space:nowrap;flex-shrink:0;}
-.match-card-footer{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-top:8px;padding-top:6px;border-top:0.5px solid #f0f0f0;}
+.mct-owner{font-size:10px;font-weight:700;line-height:1;}
+.match-card-score{font-size:1.125rem;font-weight:800;text-align:center;white-space:nowrap;flex-shrink:0;}
+.match-card-footer{display:flex;gap:.625rem;flex-wrap:wrap;font-size:max(10px,.6875rem);margin-top:.5rem;padding-top:.375rem;border-top:0.5px solid #f0f0f0;}
 
 @media(max-width:600px){
   .match-table-wrap{display:none;}
   .match-cards{display:block;}
   .match-mobile-sections{display:block;}
   .lb-grid{grid-template-columns:1fr;}
-  .tracker-wrap{padding:12px;}
+  .tracker-wrap{padding:.75rem;}
   .tracker-tabs{flex-wrap:wrap;}
-  .tracker-tab{flex:1;padding:8px 6px;font-size:11px;text-align:center;white-space:nowrap;}
-  .tracker-tabs-refresh{width:100%;margin-left:0!important;border-top:0.5px solid #f0f0f0;padding:8px 0 4px;justify-content:flex-end;}
+  .tracker-tab{flex:1;padding:.5rem .375rem;font-size:max(10px,.6875rem);text-align:center;white-space:nowrap;}
+  .tracker-tabs-refresh{width:100%;margin-left:0!important;border-top:0.5px solid #f0f0f0;padding:.5rem 0 .25rem;justify-content:flex-end;}
 }
 </style>
 <script src="people.js"></script>
@@ -324,23 +323,23 @@ body{background:var(--nu-paper);color:var(--nu-ink);}
 
 /* Topbar */
 .sitebar{background:var(--nu);}
-.sitebar .sb-title{font-family:var(--nu-serif);font-weight:400;font-size:16px;letter-spacing:.01em;}
+.sitebar .sb-title{font-family:var(--nu-serif);font-weight:400;font-size:1rem;letter-spacing:.01em;}
 .sitebar .sb-home{color:var(--nu-light);}
 .sitebar .sb-btn{border-color:var(--nu-deep);color:var(--nu-light);}
 .sitebar .sb-btn:hover{border-color:var(--nu-mid);color:#fff;}
 .sitebar .sb-btn.active{background:var(--nu-gold);border-color:var(--nu-gold);color:#402D00;}
 
 /* Tabs → segmented control */
-.tracker-tabs{background:#EFEBF5;border-radius:10px;padding:3px;border-bottom:none;gap:2px;display:inline-flex;margin-bottom:20px;}
-.tracker-tab{padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--nu-body);border-bottom:none;margin-bottom:0;border-radius:8px;}
+.tracker-tabs{background:#EFEBF5;border-radius:.625rem;padding:.1875rem;border-bottom:none;gap:2px;display:inline-flex;margin-bottom:1.25rem;}
+.tracker-tab{padding:.375rem .875rem;font-size:.78125rem;font-weight:600;color:var(--nu-body);border-bottom:none;margin-bottom:0;border-radius:.5rem;}
 .tracker-tab.active{color:#fff;background:var(--nu);border-bottom:none;}
 
 /* Cards */
-.card,.lb-card,.tiepot-card,.group-card,.teams-card,.third-race-card,.grp-live,.match-table-wrap,.match-card{border-color:var(--nu-tint);border-radius:14px;}
-.lb-stripe{height:3px;}
-.lb-rank{font-family:var(--nu-serif);font-size:12px;font-weight:400;color:var(--nu-light);letter-spacing:.04em;}
+.card,.lb-card,.tiepot-card,.group-card,.teams-card,.third-race-card,.grp-live,.match-table-wrap,.match-card{border-color:var(--nu-tint);border-radius:.875rem;}
+.lb-stripe{height:.1875rem;}
+.lb-rank{font-family:var(--nu-serif);font-size:.75rem;font-weight:400;color:var(--nu-light);letter-spacing:.04em;}
 .lb-name{font-weight:700;color:var(--nu-ink);}
-.lb-net{font-family:var(--nu-serif);font-weight:400;font-size:23px;}
+.lb-net{font-family:var(--nu-serif);font-weight:400;font-size:1.4375rem;}
 .lb-stats{border-top-color:var(--nu-hair);}
 .lb-stat-label{color:var(--nu-body);}
 .lb-stat-sub{color:var(--nu-light);}
@@ -360,7 +359,7 @@ body{background:var(--nu-paper);color:var(--nu-ink);}
 /* Tables & badges */
 .match-table th{color:var(--nu-light);border-bottom-color:var(--nu-tint);}
 .match-table td{border-bottom-color:var(--nu-hair);}
-.score-cell{font-family:var(--nu-serif);font-weight:400;font-size:15px;}
+.score-cell{font-family:var(--nu-serif);font-weight:400;font-size:.9375rem;}
 .stage-badge{background:var(--nu-hair);color:var(--nu-mid);}
 .pk-badge{background:var(--nu-gold);color:#402D00;}
 .ml,.mct-ml{color:var(--nu-mid);}
@@ -389,23 +388,23 @@ body{background:var(--nu-paper);color:var(--nu-ink);}
 
 
 <div class="modal-bg" id="comm-pw-modal" style="display:none;">
-  <div class="modal" style="max-width:360px;">
+  <div class="modal" style="max-width:22.5rem;">
     <h3>Commissioner Mode</h3>
     <div class="modal-sub">Enter the commissioner password</div>
-    <input type="password" id="comm-pw-input" placeholder="password" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;margin-bottom:12px;" onkeydown="if(event.key==='Enter')checkCommPw()">
-    <div style="display:flex;gap:8px;">
+    <input type="password" id="comm-pw-input" placeholder="password" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;margin-bottom:.75rem;" onkeydown="if(event.key==='Enter')checkCommPw()">
+    <div style="display:flex;gap:.5rem;">
       <button class="btn btn-green" onclick="checkCommPw()">Enter</button>
       <button class="btn btn-outline" onclick="document.getElementById('comm-pw-modal').style.display='none'">Cancel</button>
     </div>
-    <div id="comm-pw-error" style="font-size:12px;color:#e53935;margin-top:8px;min-height:16px;"></div>
+    <div id="comm-pw-error" style="font-size:.75rem;color:#e53935;margin-top:.5rem;min-height:1rem;"></div>
   </div>
 </div>
 
 <div class="modal-bg" id="reset-modal" style="display:none;">
   <div class="modal">
     <h3>Reset Draft?</h3>
-    <p style="color:#888;font-size:13px;margin-bottom:20px;">Wipes all picks and returns to setup. Cannot be undone.</p>
-    <div style="display:flex;gap:8px;">
+    <p style="color:#888;font-size:.8125rem;margin-bottom:1.25rem;">Wipes all picks and returns to setup. Cannot be undone.</p>
+    <div style="display:flex;gap:.5rem;">
       <button class="btn btn-red" onclick="doReset()">Yes, Reset</button>
       <button class="btn btn-outline" onclick="document.getElementById('reset-modal').style.display='none'">Cancel</button>
     </div>
@@ -432,59 +431,59 @@ body{background:var(--nu-paper);color:var(--nu-ink);}
 <div class="modal-bg" id="match-modal" style="display:none;">
   <div class="modal">
     <h3>Add / Edit Match</h3>
-    <div class="form-group"><label>Match ID (unique, no spaces)</label><input type="text" id="m-id" placeholder="e.g. grpA_1" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div class="form-group"><label>Home Team</label><select id="m-home" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:13px;font-family:inherit;"><option value="">— Select —</option></select></div>
-      <div class="form-group"><label>Away Team</label><select id="m-away" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:13px;font-family:inherit;"><option value="">— Select —</option></select></div>
+    <div class="form-group"><label>Match ID (unique, no spaces)</label><input type="text" id="m-id" placeholder="e.g. grpA_1" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group"><label>Home Team</label><select id="m-home" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.8125rem;font-family:inherit;"><option value="">— Select —</option></select></div>
+      <div class="form-group"><label>Away Team</label><select id="m-away" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.8125rem;font-family:inherit;"><option value="">— Select —</option></select></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-      <div class="form-group"><label>Home Score</label><input type="number" id="m-hscore" min="0" value="0" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;"></div>
-      <div class="form-group"><label>Away Score</label><input type="number" id="m-ascore" min="0" value="0" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <div class="form-group"><label>Home Score</label><input type="number" id="m-hscore" min="0" value="0" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;"></div>
+      <div class="form-group"><label>Away Score</label><input type="number" id="m-ascore" min="0" value="0" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;"></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
       <div class="form-group"><label>Stage</label>
-        <select id="m-stage" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:13px;font-family:inherit;">
+        <select id="m-stage" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.8125rem;font-family:inherit;">
           <option value="group">Group Stage</option><option value="r32">Round of 32</option><option value="r16">Round of 16</option>
           <option value="qf">Quarterfinal</option><option value="sf">Semifinal</option><option value="final">Final</option>
         </select>
       </div>
       <div class="form-group"><label>Status</label>
-        <select id="m-status" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:13px;font-family:inherit;">
+        <select id="m-status" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.8125rem;font-family:inherit;">
           <option value="final">Final</option><option value="live">Live</option><option value="scheduled">Scheduled</option>
         </select>
       </div>
     </div>
     <div class="form-group"><label>Date / Time (local)</label>
-      <input type="datetime-local" id="m-date" style="width:100%;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;">
+      <input type="datetime-local" id="m-date" style="width:100%;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;">
     </div>
     <div class="form-group">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;font-size:13px;font-weight:500;letter-spacing:0;">
-        <input type="checkbox" id="m-pk" style="width:16px;height:16px;">
+      <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;text-transform:none;font-size:.8125rem;font-weight:500;letter-spacing:0;">
+        <input type="checkbox" id="m-pk" style="width:1rem;height:1rem;">
         <span>Went to Penalty Shootout (triggers tie side-pot)</span>
       </label>
     </div>
-    <div style="display:flex;gap:8px;margin-top:4px;">
+    <div style="display:flex;gap:.5rem;margin-top:.25rem;">
       <button class="btn btn-green" onclick="submitMatch()">Save Match</button>
       <button class="btn btn-outline" onclick="document.getElementById('match-modal').style.display='none'">Cancel</button>
     </div>
-    <div id="match-error" style="font-size:12px;color:#e53935;margin-top:8px;min-height:16px;"></div>
+    <div id="match-error" style="font-size:.75rem;color:#e53935;margin-top:.5rem;min-height:1rem;"></div>
   </div>
 </div>
 
 <!-- Elimination override modal -->
 <div class="modal-bg" id="elim-modal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal" style="max-width:32.5rem;">
     <h3>Manage Eliminations</h3>
     <div class="modal-sub">Override auto-computed elimination status for any team. Auto = derived from knockout match results.</div>
-    <div id="elim-modal-body" style="display:flex;flex-direction:column;gap:4px;max-height:55vh;overflow-y:auto;"></div>
-    <div style="margin-top:16px;text-align:right;"><button class="btn btn-outline" onclick="document.getElementById('elim-modal').style.display='none'">Close</button></div>
+    <div id="elim-modal-body" style="display:flex;flex-direction:column;gap:.25rem;max-height:55vh;overflow-y:auto;"></div>
+    <div style="margin-top:1rem;text-align:right;"><button class="btn btn-outline" onclick="document.getElementById('elim-modal').style.display='none'">Close</button></div>
   </div>
 </div>
 
 <!-- Rules modal -->
 <div class="modal-bg" id="rules-modal" style="display:none;" onclick="if(event.target===this)this.style.display='none'">
-  <div class="modal" style="max-width:560px;max-height:85vh;overflow-y:auto;">
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;">
+  <div class="modal" style="max-width:35rem;max-height:85vh;overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.625rem;">
       <h3 style="margin:0;">Scoring Rules</h3>
       <button class="btn btn-sm btn-outline" onclick="document.getElementById('rules-modal').style.display='none'">Close</button>
     </div>
@@ -549,17 +548,17 @@ const SLUG = params.get('slug');
 
 if (!SLUG) {
   document.getElementById('screen').innerHTML = `
-    <div class="main-narrow" style="padding-top:80px;">
+    <div class="main-narrow" style="padding-top:5rem;">
       <div class="card" style="text-align:center;">
-        <div style="font-size:32px;margin-bottom:8px;">⚽</div>
-        <h2 style="font-size:20px;font-weight:700;margin-bottom:6px;">WC2026 Draft</h2>
-        <p style="font-size:13px;color:#888;margin-bottom:24px;">Enter a draft slug to continue.</p>
-        <div style="display:flex;gap:8px;max-width:320px;margin:0 auto;">
-          <input id="slug-input" type="text" placeholder="e.g. wc2026" style="flex:1;border:1px solid #ddd;border-radius:7px;padding:9px 12px;font-size:14px;font-family:inherit;"
+        <div style="font-size:2rem;margin-bottom:.5rem;">⚽</div>
+        <h2 style="font-size:1.25rem;font-weight:700;margin-bottom:.375rem;">WC2026 Draft</h2>
+        <p style="font-size:.8125rem;color:#888;margin-bottom:1.5rem;">Enter a draft slug to continue.</p>
+        <div style="display:flex;gap:.5rem;max-width:20rem;margin:0 auto;">
+          <input id="slug-input" type="text" placeholder="e.g. wc2026" style="flex:1;border:1px solid #ddd;border-radius:.4375rem;padding:.5625rem .75rem;font-size:.875rem;font-family:inherit;"
             onkeydown="if(event.key==='Enter')goToSlug()">
           <button class="btn btn-green" onclick="goToSlug()">Go →</button>
         </div>
-        <div id="slug-error" style="font-size:12px;color:#c62828;margin-top:8px;min-height:16px;"></div>
+        <div id="slug-error" style="font-size:.75rem;color:#c62828;margin-top:.5rem;min-height:1rem;"></div>
       </div>
     </div>`;
   window.goToSlug = function() {
@@ -701,7 +700,7 @@ function renderSetup() {
   document.getElementById('screen').innerHTML = `
     <div class="main-narrow">
       <div class="card">
-        <h2 style="font-size:22px;font-weight:700;margin-bottom:20px;">Commissioner Setup</h2>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:1.25rem;">Commissioner Setup</h2>
         <div class="form-group"><label>Draft name</label>
           <input type="text" id="s-name" placeholder="e.g. WC2026 Pool" value="${draft?.name||''}"></div>
         <div class="form-group"><label>Participants</label>
@@ -732,23 +731,23 @@ function renderLobby() {
   const snakePreview = previewOrder ? (() => {
     const fwd = previewOrder, rev = [...previewOrder].reverse();
     return [fwd, rev, fwd].flatMap(r => r).slice(0, 10)
-      .map((o, i) => `<span style="color:${color(o)};font-weight:600;font-size:11px;">${i+1}. ${o}</span>`).join(' → ');
+      .map((o, i) => `<span style="color:${color(o)};font-weight:600;font-size:max(10px,.6875rem);">${i+1}. ${o}</span>`).join(' → ');
   })() : '';
 
   document.getElementById('screen').innerHTML = `
     <div class="main-narrow">
       <div class="card">
-        <h2 style="font-size:22px;font-weight:700;margin-bottom:6px;">${draft.name}</h2>
-        <p style="color:#888;font-size:13px;margin-bottom:18px;">Share: <code style="background:#f5f5f3;padding:2px 6px;border-radius:4px;font-size:11px;">${location.href}</code></p>
-        <div style="margin-bottom:16px;">${ownerList.map(o =>
-          `<div class="owner-item"><div style="width:8px;height:8px;border-radius:50%;background:${color(o)}"></div>
+        <h2 style="font-size:1.375rem;font-weight:700;margin-bottom:.375rem;">${draft.name}</h2>
+        <p style="color:#888;font-size:.8125rem;margin-bottom:1.125rem;">Share: <code style="background:#f5f5f3;padding:2px .375rem;border-radius:.25rem;font-size:max(10px,.6875rem);">${location.href}</code></p>
+        <div style="margin-bottom:1rem;">${ownerList.map(o =>
+          `<div class="owner-item"><div style="width:.5rem;height:.5rem;border-radius:50%;background:${color(o)}"></div>
            <span style="color:${color(o)};font-weight:700;">${o}</span></div>`).join('')}</div>
-        <div style="font-size:12px;color:#888;margin-bottom:8px;">${Math.floor(48/ownerList.length)*ownerList.length} teams · ${ownerList.length} participants · ${Math.floor(48/ownerList.length)} per person · snake draft</div>
-        <button class="btn btn-outline" style="width:100%;margin-bottom:6px;" onclick="genOrder()">${previewOrder?'Re-randomize':'Randomize'} Pick Order</button>
+        <div style="font-size:.75rem;color:#888;margin-bottom:.5rem;">${Math.floor(48/ownerList.length)*ownerList.length} teams · ${ownerList.length} participants · ${Math.floor(48/ownerList.length)} per person · snake draft</div>
+        <button class="btn btn-outline" style="width:100%;margin-bottom:.375rem;" onclick="genOrder()">${previewOrder?'Re-randomize':'Randomize'} Pick Order</button>
         ${previewOrder ? `<div class="order-preview">${previewOrder.map((o,i)=>`<span style="color:${color(o)};font-weight:700;">${i+1}. ${o}</span>`).join('  ')}</div>` : ''}
-        ${snakePreview ? `<div style="font-size:11px;color:#888;margin-top:6px;margin-bottom:4px;">Snake preview: ${snakePreview} →…</div>` : ''}
-        <button class="btn btn-green" style="width:100%;padding:12px;margin-top:16px;" onclick="startDraft()" ${canStart?'':'disabled'}>${canStart?'Start Draft →':'Randomize pick order first'}</button>
-        <button class="btn btn-outline btn-sm" style="margin-top:16px;color:#c62828;border-color:#eee;" onclick="document.getElementById('reset-modal').style.display='flex'">Reset to Setup</button>
+        ${snakePreview ? `<div style="font-size:max(10px,.6875rem);color:#888;margin-top:.375rem;margin-bottom:.25rem;">Snake preview: ${snakePreview} →…</div>` : ''}
+        <button class="btn btn-green" style="width:100%;padding:.75rem;margin-top:1rem;" onclick="startDraft()" ${canStart?'':'disabled'}>${canStart?'Start Draft →':'Randomize pick order first'}</button>
+        <button class="btn btn-outline btn-sm" style="margin-top:1rem;color:#c62828;border-color:#eee;" onclick="document.getElementById('reset-modal').style.display='flex'">Reset to Setup</button>
       </div>
     </div>`;
 }
@@ -787,7 +786,7 @@ function renderDraft() {
       return `<div class="pick-item ${done?'done':current?'current':'upcoming'}">
         <span class="pick-num">${i+1}</span>
         <span style="color:${done?'#aaa':color(p.owner)};font-weight:${current?'700':'500'}">${p.owner}</span>
-        <span style="font-size:calc(10px * var(--tiny,1));color:#ccc;margin-left:auto;">R${p.round}</span>
+        <span style="font-size:10px;color:#ccc;margin-left:auto;">R${p.round}</span>
       </div>`;
     }).join('');
 
@@ -837,7 +836,7 @@ function renderDraft() {
             style="${isPicked?`border-color:${ownerColor};background:${ownerColor}18;`:''}" >
             <span class="team-flag">${flagImg(WC_FLAGS[name])}</span>
             <span class="team-name">${name}</span>
-            ${isPicked?`<span style="font-size:calc(9px * var(--tiny,1));font-weight:700;color:${ownerColor};flex-shrink:0;">${owner}</span>`:''}
+            ${isPicked?`<span style="font-size:9px;font-weight:700;color:${ownerColor};flex-shrink:0;">${owner}</span>`:''}
           </div>`;
         }).join('')}
       </div>
@@ -855,7 +854,7 @@ function renderDraft() {
           <span class="team-flag">${flagImg(WC_FLAGS[t.name])}</span>
           <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.name}</span>
         </div>`).join('')}
-      ${picks.length > maxShow ? `<div style="font-size:11px;color:#aaa;padding:4px 10px;">+${picks.length-maxShow} more</div>` : ''}
+      ${picks.length > maxShow ? `<div style="font-size:max(10px,.6875rem);color:#aaa;padding:.25rem .625rem;">+${picks.length-maxShow} more</div>` : ''}
       ${picks.length === 0 ? `<div class="roster-team empty">No picks yet</div>` : ''}
     </div>`;
   }).join('');
@@ -864,10 +863,10 @@ function renderDraft() {
     <div class="main draft-screen">
       <div class="header-bar">
         <div>
-          <div style="font-size:11px;color:#888;">${cur?`Round ${cur.round} · Pick ${globalIdx+1} of ${seq.length}`:''}</div>
-          <div style="font-size:17px;font-weight:700;color:${cur?color(cur.owner):'#2e7d32'}">${cur?`${cur.owner} is on the clock`:'Draft complete!'}</div>
+          <div style="font-size:max(10px,.6875rem);color:#888;">${cur?`Round ${cur.round} · Pick ${globalIdx+1} of ${seq.length}`:''}</div>
+          <div style="font-size:1.0625rem;font-weight:700;color:${cur?color(cur.owner):'#2e7d32'}">${cur?`${cur.owner} is on the clock`:'Draft complete!'}</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;">
           <button class="btn btn-sm btn-outline" onclick="doUndo()" ${globalIdx>0||draft.status==='complete'?'':'disabled'} style="color:#1a1a1a;border-color:#ccc;">↩ Undo</button>
           <button class="btn btn-sm btn-outline" onclick="doRedo()" style="color:#1a1a1a;border-color:#ccc;">↪ Redo</button>
           ${cur && selectedTeam ? `<button class="btn btn-sm btn-green" onclick="confirmPick()">Pick ${selectedTeam.name}</button>` : `<button class="btn btn-sm btn-green" disabled>Select a team</button>`}
@@ -885,16 +884,16 @@ function renderDraft() {
           <div class="section-hdr">Pick Order</div>
           <div id="pick-order-list">${pickOrderHtml}</div>
         </div>
-        <div class="card draft-col active" style="padding:12px;">
+        <div class="card draft-col active" style="padding:.75rem;">
           <input class="pool-search" id="search-input" placeholder="Search teams…" value="${searchQuery}" oninput="onSearch(this.value)">
           <div class="team-grid-wrap">${groupPillsHtml}${groupHtml}</div>
         </div>
-        <div class="card draft-col active" style="padding:10px;">
+        <div class="card draft-col active" style="padding:.625rem;">
           <div class="section-hdr">Rosters (${Object.values(draft.picks||{}).reduce((s,a)=>s+(a?.length||0),0)}/${draft.pickSequence?.length||0} picked)</div>
           <div class="roster-grid-wrap"><div class="roster-grid">${rosterHtml}</div></div>
         </div>
       </div>
-      <div id="draft-rules-panel" style="display:none;overflow-y:auto;padding:12px 0;">${rulesHtml()}</div>
+      <div id="draft-rules-panel" style="display:none;overflow-y:auto;padding:.75rem 0;">${rulesHtml()}</div>
     </div>`;
 
   // Restore scrolls
@@ -1296,11 +1295,11 @@ function renderTracker() {
   document.getElementById('tb-title').textContent = '⚽ ' + (draft?.name || 'WC2026').replace(/world cup/i,'WC');
   const el = document.getElementById('screen');
   if (!wcLiveData) {
-    el.innerHTML = `<div class="tracker-wrap"><div style="text-align:center;padding:60px 20px;color:#888;">
-      <div style="font-size:32px;margin-bottom:12px;">⚽</div>
-      <div style="font-size:18px;font-weight:700;margin-bottom:6px;">Waiting for match data</div>
-      <div style="font-size:13px;color:#aaa;">Scores will appear here once matches are played.</div>
-      ${isComm?`<div style="margin-top:20px;"><button class="btn btn-sm btn-outline" onclick="seedMatches()" style="color:#e65100;border-color:#e65100;">⚡ Seed Matches</button></div>`:''}
+    el.innerHTML = `<div class="tracker-wrap"><div style="text-align:center;padding:3.75rem 1.25rem;color:#888;">
+      <div style="font-size:2rem;margin-bottom:.75rem;">⚽</div>
+      <div style="font-size:1.125rem;font-weight:700;margin-bottom:.375rem;">Waiting for match data</div>
+      <div style="font-size:.8125rem;color:#aaa;">Scores will appear here once matches are played.</div>
+      ${isComm?`<div style="margin-top:1.25rem;"><button class="btn btn-sm btn-outline" onclick="seedMatches()" style="color:#e65100;border-color:#e65100;">⚡ Seed Matches</button></div>`:''}
     </div></div>`;
     return;
   }
@@ -1400,7 +1399,7 @@ function renderTracker() {
   // Commissioner panel
   const commHtml = isComm ? `<div class="comm-panel"><div class="comm-label">Commissioner Controls</div><div class="comm-actions">
     <button class="refresh-btn" id="refresh-btn" onclick="refreshScores()">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Refresh Scores
+      <svg width="0.75rem" height="0.75rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Refresh Scores
     </button>
     <button class="btn btn-sm btn-amber" onclick="openMatchModal()">+ Add / Edit Match</button>
     <button class="btn btn-sm btn-outline" onclick="refreshDateFromESPN()" style="color:#1565c0;border-color:#1565c0;">📡 Refresh Date from ESPN</button>
@@ -1457,10 +1456,10 @@ function renderTracker() {
   // Leaderboard
   const fmtStat = v=>v===0?'$0':(v>0?'+$':'-$')+Math.abs(v);
   const cls = v=>v>0?'pos':v<0?'neg':'zero';
-  const lbHtml = `<div style="display:flex;justify-content:flex-end;margin-bottom:10px;">
-    <div style="display:flex;gap:0;border:0.5px solid #e0e0e0;border-radius:8px;overflow:hidden;">
-      <button onclick="window.setLbSort('net')" style="padding:5px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;background:${lbSort==='net'?'#1a1a1a':'#fff'};color:${lbSort==='net'?'#fff':'#888'};">Net $</button>
-      <button onclick="window.setLbSort('draft')" style="padding:5px 14px;font-size:12px;font-weight:600;border:none;cursor:pointer;border-left:0.5px solid #e0e0e0;background:${lbSort==='draft'?'#1a1a1a':'#fff'};color:${lbSort==='draft'?'#fff':'#888'};">Draft Order</button>
+  const lbHtml = `<div style="display:flex;justify-content:flex-end;margin-bottom:.625rem;">
+    <div style="display:flex;gap:0;border:0.5px solid #e0e0e0;border-radius:.5rem;overflow:hidden;">
+      <button onclick="window.setLbSort('net')" style="padding:.3125rem .875rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;background:${lbSort==='net'?'#1a1a1a':'#fff'};color:${lbSort==='net'?'#fff':'#888'};">Net $</button>
+      <button onclick="window.setLbSort('draft')" style="padding:.3125rem .875rem;font-size:.75rem;font-weight:600;border:none;cursor:pointer;border-left:0.5px solid #e0e0e0;background:${lbSort==='draft'?'#1a1a1a':'#fff'};color:${lbSort==='draft'?'#fff':'#888'};">Draft Order</button>
     </div>
   </div>
   <div class="lb-grid">${ranked.map((p,i)=>{
@@ -1480,17 +1479,17 @@ function renderTracker() {
           <div>
             <div class="lb-rank">#${i+1}</div>
             <div class="lb-name" style="color:${color(p)}">${p}</div>
-            ${(()=>{const pk=draft?.pickOrder?draft.pickOrder.indexOf(p)+1:0;return pk?`<div style="font-size:calc(10px * var(--tiny,1));color:#bbb;margin-top:2px;font-weight:500;">Pick #${pk}</div>`:''})()}
+            ${(()=>{const pk=draft?.pickOrder?draft.pickOrder.indexOf(p)+1:0;return pk?`<div style="font-size:10px;color:#bbb;margin-top:2px;font-weight:500;">Pick #${pk}</div>`:''})()}
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;">
             <div class="lb-net ${cls(n)}">${fmtMoney(n)}</div>
-            ${isOwnerLive?`<span style="font-size:calc(9px * var(--tiny,1));font-weight:800;color:#e65100;letter-spacing:.05em;animation:livePulse 1.2s ease-in-out infinite;">● LIVE</span>`:''}
+            ${isOwnerLive?`<span style="font-size:9px;font-weight:800;color:#e65100;letter-spacing:.05em;animation:livePulse 1.2s ease-in-out infinite;">● LIVE</span>`:''}
           </div>
         </div>
         <div class="lb-stats">
           <div class="lb-stat">
             <span class="lb-stat-icon">⚽</span>
-            <span class="lb-stat-label">Goals<span class="lb-stat-sub">${fin.goalsByOwner[p]||0}g${(()=>{const gp=fin.gamesPlayed[p]||0;if(!gp)return'';const finalGoals=(fin.goalsByOwner[p]||0)-(fin.liveGoalsByOwner[p]||0);const gpm=(finalGoals/gp).toFixed(1);return` / ${gpm}g/m`;})()}${(fin.liveGoalsByOwner[p]||0)>0?` <span style="color:#e65100;font-size:calc(9px * var(--tiny,1));font-weight:800;animation:livePulse 1.2s ease-in-out infinite;">●</span>`:''}</span></span>
+            <span class="lb-stat-label">Goals<span class="lb-stat-sub">${fin.goalsByOwner[p]||0}g${(()=>{const gp=fin.gamesPlayed[p]||0;if(!gp)return'';const finalGoals=(fin.goalsByOwner[p]||0)-(fin.liveGoalsByOwner[p]||0);const gpm=(finalGoals/gp).toFixed(1);return` / ${gpm}g/m`;})()}${(fin.liveGoalsByOwner[p]||0)>0?` <span style="color:#e65100;font-size:9px;font-weight:800;animation:livePulse 1.2s ease-in-out infinite;">●</span>`:''}</span></span>
             <span class="lb-stat-val ${cls(goalVal)}">${fmtStat(goalVal)}</span>
           </div>
           <div class="lb-stat">
@@ -1499,13 +1498,13 @@ function renderTracker() {
             <span class="lb-stat-val ${cls(matchVal)}">${fmtStat(matchVal)}</span>
           </div>
         </div>
-        <div class="lb-stat" style="border-top:0.5px solid #f0f0f0;padding-top:8px;margin-bottom:10px;">
+        <div class="lb-stat" style="border-top:0.5px solid #f0f0f0;padding-top:.5rem;margin-bottom:.625rem;">
           <span class="lb-stat-icon">🏦</span>
           <span class="lb-stat-label">Tie Side Pot</span>
-          <span style="font-size:11px;color:#888;">${t} tie${t!==1?'s':''}${isMost?` <span class="tiepot-badge ${mostClinched?'tiepot-clinched':'tiepot-most'}">MOST${mostClinched?' ✓':''}</span>`:''}${isLeast?` <span class="tiepot-badge ${leastClinched?'tiepot-clinched':'tiepot-least'}">FEWEST${leastClinched?' ✓':''}</span>`:''}</span>
+          <span style="font-size:max(10px,.6875rem);color:#888;">${t} tie${t!==1?'s':''}${isMost?` <span class="tiepot-badge ${mostClinched?'tiepot-clinched':'tiepot-most'}">MOST${mostClinched?' ✓':''}</span>`:''}${isLeast?` <span class="tiepot-badge ${leastClinched?'tiepot-clinched':'tiepot-least'}">FEWEST${leastClinched?' ✓':''}</span>`:''}</span>
         </div>
-        <div class="lb-teams" style="flex-wrap:wrap;gap:3px;align-items:center;line-height:1.8;">
-          ${myTeams.map(t=>{const elim=eliminatedTeams.has(t)||teamStatus[t]==='eliminated';const elimPending=elim&&teamHasRemaining[t];const adv=teamStatus[t]==='advanced';const n={'Bosnia-Herzegovina':'Bosnia','United States':'USA','Saudi Arabia':'S. Arabia','New Zealand':'N. Zealand','South Africa':'S. Africa','South Korea':'S. Korea','Congo DR':'Congo'}[t]||t;const c=elimPending?'#dc2626':elim?'#ccc':adv?'#16a34a':'#1a1a1a';return `<span style="font-size:calc(10px * var(--tiny,1));font-weight:${elim&&!elimPending?400:600};color:${c};${elim&&!elimPending?'text-decoration:line-through;':''}">${n}</span>`;}).join('<span style="color:#e0e0e0;margin:0 1px;">·</span>')}
+        <div class="lb-teams" style="flex-wrap:wrap;gap:.1875rem;align-items:center;line-height:1.8;">
+          ${myTeams.map(t=>{const elim=eliminatedTeams.has(t)||teamStatus[t]==='eliminated';const elimPending=elim&&teamHasRemaining[t];const adv=teamStatus[t]==='advanced';const n={'Bosnia-Herzegovina':'Bosnia','United States':'USA','Saudi Arabia':'S. Arabia','New Zealand':'N. Zealand','South Africa':'S. Africa','South Korea':'S. Korea','Congo DR':'Congo'}[t]||t;const c=elimPending?'#dc2626':elim?'#ccc':adv?'#16a34a':'#1a1a1a';return `<span style="font-size:10px;font-weight:${elim&&!elimPending?400:600};color:${c};${elim&&!elimPending?'text-decoration:line-through;':''}">${n}</span>`;}).join('<span style="color:#e0e0e0;margin:0 1px;">·</span>')}
         </div>
       </div>
     </div>`;
@@ -1521,7 +1520,7 @@ function renderTracker() {
       </div>
       <div class="tiepot-total">$${fin.tiePotTotal}</div>
     </div>
-    <div class="tiepot-bars" style="padding:8px 16px 12px;">
+    <div class="tiepot-bars" style="padding:.5rem 1rem .75rem;">
       ${tpSorted.map((p,i)=>{
         const tc=fin.tieCount[p]||0;
         const isMost=mostTied.includes(p)&&maxTies>0;
@@ -1529,24 +1528,24 @@ function renderTracker() {
         const clinched=(isMost&&mostClinched)||(isLeast&&leastClinched);
         const pct=maxTies>0?(tc/maxTies)*100:0;
         const isBottom=(i===tpSorted.length-1);
-        const rowBg=isMost?'background:rgba(249,168,37,.07);border-radius:6px;':isLeast?'background:rgba(21,101,192,.07);border-radius:6px;':'';
+        const rowBg=isMost?'background:rgba(249,168,37,.07);border-radius:.375rem;':isLeast?'background:rgba(21,101,192,.07);border-radius:.375rem;':'';
         const badge=isMost
           ?`<span class="tiepot-badge tiepot-most" style="flex-shrink:0;">${mostClinched?'MOST ✓':'MOST'}</span>`
           :isLeast
           ?`<span class="tiepot-badge tiepot-least" style="flex-shrink:0;">${leastClinched?'FEWEST ✓':'FEWEST'}</span>`
-          :`<span style="width:54px;flex-shrink:0;display:inline-block;"></span>`;
+          :`<span style="width:3.375rem;flex-shrink:0;display:inline-block;"></span>`;
         const payout=(isMost||isLeast)
-          ?`<span style="font-size:12px;font-weight:700;color:${clinched?'#2e7d32':'#aaa'};flex-shrink:0;width:42px;text-align:right;">${clinched?'+$'+halfPot:'~$'+halfPot}</span>`
-          :`<span style="width:42px;flex-shrink:0;"></span>`;
-        return `<div class="tiepot-row" style="${rowBg}padding:5px 6px;${isBottom?'':'border-bottom:0.5px solid #f5f5f3;'}">
-          <span class="tiepot-name" style="color:${color(p)};width:72px;">${p.split(' ')[0]}</span>
-          <div class="tiepot-bar-wrap" style="height:8px;"><div class="tiepot-bar" style="width:${pct}%;background:${color(p)};height:8px;"></div></div>
-          <span class="tiepot-count" style="font-size:13px;font-weight:${isMost||isLeast?700:400};color:${isMost?'#b8860b':isLeast?'#1565c0':'#888'};width:20px;">${tc}</span>
+          ?`<span style="font-size:.75rem;font-weight:700;color:${clinched?'#2e7d32':'#aaa'};flex-shrink:0;width:2.625rem;text-align:right;">${clinched?'+$'+halfPot:'~$'+halfPot}</span>`
+          :`<span style="width:2.625rem;flex-shrink:0;"></span>`;
+        return `<div class="tiepot-row" style="${rowBg}padding:.3125rem .375rem;${isBottom?'':'border-bottom:0.5px solid #f5f5f3;'}">
+          <span class="tiepot-name" style="color:${color(p)};width:4.5rem;">${p.split(' ')[0]}</span>
+          <div class="tiepot-bar-wrap" style="height:.5rem;"><div class="tiepot-bar" style="width:${pct}%;background:${color(p)};height:.5rem;"></div></div>
+          <span class="tiepot-count" style="font-size:.8125rem;font-weight:${isMost||isLeast?700:400};color:${isMost?'#b8860b':isLeast?'#1565c0':'#888'};width:1.25rem;">${tc}</span>
           ${badge}${payout}
         </div>`;
       }).join('')}
     </div>
-    ${(mostTied.length>1||leastTied.length>1)?`<div style="padding:4px 16px 10px;font-size:calc(10px * var(--tiny,1));color:#aaa;line-height:1.8;">
+    ${(mostTied.length>1||leastTied.length>1)?`<div style="padding:.25rem 1rem .625rem;font-size:10px;color:#aaa;line-height:1.8;">
       ${mostTied.length>1?`* Tiebreaker (Most): Fewest games played — ${mostTbLeaders.map(p=>`${p} (${fin.gamesPlayed[p]||0})`).join(', ')} leading`:''}
       ${mostTied.length>1&&leastTied.length>1?'<br>':''}
       ${leastTied.length>1?`* Tiebreaker (Fewest): Most games played — ${leastTbLeaders.map(p=>`${p} (${fin.gamesPlayed[p]||0})`).join(', ')} leading`:''}
@@ -1574,18 +1573,18 @@ function renderTracker() {
       else if(ho&&ao&&ho!==ao){const wo=(m.homeScore||0)>(m.awayScore||0)?ho:ao,lo=(m.homeScore||0)>(m.awayScore||0)?ao:ho;mm=`<span class="money-pos">$10 ${lo} → ${wo}</span>`;}
       const tg=(m.homeScore||0)+(m.awayScore||0);if(tg>0)gm=`<span style="color:#555;">${tg}g</span>`;
     }
-    const clockTxt=m.clock?` <span style="font-size:calc(10px * var(--tiny,1));font-weight:700;color:#e65100;">${m.clock}</span>`:'';
+    const clockTxt=m.clock?` <span style="font-size:10px;font-weight:700;color:#e65100;">${m.clock}</span>`:'';
     const odds=hasOdds(m);
     const drawStr=odds&&m.odds.draw!=null?`<div class="ml-draw">draw ${fmtML(m.odds.draw)}</div>`:'';
-    const sc=m.status==='live'?`<span style="color:#e65100;font-weight:700;">${hs}–${as_}</span>${clockTxt}`:m.status==='final'?`${hs}–${as_}`:`<span style="color:#bbb;font-size:11px;">${tl_||'—'}</span>${drawStr}`;
+    const sc=m.status==='live'?`<span style="color:#e65100;font-weight:700;">${hs}–${as_}</span>${clockTxt}`:m.status==='final'?`${hs}–${as_}`:`<span style="color:#bbb;font-size:max(10px,.6875rem);">${tl_||'—'}</span>${drawStr}`;
     return `<tr class="${isTie?'tie-row':''}">
-      <td style="font-size:11px;color:#aaa;">${dl}</td>
-      <td><div style="display:flex;align-items:center;gap:4px;justify-content:flex-end;">${ho?`<span class="owner-chip" style="background:${color(ho)}22;color:${color(ho)}">${ho}</span>`:''}${odds?mlSpan(m.odds.home):''}<span style="font-weight:${!isTie&&(m.homeScore||0)>(m.awayScore||0)?700:400}">${m.homeTeam}</span>${flagImg(WC_FLAGS[m.homeTeam])}</div></td>
+      <td style="font-size:max(10px,.6875rem);color:#aaa;">${dl}</td>
+      <td><div style="display:flex;align-items:center;gap:.25rem;justify-content:flex-end;">${ho?`<span class="owner-chip" style="background:${color(ho)}22;color:${color(ho)}">${ho}</span>`:''}${odds?mlSpan(m.odds.home):''}<span style="font-weight:${!isTie&&(m.homeScore||0)>(m.awayScore||0)?700:400}">${m.homeTeam}</span>${flagImg(WC_FLAGS[m.homeTeam])}</div></td>
       <td class="score-cell">${sc}</td>
-      <td><div style="display:flex;align-items:center;gap:4px;">${flagImg(WC_FLAGS[m.awayTeam])}<span style="font-weight:${!isTie&&(m.awayScore||0)>(m.homeScore||0)?700:400}">${m.awayTeam}</span>${odds?mlSpan(m.odds.away):''}${ao?`<span class="owner-chip" style="background:${color(ao)}22;color:${color(ao)}">${ao}</span>`:''}</div></td>
+      <td><div style="display:flex;align-items:center;gap:.25rem;">${flagImg(WC_FLAGS[m.awayTeam])}<span style="font-weight:${!isTie&&(m.awayScore||0)>(m.homeScore||0)?700:400}">${m.awayTeam}</span>${odds?mlSpan(m.odds.away):''}${ao?`<span class="owner-chip" style="background:${color(ao)}22;color:${color(ao)}">${ao}</span>`:''}</div></td>
       <td><span class="stage-badge">${sl}${gl}</span>${m.isPenaltyShootout?' <span class="pk-badge">PK</span>':''}</td>
       <td>${mm}</td><td>${gm}</td>
-      ${isComm?`<td><button class="btn btn-sm btn-outline" onclick="editMatch('${m.id}')" style="font-size:calc(10px * var(--tiny,1));padding:2px 6px;">Edit</button></td>`:''}
+      ${isComm?`<td><button class="btn btn-sm btn-outline" onclick="editMatch('${m.id}')" style="font-size:10px;padding:2px .375rem;">Edit</button></td>`:''}
     </tr>`;
   }
   function mkCard(m){
@@ -1596,10 +1595,10 @@ function renderTracker() {
     const dl=m.date?new Date(m.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}):'';
     const tl_=m.date&&m.status==='scheduled'?new Date(m.date).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'';
     const hw=!isTie&&(m.homeScore||0)>(m.awayScore||0),aw=!isTie&&(m.awayScore||0)>(m.homeScore||0);
-    const clockBadge=m.clock?` <span style="font-size:calc(10px * var(--tiny,1));font-weight:700;color:#e65100;">${m.clock}</span>`:'';
+    const clockBadge=m.clock?` <span style="font-size:10px;font-weight:700;color:#e65100;">${m.clock}</span>`:'';
     const odds=hasOdds(m);
     const drawStr=odds&&m.odds.draw!=null?`<div class="ml-draw">draw ${fmtML(m.odds.draw)}</div>`:'';
-    const sc=m.status==='live'?`<span style="color:#e65100">${hs}–${as_}</span>${clockBadge}`:m.status==='final'?`${hs}–${as_}`:`<span style="font-size:14px;color:#bbb;">vs</span>${drawStr}`;
+    const sc=m.status==='live'?`<span style="color:#e65100">${hs}–${as_}</span>${clockBadge}`:m.status==='final'?`${hs}–${as_}`:`<span style="font-size:.875rem;color:#bbb;">vs</span>${drawStr}`;
     let footer='';
     if(m.status==='final'){
       if(isTie)footer+=`<span class="money-tie">TIE — −$10 ea</span>`;
@@ -1626,22 +1625,22 @@ function renderTracker() {
       const bt=i>0?'border-top:1.5px solid #e8e8e8;':'';
       const hdrRow=key
         ?`<tr onclick="window.toggleMatchSection('${key}')" style="cursor:pointer;user-select:none;background:#fafafa;">
-            <td colspan="${cols}" style="padding:8px 14px;${bt}">
+            <td colspan="${cols}" style="padding:.5rem .875rem;${bt}">
               <div style="display:flex;align-items:center;justify-content:space-between;">
-                <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
-                <span style="color:#bbb;font-size:12px;">${open?'▴':'▾'}</span>
+                <span style="font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
+                <span style="color:#bbb;font-size:.75rem;">${open?'▴':'▾'}</span>
               </div>
             </td>
           </tr>`
         :`<tr style="background:#fafafa;">
-            <td colspan="${cols}" style="padding:8px 14px;${bt}">
-              <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
+            <td colspan="${cols}" style="padding:.5rem .875rem;${bt}">
+              <span style="font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
             </td>
           </tr>`;
       tbody+=hdrRow;
       if(open&&count)tbody+=list.map(mkRow).join('');
     });
-    return `<div class="match-table-wrap" style="margin-bottom:12px;">
+    return `<div class="match-table-wrap" style="margin-bottom:.75rem;">
       <table class="match-table">
         <colgroup><col style="width:7%"><col style="width:27%"><col style="width:10%"><col style="width:27%"><col style="width:9%"><col style="width:15%"><col style="width:5%">${isComm?'<col style="width:5%">':''}</colgroup>
         <thead><tr><th>Date</th><th style="text-align:right;">Home</th><th class="c">Score</th><th>Away</th><th>Stage</th><th>Match $</th><th>Goals</th>${isComm?'<th></th>':''}</tr></thead>
@@ -1652,17 +1651,17 @@ function renderTracker() {
   function mkCardSection(title,list,key){
     const open=key===null?true:!!matchSections[key];
     const count=list.length;
-    const hs=`display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:#fff;border:0.5px solid #e0e0e0;`;
+    const hs=`display:flex;align-items:center;justify-content:space-between;padding:.625rem 1rem;background:#fff;border:0.5px solid #e0e0e0;`;
     const hdr=key
-      ?`<div onclick="window.toggleMatchSection('${key}')" style="${hs}border-radius:${open&&count?'12px 12px 0 0':'12px'};cursor:pointer;user-select:none;">
-          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
-          <span style="color:#bbb;font-size:12px;">${open?'▴':'▾'}</span>
+      ?`<div onclick="window.toggleMatchSection('${key}')" style="${hs}border-radius:${open&&count?'.75rem .75rem 0 0':'.75rem'};cursor:pointer;user-select:none;">
+          <span style="font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
+          <span style="color:#bbb;font-size:.75rem;">${open?'▴':'▾'}</span>
         </div>`
-      :`<div style="${hs}border-radius:${count?'12px 12px 0 0':'12px'};${count?'border-bottom:none;':''}">
-          <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
+      :`<div style="${hs}border-radius:${count?'.75rem .75rem 0 0':'.75rem'};${count?'border-bottom:none;':''}">
+          <span style="font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;">${title} <span style="color:#bbb;font-weight:400;">(${count})</span></span>
         </div>`;
-    if(!count||!open)return `<div style="margin-bottom:12px;">${hdr}</div>`;
-    return `<div style="margin-bottom:12px;">${hdr}<div class="match-cards">${list.map(mkCard).join('')}</div></div>`;
+    if(!count||!open)return `<div style="margin-bottom:.75rem;">${hdr}</div>`;
+    return `<div style="margin-bottom:.75rem;">${hdr}<div class="match-cards">${list.map(mkCard).join('')}</div></div>`;
   }
   const todayList=Object.values(matches).filter(m=>isToday(m.date)&&m.status!=='final').sort((a,b)=>new Date(a.date)-new Date(b.date));
   const completedList=Object.values(matches).filter(m=>m.status==='final').sort((a,b)=>new Date(b.date)-new Date(a.date));
@@ -1703,16 +1702,16 @@ function renderTracker() {
       :Object.entries(teamOwners).filter(([,o])=>o===p).map(([n])=>n);
     const tiePotCredit=tiePotCreditFor(p);
     const mn=(fin.net[p]||0)+tiePotCredit,cls=mn>0?'pos':mn<0?'neg':'';
-    return `<div class="teams-card"><div class="teams-card-header" style="border-bottom:3px solid ${color(p)}">
+    return `<div class="teams-card"><div class="teams-card-header" style="border-bottom:.1875rem solid ${color(p)}">
       <div class="teams-card-name" style="color:${color(p)}">${p}</div>
       <div class="teams-card-net ${cls}">${fmtMoney(mn)}</div>
-    </div>${myTeams.length===0?'<div style="padding:8px 14px;font-size:12px;color:#aaa;font-style:italic;">No teams</div>':
+    </div>${myTeams.length===0?'<div style="padding:.5rem .875rem;font-size:.75rem;color:#aaa;font-style:italic;">No teams</div>':
       myTeams.map(nm=>{
         const rec=teamRecord[nm];
         const koStage=koElimStage[nm];
-        const badge=koStage?`<span style="font-size:calc(8px * var(--tiny,1));font-weight:600;color:#b0b5be;">(e-${STAGE_SHORT[koStage]||koStage})</span>`:teamAdvanced[nm]===true?`<span style="font-size:calc(8px * var(--tiny,1));font-weight:700;color:#16a34a;">(a)</span>`:teamStatus[nm]==='eliminated'?`<span style="font-size:calc(8px * var(--tiny,1));font-weight:600;color:${teamHasRemaining[nm]?'#dc2626':'#b0b5be'};">(e)</span>`:'';
+        const badge=koStage?`<span style="font-size:8px;font-weight:600;color:#b0b5be;">(e-${STAGE_SHORT[koStage]||koStage})</span>`:teamAdvanced[nm]===true?`<span style="font-size:8px;font-weight:700;color:#16a34a;">(a)</span>`:teamStatus[nm]==='eliminated'?`<span style="font-size:8px;font-weight:600;color:${teamHasRemaining[nm]?'#dc2626':'#b0b5be'};">(e)</span>`:'';
         return `<div class="team-row">
-          <span style="width:14px;flex-shrink:0;text-align:center;line-height:1;">${badge}</span>
+          <span style="width:.875rem;flex-shrink:0;text-align:center;line-height:1;">${badge}</span>
           <span class="team-flag">${flagImg(WC_FLAGS[nm])}</span>
           <span class="team-name-txt">${nm}</span>
           <span class="team-emoji">⚽</span>
@@ -1788,16 +1787,16 @@ function renderTracker() {
       <div class="group-card-hdr">Group ${grp}</div>
       <table class="group-table">
         <thead><tr>
-          <th style="width:18px;"></th>
-          <th style="text-align:left;padding-left:4px;">Team</th>
-          <th style="width:22px;">P</th><th style="width:22px;">W</th><th style="width:22px;">D</th><th style="width:22px;">L</th><th style="width:28px;">GD</th><th style="width:28px;">Pts</th>
+          <th style="width:1.125rem;"></th>
+          <th style="text-align:left;padding-left:.25rem;">Team</th>
+          <th style="width:1.375rem;">P</th><th style="width:1.375rem;">W</th><th style="width:1.375rem;">D</th><th style="width:1.375rem;">L</th><th style="width:1.75rem;">GD</th><th style="width:1.75rem;">Pts</th>
         </tr></thead>
         <tbody>${rows.map((r,i)=>{const v=verdicts[r.name];const nc=nameColorFor(v,r.name);const elim=v&&v.status==='eliminated';return `<tr${i<2?' class="qualify"':''}>
-          <td style="font-size:calc(10px * var(--tiny,1));color:#bbb;text-align:center;">${i+1}</td>
-          <td style="text-align:left;overflow:hidden;"><div style="display:flex;align-items:center;gap:5px;padding-left:4px;overflow:hidden;">
+          <td style="font-size:10px;color:#bbb;text-align:center;">${i+1}</td>
+          <td style="text-align:left;overflow:hidden;"><div style="display:flex;align-items:center;gap:.3125rem;padding-left:.25rem;overflow:hidden;">
             ${flagImg(WC_FLAGS[r.name])}
             <span style="font-weight:${i<2?600:500};color:${nc};${elim?'text-decoration:line-through;':''}overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex-shrink:1;">${r.name}</span>
-            ${teamOwners[r.name]?`<span class="owner-chip" style="background:${color(teamOwners[r.name])}22;color:${color(teamOwners[r.name])};font-size:calc(10px * var(--tiny,1));padding:1px 5px;white-space:nowrap;flex-shrink:0;">${teamOwners[r.name]}</span>`:''}
+            ${teamOwners[r.name]?`<span class="owner-chip" style="background:${color(teamOwners[r.name])}22;color:${color(teamOwners[r.name])};font-size:10px;padding:1px .3125rem;white-space:nowrap;flex-shrink:0;">${teamOwners[r.name]}</span>`:''}
           </div></td>
           <td>${r.mp}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td>
           <td style="font-weight:600;color:${r.gd>0?'#2e7d32':r.gd<0?'#c62828':'#888'}">${r.gd>0?'+':''}${r.gd}</td>
@@ -1852,7 +1851,7 @@ function renderTracker() {
           ${flagImg(WC_FLAGS[t.name])}
           <span class="tr-name">${nm}${clinched?`<span class="tr-clinch">✓</span>`:''}</span>
           <span class="tr-grp">${t.grp}</span>
-          ${own?`<span class="owner-chip" style="background:${color(own)}22;color:${color(own)};font-size:calc(9px * var(--tiny,1));padding:1px 5px;">${own.split(' ')[0]}</span>`:''}
+          ${own?`<span class="owner-chip" style="background:${color(own)}22;color:${color(own)};font-size:9px;padding:1px .3125rem;">${own.split(' ')[0]}</span>`:''}
           ${t.complete?'':`<span class="tr-prov" title="group not yet complete">•</span>`}
           <span class="tr-stat">${t.pts}<span class="tr-stat-lbl">pts</span></span>
           <span class="tr-stat">${t.gd>0?'+':''}${t.gd}<span class="tr-stat-lbl">GD</span></span>
@@ -1862,20 +1861,20 @@ function renderTracker() {
     </div>` : '';
 
   const groupsTabHtml=`
-    <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-      <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;">Group Stage <span style="font-size:calc(10px * var(--tiny,1));color:#bbb;font-weight:400;">· top 2 + 8 best 3rd advance</span></span>
-      <span style="font-size:calc(9.5px * var(--tiny,1));color:#888;display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;">
-        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="grp-dot" style="background:#16a34a;"></span>advances</span>
-        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="grp-dot" style="background:#2563eb;"></span>could advance</span>
-        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="grp-dot" style="background:#d97706;"></span>3rd-place race</span>
-        <span style="display:inline-flex;align-items:center;gap:3px;"><span class="grp-dot" style="background:#aab0ba;"></span>out</span>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:.75rem;">
+      <span style="font-size:max(10px,.6875rem);font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;">Group Stage <span style="font-size:10px;color:#bbb;font-weight:400;">· top 2 + 8 best 3rd advance</span></span>
+      <span style="font-size:9.5px;color:#888;display:inline-flex;align-items:center;gap:.5625rem;flex-wrap:wrap;">
+        <span style="display:inline-flex;align-items:center;gap:.1875rem;"><span class="grp-dot" style="background:#16a34a;"></span>advances</span>
+        <span style="display:inline-flex;align-items:center;gap:.1875rem;"><span class="grp-dot" style="background:#2563eb;"></span>could advance</span>
+        <span style="display:inline-flex;align-items:center;gap:.1875rem;"><span class="grp-dot" style="background:#d97706;"></span>3rd-place race</span>
+        <span style="display:inline-flex;align-items:center;gap:.1875rem;"><span class="grp-dot" style="background:#aab0ba;"></span>out</span>
       </span>
     </div>
     <div class="groups-grid">${groupCardsHtml}</div>
     ${thirdRaceHtml}
   `;
 
-  const liveTabBadge = liveMatches.length ? ` <span style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#F5C518;color:#402D00;font-size:calc(9px * var(--tiny,1));font-weight:800;vertical-align:middle;">${liveMatches.length}</span>` : '';
+  const liveTabBadge = liveMatches.length ? ` <span style="display:inline-flex;align-items:center;justify-content:center;width:1rem;height:1rem;border-radius:50%;background:#F5C518;color:#402D00;font-size:9px;font-weight:800;vertical-align:middle;">${liveMatches.length}</span>` : '';
   // Rules is no longer a tab (moved to header button → modal); coerce any stale stored tab
   if(trackerTab==='rules'){trackerTab='leaderboard';localStorage.setItem('wc_tab','leaderboard');}
   const tabsHtml=`<div class="tracker-tabs">
@@ -1884,10 +1883,10 @@ function renderTracker() {
     <div class="tracker-tab ${trackerTab==='matches'?'active':''}" onclick="switchTrackerTab('matches')">Matches${liveTabBadge}</div>
     <div class="tracker-tab ${trackerTab==='groups'?'active':''}" onclick="switchTrackerTab('groups')">Groups</div>
     <div class="tracker-tab ${trackerTab==='bracket'?'active':''}" onclick="switchTrackerTab('bracket')">Bracket</div>
-    <div class="tracker-tabs-refresh" style="margin-left:auto;display:flex;align-items:center;gap:8px;padding-bottom:2px;">
-      ${updatedAgo?`<span style="font-size:11px;color:#aaa;">Updated ${updatedAgo}</span>`:''}
+    <div class="tracker-tabs-refresh" style="margin-left:auto;display:flex;align-items:center;gap:.5rem;padding-bottom:2px;">
+      ${updatedAgo?`<span style="font-size:max(10px,.6875rem);color:#aaa;">Updated ${updatedAgo}</span>`:''}
       <button class="refresh-btn" onclick="refreshScores()" style="background:#f5f5f3;color:#666;border:0.5px solid #ddd;">
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Refresh
+        <svg width="0.75rem" height="0.75rem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>Refresh
       </button>
     </div>
   </div>`;
@@ -1900,15 +1899,15 @@ function renderTracker() {
 
   // Live banner — shown when at least one game is in progress
   const liveBannerHtml = liveMatches.length ? `
-    <div style="background:#401F68;color:#fff;border-radius:14px;padding:10px 16px;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-        <span style="display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#7FE0B0;">
-          <span style="width:8px;height:8px;border-radius:50%;background:#7FE0B0;animation:livePulse 1.2s infinite;display:inline-block;"></span>
+    <div style="background:#401F68;color:#fff;border-radius:.875rem;padding:.625rem 1rem;margin-bottom:.875rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem;">
+        <span style="display:inline-flex;align-items:center;gap:.3125rem;font-size:.8125rem;font-weight:700;color:#7FE0B0;">
+          <span style="width:.5rem;height:.5rem;border-radius:50%;background:#7FE0B0;animation:livePulse 1.2s infinite;display:inline-block;"></span>
           ${liveMatches.length} LIVE
         </span>
-        <button onclick="refreshScores()" style="background:rgba(255,255,255,.2);border:none;color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;cursor:pointer;">↻ Refresh</button>
+        <button onclick="refreshScores()" style="background:rgba(255,255,255,.2);border:none;color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .75rem;border-radius:1.25rem;cursor:pointer;">↻ Refresh</button>
       </div>
-      <div style="text-align:center;font-size:13px;font-weight:700;opacity:.95;line-height:1.7;">
+      <div style="text-align:center;font-size:.8125rem;font-weight:700;opacity:.95;line-height:1.7;">
         ${liveMatches.map(m=>`${m.homeTeam} ${m.homeScore??0}–${m.awayScore??0} ${m.awayTeam}${m.clock?' · '+m.clock:''}`).join('<br>')}
       </div>
     </div>` : '';
@@ -1927,16 +1926,16 @@ window.setLbSort = function(s){lbSort=s;renderScreen();};
 window.toggleMatchSection = function(k){matchSections[k]=!matchSections[k];renderScreen();};
 
 function rulesHtml() {
-  return `<div style="max-width:680px;">
+  return `<div style="max-width:42.5rem;">
 
-    <div style="background:#006847;color:#fff;border-radius:12px;padding:18px 20px;margin-bottom:20px;">
-      <div style="font-size:18px;font-weight:800;margin-bottom:4px;">⚽ WC2026 Betting Pool</div>
-      <div style="font-size:13px;opacity:.85;">One bet, triple the action. Draft a portfolio of national teams and earn or lose money across three simultaneous components for every match. All balances settled at end of tournament.</div>
+    <div style="background:#006847;color:#fff;border-radius:.75rem;padding:1.125rem 1.25rem;margin-bottom:1.25rem;">
+      <div style="font-size:1.125rem;font-weight:800;margin-bottom:.25rem;">⚽ WC2026 Betting Pool</div>
+      <div style="font-size:.8125rem;opacity:.85;">One bet, triple the action. Draft a portfolio of national teams and earn or lose money across three simultaneous components for every match. All balances settled at end of tournament.</div>
     </div>
 
-    <div style="background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:18px 20px;margin-bottom:12px;">
-      <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:14px;">The Draft</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+    <div style="background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1.125rem 1.25rem;margin-bottom:.75rem;">
+      <div style="font-size:.8125rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:.875rem;">The Draft</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.8125rem;">
         <li>🐍 <strong>Snake draft</strong> — all 48 teams distributed, one per pick, every team assigned to exactly one participant</li>
         <li>🎲 <strong>Pick order</strong> is randomized before the draft</li>
         <li>📅 <strong>Timing</strong> — after all 48 teams qualify and the group draw is made, before any matches</li>
@@ -1944,9 +1943,9 @@ function rulesHtml() {
       </ul>
     </div>
 
-    <div style="background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:18px 20px;margin-bottom:12px;">
-      <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#2e7d32;margin-bottom:14px;">① Goals — $1 Per Goal</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+    <div style="background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1.125rem 1.25rem;margin-bottom:.75rem;">
+      <div style="font-size:.8125rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#2e7d32;margin-bottom:.875rem;">① Goals — $1 Per Goal</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.8125rem;">
         <li>⚽ Every goal scored by your team earns you <strong>$1 from each other participant</strong></li>
         <li>📊 Example: your team scores 3 goals with 9 other participants → <strong>+$27</strong></li>
         <li>🏆 Applies to <strong>all 104 matches</strong> including the Third Place match</li>
@@ -1955,9 +1954,9 @@ function rulesHtml() {
       </ul>
     </div>
 
-    <div style="background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:18px 20px;margin-bottom:12px;">
-      <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#1565c0;margin-bottom:14px;">② Match Outcome — $10 Per Game</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+    <div style="background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1.125rem 1.25rem;margin-bottom:.75rem;">
+      <div style="font-size:.8125rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#1565c0;margin-bottom:.875rem;">② Match Outcome — $10 Per Game</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.8125rem;">
         <li>💰 Every match: <strong>losing team's owner pays $10 to winning team's owner</strong></li>
         <li>🏆 Applies to all 104 matches including Third Place</li>
         <li>🤝 If a knockout match goes to a <strong>penalty shootout</strong> → treated as a tie: <strong>no winner/loser, both owners pay $10 into the Tie Side-Pot instead</strong></li>
@@ -1966,12 +1965,12 @@ function rulesHtml() {
       </ul>
     </div>
 
-    <div style="background:#1a1a1a;border-radius:12px;padding:18px 20px;margin-bottom:12px;color:#fff;">
-      <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#f9a825;margin-bottom:14px;">③ Raiders/Chargers/Izzy Birth Night Memorial Tie Side-Pot</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#ddd;">
+    <div style="background:#1a1a1a;border-radius:.75rem;padding:1.125rem 1.25rem;margin-bottom:.75rem;color:#fff;">
+      <div style="font-size:.8125rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#f9a825;margin-bottom:.875rem;">③ Raiders/Chargers/Izzy Birth Night Memorial Tie Side-Pot</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.8125rem;color:#ddd;">
         <li>🏦 A <strong>group stage draw</strong> or <strong>knockout penalty shootout</strong> → both teams' owners each pay <strong>$10 into the pot</strong></li>
         <li>📈 At end of tournament, pot splits <strong>50/50</strong>:
-          <div style="margin-top:6px;margin-left:16px;display:flex;flex-direction:column;gap:4px;">
+          <div style="margin-top:.375rem;margin-left:1rem;display:flex;flex-direction:column;gap:.25rem;">
             <span><span class="tiepot-badge tiepot-most">MOST</span> Participant whose teams had the <strong style="color:#fff;">most tie events</strong> → 50%</span>
             <span><span class="tiepot-badge tiepot-least">FEWEST</span> Participant whose teams had the <strong style="color:#fff;">fewest tie events</strong> → 50%</span>
           </div>
@@ -1982,9 +1981,9 @@ function rulesHtml() {
       </ul>
     </div>
 
-    <div style="background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:12px;">
-      <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;padding:14px 20px 10px;">Financial Summary</div>
-      <table style="width:100%;border-collapse:collapse;font-size:12px;">
+    <div style="background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:.75rem;">
+      <div style="font-size:.8125rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;padding:.875rem 1.25rem .625rem;">Financial Summary</div>
+      <table style="width:100%;border-collapse:collapse;font-size:.75rem;">
         ${[
           ['Your team scores a goal','Collect $1 from each other participant','pos'],
           ['Another team scores a goal','Pay $1 to that team\'s owner','neg'],
@@ -1997,15 +1996,15 @@ function rulesHtml() {
           ['End of tournament: fewest ties','Collect 50% of Tie Side-Pot','pos'],
         ].map(([sit, fin, cls], i) => `
           <tr style="border-top:0.5px solid #f0f0f0;background:${i%2?'#fafafa':'#fff'}">
-            <td style="padding:8px 16px;color:#555;">${sit}</td>
-            <td style="padding:8px 16px;font-weight:700;${cls==='pos'?'color:#2e7d32':cls==='neg'?'color:#c62828':'color:#888'}">${fin}</td>
+            <td style="padding:.5rem 1rem;color:#555;">${sit}</td>
+            <td style="padding:.5rem 1rem;font-weight:700;${cls==='pos'?'color:#2e7d32':cls==='neg'?'color:#c62828':'color:#888'}">${fin}</td>
           </tr>`).join('')}
       </table>
     </div>
 
-    <div style="background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:18px 20px;margin-bottom:24px;">
-      <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:14px;">Tournament Format</div>
-      <ul style="list-style:none;display:flex;flex-direction:column;gap:8px;font-size:13px;">
+    <div style="background:#fff;border-radius:.75rem;border:0.5px solid #e0e0e0;padding:1.125rem 1.25rem;margin-bottom:1.5rem;">
+      <div style="font-size:.8125rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:.875rem;">Tournament Format</div>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:.5rem;font-size:.8125rem;">
         <li>🌍 <strong>48 teams</strong>, 12 groups of 4 (Group Stage: 3 games each, draws possible)</li>
         <li>⚔️ Top 2 per group + 8 best 3rd-place = <strong>32 teams advance</strong> to knockout</li>
         <li>🚫 <strong>No draws in knockout</strong> — extra time, then PK if needed</li>
@@ -2095,13 +2094,13 @@ window.openElimModal = function() {
     const ov = overrides[team]; // true=force elim, false=force not elim, undefined=auto
     const effectiveElim = ov === true || (ov !== false && auto);
     const statusLabel = ov === true ? '🔴 Forced OUT' : ov === false ? '🟢 Forced IN' : auto ? '⚫ Auto-OUT' : '⚪ Auto-IN';
-    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f8f9fb;border-radius:7px;gap:10px;">
-      <span style="font-size:12px;font-weight:600;color:${effectiveElim?'#888':'#111'};${effectiveElim?'text-decoration:line-through;':''}">${team}</span>
-      <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-        <span style="font-size:calc(10px * var(--tiny,1));color:#8a9099;">${statusLabel}</span>
-        <button onclick="toggleElim('${team.replace(/'/g,"\\'")}', true)" style="font-size:calc(10px * var(--tiny,1));padding:3px 8px;border-radius:5px;border:1px solid ${ov===true?'#dc2626':'#ddd'};background:${ov===true?'#dc2626':'#fff'};color:${ov===true?'#fff':'#555'};cursor:pointer;font-weight:600;">OUT</button>
-        <button onclick="toggleElim('${team.replace(/'/g,"\\'")}', null)" style="font-size:calc(10px * var(--tiny,1));padding:3px 8px;border-radius:5px;border:1px solid ${ov==null?'#1565c0':'#ddd'};background:${ov==null?'#1565c0':'#fff'};color:${ov==null?'#fff':'#555'};cursor:pointer;font-weight:600;">Auto</button>
-        <button onclick="toggleElim('${team.replace(/'/g,"\\'")}', false)" style="font-size:calc(10px * var(--tiny,1));padding:3px 8px;border-radius:5px;border:1px solid ${ov===false?'#16a34a':'#ddd'};background:${ov===false?'#16a34a':'#fff'};color:${ov===false?'#fff':'#555'};cursor:pointer;font-weight:600;">IN</button>
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:.375rem .625rem;background:#f8f9fb;border-radius:.4375rem;gap:.625rem;">
+      <span style="font-size:.75rem;font-weight:600;color:${effectiveElim?'#888':'#111'};${effectiveElim?'text-decoration:line-through;':''}">${team}</span>
+      <div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0;">
+        <span style="font-size:10px;color:#8a9099;">${statusLabel}</span>
+        <button onclick="toggleElim('${team.replace(/'/g,"\\'")}', true)" style="font-size:10px;padding:.1875rem .5rem;border-radius:.3125rem;border:1px solid ${ov===true?'#dc2626':'#ddd'};background:${ov===true?'#dc2626':'#fff'};color:${ov===true?'#fff':'#555'};cursor:pointer;font-weight:600;">OUT</button>
+        <button onclick="toggleElim('${team.replace(/'/g,"\\'")}', null)" style="font-size:10px;padding:.1875rem .5rem;border-radius:.3125rem;border:1px solid ${ov==null?'#1565c0':'#ddd'};background:${ov==null?'#1565c0':'#fff'};color:${ov==null?'#fff':'#555'};cursor:pointer;font-weight:600;">Auto</button>
+        <button onclick="toggleElim('${team.replace(/'/g,"\\'")}', false)" style="font-size:10px;padding:.1875rem .5rem;border-radius:.3125rem;border:1px solid ${ov===false?'#16a34a':'#ddd'};background:${ov===false?'#16a34a':'#fff'};color:${ov===false?'#fff':'#555'};cursor:pointer;font-weight:600;">IN</button>
       </div>
     </div>`;
   }).join('');
@@ -2187,15 +2186,15 @@ window.seedMatches = async function() {
 function renderComplete() {
   const isFinalized = draft.status === 'finalized';
   const commHtml = isComm ? `
-    <div style="background:#1a1a1a;border-radius:12px;padding:14px 16px;margin-bottom:16px;">
-      <div style="font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:10px;">Commissioner Controls</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <div style="background:#1a1a1a;border-radius:.75rem;padding:.875rem 1rem;margin-bottom:1rem;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:.625rem;">Commissioner Controls</div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;">
         <button class="btn btn-green" onclick="finalizeDraft()" ${isFinalized?'disabled':''}>
           ${isFinalized?'✓ Pushed to Firebase':'Push to Firebase →'}
         </button>
         <button class="btn btn-sm btn-outline" style="color:#c62828;border-color:#555;" onclick="document.getElementById('reset-modal').style.display='flex'">Reset Draft</button>
       </div>
-      ${isFinalized?'<div style="font-size:11px;color:#2e7d32;margin-top:8px;">Draft assignments are live in Firebase. Open the live tracker to start tracking matches.</div>':''}
+      ${isFinalized?'<div style="font-size:max(10px,.6875rem);color:#2e7d32;margin-top:.5rem;">Draft assignments are live in Firebase. Open the live tracker to start tracking matches.</div>':''}
     </div>` : '';
 
   const colsHtml = owners().map(o => {
@@ -2206,7 +2205,7 @@ function renderComplete() {
         <div class="complete-team-row">
           <span class="team-flag">${flagImg(WC_FLAGS[t.name])}</span>
           <span>${t.name}</span>
-          <span style="font-size:calc(10px * var(--tiny,1));color:#aaa;margin-left:auto;">Group ${t.group}</span>
+          <span style="font-size:10px;color:#aaa;margin-left:auto;">Group ${t.group}</span>
         </div>`).join('')}
     </div>`;
   }).join('');
@@ -2214,8 +2213,8 @@ function renderComplete() {
   document.getElementById('screen').innerHTML = `
     <div class="main">
       <div class="complete-banner">
-        <div style="font-size:22px;font-weight:800;">Draft Complete! ⚽</div>
-        <div style="margin-top:6px;opacity:.85;">All 48 teams drafted.${isFinalized?' Assignments pushed to Firebase.':' Commissioner: push to Firebase to start tracking.'}</div>
+        <div style="font-size:1.375rem;font-weight:800;">Draft Complete! ⚽</div>
+        <div style="margin-top:.375rem;opacity:.85;">All 48 teams drafted.${isFinalized?' Assignments pushed to Firebase.':' Commissioner: push to Firebase to start tracking.'}</div>
       </div>
       ${commHtml}
       <div class="complete-grid">${colsHtml}</div>
@@ -2269,10 +2268,10 @@ function renderBracketTab(teamAdvanced) {
 
   const hasAny = KO_STAGES.some(s => byStage[s].length > 0);
   if (!hasAny) {
-    return `<div style="text-align:center;padding:60px;color:#888;">
-      <div style="font-size:32px;margin-bottom:12px;">🏆</div>
-      <div style="font-size:16px;font-weight:700;margin-bottom:6px;">Knockout stage not yet started</div>
-      <div style="font-size:13px;color:#aaa;">Bracket will appear once Round of 32 fixtures are confirmed.</div>
+    return `<div style="text-align:center;padding:3.75rem;color:#888;">
+      <div style="font-size:2rem;margin-bottom:.75rem;">🏆</div>
+      <div style="font-size:1rem;font-weight:700;margin-bottom:.375rem;">Knockout stage not yet started</div>
+      <div style="font-size:.8125rem;color:#aaa;">Bracket will appear once Round of 32 fixtures are confirmed.</div>
     </div>`;
   }
 
@@ -2363,7 +2362,7 @@ function renderBracketTab(teamAdvanced) {
     const fc = WC_FLAGS[nm];
     const fi = (!isPH && fc)
       ? `<img src="https://flagcdn.com/20x15/${fc}.png" width="16" height="12" style="border-radius:1.5px;flex-shrink:0;">`
-      : `<span style="width:16px;flex-shrink:0;"></span>`;
+      : `<span style="width:1rem;flex-shrink:0;"></span>`;
     const nameColor = isPH ? '#c0c4cc' : won ? '#111' : '#282828';
     const nameFw = won ? 700 : isPH ? 400 : 500;
     const nameFs = isFinalRound ? 11.5 : 10;
@@ -2371,11 +2370,11 @@ function renderBracketTab(teamAdvanced) {
     const scoreColor = live ? '#e65100' : won ? '#111' : '#aaa';
     const scoreFw = won ? 700 : 400;
     const ownerStr = (own && !isPH)
-      ? `<span style="font-size:calc(8.5px * var(--tiny,1));font-weight:700;color:${color(own)};letter-spacing:-.01em;flex-shrink:0;margin-left:1px;">${own.split(' ')[0]}</span>` : '';
-    const winBg = won ? 'background:rgba(22,163,74,.09);border-radius:3px;' : '';
+      ? `<span style="font-size:8.5px;font-weight:700;color:${color(own)};letter-spacing:-.01em;flex-shrink:0;margin-left:1px;">${own.split(' ')[0]}</span>` : '';
+    const winBg = won ? 'background:rgba(22,163,74,.09);border-radius:.1875rem;' : '';
     const displayName = (()=>{ const d=sn(nm,stage); if(d==null) return isPH?'<span style="color:#c8cdd4;font-style:italic;">TBD</span>':'?'; return d; })();
-    return `<div style="display:flex;align-items:center;gap:4px;padding:${isFinalRound?'4px 8px':'2px 6px'};${winBg}">
-      ${fi}<span style="font-size:${nameFs}px;font-weight:${nameFw};color:${nameColor};flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:${isPH?'italic':'normal'};">${displayName}</span>${ownerStr}${scoreStr!==''?`<span style="font-size:${isFinalRound?13:11}px;font-weight:${scoreFw};color:${scoreColor};width:14px;text-align:right;flex-shrink:0;">${scoreStr}</span>`:''}
+    return `<div style="display:flex;align-items:center;gap:.25rem;padding:${isFinalRound?'.25rem .5rem':'2px .375rem'};${winBg}">
+      ${fi}<span style="font-size:${nameFs}px;font-weight:${nameFw};color:${nameColor};flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:${isPH?'italic':'normal'};">${displayName}</span>${ownerStr}${scoreStr!==''?`<span style="font-size:${isFinalRound?13:11}px;font-weight:${scoreFw};color:${scoreColor};width:.875rem;text-align:right;flex-shrink:0;">${scoreStr}</span>`:''}
     </div>`;
   };
 
@@ -2387,8 +2386,8 @@ function renderBracketTab(teamAdvanced) {
       const top=Math.round(yOf(s,num)-ch/2);
       const m=getM(s,num);
       if (!m) {
-        cards+=`<div style="position:absolute;left:${stx}px;top:${top}px;width:${CW}px;height:${ch}px;background:#f8f9fb;border:1px dashed #dde0e5;border-radius:8px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
-          <span style="font-size:calc(10px * var(--tiny,1));color:#c8cdd4;letter-spacing:.04em;font-style:italic;">TBD</span>
+        cards+=`<div style="position:absolute;left:${stx}px;top:${top}px;width:${CW}px;height:${ch}px;background:#f8f9fb;border:1px dashed #dde0e5;border-radius:.5rem;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">
+          <span style="font-size:10px;color:#c8cdd4;letter-spacing:.04em;font-style:italic;">TBD</span>
         </div>`;
         continue;
       }
@@ -2401,15 +2400,15 @@ function renderBracketTab(teamAdvanced) {
       const isPHh=isPlaceholder(m.homeTeam), isPHa=isPlaceholder(m.awayTeam);
       const border = live ? '2px solid #e65100' : isFR ? '1.5px solid #d4a800' : isPK ? '1px solid #f9a825' : '1px solid #e2e5ea';
       const bg = live ? '#fff8f5' : isFR ? '#fffef5' : '#fff';
-      const shadow = isFR ? '0 3px 10px rgba(212,168,0,.2)' : '0 1px 4px rgba(0,0,0,.07)';
+      const shadow = isFR ? '0 .1875rem .625rem rgba(212,168,0,.2)' : '0 1px .25rem rgba(0,0,0,.07)';
       const dateStr = fmtDate(m.date);
-      cards+=`<div style="position:absolute;left:${stx}px;top:${top}px;width:${CW}px;height:${ch}px;background:${bg};border:${border};border-radius:8px;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:0;box-sizing:border-box;box-shadow:${shadow};">
-        ${dateStr?`<div style="font-size:calc(8px * var(--tiny,1));color:#b0b5be;text-align:center;padding:2px 6px 0;line-height:1;flex-shrink:0;">${dateStr}</div>`:''}
+      cards+=`<div style="position:absolute;left:${stx}px;top:${top}px;width:${CW}px;height:${ch}px;background:${bg};border:${border};border-radius:.5rem;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:0;box-sizing:border-box;box-shadow:${shadow};">
+        ${dateStr?`<div style="font-size:8px;color:#b0b5be;text-align:center;padding:2px .375rem 0;line-height:1;flex-shrink:0;">${dateStr}</div>`:''}
         ${teamRow(m.homeTeam,ho,hs,hw,live,fin,isFR,isPHh,s)}
-        <div style="height:1px;background:#f0f2f4;margin:0 6px;flex-shrink:0;"></div>
+        <div style="height:1px;background:#f0f2f4;margin:0 .375rem;flex-shrink:0;"></div>
         ${teamRow(m.awayTeam,ao,as_,aw,live,fin,isFR,isPHa,s)}
-        ${isPK?`<div style="position:absolute;top:3px;left:5px;font-size:calc(7.5px * var(--tiny,1));font-weight:800;color:#f9a825;letter-spacing:.04em;">PK</div>`:''}
-        ${live?`<div style="position:absolute;top:3px;right:5px;font-size:calc(8px * var(--tiny,1));font-weight:800;color:#e65100;animation:livePulse 1.2s ease-in-out infinite;">●</div>`:''}
+        ${isPK?`<div style="position:absolute;top:.1875rem;left:.3125rem;font-size:7.5px;font-weight:800;color:#f9a825;letter-spacing:.04em;">PK</div>`:''}
+        ${live?`<div style="position:absolute;top:.1875rem;right:.3125rem;font-size:8px;font-weight:800;color:#e65100;animation:livePulse 1.2s ease-in-out infinite;">●</div>`:''}
       </div>`;
     }
   });
@@ -2419,8 +2418,8 @@ function renderBracketTab(teamAdvanced) {
   KO_STAGES.forEach((s,si) => {
     const cnt=byStage[s].length, n=NUMS[s], isFR=(s==='final');
     hdrs+=`<div style="position:absolute;left:${sx(si)}px;top:0;width:${CW}px;text-align:center;line-height:1;">
-      <span style="font-size:calc(9px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${isFR?'#b8860b':'#8a9099'};">${STAGE_LABELS[s]}</span>
-      <span style="font-size:calc(8px * var(--tiny,1));color:#c8cdd4;margin-left:5px;">${cnt}/${n}</span>
+      <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:${isFR?'#b8860b':'#8a9099'};">${STAGE_LABELS[s]}</span>
+      <span style="font-size:8px;color:#c8cdd4;margin-left:.3125rem;">${cnt}/${n}</span>
     </div>`;
   });
 
@@ -2433,20 +2432,20 @@ function renderBracketTab(teamAdvanced) {
     const tpTeam = (nm,own,sc,won) => {
       const fc=WC_FLAGS[nm];
       const fi=fc?`<img src="https://flagcdn.com/20x15/${fc}.png" width="16" height="12" style="border-radius:1px;vertical-align:middle;">`:'';
-      return `<span style="display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:${won?700:400};">${fi}<span style="color:${won?'#111':'#444'}">${nm||'TBD'}</span>${own?`<span style="font-size:calc(9px * var(--tiny,1));font-weight:700;color:${color(own)};margin-left:1px;">${own.split(' ')[0]}</span>`:''}</span>`;
+      return `<span style="display:inline-flex;align-items:center;gap:.25rem;font-size:.75rem;font-weight:${won?700:400};">${fi}<span style="color:${won?'#111':'#444'}">${nm||'TBD'}</span>${own?`<span style="font-size:9px;font-weight:700;color:${color(own)};margin-left:1px;">${own.split(' ')[0]}</span>`:''}</span>`;
     };
-    tpHtml=`<div style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span style="font-size:calc(9px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8a9099;">3rd Place</span>
-      <div style="background:#fff;border:1px solid #e2e5ea;border-radius:8px;padding:7px 14px;display:inline-flex;align-items:center;gap:10px;box-shadow:0 1px 4px rgba(0,0,0,.07);">
+    tpHtml=`<div style="margin-top:.875rem;display:flex;align-items:center;gap:.625rem;flex-wrap:wrap;">
+      <span style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#8a9099;">3rd Place</span>
+      <div style="background:#fff;border:1px solid #e2e5ea;border-radius:.5rem;padding:.4375rem .875rem;display:inline-flex;align-items:center;gap:.625rem;box-shadow:0 1px .25rem rgba(0,0,0,.07);">
         ${tpTeam(m.homeTeam,ho,hs,hw)}
-        <span style="font-size:12px;font-weight:600;color:#aaa;">${fin?`${hs}–${as_}`:'vs'}</span>
+        <span style="font-size:.75rem;font-weight:600;color:#aaa;">${fin?`${hs}–${as_}`:'vs'}</span>
         ${tpTeam(m.awayTeam,ao,as_,aw)}
       </div>
     </div>`;
   }
 
-  return `<div style="overflow-x:auto;padding-bottom:8px;">
-    <div style="position:relative;width:${TW}px;min-width:${TW}px;padding-top:${HDR}px;margin-bottom:4px;">
+  return `<div style="overflow-x:auto;padding-bottom:.5rem;">
+    <div style="position:relative;width:${TW}px;min-width:${TW}px;padding-top:${HDR}px;margin-bottom:.25rem;">
       ${hdrs}
       <div style="position:relative;width:${TW}px;height:${TH}px;">
         <svg width="${TW}" height="${TH}" style="position:absolute;top:0;left:0;pointer-events:none;overflow:visible;">${lines}</svg>
@@ -2454,7 +2453,7 @@ function renderBracketTab(teamAdvanced) {
       </div>
     </div>
     ${tpHtml}
-    <div style="font-size:calc(10px * var(--tiny,1));color:#c8cdd4;margin-top:8px;font-style:italic;">Bracket order follows match schedule dates.</div>
+    <div style="font-size:10px;color:#c8cdd4;margin-top:.5rem;font-style:italic;">Bracket order follows match schedule dates.</div>
   </div>`;
 }
 
@@ -2468,7 +2467,7 @@ window.fbSubmit = async function(e) {
   btn.disabled = true; btn.textContent = 'Sending…';
   const data = Object.fromEntries(new FormData(e.target));
   await fetch(`https://formspree.io/f/${FORMSPREE_ID}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data) });
-  document.getElementById('fb-form-wrap').innerHTML = '<p style="text-align:center;padding:20px 0;color:#2e7d32;font-weight:700;">Sent! Thanks.</p>';
+  document.getElementById('fb-form-wrap').innerHTML = '<p style="text-align:center;padding:1.25rem 0;color:#2e7d32;font-weight:700;">Sent! Thanks.</p>';
 };
 </script>
 </body>
