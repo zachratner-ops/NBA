@@ -67,3 +67,17 @@ test('finishing: only once corrections are in; a tie and a shared team split the
   assert.deepEqual(r.people, { Zach: 25, Max: -50, Mike: 12.5, Adam: 12.5 });
   assert.deepEqual(r.owners.map(o => [o.name, o.pick, o.score]), [['Zach', 1, 40], ['Max', 2, 4], ['Throuple', 3, 40]]);
 });
+
+test('series: up, down, out and through; and what the last day changed', () => {
+  const S = D.read(base()); S.games = {};
+  for (let i = 0; i < 3; i++) S.games['f' + i] = g(1, i, 'BOS', 90, 'OKC', 100, i < 2 ? { 1: 10, 3: 5 } : { 1: 2, 3: 30 });
+  let z = Z.build(S);
+  assert.deepEqual(Z.standing(z, 'OKC'), { w: 3, l: 0, opp: 'BOS', r: 1, over: null });
+  assert.deepEqual([Z.standing(z, 'BOS').l, Z.standing(z, 'LAL')], [3, null]);
+  const t = Z.trend(S, z); assert.equal(t.day, day(2));
+  const is = Object.fromEntries(z.rows.map(r => [r.owner, r])); Object.keys(t.by).forEach(o => assert.ok(t.by[o].pts <= is[o].total));
+  assert.equal(t.by.Throuple.pts, 30); assert.equal(t.by.Throuple.up, 1); assert.equal(t.by.Zach.up, -1);
+  assert.equal(t.by.Throuple.gained, 28); assert.equal(t.by.Zach.gained, -18);
+  S.games.f3 = g(1, 3, 'BOS', 90, 'OKC', 100, {}); z = Z.build(S);
+  assert.deepEqual([Z.standing(z, 'OKC').over, Z.standing(z, 'BOS').over], ['won', 'lost']);
+});

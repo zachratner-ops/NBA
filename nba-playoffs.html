@@ -105,6 +105,38 @@
 .pt .n img{width:1.25rem;height:1.25rem;object-fit:contain;flex-shrink:0;}
 .pt tr.o .n{color:#999;font-weight:600;}
 .pt tr.o img{opacity:.4;filter:grayscale(1);}
+.mv{display:block;font-size:max(10px,.6875rem);font-weight:600;color:#767676;margin:.125rem 0 0 1.125rem;}
+.mv .up{color:#1b7f3b;}
+.mv .dn{color:#c62828;}
+.pt td:first-child{padding-left:.375rem;}
+.pt td:last-child{padding-right:.375rem;}
+.pt .n small{display:block;font-size:10px;font-weight:600;color:#666;}
+.pt tr.o .n span{text-decoration:line-through;}
+.pt tr.o .n span small{display:inline-block;text-decoration:none;}
+.pt tr.u2 td{background:#c8e6c9;color:#444;}
+.pt tr.u3 td{background:#a5d6a7;color:#333;}
+.pt tr.d2 td{background:#fce4e4;color:#444;}
+.pt tr.d3 td{background:#ffcdd2;color:#333;}
+.pt tr.won td{background:#2e7d32;}
+.pt tr.won td,.pt tr.won .n,.pt tr.won small{color:#fff;}
+.pt tr.u2 small,.pt tr.u3 small,.pt tr.d2 small,.pt tr.d3 small{color:#333;}
+.pt tr.o td{background:#ececea;}
+.nw{white-space:nowrap;}
+.who{display:none;}
+@media(max-width:700px){
+  .tabs{gap:0;justify-content:space-between;}
+  .tab{padding:.625rem .5rem;}
+  .who{display:flex;flex-wrap:wrap;gap:.375rem;}
+  .who button{flex:1 0 auto;font:inherit;font-size:.8125rem;font-weight:700;color:#555;background:#fff;border:1px solid #e0e0e0;border-radius:1rem;padding:.5rem .625rem;cursor:pointer;}
+  .who button.on{background:var(--c);border-color:var(--c);color:#fff;}
+  .rs .card:not(.on){display:none;}
+}
+.se-b{display:flex;gap:.1875rem;margin-left:auto;}
+.se-b i{width:.625rem;height:.625rem;border-radius:50%;background:#e4e4e1;}
+.se-b i.on{background:#2e7d32;}
+.se .gm-p{border:0;margin:0 0 .25rem;padding:0 0 0 1.875rem;}
+.se-old summary{cursor:pointer;font-size:.8125rem;font-weight:700;color:#666;padding:.5rem 0;}
+.se-old .section-label{margin:.5rem 0;}
 .race{position:relative;}
 .race svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;}
 .race text{font-size:11px;fill:#888;font-family:inherit;}
@@ -148,6 +180,8 @@
   </div>
   <div class="tabs" id="tabs">
     <button class="tab" data-tab="standings" id="tab-st" onclick="setTab('standings')" hidden>Standings</button>
+    <button class="tab" data-tab="series" id="tab-se" onclick="setTab('series')" hidden>Series</button>
+    <button class="tab" data-tab="rosters" id="tab-te" onclick="setTab('rosters')" hidden>Teams</button>
     <button class="tab" data-tab="draft" onclick="setTab('draft')">Draft</button>
     <button class="tab" data-tab="rules" onclick="setTab('rules')">Rules</button>
   </div>
@@ -194,7 +228,7 @@ const col = o => gayiColor(o);
 const logo = (t, cls) => `<img class="${cls}" src="https://a.espncdn.com/i/teamlogos/nba/500/${D.espnAbbr(t)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
 function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2800); }
 
-let S = null, tab = ['draft', 'rules', 'standings'].includes(Q.get('tab')) ? Q.get('tab') : null, pane = 'players', isComm = false, sheet = null, teamView = '', lastAlert = null, wake = null, openFn = null, haveAll = {};
+let S = null, tab = ['draft', 'rules', 'standings', 'series', 'rosters'].includes(Q.get('tab')) ? Q.get('tab') : null, pane = 'players', isComm = false, sheet = null, teamView = '', lastAlert = null, wake = null, openFn = null, haveAll = {};
 let filter = { q: '', show: 'all', team: '', hide: true };
 let me = localStorage.getItem('gayi_me') || '';
 const myTeam = () => { const e = S && D.entrantOf(S, me); return e ? e.name : null; };
@@ -338,14 +372,16 @@ function render() {
   const c = S.config, n = S.picks.length, tot = D.sequence(S).length;
   if (pane === 'players' && !S.pool.length && n) pane = 'board';
   Zn = c.status === 'complete' || Object.keys(S.games).length && n ? NBAS.build(S) : null;
-  $('tab-st').hidden = !Zn;
+  loadHurt();
+  $('tab-st').hidden = $('tab-te').hidden = !Zn; $('tab-se').hidden = !(Zn && Zn.started);
   if (!tab) tab = c.status === 'complete' && !(PRACTICE && !Zn.started) ? 'standings' : 'draft';
-  if (tab === 'standings' && !Zn) tab = 'draft';
+  if (['standings', 'series', 'rosters'].includes(tab) && !Zn) tab = 'draft';
+  if (tab === 'series' && !Zn.started) tab = 'standings';
   document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   status(c.status === 'drafting' ? `Draft live · pick ${Math.min(n + 1, tot)} of ${tot}${c.paused ? ' · paused' : ''}` : c.status === 'slots' ? 'Choosing draft spots' : c.status === 'ready' ? 'Draft order is set' : c.status === 'complete' ? (Zn.done ? 'Final' : Zn.live.length ? `${Zn.live.length} game${Zn.live.length > 1 ? 's' : ''} on now` : Zn.started ? NBAS.ROUNDS[Zn.round - 1] : 'Draft complete') : 'Draft not started yet', c.status === 'drafting' && !c.paused || !!(Zn && Zn.live.length));
   const v = $('view');
   if (tab === 'rules') v.innerHTML = rules();
-  else if (tab === 'standings') { const h = standings(); if (v._h !== h || !v.querySelector('.st')) { v.innerHTML = h; v._h = h; raceHover(); } } else {
+  else if (tab !== 'draft') { const h = standings(); if (v._h !== h || !v.querySelector('.st')) { v.innerHTML = h; v._h = h; raceHover(); } } else {
     if (!$('draft-root')) v.innerHTML = shell();
     Object.entries(regions()).forEach(([k, h]) => { const el = $('d-' + k); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } });
     $('draft-root').className = 'pane-' + pane + (['setup', 'slots', 'ready'].includes(c.status) ? ' is-setup' : '') + (S.pool.length ? '' : ' no-pool');
@@ -451,29 +487,83 @@ function rules() {
 
 // ── Standings ──
 const n0 = x => x.toLocaleString('en-US'), dayText = (d, o) => new Date(+d.slice(0, 4), d.slice(4, 6) - 1, +d.slice(6)).toLocaleDateString('en-US', o || { weekday: 'short', month: 'short', day: 'numeric' });
+// ── Series: who's ahead, who's in trouble, who has players in it ──
+let hurt = {}, hurtAt = 0;          // ESPN's injury list, for players still in it
+function loadHurt() {
+  if (PRACTICE || !Zn || !Zn.started || Zn.done || Date.now() - hurtAt < 30 * 60000) return;
+  hurtAt = Date.now();
+  fetch(D.URLS.injuries).then(r => r.ok ? r.json() : null).then(d => {
+    const m = {}; ((d && d.injuries) || []).forEach(t => (t.injuries || []).forEach(i => { if (i.athlete && i.status) m[N.norm(i.athlete.displayName)] = i.status === 'Day-To-Day' ? 'Day-to-day' : i.status; }));
+    hurt = m; render();
+  }).catch(() => {});
+}
+// Teams with a game today that isn't over.
+const tonight = () => { const today = new Date().toDateString(); return new Set(Zn.games.filter(g => g.state === 'in' || g.state === 'pre' && new Date(g.at).toDateString() === today).flatMap(g => [g.a.t, g.h.t])); };
+function seriesNote(p) {
+  const s = p.team && NBAS.standing(Zn, p.team); if (!s) return { cls: p.out ? 'o' : '', text: '' };
+  const d = s.w - s.l, sc = `${Math.max(s.w, s.l)}–${Math.min(s.w, s.l)}`;
+  if (s.over === 'lost') return { cls: 'o', text: `Out · lost ${sc} to ${s.opp}` };
+  if (s.over === 'won') return { cls: 'won', text: s.r === 4 ? `🏆 Champions · beat ${s.opp} ${sc}` : `Through · beat ${s.opp} ${sc}` };
+  return { cls: d >= 3 ? 'u3' : d === 2 ? 'u2' : d <= -3 ? 'd3' : d === -2 ? 'd2' : '', text: `${s.w + s.l ? `${d > 0 ? 'Up' : d < 0 ? 'Down' : 'Tied'} ${sc}` : 'Series starts'} vs ${s.opp}` };
+}
+function seriesCards() {
+  const Z = Zn, has = {}; Z.rows.forEach(r => r.players.forEach(p => { if (p.team) (has[p.team] = has[p.team] || []).push({ o: r.owner, n: p.name }); }));
+  const card = s => {
+    const [a, b] = s.teams.slice().sort((x, y) => s.wins[y] - s.wins[x]), w = s.wins[a], l = s.wins[b];
+    const next = Z.games.find(g => g.state !== 'post' && g.r === s.r && s.teams.includes(g.a.t) && s.teams.includes(g.h.t));
+    const side = t => `<div class="gm-t${s.lost === t ? ' l' : ''}">${logo(t, '')}${t}<span class="se-b" role="img" aria-label="${s.wins[t]} wins">${[0, 1, 2, 3].map(i => `<i class="${i < s.wins[t] ? 'on' : ''}"></i>`).join('')}</span></div>${has[t] ? `<div class="gm-p">${has[t].map(x => `<span><span class="sw" style="background:${col(x.o)}"></span>${esc(x.n)}</span>`).join('')}</div>` : ''}`;
+    const at = next && (next.state === 'in' ? ' · <span class="lv">● live</span>' : ' · next ' + new Date(next.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }));
+    return `<div class="card gm se"><div class="gm-s">${s.won ? `${s.won} won ${w}–${l}` : w === l ? (w ? `Tied ${w}–${l}` : 'Just starting') : `${a} leads ${w}–${l}`}${at || ''}</div>${side(a)}${side(b)}</div>`;
+  };
+  const now = Z.series.filter(s => s.r === Z.round || !s.won), old = Z.series.filter(s => !now.includes(s)), open = s => s.won ? 1 : 0;
+  const by = (list, r) => `<div class="gm-list">${list.filter(s => s.r === r).sort((x, y) => open(x) - open(y)).map(card).join('')}</div>`;
+  const rounds = list => [...new Set(list.map(s => s.r))].sort((a, b) => b - a);
+  return rounds(now).map(r => `<div class="section-label">Series · ${NBAS.ROUNDS[r - 1]}</div>${by(now, r)}`).join('')
+    + (old.length ? `<details class="se-old"${seOpen ? ' open' : ''} ontoggle="seOpen=this.open"><summary>Earlier rounds</summary>${rounds(old).map(r => `<div class="section-label">${NBAS.ROUNDS[r - 1]}</div>${by(old, r)}`).join('')}</details>` : '');
+}
+let seOpen = false;
+const nth = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
+function moveLine(T, r) {
+  const m = T && T.by[r.owner]; if (!m) return '';
+  const g = m.gained, bits = [`+${n0(m.pts)} ${dayText(T.day, { weekday: 'short' })}`];
+  if (g && !(r.place === 1 && m.up)) bits.push(r.place === 1 ? `<span class="${g > 0 ? 'up' : 'dn'}">lead ${g > 0 ? 'up' : 'down'} ${n0(Math.abs(g))}</span>` : `<span class="${g > 0 ? 'up' : 'dn'}">${g > 0 ? 'gained' : 'lost'} ${n0(Math.abs(g))}</span>`);
+  if (m.up) bits.push(`<span class="${m.up > 0 ? 'up' : 'dn'}">${m.up > 0 ? '▲ up' : '▼ down'} to ${nth(r.place)}</span>`);
+  return `<span class="mv">${bits.join(' · ')}</span>`;
+}
 function standings() {
-  const Z = Zn, my = myTeam(), top = NBAS.leaders(Z), max = Z.rows[0] ? Z.rows[0].total : 0;
+  const Z = Zn, my = myTeam(), top = NBAS.leaders(Z), max = Z.rows[0] ? Z.rows[0].total : 0, T = Z.done ? null : NBAS.trend(S, Z), playing = tonight();
   let h = '<div class="st">';
   if (PRACTICE) h += `<div class="prac"><div><b>Practice playoffs.</b> These games are made up.</div>${practiceBtn()}</div>`;
+  if (tab === 'series') return h + seriesTab() + '</div>';
+  if (tab === 'rosters') return h + rosters(playing) + '</div>';
   if (Z.done) h += `<div class="win" style="--c:${col(top[0])}"><b>🏆 ${esc(NBAS.names(top))} ${top.length > 1 ? 'split the pot' : 'wins'}</b><span>${n0(max)} points · $${n0(Z.money.pot / top.length)}${top.length > 1 ? ' each' : ''}</span></div>`;
   if (!Z.started) h += `<div class="card empty small">Points show up here as soon as the first playoff game tips off.</div>`;
   h += `<div class="card"><table class="lb"><thead><tr><th></th><th>Team</th>${Z.done ? '' : '<th>Left</th>'}<th>Behind</th><th style="padding-right:0">Points</th></tr></thead><tbody>${Z.rows.map(r =>
-    `<tr class="${r.owner === my ? 'me' : ''}"><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}${r.live ? ' <span class="lv">●</span>' : ''}</td>${Z.done ? '' : `<td>${r.left}</td>`}<td>${Z.started && r.total < max ? n0(max - r.total) : '–'}</td><td class="tt">${n0(r.total)}</td></tr>`).join('')}</tbody></table>
+    `<tr class="${r.owner === my ? 'me' : ''}"><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}${r.live ? ' <span class="lv">●</span>' : ''}${moveLine(T, r)}</td>${Z.done ? '' : `<td>${r.left}</td>`}<td>${Z.started && r.total < max ? n0(max - r.total) : '–'}</td><td class="tt">${n0(r.total)}</td></tr>`).join('')}</tbody></table>
     ${Z.done ? '' : `<div class="small muted" style="margin-top:.5rem">Left: players whose teams are still in.${Z.live.length ? ' <span class="lv">●</span> has someone playing now.' : ''}</div>`}</div>`;
-  if (Z.started) {
-    // The day being played, or the last one that was
-    const act = Z.games.filter(g => g.state !== 'pre'), day = (Z.live[0] || act[act.length - 1]).day, gs = Z.games.filter(g => g.day === day);
-    const who = {}; Z.rows.forEach(r => r.players.forEach(p => { if (p.id) who[p.id] = { o: r.owner, n: p.name }; }));
-    h += `<div class="section-label">${dayText(day)}</div><div class="gm-list">${gs.map(g => {
-      const ps = Object.entries(g.pts).filter(([id]) => who[id]).sort((a, b) => b[1] - a[1]), fin = g.state === 'post';
-      const t = (x, y) => `<div class="gm-t${fin && x.s < y.s ? ' l' : ''}">${logo(x.t, '')}${x.t}${g.state === 'pre' ? '' : `<b>${x.s}</b>`}</div>`;
-      return `<div class="card gm"><div class="gm-s">${g.state === 'in' ? `<span class="lv">● ${esc(g.detail)}</span>` : g.state === 'pre' ? new Date(g.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : esc(g.detail)} · ${NBAS.ROUNDS[g.r - 1]}</div>${t(g.a, g.h)}${t(g.h, g.a)}${ps.length ? `<div class="gm-p">${ps.map(([id, v]) => `<span><span class="sw" style="background:${col(who[id].o)}"></span>${esc(who[id].n)} <b>${v}</b></span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
-    h += raceChart() + `<div class="section-label">Points by round</div><div class="card"><table class="lb"><thead><tr><th></th><th>Team</th>${NBAS.SHORT.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${Z.rows.map(r => `<tr><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}</td>${r.rounds.map((v, i) => { const best = Math.max(...Z.rows.map(x => x.rounds[i])); return `<td>${i < Z.round ? (v === best && v ? `<b style="color:#1a1a1a">${n0(v)}</b>` : n0(v)) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
-  }
-  h += `<div class="section-label">Teams</div><div class="rs">${Z.rows.map(r => `<div class="card" style="--c:${col(r.owner)}"><div class="rs-h">${esc(r.owner)}<span>${n0(r.total)} <small>pts</small></span></div>
-    <table class="pt"><thead><tr><th></th>${NBAS.SHORT.map(x => `<th>${x === 'Finals' ? 'Fin' : x}</th>`).join('')}<th>Pts</th></tr></thead><tbody>${r.players.slice().sort((a, b) => b.pts - a.pts).map(p =>
-      `<tr class="${p.out ? 'o' : ''}"><td><div class="n">${p.team ? logo(p.team, '') : ''}<span>${esc(p.name)}${p.live !== null ? ` <span class="lv">● ${p.live}</span>` : ''}${p.open ? ' <span class="pi">play-in</span>' : ''}</span></div></td>${p.rounds.map((v, i) => `<td>${v || (i < Z.round && !p.out ? 0 : '')}</td>`).join('')}<td>${n0(p.pts)}</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
+  if (Z.started) h += raceChart() + `<div class="section-label">Points by round</div><div class="card"><table class="lb"><thead><tr><th></th><th>Team</th>${NBAS.SHORT.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${Z.rows.map(r => `<tr><td class="rk">${r.place}</td><td class="mg"><span class="sw" style="background:${col(r.owner)}"></span>${esc(r.owner)}</td>${r.rounds.map((v, i) => { const best = Math.max(...Z.rows.map(x => x.rounds[i])); return `<td>${i < Z.round ? (v === best && v ? `<b style="color:#1a1a1a">${n0(v)}</b>` : n0(v)) : '–'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
   return h + '</div>';
+}
+function seriesTab() {
+  const Z = Zn; let h = '';
+  // The day being played, or the last one that was
+  const act = Z.games.filter(g => g.state !== 'pre'), day = (Z.live[0] || act[act.length - 1]).day, gs = Z.games.filter(g => g.day === day);
+  const who = {}; Z.rows.forEach(r => r.players.forEach(p => { if (p.id) who[p.id] = { o: r.owner, n: p.name }; }));
+  h += `<div class="section-label">${dayText(day)}</div><div class="gm-list">${gs.map(g => {
+    const ps = Object.entries(g.pts).filter(([id]) => who[id]).sort((a, b) => b[1] - a[1]), fin = g.state === 'post';
+    const t = (x, y) => `<div class="gm-t${fin && x.s < y.s ? ' l' : ''}">${logo(x.t, '')}${x.t}${g.state === 'pre' ? '' : `<b>${x.s}</b>`}</div>`;
+    return `<div class="card gm"><div class="gm-s">${g.state === 'in' ? `<span class="lv">● ${esc(g.detail)}</span>` : g.state === 'pre' ? new Date(g.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : esc(g.detail)} · ${NBAS.ROUNDS[g.r - 1]}</div>${t(g.a, g.h)}${t(g.h, g.a)}${ps.length ? `<div class="gm-p">${ps.map(([id, v]) => `<span><span class="sw" style="background:${col(who[id].o)}"></span>${esc(who[id].n)} <b>${v}</b></span>`).join('')}</div>` : ''}</div>`; }).join('')}</div>`;
+  h += seriesCards();
+  return h;
+}
+// Every roster on a computer; one at a time on a phone, yours first.
+let shownTeam = null;
+function rosters(playing) {
+  const Z = Zn, on = Z.rows.some(r => r.owner === shownTeam) ? shownTeam : myTeam() || Z.rows[0].owner;
+  let h = `<div class="who">${Z.rows.map((r, i) => `<button class="${r.owner === on ? 'on' : ''}" style="--c:${col(r.owner)}" onclick="shownTeam=Zn.rows[${i}].owner;render()">${esc(r.owner)}</button>`).join('')}</div>`;
+  h += `<div class="rs">${Z.rows.map(r => `<div class="card${r.owner === on ? ' on' : ''}" style="--c:${col(r.owner)}"><div class="rs-h">${esc(r.owner)}<span>${n0(r.total)} <small>pts</small></span></div>
+    <table class="pt"><thead><tr><th></th>${NBAS.SHORT.map(x => `<th>${x === 'Finals' ? 'Fin' : x}</th>`).join('')}<th>Pts</th></tr></thead><tbody>${r.players.slice().sort((a, b) => b.pts - a.pts).map(p => { const s = seriesNote(p), hu = !p.out && !Z.done && hurt[N.norm(p.name)], bits = [s.text, playing.has(p.team) && p.live === null ? '<span class="nw">🏀 tonight</span>' : '', hu ? '<span class="nw">🚑 ' + esc(hu) + '</span>' : ''].filter(Boolean); return `<tr class="${s.cls}"><td><div class="n">${p.team ? logo(p.team, '') : ''}<span>${esc(p.name)}${p.live !== null ? ` <span class="lv">● ${p.live}</span>` : ''}${p.open ? ' <span class="pi">play-in</span>' : ''}${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span></div></td>${p.rounds.map((v, i) => `<td>${v || (i < Z.round && !p.out ? 0 : '')}</td>`).join('')}<td>${n0(p.pts)}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}</div>`;
+  return h;
 }
 // Total points by day, one line per team, named at the right-hand end.
 let raceData = null;

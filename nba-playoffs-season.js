@@ -108,6 +108,23 @@
       owners: S.config.order.map((o, i) => { const r = Z.rows.find(x => x.owner === o), e = D.entrantOf(S, o); return { name: o, members: e ? e.members : [o], pick: i + 1, score: r.total, players: r.players.map(p => ({ name: p.name, team: p.team, pts: p.pts })) }; }) };
   }
 
+  // Where a team stands in the latest series it has started: { w, l, opp, r, over: 'won' | 'lost' | null }.
+  function standing(Z, team) {
+    const s = Z.series.filter(x => x.teams.includes(team)).sort((a, b) => b.r - a.r)[0]; if (!s) return null;
+    const opp = s.teams.find(t => t !== team);
+    return { w: s.wins[team], l: s.wins[opp], opp, r: s.r, over: s.won === team ? 'won' : s.lost === team ? 'lost' : null };
+  }
+  // What the latest day of games did to each team: points, ground gained on the leader (for the leader,
+  // on second place), and places moved up. Null until there are two days to compare.
+  function trend(S, Z) {
+    const d = race(S, Z); if (d.length < 2) return null;
+    const was = d[d.length - 2].totals, is = d[d.length - 1].totals, best = (t, not) => Math.max(...Object.keys(t).filter(o => o !== not).map(o => t[o]));
+    const place = (t, o) => 1 + Object.values(t).filter(v => v > t[o]).length, by = {};
+    Object.keys(is).forEach(o => { by[o] = { pts: is[o] - was[o], up: place(was, o) - place(is, o), gained: Object.keys(is).length < 2 ? 0 : (is[o] - best(is, o)) - (was[o] - best(was, o)) };
+      if (place(is, o) > 1) by[o].gained = (best(was) - was[o]) - (best(is) - is[o]); });
+    return { day: d[d.length - 1].day, by };
+  }
+
   // ── Practice: play out a round with made-up games ──
   function simRound(S, rnd) {
     const Z = build(S), r = Z.doneRounds.indexOf(false) + 1; if (!r) return {};
@@ -132,6 +149,6 @@
     return games;
   }
 
-  const API = { ROUNDS, SHORT, roundOf, parseEvent, parseBox, seriesOf, build, race, names, leaders, summary, settled, record, simRound };
+  const API = { ROUNDS, SHORT, roundOf, parseEvent, parseBox, seriesOf, build, race, names, leaders, summary, settled, record, standing, trend, simRound };
   if (node) module.exports = API; else root.NBAS = API;
 })(typeof window !== 'undefined' ? window : globalThis);
