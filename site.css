@@ -1,5 +1,10 @@
 /* iPhone Safari enlarges text in wordier blocks on its own; keep every size as written. */
 html.compact{--tiny:1.17;}   /* phones run at 85% (scale.js); the smallest labels keep their real size */
+/* Safari trims a scaled page to whole pixels, which can leave one pixel uncovered at the right and bottom edges.
+   It fills that pixel with the page's background COLOR. So on phones the color is black, like the bezel, and
+   the light background everyone sees is painted on top as an image. */
+html.compact{background:#141414 linear-gradient(var(--page-bg,#f5f5f3),var(--page-bg,#f5f5f3)) !important;}
+html.compact body{background:transparent !important;}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 /* ─────────────────────────────────────────────────────────────
    gyou.in shared foundation
