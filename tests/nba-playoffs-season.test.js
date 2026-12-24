@@ -81,3 +81,10 @@ test('series: up, down, out and through; and what the last day changed', () => {
   S.games.f3 = g(1, 3, 'BOS', 90, 'OKC', 100, {}); z = Z.build(S);
   assert.deepEqual([Z.standing(z, 'OKC').over, Z.standing(z, 'BOS').over], ['won', 'lost']);
 });
+
+test('rosters stay in the order they were drafted', () => {
+  const S = D.read(require('../nba-playoffs-2026.json')), z = Z.build(S);
+  assert.deepEqual(z.rows.find(r => r.owner === 'Max').players.map(p => p.name)[0], 'Shai Gilgeous-Alexander');
+  S.config.order.forEach(o => { const picks = S.picks.filter(p => p.owner === o), got = z.rows.find(r => r.owner === o).players;
+    assert.equal(got.length, 8); picks.forEach((p, i) => assert.ok(p.lines.some(l => l.player === got[i].name), o + ' round ' + (i + 1))); });
+});

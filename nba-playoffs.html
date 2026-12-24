@@ -129,6 +129,7 @@
 .sbs th button{width:100%;font:inherit;font-size:.8125rem;font-weight:700;color:#1a1a1a;background:none;border:0;border-top:.25rem solid var(--c);padding:.375rem 0 .25rem;cursor:pointer;}
 .sbs th b{display:block;font-size:.9375rem;font-weight:800;font-variant-numeric:tabular-nums;}
 .sbs td{background:#f6f6f4;border-radius:.375rem;padding:.3125rem .25rem;text-align:center;color:#1a1a1a;}
+.sbs .rd{width:1rem;background:none;padding:0;font-size:10px;font-weight:700;color:#888;}
 .sbs .nm{font-size:.8125rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .sbs .la{display:none;}
 .sbs .ln{display:flex;align-items:center;justify-content:center;gap:.25rem;font-size:.875rem;font-variant-numeric:tabular-nums;}
@@ -150,10 +151,11 @@
   .who button{flex:1 0 auto;font:inherit;font-size:.8125rem;font-weight:700;color:#555;background:#fff;border:1px solid #e0e0e0;border-radius:1rem;padding:.5rem .625rem;cursor:pointer;}
   .who button.on{background:var(--c);border-color:var(--c);color:#fff;}
   .rs .card:not(.on),.sbs:not(.on){display:none;}
-  .sbs{padding:.375rem;}
-  .sbs td{padding:.25rem .125rem;}
+  .sbs{padding:.375rem .25rem;}
+  .sbs .rd{width:.5rem;}
+  .sbs td:not(.rd){padding:.25rem 0;}
   .sbs .fu{display:none;}
-  .sbs .la{display:inline;font-size:10px;letter-spacing:-.02em;}
+  .sbs .la{display:inline;font-size:10px;letter-spacing:-.03em;}
   .sbs .ln{font-size:.8125rem;}
   .who button{padding:.5rem .4375rem;}
 }
@@ -584,26 +586,28 @@ function seriesTab() {
   h += seriesCards();
   return h;
 }
-// Every team next to each other, best scorers first, in one screen. Same colors as the rosters.
+// Teams in draft order, first pick first. Players are already in the order they were drafted.
+const drafted = () => S.config.order.map(o => Zn.rows.find(r => r.owner === o)).filter(Boolean);
+// Every team next to each other, a row per round, in one screen. Same colors as the rosters.
 function sideBySide(playing, on) {
-  const Z = Zn, n = Math.max(...Z.rows.map(r => r.players.length)), ps = Z.rows.map(r => r.players.slice().sort((a, b) => b.pts - a.pts));
+  const Z = Zn, rows = drafted(), n = Math.max(...rows.map(r => r.players.length));
   const short = x => { const a = x.split(' '), i = /^(jr|sr|i+|iv)\.?$/i.test(a[a.length - 1]) ? a.length - 2 : a.length - 1; return a.slice(i < 1 ? 0 : 1).join(' '); };
   const cell = p => {
     if (!p) return '<td></td>';
     const s = seriesNote(p), hu = !p.out && !Z.done && hurt[N.norm(p.name)];
     return `<td class="${s.cls}" title="${esc(p.name)}${s.text ? ' · ' + esc(s.text) : ''}"><div class="nm"><span class="fu">${esc(p.name)}</span><span class="la">${esc(p.open ? p.name : short(p.name))}</span></div><div class="ln">${p.team ? logo(p.team, '') : ''}<b${p.live !== null ? ' class="lv"' : ''}>${n0(p.pts)}</b></div><div class="wl">${s.cls === 'o' ? 'Out' : s.wl || '&nbsp;'}${playing.has(p.team) ? ' 🏀' : ''}${hu ? ' 🚑' : ''}</div></td>`;
   };
-  return `<div class="card sbs${on ? ' on' : ''}"><table><thead><tr>${Z.rows.map((r, i) => `<th style="--c:${col(r.owner)}"><button onclick="shownTeam=Zn.rows[${i}].owner;render()">${esc(r.owner)}<b>${n0(r.total)}</b></button></th>`).join('')}</tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr>${ps.map(a => cell(a[i])).join('')}</tr>`).join('')}</tbody></table>
-    <div class="small muted" style="margin-top:.5rem">${Z.done ? 'Best scorers first. Under each: how their last series ended. Green: champions.' : 'Under each: series score. Green is up two or more, red is down two or more. 🏀 plays tonight · 🚑 injury list'}</div></div>`;
+  return `<div class="card sbs${on ? ' on' : ''}"><table><thead><tr><th class="rd"></th>${rows.map((r, i) => `<th style="--c:${col(r.owner)}"><button onclick="shownTeam=drafted()[${i}].owner;render()">${esc(r.owner)}<b>${n0(r.total)}</b></button></th>`).join('')}</tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td class="rd">${i + 1}</td>${rows.map(r => cell(r.players[i])).join('')}</tr>`).join('')}</tbody></table>
+    <div class="small muted" style="margin-top:.5rem">${Z.done ? 'Teams in draft order, a row per round. Under each: how their last series ended. Green: champions.' : 'Teams in draft order, a row per round. Under each: series score. Green is up two or more, red is down two or more. 🏀 plays tonight · 🚑 injury list'}</div></div>`;
 }
 // Every roster on a computer; one at a time on a phone, yours first.
 let shownTeam = null;
 function rosters(playing) {
   const Z = Zn, on = shownTeam === 'all' || Z.rows.some(r => r.owner === shownTeam) ? shownTeam : myTeam() || Z.rows[0].owner;
-  let h = `<div class="who"><button class="${on === 'all' ? 'on' : ''}" style="--c:#1a1a1a" onclick="shownTeam='all';render()">All</button>${Z.rows.map((r, i) => `<button class="${r.owner === on ? 'on' : ''}" style="--c:${col(r.owner)}" onclick="shownTeam=Zn.rows[${i}].owner;render()">${esc(r.owner)}</button>`).join('')}</div>`;
+  let h = `<div class="who"><button class="${on === 'all' ? 'on' : ''}" style="--c:#1a1a1a" onclick="shownTeam='all';render()">All</button>${drafted().map((r, i) => `<button class="${r.owner === on ? 'on' : ''}" style="--c:${col(r.owner)}" onclick="shownTeam=drafted()[${i}].owner;render()">${esc(r.owner)}</button>`).join('')}</div>`;
   h += sideBySide(playing, on === 'all');
-  h += `<div class="rs">${Z.rows.map(r => `<div class="card${r.owner === on ? ' on' : ''}" style="--c:${col(r.owner)}"><div class="rs-h">${esc(r.owner)}<span>${n0(r.total)} <small>pts</small></span></div>
-    <table class="pt"><thead><tr><th></th>${NBAS.SHORT.map(x => `<th>${x === 'Finals' ? 'Fin' : x}</th>`).join('')}<th>Pts</th></tr></thead><tbody>${r.players.slice().sort((a, b) => b.pts - a.pts).map(p => { const s = seriesNote(p), hu = !p.out && !Z.done && hurt[N.norm(p.name)], bits = [s.text, playing.has(p.team) && p.live === null ? '<span class="nw">🏀 tonight</span>' : '', hu ? '<span class="nw">🚑 ' + esc(hu) + '</span>' : ''].filter(Boolean); return `<tr class="${s.cls}"><td><div class="n">${p.team ? logo(p.team, '') : ''}<span><s>${esc(p.name)}</s>${p.live !== null ? ` <span class="lv">● ${p.live}</span>` : ''}${p.open ? ' <span class="pi">play-in</span>' : ''}${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span></div></td>${p.rounds.map((v, i) => `<td>${v || (i < Z.round && !p.out ? 0 : '')}</td>`).join('')}<td>${n0(p.pts)}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}</div>`;
+  h += `<div class="rs">${drafted().map(r => `<div class="card${r.owner === on ? ' on' : ''}" style="--c:${col(r.owner)}"><div class="rs-h">${esc(r.owner)}<span>${n0(r.total)} <small>pts</small></span></div>
+    <table class="pt"><thead><tr><th></th>${NBAS.SHORT.map(x => `<th>${x === 'Finals' ? 'Fin' : x}</th>`).join('')}<th>Pts</th></tr></thead><tbody>${r.players.map(p => { const s = seriesNote(p), hu = !p.out && !Z.done && hurt[N.norm(p.name)], bits = [s.text, playing.has(p.team) && p.live === null ? '<span class="nw">🏀 tonight</span>' : '', hu ? '<span class="nw">🚑 ' + esc(hu) + '</span>' : ''].filter(Boolean); return `<tr class="${s.cls}"><td><div class="n">${p.team ? logo(p.team, '') : ''}<span><s>${esc(p.name)}</s>${p.live !== null ? ` <span class="lv">● ${p.live}</span>` : ''}${p.open ? ' <span class="pi">play-in</span>' : ''}${bits.length ? `<small>${bits.join(' · ')}</small>` : ''}</span></div></td>${p.rounds.map((v, i) => `<td>${v || (i < Z.round && !p.out ? 0 : '')}</td>`).join('')}<td>${n0(p.pts)}</td></tr>`; }).join('')}</tbody></table></div>`).join('')}</div>`;
   return h;
 }
 // Total points by day, one line per team, named at the right-hand end.
