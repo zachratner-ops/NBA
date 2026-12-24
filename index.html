@@ -352,6 +352,7 @@ a.ss-row:hover{background:#fafaf6;}
 .hub-i{width:1.5rem;text-align:center;font-size:1.125rem;flex-shrink:0;}
 .hub-t{flex:1;min-width:0;font-size:.9375rem;font-weight:700;} .hub-t small{display:block;font-size:.8125rem;font-weight:400;color:#777;margin-top:2px;}
 .hub-b{font-size:.8125rem;font-weight:700;border:1px solid #ddd;border-radius:1.25rem;padding:.4375rem .875rem;white-space:nowrap;} .hub-b.dark{background:#1a1a1a;border-color:#1a1a1a;color:#fff;}
+.hub-new{display:flex;flex-wrap:wrap;gap:.5rem;padding:0 0 .875rem 2.25rem;} .hub-new .hub-b{font-family:inherit;background:#fff;color:#1a1a1a;cursor:pointer;} .hub-new .hub-b[data-major]{background:#f4f4f2;} .hub-new .hub-b:disabled{opacity:.5;}
 .hub-go{color:#999;font-size:.8125rem;} details[open] > summary .hub-go{transform:rotate(90deg);}
 .hub-need{border-color:#eeac47;background:#fffaf0;} .hub-need .hub-r{border-color:#f3e3c3;}
 .hub-tests{padding-bottom:.875rem;} #hub-arrange .comm-bar{margin:0 0 .875rem;}
@@ -1967,8 +1968,34 @@ setTimeout(() => {
     const [n9, np, ou, mt, gk, gh] = await Promise.all([getJ('/nfl9s/9s27/config/status'), getJ('/nflp/nflp27/config/status'), getJ('/nba_ous/2026-27/config'),
       getJ('/midterms/2026/results'), fetch(FB + '/golf.json?shallow=true').then(r => r.json()).catch(() => null), fetch(FB + '/golf/history.json?shallow=true').then(r => r.json()).catch(() => null)]);
     const slugs = Object.keys(gk || {}).filter(k => k !== 'history' && !(gh || {})[k]);
-    const golf = (await Promise.all(slugs.map(async slug => { const [status, name] = await Promise.all([getJ(`/golf/${slug}/draft/status`), getJ(`/golf/${slug}/draft/name`)]); return status && { slug, status, name: name || slug }; }))).filter(Boolean);
-    hub.got = { n9, np, ou, mt, golf }; __paintHub();
+    const golf = (await Promise.all(slugs.map(async slug => { const [status, name, at] = await Promise.all([getJ(`/golf/${slug}/draft/status`), getJ(`/golf/${slug}/draft/name`), getJ(`/golf/${slug}/live/lastUpdated`)]); return status && { slug, status, name: name || slug, at: Date.parse(at) || 0 }; }))).filter(Boolean);
+    const rank = ['live', 'drafting', 'complete', 'lobby', 'setup', 'final'];
+    golf.sort((a, b) => rank.indexOf(a.status) - rank.indexOf(b.status));
+    hub.got = { n9, np, ou, mt, golf, golfDone: Object.keys(gh || {}), golfOk: !!gk }; __paintHub();
+  }
+  // The next playing of each major. The names and links are the ones the history, trophies and
+  // activity feed already recognize.
+  function nextMajors() {
+    const g = hub.got || {}, now = new Date();
+    return [['masters', 'Masters', 3], ['pga', 'PGA Championship', 4], ['us-open', 'US Open', 5], ['open', 'The Open Championship', 6]].map(([k, name, month]) => {
+      let y = now.getFullYear() + (now.getMonth() > month ? 1 : 0);
+      const slug = () => `${k}-${String(y).slice(2)}`;
+      if ((g.golfDone || []).includes(slug())) y++;
+      return { slug: slug(), name: `${y} ${name}`, month: y * 12 + month, on: (g.golf || []).some(x => x.slug === slug()) };
+    }).sort((a, b) => a.month - b.month);
+  }
+  async function startMajor(m, btn) {
+    const go = () => { location.href = withManage('golf-live.html?slug=' + m.slug); };
+    if (m.on) return go();
+    if (!confirm(`Start the ${m.name}? Next you'll add the players, field and odds. Nobody is notified until the draft starts.`)) return;
+    btn.disabled = true;
+    try {
+      const r = await fetch(`${FB}/golf/${m.slug}/draft.json`);
+      if (!r.ok) throw new Error('read ' + r.status);
+      // Someone may have started it since this page loaded: open theirs, never write over it.
+      if (!(await r.json())) await cfgFetch(`${FB}/golf/${m.slug}/draft.json`, { method: 'PUT', body: JSON.stringify({ slug: m.slug, name: m.name, status: 'setup' }), headers: { 'Content-Type': 'application/json' } });
+      go();
+    } catch (e) { btn.disabled = false; if (/^read|fetch/i.test(e.message)) alert("Couldn't check whether it's already started. Nothing changed."); }
   }
   function hubRows() {
     const need = [], g = hub.got || {}, now = new Date(), D = dash || {}, st = {};
@@ -1988,7 +2015,8 @@ setTimeout(() => {
       st[id] = draftWord(s) || 'Not set up';
       if ((!s || s === 'setup') && playoffTime) need.push({ icon, t: `Set up ${name}`, s: 'Draft not started', b: 'Set up', href: id + '.html' });
     });
-    if (hub.got) (g.golf || []).filter(x => x.status === 'live' || x.status === 'final').forEach(x => need.push({ icon: '⛳', t: `Finalize ${x.name}`, s: 'Not in the golf history yet', b: 'Open', href: 'golf-live.html?slug=' + encodeURIComponent(x.slug) }));
+    if (hub.got) (g.golf || []).filter(x => x.status === 'final' || (x.status === 'live' && x.at && Date.now() - x.at > 2 * 864e5))   /* scores stopped moving: it's over */
+      .forEach(x => need.push({ icon: '⛳', t: `Finalize ${x.name}`, s: 'Not in the golf history yet', b: 'Open', href: 'golf-live.html?slug=' + encodeURIComponent(x.slug) }));
     const mid = D['midterms-2026'];
     if (hub.got && now > new Date('2026-11-04') && !(mid && mid.status === 'final')) need.push({ icon: '🗳️', t: 'Finish Midterms results', s: `${Object.values(g.mt || {}).filter(r => r && r.final).length} marked final so far`, b: 'Enter', href: 'midterms.html' });
     if (mid) st.midterms = mid.status === 'final' ? 'Final' : 'Results still coming in';
@@ -1998,7 +2026,7 @@ setTimeout(() => {
     st['nba-playoffs'] = '2026 season page'; st['world-cup'] = '2026 · done';
     const link = { golf: gl ? 'golf-live.html?slug=' + encodeURIComponent(gl.slug) : 'golf.html', 'nba-playoffs': 'nba-playoffs-2026.html' };
     const bets = ['sunday', 'nfl-playoffs', 'nfl-9s', 'nba-ous', 'golf', 'nba-playoffs', 'midterms', 'world-cup'].map(id => window.gayiEvent && gayiEvent.byId(id)).filter(Boolean)
-      .map(e => ({ icon: e.icon, t: e.name, s: st[e.id] || '', href: link[e.id] || e.href, plain: e.id === 'golf' && !gl }));
+      .map(e => ({ icon: e.icon, t: e.name, s: st[e.id] || '', href: link[e.id] || e.href, plain: e.id === 'golf' && !gl, golf: e.id === 'golf' }));
     return { need, bets };
   }
   window.__paintHub = function (fresh) {
@@ -2013,8 +2041,11 @@ setTimeout(() => {
     top.innerHTML = `<h1 class="hub-h">Commissioner</h1><p class="hub-sub">On for every page on this device · <button data-hub="off">Turn off</button></p>` +
       (need.length ? `<div class="gy-sec">Needs you</div><div class="at-card at-tight hub-need">${need.map(x => row(x, x.b, 1)).join('')}</div>`
         : hub.got ? '<div class="gy-sec">Needs you</div><div class="at-card at-tight"><div class="hub-r"><span class="hub-i">✅</span><span class="hub-t">Nothing right now</span></div></div>' : '') +
-      `<div class="gy-sec">Every bet</div><div class="at-card at-tight">${bets.map(x => row(x, x.plain ? 'Open' : 'Manage')).join('')}</div>`;
-    top.onclick = e => { if (e.target.closest('[data-hub="off"]')) { GAYI.comm.off(); location.hash = '#you'; } };
+      `<div class="gy-sec">Every bet</div><div class="at-card at-tight">${bets.map(x => row(x, x.plain ? 'Open' : 'Manage') + (x.golf && hub.got && hub.got.golfOk ? `<div class="hub-new"><button class="hub-b" data-hub="new" aria-expanded="${!!hub.open}">+ Start new</button>${hub.open ? nextMajors().map(m => `<button class="hub-b" data-major="${m.slug}">${esc(m.name)}${m.on ? ' · open' : ''}</button>`).join('') : ''}</div>` : '')).join('')}</div>`;
+    top.onclick = e => {
+      if (e.target.closest('[data-hub="new"]')) { hub.open = !hub.open; return __paintHub(); }
+      const mb = e.target.closest('[data-major]'); if (mb) return startMajor(nextMajors().find(m => m.slug === mb.dataset.major), mb);
+      if (e.target.closest('[data-hub="off"]')) { GAYI.comm.off(); location.hash = '#you'; } };
     document.getElementById('hub-ver').textContent = `Version ${GAYI.VERSION} ›`;
     document.getElementById('hub-diag').onclick = GAYI.showDiag;
     GAYI.mountTests(document.getElementById('hub-tests'));
