@@ -40,13 +40,13 @@
   el.innerHTML = '<div class="bg"></div><div class="glow"></div><div class="shake">' +
     '<div class="c"><i></i></div>'.repeat(18) +
     '<div class="coin"></div><div class="words"><span>Who’s got it</span><span class="big">better</span><span>than us?!</span></div></div>';
-  // On <html>, beside the tab bar, not in <body>: in the installed app <body> is the scroller and iOS draws it as one layer under the bar.
-  document.documentElement.appendChild(el);
+  document.body.prepend(el);
+  document.documentElement.classList.add('gy-intro-on');   // Home hides its tab bar and 🍺 button while this plays
   const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
 
   let over = false, settle;
   window.GYIntro = new Promise(r => { settle = r; });
-  function end() { if (over) return; over = true; el.remove(); style.remove(); settle(); }
+  function end() { if (over) return; over = true; el.remove(); document.documentElement.classList.remove('gy-intro-on'); style.remove(); settle(); }
   const SPEED = .87;  // overall pace: 1 is the times written below, lower is slower
   const go = (node, frames, delay, duration, easing) => {
     const a = node.animate(frames, { delay, duration, easing: easing || 'ease-out', fill: 'both' });
