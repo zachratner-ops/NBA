@@ -1937,7 +1937,7 @@ setTimeout(() => {
   window.closeGroupAllTime = () => {
     const back = window.__seasonsBack && seasonsCat; window.__seasonsBack = 1; const w = document.getElementById('gat'); if (w) w.classList.remove('open'); document.documentElement.style.overflow = ''; seasonsCat = null; if (/^#seasons-/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
     // Came here from a season's own page: close onto the archive, not the top of Home.
-    if (back && view === 'alltime' && atSeg === 'group' && scrollY < 50) document.getElementById('archive').scrollIntoView({ block: 'start', behavior: 'instant' });
+    if (back && view === 'alltime' && atSeg === 'group' && scrollY < 50) GAYI.scrollToEl(document.getElementById('archive'));
   };
 
   const SNAP = 'gayi_dash_snap';

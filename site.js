@@ -421,6 +421,15 @@
      Results are drawn by script and the newest arrive late from Firebase, so the
      browser's own jump misses or gets pushed off. Open the target, scroll to it, and
      stay on it while the page fills in, until you scroll or tap. */
+  /* Scroll the page so el sits at the top (minus its scroll-margin-top), but never past the end.
+     iPhone's scrollIntoView, asked to bring the last thing on a page to the top, shifts the
+     visible area instead, and fixed bars (the tab bar) float up mid-screen. */
+  function scrollToEl(el) {
+    const m = parseFloat(getComputedStyle(el).scrollMarginTop) || 0, root = document.documentElement;
+    const max = Math.max(0, root.scrollHeight - innerHeight);
+    window.scrollTo(0, Math.max(0, Math.min(max, Math.round(el.getBoundingClientRect().top + scrollY - m))));
+  }
+  (window.GAYI = window.GAYI || {}).scrollToEl = scrollToEl;
   const HASH = /^#((year|major)-|archive$)/;
   const hashTarget = () => HASH.test(location.hash) ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
   function hashYear() { const t = hashTarget(), y = t && t.closest('[id^="year-"]'); return y ? y.id.slice(5) : ''; }
@@ -432,7 +441,7 @@
     const go = () => {
       const t = hashTarget(); if (!t) return;
       if (t !== last) { last = t; const d = t.closest('details'); if (d) d.open = true; seasonPicker(); }   // opened once, so you can close it
-      t.scrollIntoView({ block: 'start', behavior: 'instant' });
+      scrollToEl(t);
     };
     const ro = new ResizeObserver(go), ends = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
     const stop = () => { ro.disconnect(); clearTimeout(timer); ends.forEach(n => removeEventListener(n, stop, true)); stopFollow = null; };
@@ -520,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '54';  // keep in step with sw.js CACHE (gayi-v54), so we can tell what a phone is running
+  const VERSION = '55';  // keep in step with sw.js CACHE (gayi-v55), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
