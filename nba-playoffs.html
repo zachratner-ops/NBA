@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="you in?">
+<title>NBA Playoff Points · Giesener, Are You In?</title>
+<meta property="og:title" content="NBA Playoff Points · Giesener, Are You In?">
+<meta property="og:description" content="Draft 8 players. Most total playoff points wins.">
+<meta property="og:url" content="https://gyou.in/nba-playoffs.html">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="draft.css">
+<style>
+.no-pool .d-players{display:none;}
+.pr-sub .pi,.pi{color:#b45309;font-weight:700;}
+.pr.off{opacity:.5;}
+.clk-timer{text-align:right;line-height:1.1;}
+.clk-timer small{display:block;font-size:10px;font-weight:700;color:#999;letter-spacing:.02em;}
+.clk.you .clk-timer small{color:#ffd6d6;}
+.prac{display:flex;align-items:center;gap:.625rem;background:#fff8e1;border:1px solid #ffe082;border-radius:.75rem;padding:.625rem .75rem;margin-bottom:.75rem;font-size:.75rem;line-height:1.4;}
+.prac div{flex:1;min-width:0;}
+.prac .btn{flex-shrink:0;font-size:.75rem;padding:.4375rem .625rem;}
+.spots{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem;margin-top:.75rem;}
+.spot{font:inherit;font-size:.875rem;font-weight:800;text-align:left;padding:.75rem;border-radius:.75rem;border:1.5px solid #e0e0e0;background:#fff;color:#1a1a1a;}
+.spot small{display:block;font-size:max(10px,.6875rem);font-weight:600;color:#888;margin-top:2px;}
+.spot.free{border-color:#D32F2F;color:#D32F2F;cursor:pointer;}
+.spot.got{border-color:var(--c);color:var(--c);}
+.ord{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.625rem;font-size:.75rem;color:#666;}
+.ord span{background:#f0f0ee;border-radius:1rem;padding:.25rem .625rem;font-weight:700;}
+.ord .now{background:#1a1a1a;color:#fff;}
+.ord .did{opacity:.5;}
+.ml-h{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.25rem 0 .75rem;font-size:.75rem;color:#666;line-height:1.4;}
+.ml{display:flex;align-items:center;gap:.5rem;padding:.625rem 0;border-top:.5px solid #f0f0ee;font-size:.875rem;}
+.ml.no{opacity:.5;}
+.ml-n{width:1.25rem;font-size:max(10px,.6875rem);font-weight:800;color:#999;text-align:center;flex-shrink:0;}
+.ml-t{flex:1;min-width:0;font-weight:700;line-height:1.3;}
+.ml-t small{display:block;font-size:max(10px,.6875rem);font-weight:500;color:#888;}
+.ib{font:inherit;width:2.25rem;height:2.25rem;flex-shrink:0;border:1px solid #e0e0e0;background:#fff;border-radius:.5rem;color:#666;cursor:pointer;}
+.ib:disabled{opacity:.3;}
+.bl2{display:flex;align-items:center;gap:.375rem;padding:.4375rem 0;border-top:.5px solid #f0f0ee;}
+.bl2 .pr-logo{width:1.5rem;height:1.5rem;}
+.bl2 .ml-t{font-size:.8125rem;}
+.sd{display:inline-flex;background:#eeeeec;border-radius:.5rem;padding:2px;flex-shrink:0;}
+.sd button{font:inherit;font-size:max(10px,.6875rem);font-weight:700;border:none;background:none;color:#777;padding:.4375rem .5rem;border-radius:.375rem;cursor:pointer;}
+.sd button.on{background:#fff;color:#1a1a1a;box-shadow:0 1px 2px rgba(0,0,0,.12);}
+.bx-add{display:flex;gap:.5rem;margin:.625rem 0;}
+.bx-add select{flex:1;min-width:0;}
+.pv{background:#f6f6f4;border-radius:.625rem;padding:.5rem .75rem;margin:.5rem 0;}
+.pv-h{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#888;margin-bottom:.25rem;}
+.pv-r{display:flex;justify-content:space-between;gap:.75rem;font-size:.8125rem;padding:.1875rem 0;}
+.pv-r span{color:#777;white-space:nowrap;}
+.pv-r b{text-align:right;}
+.pv-r.no b{color:#c62828;}
+.sheet{max-height:88vh;overflow-y:auto;}
+.sh-stats{grid-template-columns:repeat(3,1fr);}
+.sh-two{display:flex;gap:.5rem;}
+.sh-two>*{flex:1;}
+.sh-draft:disabled{opacity:.4;}
+.bl-name.wrap,.board .bp-name{white-space:normal;}
+.auto{font-size:10px;font-weight:700;color:#999;}
+.rules li{margin:0 0 .625rem 1.125rem;line-height:1.5;}
+.comm-bar .comm-note{font-size:.75rem;color:#888;}
+</style>
+<script src="people.js"></script>
+<link rel="stylesheet" href="site.css">
+<script src="events.js"></script>
+<script src="site.js" defer></script>
+</head>
+<body>
+<div class="pw-gate" id="pw-gate">
+  <div class="pw-box">
+    <div class="pw-title">Giesener...<br>Are you In?</div>
+    <div class="pw-sub">Enter the password to continue</div>
+    <input class="pw-input" id="pw-input" type="password" placeholder="password" onkeydown="if(event.key==='Enter')pwCheck()">
+    <button class="pw-btn" onclick="pwCheck()">Enter →</button>
+    <div class="pw-error" id="pw-error"></div>
+  </div>
+</div>
+
+<header class="sitebar">
+  <a class="sb-home" href="index.html" aria-label="Home">🏠</a>
+  <div class="sb-title">⛹️ NBA Playoff Points</div>
+  <div class="sb-actions">
+    <button class="sb-btn" id="comm-toggle" onclick="toggleComm()" aria-label="Commissioner mode">⚙</button>
+  </div>
+</header>
+<div class="comm-bar" id="comm-bar"><div class="comm-inner" id="comm-inner"></div></div>
+
+<div class="main">
+  <div class="hero">
+    <div class="hero-kicker">⛹️ NBA Playoffs</div>
+    <h1 class="hero-title">NBA Playoff Points</h1>
+    <div class="hero-sub">Draft 8 players, one per NBA team. Your score is every point they score in the playoffs.</div>
+    <div class="status-pill" id="status-pill"><span class="dot"></span><span>Loading…</span></div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-tab="draft" onclick="setTab('draft')">Draft</button>
+    <button class="tab" data-tab="rules" onclick="setTab('rules')">Rules</button>
+  </div>
+  <div id="view"></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="sheet-wrap" id="sheet"></div>
+
+<script src="nba-playoffs-rules.js"></script>
+<script src="nba-playoffs-draft.js"></script>
+<script type="module">
+if (!new URLSearchParams(location.search).has('practice')) {
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js");
+  const { getDatabase, ref, onValue, set, runTransaction } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js");
+  const db = getDatabase(initializeApp({
+    apiKey: "AIzaSyArXeMh4hCEyo2DqXfig3yD03R6oCPZIyk", authDomain: "giesener-bets.firebaseapp.com",
+    databaseURL: "https://giesener-bets-default-rtdb.firebaseio.com", projectId: "giesener-bets",
+    storageBucket: "giesener-bets.firebasestorage.app", messagingSenderId: "728665249382", appId: "1:728665249382:web:ec1635941b04d3aba7ffa7" }));
+  window.FB = { db, ref, onValue, set, runTransaction };
+  window.dispatchEvent(new Event('fb-ready'));
+}
+</script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  NBA Playoff Points: the draft
+//  Rules: nba-playoffs-rules.js · clock, lists, ESPN: nba-playoffs-draft.js (the server uses both too)
+//  ?practice=1  a solo draft kept on this device, computer opponents, nobody notified
+//  ?slug=test   a shared rehearsal (server clock and alerts, never in Activity)
+// ═══════════════════════════════════════════════════════════════
+const Q = new URLSearchParams(location.search), N = NBAP, D = NBAD;
+const PRACTICE = Q.has('practice');
+const SLUG = PRACTICE ? 'practice' : (Q.get('slug') || String(D.seasonYear(Date.now()))).replace(/[^a-z0-9_-]/gi, '');
+const REAL = /^\d{4}$/.test(SLUG), ROOT = 'nba_playoffs/drafts/' + SLUG;
+const LAST_TIME = ['Max', { name: 'Throuple', members: ['Mike', 'Adam', 'Mark'] }, 'Andrew', 'Jared', 'Zach'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const col = o => gayiColor(o);
+const logo = (t, cls) => `<img class="${cls}" src="https://a.espncdn.com/i/teamlogos/nba/500/${D.espnAbbr(t)}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+function toast(msg, ms) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), ms || 2800); }
+
+let S = null, tab = 'draft', pane = 'players', isComm = false, sheet = null, teamView = '', lastAlert = null, wake = null, openFn = null, haveAll = {};
+let filter = { q: '', show: 'all', team: '', hide: true };
+let me = localStorage.getItem('gayi_me') || '';
+const myTeam = () => { const e = S && D.entrantOf(S, me); return e ? e.name : null; };
+
+// ── Storage: Firebase, or this device in a practice draft ──
+const store = PRACTICE ? (() => {
+  const K = 'nbap_practice'; let d = null; try { d = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  const at = (p, make) => { const ks = p.split('/'), last = ks.pop(); let o = d = d || {}; ks.forEach(k => { o = o[k] = o[k] || {}; }); return [o, last]; };
+  const save = () => { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} setTimeout(() => got(d), 0); };
+  return { start: () => got(d), async set(p, v) { if (!p) d = v; else { const [o, k] = at(p); o[k] = v; } save(); },
+    async tx(p, fn) { const [o, k] = at(p), v = fn(o[k] == null ? null : JSON.parse(JSON.stringify(o[k]))); if (v === undefined) return false; o[k] = v; save(); return true; } };
+})() : {
+  start() { const { db, ref, onValue } = FB; onValue(ref(db, ROOT), s => got(s.val()), e => { status('Couldn’t load: ' + e.message); }); },
+  set: (p, v) => FB.set(FB.ref(FB.db, ROOT + (p ? '/' + p : '')), v),
+  tx: async (p, fn) => (await FB.runTransaction(FB.ref(FB.db, ROOT + '/' + p), fn)).committed,
+};
+function got(d) { S = D.read(d); if (PRACTICE && !(d && d.config)) return render(); render(); if (PRACTICE) practiceStep(); saveZone(); }
+
+// The clock pauses overnight where you are, so remember this device's time zone for your team.
+let zoneSaved = null;
+function saveZone() {
+  const t = myTeam(), z = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  // Once per visit: teammates in different zones would otherwise overwrite each other forever.
+  if (t && z && zoneSaved !== t && !isComm && S.config.entrants.length && S.config.status !== 'complete' && S.zones[D.key(t)] !== z) { zoneSaved = t; store.set('zones/' + D.key(t), z).catch(() => {}); }
+  else if (t) zoneSaved = t;
+}
+
+// ── Picking ──
+const lineOf = (p, seed) => { const o = { player: p.name, team: p.team, id: p.id }; if (seed) o.seed = seed; return o; };
+const canPick = () => { const oc = D.onClock(S); return !!(oc && (isComm || oc.owner === myTeam())); };
+async function submit(lines, extra) {
+  const oc = D.onClock(S); if (!oc) return;
+  const pick = Object.assign({ owner: oc.owner, lines, at: Date.now() }, extra); let r = {};
+  try {
+    const ok = await store.tx('picks', cur => { r = D.addPick(Object.assign({}, S, { picks: D.read({ picks: cur }).picks }), oc.index, pick); return r.error ? undefined : r.picks; });
+    if (!ok) return toast(r.error || 'Pick not saved.', 4000);
+    closeSheet(); filter.q = '';
+    toast(`${oc.owner === myTeam() ? 'You' : oc.owner} took ${D.label(r.made)}`);
+    if (oc.index + 1 >= D.sequence(S).length) await store.set('config/status', 'complete');
+  } catch (e) { toast('Pick failed: ' + e.message, 4000); }
+}
+
+// ── My list ──
+const myList = () => { const t = myTeam(); return (t && S.lists[D.key(t)]) || { items: [], auto: false }; };
+function saveList(l) { const t = myTeam(); if (!t) return toast('Pick your name first.'); return store.set('lists/' + D.key(t), l).catch(e => toast('Not saved: ' + e.message)); }
+const sameItem = (x, lines) => D.label(x) === D.label({ lines });
+const listed = p => myList().items.findIndex(x => x.lines.length === 1 && x.lines[0].player === p.name);
+function star(id) {
+  const p = S.pool.find(x => x.id === id), l = myList(), i = listed(p);
+  if (S.seeds[p.team] && N.confOf(S.field, p.team)) return openPlayer(id);        // play-in: needs a full list
+  saveList({ auto: l.auto, items: i >= 0 ? l.items.filter((_, k) => k !== i) : l.items.concat({ lines: [lineOf(p)] }) });
+}
+function moveItem(i, by) { const l = myList(), a = l.items.slice(), [x] = a.splice(i, 1); if (by) a.splice(i + by, 0, x); saveList({ auto: l.auto, items: a }); }
+function setAuto(on) { saveList({ auto: on, items: myList().items }); }
+
+// ── Player sheet, and the play-in list builder ──
+function openPlayer(id) {
+  const p = S.pool.find(x => x.id === id); if (!p) return;
+  const conf = N.confOf(S.field, p.team);
+  sheet = conf ? { conf, lines: [lineOf(p)] } : { p };
+  paintSheet();
+}
+function closeSheet() { sheet = null; paintSheet(); }
+function bSeed(i, s) { const l = sheet.lines[i]; if (s) l.seed = s; else delete l.seed; paintSheet(); }
+function bMove(i) { const a = sheet.lines; [a[i - 1], a[i]] = [a[i], a[i - 1]]; paintSheet(); }
+function bDrop(i) { sheet.lines.splice(i, 1); if (!sheet.lines.length) return closeSheet(); paintSheet(); }
+function bAdd(id) { const p = S.pool.find(x => x.id === id); if (p) sheet.lines.push(lineOf(p)); paintSheet(); }
+// Teams in this conference that could still get in, given results so far.
+const alive = conf => [...new Set(N.finishes(S.field[conf]).flatMap(f => [f[7], f[8]]))].filter(Boolean);
+const mine = () => { const oc = D.onClock(S); return isComm && oc ? oc.owner : myTeam() || (oc && oc.owner) || ''; };
+function bFill() {
+  const have = () => N.checkPick(S.field, S.picks, { owner: mine(), lines: sheet.lines });
+  for (let n = 0; n < 12 && !have().ok; n++) {
+    // The best open scorer who fixes something; without one, stop.
+    const before = have().missing.length;
+    const next = S.pool.filter(p => alive(sheet.conf).includes(p.team) && !/^out/i.test(p.inj || '') && !sheet.lines.some(l => l.player === p.name))
+      .find(p => { const r = N.checkPick(S.field, S.picks, { owner: mine(), lines: sheet.lines.concat(lineOf(p)) }); return r.missing.length < before; });
+    if (!next) break; sheet.lines.push(lineOf(next));
+  }
+  paintSheet();
+}
+function saveBuilt() { const l = myList(); if (l.items.some(x => sameItem(x, sheet.lines))) return toast('Already on your list.'); saveList({ auto: l.auto, items: l.items.concat({ lines: sheet.lines }) }); toast('Added to your list'); closeSheet(); }
+const seedText = t => { const s = S.seeds[t]; if (!s) return ''; return N.confOf(S.field, t) ? `<span class="pi">${s.conf} play-in</span>` : `${s.conf} #${s.seed}`; };
+function paintSheet() {
+  const w = $('sheet');
+  if (!sheet || !S) { w.classList.remove('open'); document.body.classList.remove('sheet-open'); return; }
+  const keep = w.querySelector('.sheet') ? w.querySelector('.sheet').scrollTop : 0, oc = D.onClock(S), now = canPick();
+  const forWho = now && oc.owner !== myTeam() ? ' for ' + esc(oc.owner) : '';
+  let h = '';
+  if (sheet.p) {
+    const p = sheet.p, st = openFn(p.name, p.team), own = haveAll[p.team] && haveAll[p.team] === 'all', by = takenBy(p), on = listed(p) >= 0;
+    h = `<div class="sh-head">${logo(p.team, 'sh-logo')}<div><div class="sh-name">${esc(p.name)}${p.inj ? `<span class="inj">${esc(p.inj)}</span>` : ''}</div><div class="sh-sub">${esc(p.pos)} · ${esc(p.team)} · ${seedText(p.team)}</div></div></div>
+      <div class="sh-stats"><div><b>${p.ppg.toFixed(1)}</b><span>Pts/game</span></div><div><b>${p.gp}</b><span>Games</span></div><div><b>#${S.pool.indexOf(p) + 1}</b><span>Scorer</span></div></div>
+      ${own && !by ? `<div class="sh-note">You already have a player from ${esc(p.team)}, and it’s one per team.</div>` : ''}
+      <div class="sh-actions">${by ? `<div class="sh-taken" style="--c:${col(by)}">Drafted by <b>${esc(by)}</b></div>`
+        : (now && !own ? `<button class="sh-draft" onclick='submit([${esc(JSON.stringify(lineOf(p)))}])'>Draft ${esc(p.name)}${forWho}</button>` : oc && !now ? `<div class="sh-wait">${esc(oc.owner)} is picking.</div>` : '')
+        + (myTeam() && !own ? `<button class="sh-q${on ? ' on' : ''}" onclick="star('${p.id}');closeSheet()">${on ? '★ On your list · remove' : '☆ Add to my list'}</button>` : '')}</div>`;
+  } else {
+    const r = N.checkPick(S.field, S.picks, { owner: mine(), lines: sheet.lines }), teams = alive(sheet.conf), Conf = sheet.conf === 'east' ? 'East' : 'West';
+    const opts = teams.map(t => `<optgroup label="${t}">${S.pool.filter(p => p.team === t).slice(0, 8).map(p => { const o = openFn(p.name, p.team); return o.open ? `<option value="${p.id}">${esc(p.name)} · ${p.ppg.toFixed(1)}${o.seeds && o.seeds.length === 1 && alive(sheet.conf).length > 2 && couldBe(t).length > 1 ? ` · only as the ${o.seeds[0]}` : ''}</option>` : ''; }).join('')}</optgroup>`).join('');
+    const rows = N.finishes(S.field[sheet.conf]).map(f => { const k = f[7] + ' 7, ' + f[8] + ' 8', x = r.preview.find(v => v.when === k); return `<div class="pv-r${x ? '' : ' no'}"><span>${f[7]} gets 7, ${f[8]} gets 8</span><b>${x ? esc(x.player) : 'Nobody yet'}</b></div>`; }).join('');
+    const err = r.errors[0] && !r.missing.length ? r.errors[0] : '';
+    h = `<div class="sh-name" style="margin-right:2rem">${Conf} play-in pick</div>
+      <div class="sh-note" style="margin-top:.375rem">These teams aren’t in yet, so rank who you’d want. You get the first one that comes true.</div>
+      ${sheet.lines.map((l, i) => `<div class="bl2"><button class="ib" ${i ? '' : 'disabled'} onclick="bMove(${i})" aria-label="Move ${esc(l.player)} up">↑</button>${logo(l.team, 'pr-logo')}<div class="ml-t">${esc(l.player)}${r.ok && r.unused.includes(l) ? '<small>Never needed</small>' : ''}</div>
+        <span class="sd" role="group" aria-label="Seed for ${esc(l.player)}">${couldBe(l.team).length > 1 ? [[0, 'Any'], [7, '7'], [8, '8']].map(([s, t]) => `<button class="${(l.seed || 0) === s ? 'on' : ''}" onclick="bSeed(${i},${s})">${t}</button>`).join('') : `<button class="on">${couldBe(l.team)[0] || ''}</button>`}</span>
+        <button class="ib" onclick="bDrop(${i})" aria-label="Remove ${esc(l.player)}">✕</button></div>`).join('')}
+      <div class="bx-add"><select class="input" aria-label="Add a player" onchange="bAdd(this.value)"><option value="">+ Add a player</option>${opts}</select>${r.ok ? '' : '<button class="btn outline" onclick="bFill()">Fill in the rest</button>'}</div>
+      <div class="pv"><div class="pv-h">Who you’d get</div>${rows}</div>
+      ${err ? `<div class="sh-note" style="color:#c62828">${esc(err)}</div>` : ''}
+      <div class="sh-actions">${now ? `<button class="sh-draft" ${r.ok ? '' : 'disabled'} onclick="submit(sheet.lines)">${r.ok ? 'Draft this list' + forWho : 'Cover every finish to draft'}</button>` : oc ? `<div class="sh-wait">${esc(oc.owner)} is picking.</div>` : ''}
+      ${myTeam() ? `<button class="sh-q" ${r.ok ? '' : 'disabled style="opacity:.4"'} onclick="saveBuilt()">☆ Save to my list</button>` : ''}</div>`;
+  }
+  w.innerHTML = `<div class="sheet-bg" onclick="closeSheet()"></div><div class="sheet" role="dialog"><div class="sheet-grab"></div><button class="sheet-x" onclick="closeSheet()" aria-label="Close">✕</button>${h}</div>`;
+  w.querySelector('.sheet').scrollTop = keep;
+  w.classList.add('open'); document.body.classList.add('sheet-open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
+const couldBe = t => { const k = N.confOf(S.field, t); return k ? [7, 8].filter(s => N.finishes(S.field[k]).some(f => f[s] === t)) : []; };
+
+// ── What's open, worked out once per render ──
+let owned = {};
+const takenBy = p => owned[N.norm(p.name)];
+function workOut() {
+  const f = N.openness(S.field, S.picks); openFn = (player, team) => f({ player, team });
+  owned = {}; haveAll = {};
+  const who = mine(), res = N.resolve(S.field, S.picks);
+  res.forEach(r => { if (r.player) { owned[N.norm(r.player)] = r.owner; if (r.owner === who) haveAll[r.team] = 'all'; } });
+}
+
+// ── Page ──
+function setTab(t) { tab = t; render(); }
+function status(text, live) { $('status-pill').innerHTML = `<span class="dot${live ? ' live' : ''}"></span><span>${esc(text)}</span>`; }
+function render() {
+  if (!S) return;
+  workOut();
+  const c = S.config, n = S.picks.length, tot = D.sequence(S).length;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  status(c.status === 'drafting' ? `Draft live · pick ${Math.min(n + 1, tot)} of ${tot}${c.paused ? ' · paused' : ''}` : c.status === 'slots' ? 'Choosing draft spots' : c.status === 'ready' ? 'Draft order is set' : c.status === 'complete' ? 'Draft complete' : 'Draft not started yet', c.status === 'drafting' && !c.paused);
+  const v = $('view');
+  if (tab === 'rules') { v.innerHTML = rules(); v._s = 0; } else {
+    if (!$('draft-root')) v.innerHTML = shell();
+    Object.entries(regions()).forEach(([k, h]) => { const el = $('d-' + k); if (el && el._h !== h) { el.innerHTML = h; el._h = h; } });
+    $('draft-root').className = 'pane-' + pane + (['setup', 'slots', 'ready'].includes(c.status) ? ' is-setup' : '') + (S.pool.length ? '' : ' no-pool');
+    const q = $('pool-q'); if (q && document.activeElement !== q && q.value !== filter.q) q.value = filter.q;
+  }
+  document.body.classList.toggle('tab-draft', tab === 'draft');
+  document.body.classList.toggle('draft-live', tab === 'draft' && c.status === 'drafting');
+  if (isComm) commPaint();
+  turnAlert(); tickClock(); report();
+  if (sheet) paintSheet();
+}
+const shell = () => `<div id="draft-root"><div id="d-top"></div><div class="d-sticky"><div id="d-clock"></div><div id="d-seg"></div></div>
+  <div class="draft-layout"><div class="d-pane d-players"><div class="card pool-card"><div class="pool-search"><span class="ps-icon">⌕</span><input class="input" id="pool-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Search players" oninput="filter.q=this.value;render()"></div><div id="d-filters"></div><div id="d-list"></div></div></div>
+  <div class="d-pane d-board"><div id="d-board"></div></div><div class="d-pane d-teams"><div id="d-teams"></div></div></div></div>`;
+
+function regions() {
+  const c = S.config, seq = D.sequence(S), oc = D.onClock(S), my = myTeam(), R = { top: '', clock: '', seg: '', filters: '', list: '', board: '', teams: '' };
+  if (PRACTICE) R.top += `<div class="prac"><div><b>Practice draft.</b> Only on this device. The computer picks for everyone else, and nobody is notified.</div>${practiceBtn()}</div>`;
+  else if (!REAL) R.top += `<div class="prac"><div><b>Test draft.</b> Shared with anyone who has this link. Doesn’t count.</div></div>`;
+  if (c.entrants.length && !my) R.top += `<div class="card whoami"><div class="whoami-t">Who are you?</div><div class="whoami-s">So we know when it’s your pick. Saved on this device.</div><div class="whoami-btns">${c.entrants.flatMap(e => e.members).map(o => `<button style="--c:${col(o)}" onclick="setMe('${esc(o)}')">${esc(o)}</button>`).join('')}</div></div>`;
+  if (c.status === 'setup' && !PRACTICE) R.top += `<div class="card empty">The ${esc(c.year || SLUG)} draft hasn’t started.<br><span class="small">It opens once the regular season ends. Want to see how it works? <a href="nba-playoffs.html?practice=1">Try a practice draft</a>.</span></div>`;
+  if (c.status === 'slots' || c.status === 'ready') {
+    const turn = D.slotTurn(S), at = s => c.slotOrder.find(o => c.slots[D.key(o)] === s), go = turn && (turn === my || isComm);
+    R.top += `<div class="card" style="margin-bottom:.75rem"><div class="whoami-t">${c.status === 'ready' ? 'Draft order is set' : turn === my ? 'Choose your draft spot' : esc(turn) + ' is choosing a draft spot'}</div>
+      <div class="whoami-s">${c.status === 'ready' ? 'The commissioner starts the draft next. You can save players to your list now.' : 'Snake draft: spot 1 picks first, then last in round 2.'}</div>
+      ${c.status === 'slots' ? `<div class="ord">${c.slotOrder.map(o => `<span class="${o === turn ? 'now' : c.slots[D.key(o)] ? 'did' : ''}">${esc(o)}</span>`).join('')}</div>` : ''}
+      <div class="spots">${c.slotOrder.map((_, i) => { const o = at(i + 1); return o ? `<div class="spot got" style="--c:${col(o)}">Spot ${i + 1}<small>${esc(o)}</small></div>` : go ? `<button class="spot free" onclick="pickSlot(${i + 1})">Spot ${i + 1}<small>${turn === my ? 'Take it' : 'Give to ' + esc(turn)}</small></button>` : `<div class="spot">Spot ${i + 1}<small>Open</small></div>`; }).join('')}</div></div>`;
+  }
+  if (oc) {
+    const you = oc.owner === my, up = seq.slice(oc.index + 1, oc.index + 13), j = seq.findIndex((s, i) => i > oc.index && s.owner === my);
+    R.clock = `<div class="clk${you ? ' you' : ''}" style="--oc:${col(oc.owner)}"><div class="clk-main"><div class="clk-l"><div class="clk-kick">Round ${oc.round} · #${oc.index + 1} of ${seq.length}</div><div class="clk-who"><span class="clk-dot"></span>${you ? 'You’re on the clock' : esc(oc.owner) + ' is picking'}</div></div><div class="clk-timer" id="clock-timer"></div></div>
+      <div class="clk-strip">${my && !you && j > 0 ? `<span class="clk-mine">Your pick in ${j - oc.index}</span>` : ''}${up.map((s, i) => `<span class="nx${s.owner === my ? ' me' : ''}" style="--c:${col(s.owner)}"><b>${oc.index + 2 + i}</b>${esc(s.owner)}</span>`).join('')}</div></div>`;
+  } else if (c.status === 'complete') R.clock = `<div class="clk done"><div class="clk-main"><div class="clk-l"><div class="clk-kick">${S.picks.length} picks made</div><div class="clk-who">Draft complete ✅</div></div></div></div>`;
+  const res = N.resolve(S.field, S.picks), teamCount = my ? S.picks.filter(p => p.owner === my).length : 0, live = oc || S.picks.length;
+  R.seg = !live ? '' : `<div class="seg">${[['players', 'Players', ''], ['board', 'Board', `${S.picks.length}/${seq.length}`], ['teams', my ? 'My team' : 'Teams', my ? `${teamCount}/${c.rounds}` : '']].map(([k, l, n]) => `<button class="${pane === k ? 'on' : ''}" onclick="setPane('${k}')">${l}${n ? `<span>${n}</span>` : ''}</button>`).join('')}</div>`;
+
+  // Players
+  if (S.pool.length) {
+    const ln = myList().items.length, f = filter;
+    const teams = Object.keys(S.seeds).sort((a, b) => S.seeds[a].conf.localeCompare(S.seeds[b].conf) || S.seeds[a].seed - S.seeds[b].seed).filter(t => S.field.teams.includes(t) || ['east', 'west'].some(k => S.field[k] && alive(k).includes(t)));
+    R.filters = `<div class="chips scroll">${[['all', 'All'], ['East', 'East'], ['West', 'West'], ['playin', 'Play-in'], ['list', `★ My list${ln ? ' ' + ln : ''}`]].map(([k, l]) => `<button class="chip${f.show === k ? ' active' : ''}${k === 'list' ? ' q' : ''}" onclick="filter.show='${k}';filter.team='';render()">${l}</button>`).join('')}</div>
+      ${f.show === 'list' ? '' : `<div class="tm-strip">${teams.map(t => `<button class="tm${f.team === t ? ' on' : ''}" onclick="filter.team=filter.team==='${t}'?'':'${t}';render()">${logo(t, 'tm-logo')}<span class="tm-l">${t}</span></button>`).join('')}</div>
+      <div class="pool-opts"><span class="small muted">By points per game</span><label class="switch"><input type="checkbox" ${f.hide ? 'checked' : ''} onchange="filter.hide=this.checked;render()"><span></span>Hide unavailable</label></div>`}`;
+    if (f.show === 'list') R.list = listPane();
+    else {
+      const qq = N.norm(f.q), pick = canPick();
+      const rows = S.pool.filter(p => teams.includes(p.team) && (!f.team || p.team === f.team) && (!qq || N.norm(p.name).includes(qq))
+          && (f.show === 'all' || (f.show === 'playin' ? !!N.confOf(S.field, p.team) : S.seeds[p.team].conf === f.show)))
+        .map(p => { const o = openFn(p.name, p.team); return { p, o, by: takenBy(p), have: haveAll[p.team] === 'all' }; })
+        .filter(x => !f.hide || (x.o.open && !x.have));
+      R.list = rows.length ? `<div class="pool-list">${rows.slice(0, 120).map(({ p, o, by, have }) => {
+        const pi = !!N.confOf(S.field, p.team), only = pi && o.open && o.seeds && couldBe(p.team).length > 1 && o.seeds.length === 1 ? ` · only as the ${o.seeds[0]}` : '', on = listed(p) >= 0;
+        const act = by ? `<span class="pr-by" style="--c:${col(by)}">${esc(by)}</span>` : !o.open ? '<span class="small muted">Taken</span>' : have ? `<span class="small muted">Have ${p.team}</span>`
+          : pick ? `<button class="pr-draft" onclick="event.stopPropagation();openPlayer('${p.id}')">${pi ? 'List' : 'Draft'}</button>` : my ? `<button class="pr-star${on ? ' on' : ''}" aria-label="${on ? 'Remove from' : 'Add to'} my list" onclick="event.stopPropagation();star('${p.id}')">${on ? '★' : '☆'}</button>` : '';
+        return `<div class="pr${by || have || !o.open ? ' off' : ''}" onclick="openPlayer('${p.id}')">${logo(p.team, 'pr-logo')}<div class="pr-mid"><div class="pr-name">${esc(p.name)}${p.inj ? `<span class="inj">${esc(p.inj)}</span>` : ''}</div><div class="pr-sub">${esc(p.team)} · ${seedText(p.team)}${only}</div></div><div class="pr-ppg"><b>${p.ppg.toFixed(1)}</b><span>pts/g</span></div>${act}</div>`;
+      }).join('')}</div>${rows.length > 120 ? '<div class="small muted" style="padding:.625rem .25rem">Showing the top 120. Search to see more.</div>' : ''}` : '<div class="empty small">No players match.</div>';
+    }
+  } else R.list = `<div class="empty small">Players appear here when the commissioner loads them.</div>`;
+
+  // Board
+  const order = c.order, name = (p, i) => { const r = res[i]; return r.player ? { t: r.player, team: r.team } : { t: [...new Set(p.lines.map(l => l.player))].filter(x => r.maybe.includes(x)).join(' / '), team: null }; };
+  if (live) {
+    let g = `<div class="board-wrap"><table class="board"><thead><tr><th style="background:none;width:1.625rem"></th>${order.map(o => `<th style="background:${col(o)}">${esc(o)}</th>`).join('')}</tr></thead><tbody>`, l = '<div class="bl">';
+    for (let r = 1; r <= c.rounds; r++) {
+      g += `<tr><td class="rnd">${r}</td>${order.map(o => { const i = seq.findIndex(s => s.round === r && s.owner === o), p = S.picks[i], x = p && name(p, i); return `<td class="${oc && oc.index === i ? 'oc' : ''}">${p ? `<div class="bp-name">${esc(x.t)}</div><div class="bp-meta">${x.team ? logo(x.team, 'bp-logo') + x.team : '<span class="pi">play-in</span>'} #${i + 1}${p.auto ? ' · auto' : ''}</div>` : ''}</td>`; }).join('')}</tr>`;
+      l += `<div class="bl-round">Round ${r}</div>` + seq.map((s, i) => { if (s.round !== r) return ''; const p = S.picks[i], x = p && name(p, i), is = oc && oc.index === i;
+        return `<div class="bl-row${is ? ' oc' : ''}${p ? '' : ' open'}${s.owner === my ? ' me' : ''}" id="bl-${i}"><span class="bl-n">${i + 1}</span>${p && x.team ? logo(x.team, 'bl-logo') : '<span class="bl-logo ph"></span>'}<div class="bl-mid">${p ? `<div class="bl-name wrap">${esc(x.t)}</div><div class="bl-sub">${x.team || `<span class="pi">Play-in list${p.lines.some(l => l.seed) ? ': ' + esc(D.label(p)) : ''}</span>`}${p.auto ? '<span class="auto">auto</span>' : ''}</div>` : `<div class="bl-name ph">${is ? 'On the clock…' : '—'}</div>`}</div><span class="bl-own" style="--c:${col(s.owner)}">${esc(s.owner)}</span></div>`; }).join('');
+    }
+    R.board = `<div class="section-label board-label">Draft board</div>${g}</tbody></table></div>${l}</div>`;
+    // Teams
+    const who = order.includes(teamView) ? teamView : my || order[0], ps = S.picks.map((p, i) => ({ p, i })).filter(x => x.p.owner === who);
+    R.teams = `<div class="section-label teams-label">Teams</div><div class="chips scroll own-chips">${order.map(o => `<button class="chip own${o === who ? ' active' : ''}" style="--c:${col(o)}" onclick="teamView='${esc(o)}';render()">${esc(o)}${o === my ? ' (you)' : ''}</button>`).join('')}</div>
+      <div class="card tm-card" style="--c:${col(who)}"><div class="tm-head"><div class="tm-name">${esc(who)}</div><div class="tm-cnt">${ps.length}/${c.rounds} picks</div></div>
+      ${ps.map(({ p, i }) => { const x = name(p, i), pl = x.team && S.pool.find(q => q.name === x.t); return `<div class="tm-row">${x.team ? logo(x.team, 'tm-rlogo') : '<span class="tm-rlogo"></span>'}<span class="tm-pn" style="white-space:normal">${esc(x.t)}</span><span class="tm-pt">${x.team ? x.team + (pl ? ' · ' + pl.ppg.toFixed(1) : '') : '<span class="pi">play-in</span>'}</span></div>`; }).join('') || '<div class="small muted" style="padding:.5rem 0">No picks yet.</div>'}</div>`;
+  }
+  return R;
+}
+function listPane() {
+  if (!myTeam()) return '<div class="empty small">Tap your name above to start a list.</div>';
+  const l = myList(), who = myTeam();
+  return `<div class="ml-h"><div>The site doesn’t show this to anyone else. If your clock runs out, you get the first one still allowed.</div></div>
+    <label class="switch" style="margin-bottom:.625rem"><input type="checkbox" ${l.auto ? 'checked' : ''} onchange="setAuto(this.checked)"><span></span>Pick from my list the moment I’m up</label>
+    ${l.items.map((x, i) => { const ok = N.checkPick(S.field, S.picks, { owner: who, lines: x.lines }).ok, one = x.lines.length === 1;
+      return `<div class="ml${ok ? '' : ' no'}"><span class="ml-n">${i + 1}</span>${one ? logo(x.lines[0].team, 'pr-logo') : ''}<div class="ml-t">${esc(one ? x.lines[0].player : D.label(x))}<small>${ok ? (one ? x.lines[0].team : 'Play-in list') : 'Can’t be picked now'}</small></div>${ok && canPick() ? `<button class="pr-draft" onclick="submit(myList().items[${i}].lines)">Draft</button>` : ''}<button class="ib" ${i ? '' : 'disabled'} onclick="moveItem(${i},-1)" aria-label="Move up">↑</button><button class="ib" onclick="moveItem(${i})" aria-label="Remove">✕</button></div>`; }).join('') || '<div class="empty small">Nothing yet. Tap ☆ on players you like, in the order you want them.</div>'}`;
+}
+function setPane(p) { pane = p; render(); window.scrollTo({ top: Math.max(0, $('draft-root').offsetTop - 60) }); if (p === 'board') { const oc = D.onClock(S), el = oc && $('bl-' + oc.index); if (el) el.scrollIntoView({ block: 'center' }); } }
+function setMe(v) { me = v; if (window.GAYI && GAYI.setMe) GAYI.setMe(v); else localStorage.setItem('gayi_me', v); render(); saveZone(); }
+async function pickSlot(n) {
+  const who = D.slotTurn(S);
+  try { await store.tx('config', cur => { const s = D.read({ config: cur }); return Object.assign({}, cur, D.takeSlot(s, who, n)); }); } catch (e) { toast(e.message); }
+}
+function rules() {
+  const c = S.config, pot = c.buyIn * (c.entrants.length || 0);
+  return `<div class="card rules"><ul>
+    <li><b>Snake draft, ${c.rounds} players each,</b> at most one from each NBA team.</li>
+    <li><b>Your score is every point they score in the playoffs.</b> Play-in games don’t count.</li>
+    <li><b>$${c.buyIn} each, winner takes all</b>${pot ? ` ($${pot})` : ''}. A tie for first splits the pot.</li>
+    <li><b>Draft spots:</b> names come up in a random order, and each person chooses their spot.</li>
+    <li><b>Clock:</b> ${c.clockMinutes >= 60 ? c.clockMinutes / 60 + ' hour' + (c.clockMinutes === 60 ? '' : 's') : c.clockMinutes + ' minutes'} per pick${c.quiet ? ', stopped from 10pm to 8am where you are' : ''}. If it runs out, you get the next name on your list, or the best scorer left.</li>
+    <li><b>Play-in teams:</b> you rank players, at least enough to have someone however it finishes, and you can ask for a seed (“Maxey, only if Philly is the 7”). You get the first one that comes true. Players you don’t end up needing stay open to everyone, and nobody can own the same player twice.</li>
+    <li><b>Name players when you pick,</b> not after the play-in.</li></ul></div>`;
+}
+
+// ── Clock and alerts ──
+function tickClock() {
+  const el = $('clock-timer'); if (!el || !S) return;
+  const c = D.clock(S, Date.now()); if (!c) return;
+  const ms = c.deadline - Date.now(), s = Math.max(0, Math.round(ms / 1000)), oc = D.onClock(S);
+  const by = new Date(c.deadline).toLocaleString([], { weekday: ms > 12 * 36e5 ? 'short' : undefined, hour: 'numeric', minute: '2-digit' });
+  const h = c.paused ? 'Paused' : c.quiet ? `Overnight<small>due by ${by}</small>` : ms <= 0 ? 'Time’s up<small>picking…</small>' : s >= 3600 ? `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')}m<small>by ${by}</small>` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}${S.config.clockMinutes > 5 ? `<small>by ${by}</small>` : ''}`;
+  if (el._h !== h) { el.innerHTML = h; el._h = h; el.style.fontSize = c.quiet || c.paused || ms <= 0 ? '1rem' : ''; }
+  if (PRACTICE && ms <= 0 && !c.paused && oc.owner === myTeam()) { const p = D.autoPick(S, oc.owner); if (p) submit(p.lines, { auto: p.auto }); }
+}
+setInterval(tickClock, 1000);
+function turnAlert() {
+  const oc = D.onClock(S), yours = !!(oc && oc.owner === myTeam());
+  if (yours && lastAlert !== oc.index) { if (lastAlert !== null) { try { navigator.vibrate && navigator.vibrate([90, 60, 90]); } catch (e) {} toast('⛹️ You’re on the clock'); } lastAlert = oc.index; }
+  else if (oc && lastAlert === null) lastAlert = -1;
+  document.title = (yours ? '🔴 Your pick · ' : '') + 'NBA Playoff Points · Giesener, Are You In?';
+}
+// Home's list of bets. The real draft only.
+function report() {
+  if (!REAL || !window.GAYI || !GAYI.report || !['slots', 'ready', 'drafting'].includes(S.config.status)) return;
+  const oc = D.onClock(S), t = D.slotTurn(S), who = (oc && oc.owner) || t, e = who && D.entrantOf(S, who);
+  GAYI.report('nba-playoffs-' + SLUG, { season: SLUG, title: 'NBA Playoff Points', href: 'nba-playoffs.html', status: 'open', clock: e ? (e.members.length === 1 ? e.members[0] : e.name) : null,
+    line: oc ? `Draft live · pick ${oc.index + 1} of ${D.sequence(S).length}` : t ? 'Choosing draft spots' : 'Draft order is set', joined: S.config.entrants.flatMap(x => x.members) });
+}
+
+// ── ESPN ──
+async function espn(year) {
+  const j = async u => { const r = await fetch(u); if (!r.ok) throw new Error('ESPN said ' + r.status); return r.json(); };
+  const [st, stats, inj] = await Promise.all([j(D.URLS.standings(year)), j(D.URLS.stats(year)), j(D.URLS.injuries).catch(() => null)]);
+  const f = D.fieldFromStandings(st); return { field: f.field, seeds: f.seeds, pool: D.poolFromStats(stats, inj, f.seeds), poolAt: Date.now() };
+}
+
+// ── Practice draft ──
+let pBusy = false;
+const shuffled = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function practiceBtn() {
+  const c = S.config;
+  if (c.status === 'setup') return `<button class="btn" onclick="practiceStart()">Start</button>`;
+  if (c.status === 'complete' && ['east', 'west'].some(k => S.field[k] && !S.field[k].g8)) return '<button class="btn" onclick="practicePlayIn()">Play the play-in</button>';
+  return '<button class="btn outline" onclick="practiceStart()">Start over</button>';
+}
+async function practiceStart() {
+  if (S.picks.length && S.config.status === 'drafting' && !confirm('Start a new practice draft?')) return;
+  if (!me) { const n = window.GAYI && GAYI.PEOPLE || []; if (n.length) { $('d-top').innerHTML = `<div class="card whoami"><div class="whoami-t">Who are you?</div><div class="whoami-btns" style="margin-top:.625rem">${n.map(o => `<button style="--c:${col(o)}" onclick="setMe('${esc(o)}');practiceStart()">${esc(o)}</button>`).join('')}</div></div>`; $('d-top')._h = null; return; } }
+  toast('Loading teams and players…', 15000);
+  try {
+    const data = await espn(D.seasonYear(Date.now()));
+    let ent = N.makeSeason({ year: D.seasonYear(Date.now()), entrants: LAST_TIME }).season.entrants;
+    if (!ent.some(e => e.members.includes(me))) ent = ent.slice(0, 4).concat({ name: me, members: [me] });
+    lastAlert = null; pane = 'players';
+    await store.set('', Object.assign(data, { config: { year: D.seasonYear(Date.now()), entrants: ent, slotOrder: shuffled(ent.map(e => e.name)), status: 'slots', rounds: 8, buyIn: 50, clockMinutes: 3, quiet: false }, lists: S.lists }));
+    toast('Practice draft ready');
+  } catch (e) { toast('Couldn’t load ESPN’s players. Try again in a minute.', 5000); }
+}
+// The computer: chooses spots, and picks near the top of what's left (sometimes a play-in list).
+function practiceStep() {
+  if (pBusy || !S || !['slots', 'ready', 'drafting'].includes(S.config.status)) return;
+  const turn = D.slotTurn(S), oc = D.onClock(S), my = myTeam();
+  const l = oc && oc.owner === my && myList().auto ? D.fromList(S, my) : null;
+  if ((turn && turn === my) || (oc && oc.owner === my && !l)) return;
+  pBusy = true;
+  setTimeout(async () => {
+    pBusy = false;
+    if (S.config.status === 'ready') return store.set('config', Object.assign({}, S.config, { quiet: false, status: 'drafting', startedAt: Date.now() }));
+    if (D.slotTurn(S)) { const c = S.config, free = c.slotOrder.map((_, i) => i + 1).filter(s => !Object.values(c.slots).includes(s)); return pickSlot(free[0]); }
+    const oc = D.onClock(S); if (!oc) return;
+    if (oc.owner === myTeam()) { const p = myList().auto && D.fromList(S, oc.owner); if (p) submit(p.lines, { auto: 'list' }); return; }
+    submit(robot(oc));
+  }, S.config.status === 'drafting' ? 900 : 600);
+}
+function robot(oc) {
+  const ok = lines => N.checkPick(S.field, S.picks, { owner: oc.owner, lines }).ok;
+  const good = S.pool.filter(p => !/^out/i.test(p.inj || '')), left = [];
+  for (const p of good) {
+    if (left.length >= 4) break;
+    const conf = N.confOf(S.field, p.team);
+    if (!conf) { if (ok([lineOf(p)])) left.push([lineOf(p)]); continue; }
+    if (p.ppg < 24) continue;                         // only stars are worth a play-in list
+    const lines = [lineOf(p)];
+    alive(conf).filter(t => t !== p.team).forEach(t => good.filter(x => x.team === t).slice(0, 2).forEach(x => lines.push(lineOf(x))));
+    good.filter(x => x.team === p.team && x !== p).slice(0, 2).forEach(x => lines.push(lineOf(x)));
+    if (ok(lines)) left.push(lines);
+  }
+  return left[Math.floor(Math.random() * Math.random() * left.length)] || D.autoPick(S, oc.owner).lines;
+}
+function practicePlayIn() {
+  const f = JSON.parse(JSON.stringify(S.field)), coin = (a, b) => Math.random() < .6 ? a : b;
+  ['east', 'west'].forEach(k => { const c = f[k], s = c.seeds; c.g78 = coin(s[0], s[1]); c.g910 = coin(s[2], s[3]); c.g8 = coin(c.g78 === s[0] ? s[1] : s[0], c.g910); });
+  store.set('field', f); toast(['east', 'west'].map(k => `${k === 'east' ? 'East' : 'West'}: ${f[k].g78} is the 7, ${f[k].g8} is the 8`).join('. '), 6000);
+}
+
+// ── Commissioner ──
+window.__commApply = on => { isComm = on && !PRACTICE; $('comm-bar').classList.toggle('open', isComm); render(); };
+const setCfg = o => store.set('config', Object.assign({}, S.config, { quiet: S.config.quiet || false }, o));
+const teamsText = es => es.map(e => e.members.length === 1 && e.members[0] === e.name ? e.name : `${e.name} = ${e.members.join(' + ')}`).join(', ');
+function commRead() {
+  const entrants = $('cm-ent').value.split(',').map(s => s.trim()).filter(Boolean).map(s => { const [n, m] = s.split('='); return m ? { name: n.trim(), members: m.split('+').map(x => x.trim()).filter(Boolean) } : s; });
+  const r = N.makeSeason({ year: REAL ? +SLUG : D.seasonYear(Date.now()), entrants, buyIn: +$('cm-buy').value, clockMinutes: +$('cm-clk').value, rounds: +$('cm-rds').value });
+  if (r.errors.length) { toast(r.errors[0], 4000); return null; }
+  const { year, buyIn, clockMinutes, rounds } = r.season; return { year, buyIn, clockMinutes, rounds, entrants: r.season.entrants };
+}
+const comm = {
+  async save() { const c = commRead(); if (c) { await setCfg(c); toast('Saved'); } },
+  async load() { toast('Loading from ESPN…', 15000); try { const d = await espn(S.config.year || D.seasonYear(Date.now())); for (const k of ['field', 'seeds', 'pool', 'poolAt']) await store.set(k, d[k]); toast(`${d.pool.length} players from ${Object.keys(d.seeds).length} teams`); } catch (e) { toast('Couldn’t load: ' + e.message, 5000); } },
+  async slots() { const c = commRead(); if (!c) return; const o = shuffled(c.entrants.map(e => e.name)); if (!confirm(`Open draft spots? Random order: ${o.join(', ')}. ${o[0]} is told it’s their turn.`)) return; await setCfg(Object.assign(c, { slotOrder: o, slots: {}, order: o, status: 'slots', slotsAt: Date.now() })); },
+  async start() { if (!S.pool.length) return toast('Load teams and players first.'); if (!confirm(`Start the draft? ${S.config.order.join(', ')}. ${S.config.order[0]} is on the clock right away.`)) return; await setCfg({ status: 'drafting', startedAt: Date.now(), paused: false }); },
+  async undo() { const p = S.picks[S.picks.length - 1]; if (!p || !confirm(`Undo ${p.owner}’s pick (${D.label(p)})? The clock pauses until you resume.`)) return;
+    const n = S.picks.length;                          // pause first, so nothing is picked in between
+    await setCfg({ paused: true, clockFrom: Date.now() });
+    const ok = await store.tx('picks', cur => { const a = D.arr(cur); if (a.length !== n) return; a.pop(); return a; });
+    if (!ok) return toast('Someone just picked. Nothing was undone.', 4000);
+    await setCfg({ status: 'drafting' }); },
+  pause() { setCfg(S.config.paused ? { paused: false, clockFrom: Date.now() } : { paused: true }); },
+  auto() { const oc = D.onClock(S), p = oc && D.autoPick(S, oc.owner); if (p && confirm(`Pick ${D.label(p)} for ${oc.owner}?${p.auto === 'list' ? ' It’s the top of their list.' : ''}`)) submit(p.lines, { auto: p.auto }); },
+  async reset() { if (!confirm('Delete every pick and go back to setup? This can’t be undone.') || !confirm('Really? All picks will be erased.')) return; await store.set('picks', null); await setCfg({ status: 'setup', slots: {}, slotOrder: [], order: [], paused: false }); },
+  result(k, f, v) { const x = JSON.parse(JSON.stringify(S.field)); if (v) x[k][f] = v; else delete x[k][f]; if (f !== 'g8') delete x[k].g8; store.set('field', x); },
+};
+function commPaint() {
+  const c = S.config, st = c.status, b = (fn, t, x) => `<button class="comm-bar-btn${x === 'danger' ? ' danger' : ''}" onclick="comm.${fn}()" ${x === 'off' ? 'disabled' : ''}>${t}</button>`;
+  const row = (l, h) => `<div class="comm-row"><span class="comm-bar-label">${l}</span>${h}</div>`, inp = (id, v, w) => `<input class="comm-input" id="${id}" style="width:${w}rem" value="${esc(v)}">`;
+  let h = '';
+  if (st === 'setup') h += row('Teams', `<input class="comm-input" id="cm-ent" style="width:100%;max-width:34rem" value="${esc(teamsText(c.entrants.length ? c.entrants : N.makeSeason({ year: 2027, entrants: LAST_TIME }).season.entrants))}"><span class="comm-note">Commas between teams. A shared team: Throuple = Mike + Adam + Mark</span>`)
+    + row('Settings', `<span class="comm-note">Buy-in $</span>${inp('cm-buy', c.buyIn, 3)}<span class="comm-note">Clock (minutes)</span>${inp('cm-clk', c.clockMinutes, 3.5)}<span class="comm-note">Players each</span>${inp('cm-rds', c.rounds, 2.5)}${b('save', 'Save')}`)
+    + row('Order', b('slots', '🎲 Shuffle and open draft spots'));
+  if (st === 'setup' || st === 'slots' || st === 'ready') h += row('Players', `${b('load', S.pool.length ? 'Reload from ESPN' : 'Load teams and players')}<span class="comm-note">${S.pool.length ? `${S.pool.length} players, loaded ${new Date(S.poolAt).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}. Reload when the regular season ends, before any play-in game.` : 'Not loaded yet'}</span>`);
+  if (st === 'ready') h += row('Draft', b('start', '🚀 Start the draft', S.pool.length ? '' : 'off'));
+  if (st === 'drafting' || st === 'complete') h += row('Draft', b('undo', '↩ Undo last pick', S.picks.length ? '' : 'off') + (st === 'drafting' ? b('pause', c.paused ? '▶ Resume clock' : '⏸ Pause clock') + b('auto', 'Pick for them') + '<span class="comm-note">You can also draft for whoever is up.</span>' : ''));
+  if (st !== 'setup' && S.field.east) h += ['east', 'west'].map(k => { const f = S.field[k], s = f.seeds, lose = f.g78 && (f.g78 === s[0] ? s[1] : s[0]);
+    const sel = (g, l, ts) => `<span class="comm-note">${l}</span><select class="comm-input" onchange="comm.result('${k}','${g}',this.value)"><option value="">Not played</option>${ts.filter(Boolean).map(t => `<option${f[g] === t ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    return row((k === 'east' ? 'East' : 'West') + ' play-in', sel('g78', `${s[0]}–${s[1]} (7 seed)`, [s[0], s[1]]) + sel('g910', `${s[2]}–${s[3]}`, [s[2], s[3]]) + (lose && f.g910 ? sel('g8', '8 seed', [lose, f.g910]) : '')); }).join('') + row('', '<span class="comm-note">Results fill in from ESPN during the draft. Change them here only if they’re wrong.</span>');
+  if (st !== 'setup') h += row('', b('reset', 'Reset draft', 'danger'));
+  const box = $('comm-inner'), typed = {};
+  box.querySelectorAll('input[id]').forEach(el => { if (el.value !== el.dataset.o) typed[el.id] = el.value; });
+  if (box._h === h) return; box.innerHTML = h; box._h = h;
+  box.querySelectorAll('input[id]').forEach(el => { el.dataset.o = el.value; if (typed[el.id] != null) el.value = typed[el.id]; });
+}
+
+if (PRACTICE) store.start(); else if (window.FB) store.start(); else window.addEventListener('fb-ready', () => store.start(), { once: true });
+</script>
+<script>
+// ── Password gate ──
+const PW_KEY = 'srb_auth', PW_CORRECT = 'rudy';
+if (sessionStorage.getItem(PW_KEY) !== 'ok' && localStorage.getItem(PW_KEY) !== 'ok') { document.getElementById('pw-gate').classList.add('show'); document.body.style.overflow = 'hidden'; }
+function pwCheck() {
+  const i = document.getElementById('pw-input');
+  if (i.value.trim().toLowerCase() === PW_CORRECT) { sessionStorage.setItem(PW_KEY, 'ok'); localStorage.setItem(PW_KEY, 'ok'); document.getElementById('pw-gate').classList.remove('show'); document.body.style.overflow = ''; }
+  else { document.getElementById('pw-error').textContent = 'Wrong password — try again.'; i.value = ''; i.focus(); }
+}
+</script>
+</body>
+</html>

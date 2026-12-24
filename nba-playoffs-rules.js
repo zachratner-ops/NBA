@@ -106,7 +106,7 @@
   // Check a new pick against the picks before it. preview says who you'd get in each finish.
   function checkPick(field, picks, pick) {
     const lines = pick.lines || [], errors = [];
-    const fail = e => ({ ok: false, errors: [].concat(e), preview: [], unused: [] });
+    const fail = e => ({ ok: false, errors: [].concat(e), preview: [], unused: [], missing: [] });
     if (!lines.length) return fail('Pick a player.');
     const confs = new Set();
     for (const l of lines) {
@@ -133,20 +133,24 @@
       } else errors.push('You’d have nobody if it finishes ' + missing.join(' or ') + '.');
     }
     return { ok: !errors.length, errors, preview: [...preview].map(([when, l]) => ({ when, player: l.player, team: l.team })),
-      unused: errors.length ? [] : lines.filter(l => !used.has(l)) };
+      unused: errors.length ? [] : lines.filter(l => !used.has(l)), missing: conf ? missing : [] };
   }
 
-  // Is a player open, and for which seeds? → { open, seeds } (seeds: [7, 8], or null for a locked-in team)
-  function availability(field, picks, line) {
-    const seeds = new Set(); let open = false;
-    for (const w of worlds(field)) {
-      const s = seedIn(field, w, line.team);
-      if (s === null) continue;
-      if (settle(field, w, picks).some(x => x && idOf(x) === idOf(line))) continue;
-      open = true; if (s !== 'in') seeds.add(s);
-    }
-    return { open, seeds: seeds.size ? [...seeds].sort() : null };
+  // Is a player open, and for which seeds? → { open, seeds } (seeds: [7, 8], or null for a locked-in team).
+  // openness works the finishes out once, for checking a whole player pool.
+  function openness(field, picks) {
+    const runs = worlds(field).map(w => ({ w, taken: new Set(settle(field, w, picks).filter(Boolean).map(idOf)) }));
+    return line => {
+      const seeds = new Set(); let open = false;
+      for (const r of runs) {
+        const s = seedIn(field, r.w, line.team);
+        if (s === null || r.taken.has(idOf(line))) continue;
+        open = true; if (s !== 'in') seeds.add(s);
+      }
+      return { open, seeds: seeds.size ? [...seeds].sort() : null };
+    };
   }
+  const availability = (field, picks, line) => openness(field, picks)(line);
 
   // What each pick is right now. player is null until every remaining finish agrees.
   function resolve(field, picks) {
@@ -181,8 +185,8 @@
     return { pot, winners: first, teams, people };
   }
 
-  const API = { DEFAULTS, norm, makeSeason, orderFromSlots, snake, finishes, worlds, settle, checkPick,
-    availability, resolve, standings, payouts };
+  const API = { DEFAULTS, norm, makeSeason, orderFromSlots, snake, finishes, worlds, settle, confOf, checkPick,
+    openness, availability, resolve, standings, payouts };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else root.NBAP = API;
 })(typeof window !== 'undefined' ? window : globalThis);

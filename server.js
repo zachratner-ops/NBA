@@ -1167,6 +1167,25 @@ if (firebaseReady) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
+// NBA PLAYOFF POINTS DRAFT — "you're up" alerts, the clock, automatic picks and
+// play-in results. All in nba-draft-server.js; rules shared with the page.
+// ═══════════════════════════════════════════════════════════════════
+if (firebaseReady) {
+  const nbaDraft = require('./nba-draft-server.js')({
+    ref: function(p) { return admin.database().ref('nba_playoffs/drafts/' + p); },
+    sendPush: sendPush, feedOnce: feedOnce,
+    getJSON: async function(u) {
+      const x = new URL(u), r = await httpsGet(x.hostname, x.pathname + x.search, { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' });
+      if (r.status !== 200) throw new Error('ESPN ' + r.status);
+      return JSON.parse(r.body);
+    },
+  });
+  nbaDraft.minute();
+  cron.schedule('* * * * *', nbaDraft.minute);
+  console.log('[NBA draft] watching');
+}
+
+// ═══════════════════════════════════════════════════════════════════
 // NFL PLAYOFF 9s — GroupMe posts for every draft pick and every cash
 // State: nfl9s/<slug>/{config, picks, fixes}. While playoff games are on,
 // the server polls ESPN, runs nfl-9s-engine.js (the same engine the page
