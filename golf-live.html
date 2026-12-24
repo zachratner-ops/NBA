@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -70,9 +71,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pick-item.done{opacity:0.35;text-decoration:line-through;}
 .pick-item.upcoming{background:#f5f5f3;}
 .pick-item.makeup{background:#fce4ec;border:1.5px solid #e57373;}
-.pick-num{font-size:10px;color:#aaa;width:18px;flex-shrink:0;}
-.pick-phase-alt{font-size:9px;background:#fff3cd;color:#856404;padding:1px 4px;border-radius:3px;margin-left:auto;}
-.pick-makeup-badge{font-size:9px;background:#fce4ec;color:#c62828;padding:1px 4px;border-radius:3px;margin-left:auto;}
+.pick-num{font-size:calc(10px * var(--tiny,1));color:#aaa;width:18px;flex-shrink:0;}
+.pick-phase-alt{font-size:calc(9px * var(--tiny,1));background:#fff3cd;color:#856404;padding:1px 4px;border-radius:3px;margin-left:auto;}
+.pick-makeup-badge{font-size:calc(9px * var(--tiny,1));background:#fce4ec;color:#c62828;padding:1px 4px;border-radius:3px;margin-left:auto;}
 .timer-bar{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;padding:12px 20px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
 .timer-val{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;}
 .timer-val.warn{color:#e65100;}
@@ -82,8 +83,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .player-card.selected{border-color:#2e7d32;background:#e8f5e9;}
 .player-name{font-size:13px;font-weight:600;flex:1;}
 .odds-row{display:flex;gap:4px;flex-shrink:0;min-width:140px;justify-content:flex-end;}
-.odds-pill{font-size:10px;font-weight:700;padding:3px 0;border-radius:4px;display:flex;flex-direction:column;align-items:center;gap:0px;line-height:1.2;width:46px;flex-shrink:0;text-align:center;}
-.odds-pill .odds-label{font-size:8px;font-weight:600;opacity:0.75;text-transform:uppercase;letter-spacing:.04em;}
+.odds-pill{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:3px 0;border-radius:4px;display:flex;flex-direction:column;align-items:center;gap:0px;line-height:1.2;width:46px;flex-shrink:0;text-align:center;}
+.odds-pill .odds-label{font-size:calc(8px * var(--tiny,1));font-weight:600;opacity:0.75;text-transform:uppercase;letter-spacing:.04em;}
 .fd{background:#1a3a8c;color:#fff;}
 .dk{background:#1a6b2e;color:#fff;}
 .odds-top5{background:#2e8b45;color:#fff;}
@@ -102,7 +103,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .roster-slot{display:flex;align-items:center;gap:6px;padding:5px 10px;border-bottom:0.5px solid #f0f0f0;font-size:11px;}
 .roster-slot.empty{color:#ccc;font-style:italic;}
 .roster-slot.makeup{background:#fff3cd;}
-.slot-label{font-size:9px;color:#aaa;width:12px;flex-shrink:0;}
+.slot-label{font-size:calc(9px * var(--tiny,1));color:#aaa;width:12px;flex-shrink:0;}
 .alt-divider{border-top:2px dashed #f0f0f0;}
 .order-preview{background:#f5f5f3;border-radius:8px;padding:10px 12px;margin-top:8px;font-size:12px;line-height:2;}
 .owner-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:#f5f5f3;border-radius:8px;margin-bottom:6px;}
@@ -118,7 +119,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .live-tab{padding:8px 22px;font-size:13px;font-weight:700;color:#aaa;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;letter-spacing:.01em;}
 .live-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;}
 .lb-table{width:100%;border-collapse:collapse;font-size:13px;}
-.lb-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:6px 8px;border-bottom:0.5px solid #e0e0e0;text-align:left;}
+.lb-table th{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#aaa;padding:6px 8px;border-bottom:0.5px solid #e0e0e0;text-align:left;}
 .lb-table th.r{text-align:center;}
 .lb-table td{padding:7px 8px;border-bottom:0.5px solid #f0f0f0;color:#1a1a1a;vertical-align:middle;}
 .lb-table td.r{text-align:center;}
@@ -130,7 +131,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .lb-owner-pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;cursor:pointer;border:1.5px solid transparent;transition:background .15s,border-color .15s;white-space:nowrap;user-select:none;}
 .lb-th-sort{cursor:pointer;user-select:none;}
 .lb-th-sort:hover{background:#f0f0ee;}
-.sort-arrow{margin-left:2px;font-size:9px;color:#ccc;vertical-align:middle;}
+.sort-arrow{margin-left:2px;font-size:calc(9px * var(--tiny,1));color:#ccc;vertical-align:middle;}
 .sort-arrow.on{color:#1a1a1a;}
 .sub-window-badge{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;}
 .sub-open-r1{background:#e3f2fd;color:#1565c0;}
@@ -150,8 +151,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .rc-score.even{color:#1a1a1a;}
 .rc-score.out-txt{color:#aaa;font-size:14px;}
 .rc-rank{font-size:11px;color:#888;margin-bottom:9px;}
-.rc-round-meta{font-size:10px;color:#bbb;margin-bottom:6px;}
-.round-score-box{display:inline-flex;align-items:center;justify-content:center;gap:2px;background:#f5f5f3;border:1px solid #e0e0e0;border-radius:3px;padding:1px 5px;font-size:10px;color:#888;white-space:nowrap;width:60px;}
+.rc-round-meta{font-size:calc(10px * var(--tiny,1));color:#bbb;margin-bottom:6px;}
+.round-score-box{display:inline-flex;align-items:center;justify-content:center;gap:2px;background:#f5f5f3;border:1px solid #e0e0e0;border-radius:3px;padding:1px 5px;font-size:calc(10px * var(--tiny,1));color:#888;white-space:nowrap;width:60px;}
 .rc-player{font-size:12px;padding:4px 0;min-height:24px;display:grid;grid-template-columns:1fr 52px 44px;align-items:center;color:#555;border-bottom:0.5px solid #f5f5f3;gap:4px;}
 .rc-player:last-child{border-bottom:none;}
 .rc-player.cut{color:#bbb;text-decoration:line-through;}
@@ -161,7 +162,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .rc-score-val{font-weight:600;text-align:right;}
 .rc-score-val.under{color:#2e7d32;}
 .rc-score-val.over{color:#c62828;}
-.alt-lbl{font-size:9px;font-weight:700;color:#856404;margin-right:2px;}
+.alt-lbl{font-size:calc(9px * var(--tiny,1));font-weight:700;color:#856404;margin-right:2px;}
 .live-card{background:#fff;border-radius:12px;border:0.5px solid #e0e0e0;overflow:hidden;margin-bottom:14px;}
 .live-card-header{padding:12px 16px;border-bottom:0.5px solid #eee;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;}
 .live-card-title{font-size:15px;font-weight:700;}
@@ -176,7 +177,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* Commissioner panel */
 .comm-panel{background:#1a1a1a;border-radius:12px;padding:14px 16px;margin-bottom:14px;}
-.comm-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:10px;}
+.comm-label{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#666;margin-bottom:10px;}
 .comm-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 
 /* Modals */
@@ -222,7 +223,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   .roster-grid{grid-template-columns:repeat(2,1fr);}
   .pot-bar{padding:10px 14px;}
   .pot-total{font-size:26px;}
-  .sub-window-badge{font-size:9px;padding:3px 8px;}
+  .sub-window-badge{font-size:calc(9px * var(--tiny,1));padding:3px 8px;}
   .spark-scroll-card{height:180px;}
   .spark-svg-chart{width:600px;min-width:600px;height:100%;}
   .draft-tabs{display:flex;}
@@ -233,7 +234,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   .topbar-title{font-size:14px;}
   .topbar{padding:6px 12px;}
   .topbar-hide-mobile{display:none;}
-  .odds-pill{font-size:9px;}
+  .odds-pill{font-size:calc(9px * var(--tiny,1));}
   .lb-table{font-size:11px;}
   .lb-table td:nth-child(2){font-size:11px;}
 }
@@ -248,11 +249,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .refresh-btn:disabled{opacity:0.5;cursor:not-allowed;}
 .refresh-btn.spinning svg{animation:spin .7s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg);}}
-.cut-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fff3cd;color:#856404;border:1px solid #ffc107;margin-left:3px;}
+.cut-badge{display:inline-flex;align-items:center;padding:1px 5px;border-radius:3px;font-size:calc(9px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fff3cd;color:#856404;border:1px solid #ffc107;margin-left:3px;}
 .cut-badge.danger{background:#fce4ec;color:#c62828;border-color:#e57373;}
-.buyin-pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#666;white-space:nowrap;}
+.buyin-pill{font-size:calc(9px * var(--tiny,1));font-weight:700;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#666;white-space:nowrap;}
 .rc-trend{display:flex;flex-direction:column;gap:1px;margin-top:8px;padding-top:8px;border-top:0.5px solid #f0f0f0;}
-.rc-trend-row{font-size:10px;line-height:1.5;white-space:nowrap;}
+.rc-trend-row{font-size:calc(10px * var(--tiny,1));line-height:1.5;white-space:nowrap;}
 
 </style>
 <script src="people.js"></script>
@@ -978,7 +979,7 @@ function renderDraft() {
         return `<div class="roster-slot ${g?'':'empty'} ${isMakeupSlot?'makeup':''}">
           <span class="slot-label">${i+1}</span>
           <span>${g ? (g.isBadGolfer ? `⚠ ${g.name}` : g.name) : '—'}</span>
-          ${g?.pickNumber ? `<span style="font-size:9px;color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
+          ${g?.pickNumber ? `<span style="font-size:calc(9px * var(--tiny,1));color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
         </div>`;
       }).join('')}
       <div class="alt-divider">
@@ -1301,7 +1302,7 @@ function renderComplete() {
         return `<div class="roster-slot ${isMakeupSlot?'makeup':''}">
           <span class="slot-label">${i+1}</span>
           <span>${g.isBadGolfer ? `⚠ ${g.name}` : g.name}</span>
-          ${g?.pickNumber ? `<span style="font-size:9px;color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
+          ${g?.pickNumber ? `<span style="font-size:calc(9px * var(--tiny,1));color:#aaa;margin-left:auto;">#${g.pickNumber}</span>` : ''}
         </div>`;
       }).join('')}
       <div class="alt-divider">
@@ -1397,7 +1398,7 @@ function renderLive(isFinal) {
         ${subs.length > 0 ? `<button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.undoSub()">↩ Undo Last Sub</button>` : ''}
         <button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.markRoundEnd()">📍 Mark Round End</button>
         <button class="btn btn-sm btn-outline" id="force-poll-btn" style="color:#fff;border-color:#444;" onclick="window.forcePoll()">↻ Refresh Scores</button>
-        <span style="font-size:10px;color:#555;">Round auto-detected from ESPN</span>
+        <span style="font-size:calc(10px * var(--tiny,1));color:#555;">Round auto-detected from ESPN</span>
         <button class="btn btn-sm btn-outline" style="color:#fff;border-color:#444;" onclick="window.importOdds()">↻ Refresh Odds</button>
         <button class="btn btn-sm btn-outline" style="color:${showRenamePanel?'#e65100':'#aaa'};border-color:${showRenamePanel?'#e65100':'#444'};" onclick="window.toggleRenamePanel()">✎ Rename Player</button>
         <button class="btn btn-sm btn-outline" style="color:${showOverridePanel?'#e65100':'#aaa'};border-color:${showOverridePanel?'#e65100':'#444'};" onclick="window.toggleScoreOverride()">${showOverridePanel?'✎ Close Override':'✎ Override Score'}</button>
@@ -1421,7 +1422,7 @@ function renderLive(isFinal) {
         <span style="font-size:11px;color:#555;">Bypasses ESPN — writes directly to Firebase</span>
         ${Object.keys(live.manualOverrides||{}).length ? `
         <div style="width:100%;margin-top:6px;border-top:1px solid #222;padding-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-          <span style="font-size:10px;color:#666;font-weight:700;">ACTIVE OVERRIDES:</span>
+          <span style="font-size:calc(10px * var(--tiny,1));color:#666;font-weight:700;">ACTIVE OVERRIDES:</span>
           ${Object.entries(live.manualOverrides||{}).map(([key,name]) =>
             `<span style="display:inline-flex;align-items:center;gap:4px;background:#1a1a1a;border:1px solid #333;border-radius:4px;padding:2px 6px;font-size:11px;color:#e65100;">
               ${name}
@@ -1497,18 +1498,18 @@ function renderLive(isFinal) {
       if (rs === null && (!thruStr || thruStr.includes('T') || thruStr.includes(':'))) {
         const rawTime = g.teeTime || (thruStr && (thruStr.includes('T') || /^\d/.test(thruStr)) ? thruStr : null);
         const formatted = fmtTeeTime(rawTime);
-        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:9px;">${formatted}</span>`;
+        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:calc(9px * var(--tiny,1));">${formatted}</span>`;
         return `<span class="round-score-box" style="color:#ccc;">—</span>`;
       }
       // Scheduled but has a prior round score — show tee time only, no round score
       if (g.status === 'STATUS_SCHEDULED') {
         const rawTime = g.teeTime || null;
         const formatted = fmtTeeTime(rawTime);
-        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:9px;">${formatted}</span>`;
+        if (formatted) return `<span class="round-score-box" style="color:#aaa;font-size:calc(9px * var(--tiny,1));">${formatted}</span>`;
         return `<span class="round-score-box" style="color:#ccc;">—</span>`;
       }
       const displayThru = thruStr && (thruStr.match(/^\d{4}-/) || (thruStr.includes('T') && thruStr.includes('Z'))) ? (fmtTeeTime(thruStr) || thruStr) : thruStr;
-      return `<span class="round-score-box">${rs !== null ? `<span class="rc-score-val ${rsCls}" style="font-size:10px;">${rs}</span>` : ''}${displayThru ? `<span style="color:#bbb;${rs!==null?'margin-left:2px;':''}">${displayThru}</span>` : ''}</span>`;
+      return `<span class="round-score-box">${rs !== null ? `<span class="rc-score-val ${rsCls}" style="font-size:calc(10px * var(--tiny,1));">${rs}</span>` : ''}${displayThru ? `<span style="color:#bbb;${rs!==null?'margin-left:2px;':''}">${displayThru}</span>` : ''}</span>`;
     };
 
     const cutLineVal = typeof live?.cutLine === 'number' ? live.cutLine : null;
@@ -1566,7 +1567,7 @@ function renderLive(isFinal) {
     // Draft pick number: first pick in pickSequence for this owner
     const pickSeq = draft?.pickSequence || [];
     const pickNum = pickSeq.findIndex(p => p.owner === entry.owner) + 1;
-    const pickPill = pickNum > 0 ? `<span style="font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:20px;background:#f0f0f0;color:#888;">PICK #${pickNum}</span>` : '';
+    const pickPill = pickNum > 0 ? `<span style="font-size:calc(9px * var(--tiny,1));font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 6px;border-radius:20px;background:#f0f0f0;color:#888;">PICK #${pickNum}</span>` : '';
     const buyin = buyinMap[entry.owner] || 25;
     const buyinPill = `<span class="buyin-pill">$${buyin}</span>`;
 
@@ -1662,7 +1663,7 @@ function renderLive(isFinal) {
         </div>
         <div style="text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:nowrap;">
-            <div style="font-size:10px;white-space:nowrap;" id="updated-ago-display">
+            <div style="font-size:calc(10px * var(--tiny,1));white-space:nowrap;" id="updated-ago-display">
               ${(() => { const mins = live.lastUpdated ? Math.floor((Date.now()-new Date(live.lastUpdated))/60000) : null; return `<span class="${mins!==null&&mins>45?'stale-warning':''}" style="color:${mins!==null&&mins>45?'':'#aaa'}">${updatedAgo(live.lastUpdated)}${mins!==null&&mins>45?' ⚠':''}` + '</span>'; })()}
             </div>
             <button class="refresh-btn" id="refresh-btn" onclick="window.manualRefresh()" ${live.espnEventId ? '' : 'title="No ESPN event ID set" disabled'}>
@@ -1693,8 +1694,8 @@ function renderLive(isFinal) {
         <div style="font-size:12px;color:#888;display:flex;align-items:center;gap:8px;">
           <span>${owners().length} players · ${subs.length} sub${subs.length!==1?'s':''} used</span>
           <div style="display:flex;gap:3px;">
-            <button class="btn btn-sm" style="padding:2px 8px;font-size:10px;${lbSortMode==='score'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('score')">Score</button>
-            <button class="btn btn-sm" style="padding:2px 8px;font-size:10px;${lbSortMode==='pick'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('pick')">Pick Order</button>
+            <button class="btn btn-sm" style="padding:2px 8px;font-size:calc(10px * var(--tiny,1));${lbSortMode==='score'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('score')">Score</button>
+            <button class="btn btn-sm" style="padding:2px 8px;font-size:calc(10px * var(--tiny,1));${lbSortMode==='pick'?'background:#1a1a1a;color:#fff;':'background:#f0f0f0;color:#666;border:none;'}" onclick="window.setLbSort('pick')">Pick Order</button>
           </div>
         </div>
       </div>
@@ -2095,13 +2096,13 @@ function buildSparklines(lbData) {
     const snap = scoreHistory[idx];
     const ts = snap ? new Date(snap.ts).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
     return `<div style="padding:8px 20px 12px;display:flex;align-items:center;gap:12px;">
-      <span style="font-size:10px;color:#888;white-space:nowrap;flex-shrink:0;">Earlier</span>
+      <span style="font-size:calc(10px * var(--tiny,1));color:#888;white-space:nowrap;flex-shrink:0;">Earlier</span>
       <input type="range" min="0" max="${scoreHistory.length - 1}" value="${idx}"
         style="flex:1;accent-color:#1a6b2e;cursor:pointer;"
         oninput="window.setScrubIndex(parseInt(this.value))">
-      <span style="font-size:10px;color:#888;white-space:nowrap;flex-shrink:0;">Now</span>
-      <span id="scrub-ts" style="font-size:10px;font-weight:700;color:${isLive?'#2a9d5c':'#e65100'};white-space:nowrap;min-width:130px;text-align:right;">${isLive ? '● Live' : '⏪ ' + ts}</span>
-      <button id="scrub-back-btn" onclick="window.setScrubIndex(null)" style="display:${isLive?'none':'inline-block'};background:none;border:1px solid #ccc;border-radius:6px;font-size:10px;padding:2px 8px;cursor:pointer;color:#555;">Back to live</button>
+      <span style="font-size:calc(10px * var(--tiny,1));color:#888;white-space:nowrap;flex-shrink:0;">Now</span>
+      <span id="scrub-ts" style="font-size:calc(10px * var(--tiny,1));font-weight:700;color:${isLive?'#2a9d5c':'#e65100'};white-space:nowrap;min-width:130px;text-align:right;">${isLive ? '● Live' : '⏪ ' + ts}</span>
+      <button id="scrub-back-btn" onclick="window.setScrubIndex(null)" style="display:${isLive?'none':'inline-block'};background:none;border:1px solid #ccc;border-radius:6px;font-size:calc(10px * var(--tiny,1));padding:2px 8px;cursor:pointer;color:#555;">Back to live</button>
     </div>`;
   })() : '';
 

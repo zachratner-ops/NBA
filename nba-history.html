@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -43,14 +44,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .at-card.top{border:2px solid #1565C0;}
 .at-name{font-size:13px;font-weight:700;margin-bottom:6px;}
 .at-wins{font-size:28px;font-weight:700;line-height:1;}
-.at-lbl{font-size:10px;color:#888;margin-top:2px;}
+.at-lbl{font-size:calc(10px * var(--tiny,1));color:#888;margin-top:2px;}
 .at-record{font-size:12px;color:#aaa;margin-top:4px;}
 .at-earnings{font-size:11px;font-weight:600;color:#2e7d32;margin-top:5px;}
-.at-wagered{font-size:10px;color:#aaa;margin-top:2px;}
+.at-wagered{font-size:calc(10px * var(--tiny,1));color:#aaa;margin-top:2px;}
 .at-net{font-size:12px;font-weight:700;margin-top:3px;}
 .at-pct{font-size:13px;font-weight:600;margin-top:4px;}
 .sort-toggle{display:flex;gap:2px;background:#f5f5f3;border-radius:6px;padding:2px;width:fit-content;}
-.sort-btn{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;border:none;background:transparent;color:#888;cursor:pointer;letter-spacing:.02em;}
+.sort-btn{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:3px 8px;border-radius:4px;border:none;background:transparent;color:#888;cursor:pointer;letter-spacing:.02em;}
 .sort-btn.active{background:#1a1a1a;color:#fff;}
 .alltime-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 
@@ -70,7 +71,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .owner-card.won{background:#e8f2ff;}
 .oc-header{font-size:12px;font-weight:700;margin-bottom:8px;padding-bottom:6px;border-bottom:2px solid;}
 .oc-score{font-size:22px;font-weight:700;margin-bottom:2px;color:#1a1a1a;}
-.oc-rank{font-size:10px;color:#888;margin-bottom:8px;}
+.oc-rank{font-size:calc(10px * var(--tiny,1));color:#888;margin-bottom:8px;}
 .oc-player{font-size:11px;padding:3px 0;display:flex;justify-content:space-between;color:#555;border-bottom:0.5px solid #f5f5f3;}
 .oc-player.highlight{font-weight:600;color:#1a1a1a;}
 .oc-pts{font-weight:600;flex-shrink:0;margin-left:4px;}
@@ -89,12 +90,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .stat-bar{height:6px;border-radius:3px;}
 .h2h-table{width:100%;border-collapse:collapse;font-size:11px;}
 .h2h-table th,.h2h-table td{padding:5px 7px;border:0.5px solid #eee;text-align:center;}
-.h2h-table th{background:#f5f5f3;font-weight:700;font-size:10px;}
+.h2h-table th{background:#f5f5f3;font-weight:700;font-size:calc(10px * var(--tiny,1));}
 .h2h-win{background:#e8f5e9;font-weight:700;}
 .h2h-loss{background:#fff0f0;}
 .h2h-self{background:#f5f5f3;color:#ccc;}
 .golfer-table{width:100%;border-collapse:collapse;font-size:12px;}
-.golfer-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;padding:6px 8px;border-bottom:2px solid #eee;text-align:left;}
+.golfer-table th{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;padding:6px 8px;border-bottom:2px solid #eee;text-align:left;}
 .golfer-table th.r{text-align:right;}
 .golfer-table td{padding:6px 8px;border-bottom:0.5px solid #f5f5f3;}
 .golfer-table td.r{text-align:right;font-weight:600;}
@@ -141,7 +142,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pw-btn:hover{background:#ddd;}
 .pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
 
-.draft-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#888;margin-top:4px;}
+.draft-badge{display:inline-block;font-size:calc(9px * var(--tiny,1));font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#888;margin-top:4px;}
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">
@@ -689,7 +690,7 @@ function buildStats() {
     return '<div class="stat-row" style="gap:8px">' +
       '<div style="width:70px;flex-shrink:0;color:' + (COLORS[o]||'#555') + ';font-weight:600;font-size:13px">' + o + '</div>' +
       '<div class="stat-bar-wrap"><div class="stat-bar" style="width:' + pct + '%;background:' + (COLORS[o]||'#aaa') + '"></div></div>' +
-      '<div class="stat-row-val" style="flex-shrink:0">' + count + 'x <span style="font-size:10px;color:#aaa">(' + pct + '%)</span></div>' +
+      '<div class="stat-row-val" style="flex-shrink:0">' + count + 'x <span style="font-size:calc(10px * var(--tiny,1));color:#aaa">(' + pct + '%)</span></div>' +
       '</div>';
   }).join('');
   const pick1Html = '<div class="stat-card"><div class="stat-card-title">Times drafting first overall</div>' + pick1Rows + '</div>';
@@ -708,7 +709,7 @@ function buildStats() {
     return '<div class="stat-row" style="gap:8px">' +
       '<div class="draft-badge" style="margin:0;width:52px;text-align:center;flex-shrink:0">Pick #' + pick + '</div>' +
       '<div class="stat-bar-wrap"><div class="stat-bar" style="width:' + pct + '%;background:#1565C0"></div></div>' +
-      '<div class="stat-row-val" style="flex-shrink:0">' + pct + '% <span style="font-size:10px;color:#aaa">(' + w + '/' + total + ')</span></div>' +
+      '<div class="stat-row-val" style="flex-shrink:0">' + pct + '% <span style="font-size:calc(10px * var(--tiny,1));color:#aaa">(' + w + '/' + total + ')</span></div>' +
       '</div>';
   }).join('');
   const winRateByPickHtml = '<div class="stat-card"><div class="stat-card-title">Win rate by draft position</div>' + pickRows + '</div>';

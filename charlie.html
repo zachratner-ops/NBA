@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -87,7 +88,7 @@ body{
 /* ── Sides ── */
 .sides{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:28px;}
 .side{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px 18px 16px;}
-.side-pick{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
+.side-pick{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
 .side-name{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;line-height:1.1;margin:4px 0 8px;}
 .side-line{font-size:13px;color:var(--muted);line-height:1.5;}
 .side-line b{color:var(--ink);}
@@ -97,25 +98,25 @@ body{
 .side.win .side-pick,.side.win .side-line{color:var(--ink);}
 /* ── Verdict (when settled) ── */
 .verdict{background:var(--ink);color:#fff;border-radius:10px;padding:30px 28px 26px;margin-bottom:28px;text-align:center;}
-.verdict-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:12px;}
+.verdict-label{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:12px;}
 .verdict-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,44px);font-weight:900;letter-spacing:-.01em;line-height:1.05;}
 .verdict-sub{font-size:14px;color:#c8bca4;margin:10px auto 0;max-width:440px;line-height:1.5;}
 /* ── Countdown ── */
 .countdown-card{background:var(--ink);border-radius:10px;padding:28px;margin-bottom:28px;text-align:center;}
-.countdown-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:18px;}
+.countdown-label{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:18px;}
 .countdown-grid{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;}
 .cd-unit{min-width:72px;}
 .cd-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:#fff;line-height:1;display:block;}
-.cd-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#a89a7c;margin-top:6px;}
+.cd-lbl{font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:#a89a7c;margin-top:6px;}
 .countdown-sub{font-size:12px;color:#a89a7c;margin-top:18px;font-family:'DM Mono',monospace;}
 /* ── Majors left ── */
 .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:28px;}
-.card-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.card-title{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
 .mj-years{display:grid;gap:10px;}
 .mj-year{display:grid;grid-template-columns:44px repeat(4,1fr);gap:6px;align-items:center;}
 .mj-y{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--muted);}
 .mj{border:1px solid var(--border);border-radius:6px;padding:8px 6px;text-align:center;font-size:11px;font-weight:600;line-height:1.2;background:#fff;}
-.mj small{display:block;font-family:'DM Mono',monospace;font-size:9px;font-weight:400;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;}
+.mj small{display:block;font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));font-weight:400;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;}
 .mj.done{background:#ece5d3;color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(122,111,90,.5);}
 .mj.done small{text-decoration:none;}
 .mj.next{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink);}
@@ -131,7 +132,7 @@ body{
 .timeline-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;border:3px solid var(--cream);background:var(--ink);}
 .timeline-dot.now{background:var(--red);z-index:2;}
 .timeline-dot.end{left:100%;background:#e8e0cc;border-color:var(--border);}
-.timeline-label{position:absolute;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);top:14px;transform:translateX(-50%);white-space:nowrap;text-align:center;}
+.timeline-label{position:absolute;font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);top:14px;transform:translateX(-50%);white-space:nowrap;text-align:center;}
 .timeline-label.start{left:0;transform:none;text-align:left;}
 .timeline-label.end{left:auto;right:0;transform:none;text-align:right;}
 .timeline-label.now-label{color:var(--red);}
@@ -140,12 +141,12 @@ body{
 .news-item{display:flex;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--border);}
 .news-item:last-child{border-bottom:none;}
 .news-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:5px;}
-.news-date{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.news-date{font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
 .news-title{font-size:13px;line-height:1.4;}
 .news-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--border);}
 .news-empty{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-align:center;padding:14px;}
 .news-empty a{color:var(--ink);}
-@media(max-width:600px){.page{padding-top:32px;}.mj{font-size:10px;padding:7px 3px;}.mj-year{grid-template-columns:36px repeat(4,1fr);gap:4px;}.side-name{font-size:26px;}}
+@media(max-width:600px){.page{padding-top:32px;}.mj{font-size:calc(10px * var(--tiny,1));padding:7px 3px;}.mj-year{grid-template-columns:36px repeat(4,1fr);gap:4px;}.side-name{font-size:26px;}}
 </style>
 <script src="people.js"></script>
 <link rel="stylesheet" href="site.css">

@@ -1,4 +1,5 @@
 /* iPhone Safari enlarges text in wordier blocks on its own; keep every size as written. */
+html.compact{--tiny:1.17;}   /* phones run at 85% (scale.js); the smallest labels keep their real size */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 /* ─────────────────────────────────────────────────────────────
    gyou.in shared foundation
@@ -134,7 +135,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .sitebar .sb-menu a.current { background: var(--hairline); }
 .sitebar .sb-menu a.current::after { content: '✓'; margin-left: auto; color: var(--text-3); font-size: 12px; }
 .sitebar .sb-group {
-  font-size: 10px;
+  font-size: calc(10px * var(--tiny,1));
   letter-spacing: 0.08em;
   color: var(--text-3);
   font-weight: 700;
@@ -161,7 +162,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 .gy-names{display:flex;flex-wrap:wrap;gap:6px;}
 .gy-name{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border-radius:20px;border:1px solid var(--border);background:#fff;color:#555;cursor:pointer;}
 .gy-name.on{background:var(--ink);border-color:var(--ink);color:#fff;}
-.gy-sec{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);margin:18px 0 8px;}
+.gy-sec{font-size:calc(10px * var(--tiny,1));font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--text-3);margin:18px 0 8px;}
 .gy-btn{font:inherit;font-size:14px;font-weight:800;padding:12px 16px;border-radius:12px;border:none;background:var(--ink);color:#fff;cursor:pointer;width:100%;}
 .gy-btn.ghost{background:#f3f3f1;color:var(--ink);}
 .gy-btn:disabled{opacity:.35;cursor:not-allowed;}
@@ -322,7 +323,7 @@ html.gy-ptr-anim .gy-ptr-ic { transition: opacity .2s; }
 .ql-hint{text-align:center;font-size:13px;color:#999;font-weight:600;margin-top:4px;}
 .ql-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:16px;}
 .ql-chip{border:none;border-radius:11px;padding:7px 0 8px;background:#f3f3f1;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:#555;font-family:inherit;}
-.ql-chip small{font-size:10.5px;font-weight:700;text-transform:uppercase;color:#999;}
+.ql-chip small{font-size:calc(10.5px * var(--tiny,1));font-weight:700;text-transform:uppercase;color:#999;}
 .ql-chip b{font-size:17px;font-weight:800;}
 .ql-chip.miss{background:#fff8e6;box-shadow:inset 0 0 0 1px #f0d48a;}
 .ql-chip.miss b{color:#d0a73a;}

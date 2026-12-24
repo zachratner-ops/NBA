@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -63,7 +64,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .side-btn.on{background:#2e7d32;border-color:#2e7d32;color:#fff;}
 .side-btn.readonly{cursor:default;}
 .side-btn.readonly:hover{border-color:#ddd;}
-.vs-txt{font-size:10px;font-weight:800;color:#bbb;letter-spacing:.05em;}
+.vs-txt{font-size:calc(10px * var(--tiny,1));font-weight:800;color:#bbb;letter-spacing:.05em;}
 .press-btn{border:1.5px solid #eee;background:#fafaf8;border-radius:20px;padding:4px 11px;font-size:11px;font-weight:700;cursor:pointer;color:#bbb;flex-shrink:0;}
 .press-btn.on{background:#e65100;border-color:#e65100;color:#fff;}
 .line-result{font-size:11px;font-weight:800;flex-shrink:0;padding:2px 8px;border-radius:12px;}
@@ -79,7 +80,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .claim-status{font-size:12px;color:#888;margin-top:10px;line-height:1.6;}
 .claim-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
 .locked-in{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px;}
-.locked-chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;}
+.locked-chip{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;}
 
 .btn{background:#1a1a1a;color:#fff;border:none;font-size:13px;font-weight:600;padding:8px 16px;border-radius:7px;cursor:pointer;}
 .btn:hover{background:#333;}
@@ -110,7 +111,7 @@ table.sheet{border-collapse:collapse;font-size:12px;min-width:560px;width:100%;}
 .sheet td.cp{background:#9e9e9e;color:#fff;font-weight:800;}
 .sheet td.cq{color:#555;font-weight:600;font-size:11px;background:#fafaf8;}
 .sheet td.pick-cell{position:relative;padding-left:16px;padding-right:16px;}
-.sheet td.pick-cell .press-mark{position:absolute;top:1px;right:2px;font-size:9px;line-height:1;}
+.sheet td.pick-cell .press-mark{position:absolute;top:1px;right:2px;font-size:calc(9px * var(--tiny,1));line-height:1;}
 .sheet tr.subrow td{font-weight:800;border-top:2.5px solid #1a1a1a;background:#fafaf8;}
 .sheet tr.seasonrow td{font-weight:800;background:#f0f0ee;}
 .sheet th.movecol,.sheet td.movecol{border-left:2.5px solid #1a1a1a;color:#666;}
@@ -124,12 +125,12 @@ table.sheet{border-collapse:collapse;font-size:12px;min-width:560px;width:100%;}
 .gm-leg b{color:#1a1a1a;}
 table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
 .gmtable th,.gmtable td{border:1px solid #e0e0dc;padding:5px 2px;text-align:center;font-variant-numeric:tabular-nums;overflow:hidden;}
-.gmtable th{background:#ececea;font-weight:800;font-size:10px;}
+.gmtable th{background:#ececea;font-weight:800;font-size:calc(10px * var(--tiny,1));}
 .gmtable th:first-child,.gmtable td.gm-name{text-align:left;font-weight:700;font-size:11px;white-space:nowrap;padding-left:7px;text-overflow:ellipsis;}
 .gmtable td.cw{background:#43a047;color:#fff;font-weight:800;font-size:12px;}
 .gmtable td.cl{background:#e53935;color:#fff;font-weight:800;font-size:12px;}
 .gmtable td.cp{background:#9e9e9e;color:#fff;font-weight:800;font-size:12px;}
-.gmtable td.cq{color:#555;font-weight:600;font-size:9px;background:#fafaf8;white-space:nowrap;}
+.gmtable td.cq{color:#555;font-weight:600;font-size:calc(9px * var(--tiny,1));background:#fafaf8;white-space:nowrap;}
 .gmtable td.gm-net{font-weight:800;font-size:11px;}
 .gmtable td.gm-net.pos{color:#2e7d32;} .gmtable td.gm-net.neg{color:#c62828;} .gmtable td.gm-net.zero{color:#888;}
 
@@ -152,7 +153,7 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
 .lb-name{font-weight:800;font-size:14px;letter-spacing:-.01em;}
 .lb-sub{font-size:11px;color:#9a9a97;margin-top:2px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
 .lb-net{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;text-align:right;flex-shrink:0;}
-.lb-badge{font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;background:#f2f1ee;color:#7a7a75;letter-spacing:.02em;}
+.lb-badge{font-size:calc(10px * var(--tiny,1));font-weight:800;padding:1px 6px;border-radius:8px;background:#f2f1ee;color:#7a7a75;letter-spacing:.02em;}
 /* per-week form pips */
 .form-strip{display:inline-flex;gap:3px;align-items:center;}
 .pip{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
@@ -193,7 +194,7 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
 .mu-pair{display:flex;align-items:center;gap:7px;flex:1;min-width:0;}
 .mu-row .lb-av{width:24px;height:24px;font-size:11px;}
 .mu-name{font-weight:700;white-space:nowrap;}
-.mu-vs{font-size:10px;color:#c4c4c0;font-weight:800;margin:0 1px;}
+.mu-vs{font-size:calc(10px * var(--tiny,1));color:#c4c4c0;font-weight:800;margin:0 1px;}
 .mu-amt{font-weight:800;font-variant-numeric:tabular-nums;flex-shrink:0;}
 .mu-bets{font-size:11px;color:#bbb;flex-shrink:0;}
 .subview-empty{padding:26px 14px;text-align:center;color:#9a9a97;font-size:13px;}
@@ -205,7 +206,7 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
 .sankey-sub{font-size:11px;color:#aaa;margin-top:3px;}
 .sankey-scroll{overflow-x:auto;padding:8px 8px 10px;}
 .sankey-scroll svg{display:block;min-width:520px;width:100%;max-width:720px;height:auto;margin:0 auto;}
-.sankey-swipe{display:none;font-size:10px;color:#bbb;text-align:right;padding:4px 16px 0;}
+.sankey-swipe{display:none;font-size:calc(10px * var(--tiny,1));color:#bbb;text-align:right;padding:4px 16px 0;}
 @media(max-width:600px){ .sankey-swipe{display:block;} }
 .sk-link{opacity:.5;transition:opacity .15s;cursor:pointer;}
 .sk-link:hover{opacity:.9;}
@@ -218,18 +219,18 @@ table.gmtable{border-collapse:collapse;width:100%;table-layout:fixed;}
 
 /* Comm */
 .comm-panel{background:#fffbeb;border:1px solid #f9a825;border-radius:12px;padding:12px 16px;margin-bottom:16px;}
-.comm-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#996c00;margin-bottom:8px;}
+.comm-label{font-size:calc(10px * var(--tiny,1));font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#996c00;margin-bottom:8px;}
 .comm-actions{display:flex;gap:8px;flex-wrap:wrap;}
 #comm-season{display:contents;}
 .season-bar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px;}
 .season-chip{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid #ddd;background:#fff;color:#555;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
 .season-chip.on{background:#1a1a1a;color:#fff;border-color:#1a1a1a;}
-.season-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.65;}
+.season-tag{font-size:calc(10px * var(--tiny,1));font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.65;}
 .season-tag.live{color:#2E7D32;opacity:1;}
 .season-chip.on .season-tag.live{color:#8fe39a;}
 .books-closed{background:#fff8e1;border:1px solid #f0dca0;border-radius:12px;padding:10px 14px;font-size:13px;margin:0 0 12px;line-height:1.45;}
 .grade-seg{display:inline-flex;border:0.5px solid #ddd;border-radius:6px;overflow:hidden;flex-shrink:0;}
-.grade-seg button{border:none;background:#fff;font-size:10px;font-weight:700;padding:3px 8px;cursor:pointer;color:#999;max-width:110px;overflow:hidden;text-overflow:ellipsis;}
+.grade-seg button{border:none;background:#fff;font-size:calc(10px * var(--tiny,1));font-weight:700;padding:3px 8px;cursor:pointer;color:#999;max-width:110px;overflow:hidden;text-overflow:ellipsis;}
 .grade-seg button:not(:last-child){border-right:0.5px solid #eee;}
 .grade-seg button.g-a.on,.grade-seg button.g-b.on{background:#2e7d32;color:#fff;}
 .grade-seg button.g-push.on{background:#888;color:#fff;}
@@ -562,7 +563,7 @@ function render() {
   const tabsBar = seasonBar + books + `<div class="sb-tabs">
     <div class="sb-tab ${tab === 'week' ? 'active' : ''}" onclick="switchTab('week')">This Week${activeWeeks.some(w => w.status === 'open') ? ' <span class="live-dot"></span>' : ''}</div>
     <div class="sb-tab ${tab === 'standings' ? 'active' : ''}" onclick="switchTab('standings')">Standings</div>
-    <div class="sb-tab ${tab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History${finalWeeks.length ? ` <span style="font-size:10px;color:#bbb;">${finalWeeks.length}</span>` : ''}</div>
+    <div class="sb-tab ${tab === 'history' ? 'active' : ''}" onclick="switchTab('history')">History${finalWeeks.length ? ` <span style="font-size:calc(10px * var(--tiny,1));color:#bbb;">${finalWeeks.length}</span>` : ''}</div>
   </div>`;
 
   let body = '';
@@ -671,10 +672,10 @@ function weekGridHtml(w) {
       }
     }
     const label = ln.header
-      ? `${i + 1}. ${esc(ln.header)}<div style="font-size:10px;color:#999;font-weight:600;">${esc(ln.a)} <span style="color:#bbb;">vs</span> ${esc(ln.b)}</div>`
-      : `${i + 1}. ${esc(ln.a)} <span style="color:#bbb;font-size:10px;">vs</span> ${esc(ln.b)}`;
+      ? `${i + 1}. ${esc(ln.header)}<div style="font-size:calc(10px * var(--tiny,1));color:#999;font-weight:600;">${esc(ln.a)} <span style="color:#bbb;">vs</span> ${esc(ln.b)}</div>`
+      : `${i + 1}. ${esc(ln.a)} <span style="color:#bbb;font-size:calc(10px * var(--tiny,1));">vs</span> ${esc(ln.b)}`;
     const resTxt = r === 'push' ? 'PUSH' : r ? esc(r === 'a' ? ln.a : ln.b) + ' ✓' : '';
-    return `<tr><td class="bet-name">${label}${resTxt ? `<div style="font-size:10px;color:#2e7d32;font-weight:700;">${resTxt}</div>` : ''}</td>${cells}${houseCell}
+    return `<tr><td class="bet-name">${label}${resTxt ? `<div style="font-size:calc(10px * var(--tiny,1));color:#2e7d32;font-weight:700;">${resTxt}</div>` : ''}</td>${cells}${houseCell}
       <td class="movecol">${r && r !== 'push' ? '$' + moved : r === 'push' ? '$0' : ''}</td></tr>`;
   }).join('');
 
@@ -700,10 +701,10 @@ function weekGridHtml(w) {
   const desktop = `<div class="grid-desktop"><div class="grid-wrap"><table class="sheet">
     <tr><th class="bet-col">Bet</th>
       ${players.map(m => `<th style="color:${color(m)}">${esc(m)}</th>`).join('')}
-      ${H ? `<th class="housecol">🏠 ${esc(houseName)}<div style="font-size:9px;font-weight:600;">${H.wins}-${H.losses} as Backstop</div></th>` : ''}
+      ${H ? `<th class="housecol">🏠 ${esc(houseName)}<div style="font-size:calc(9px * var(--tiny,1));font-weight:600;">${H.wins}-${H.losses} as Backstop</div></th>` : ''}
       <th class="movecol">$ Moved</th></tr>
     ${lineRows}${sweepRow}${subRow}${seasonRow}
-  </table>${w.status !== 'final' ? '<div style="font-size:10px;color:#aaa;margin-top:6px;">* includes this week\'s results so far</div>' : ''}</div></div>`;
+  </table>${w.status !== 'final' ? '<div style="font-size:calc(10px * var(--tiny,1));color:#aaa;margin-top:6px;">* includes this week\'s results so far</div>' : ''}</div></div>`;
 
   // Mobile: transpose so it fits the screen — players down, the 5 bets across.
   const legend = LINE_IDS.map((id, i) => {
@@ -743,7 +744,7 @@ function weekGridHtml(w) {
       <tr><th></th>${LINE_IDS.map((id, i) => `<th>${i + 1}</th>`).join('')}<th>Net</th></tr>
       ${players.map(m => gmRow(m, false)).join('')}${H ? gmRow(houseName, true) : ''}
     </table>
-    ${w.status !== 'final' ? '<div style="font-size:10px;color:#aaa;margin-top:8px;">Net so far — updates as bets are graded.</div>' : ''}
+    ${w.status !== 'final' ? '<div style="font-size:calc(10px * var(--tiny,1));color:#aaa;margin-top:8px;">Net so far — updates as bets are graded.</div>' : ''}
   </div>`;
 
   return desktop + mobile;
@@ -976,7 +977,7 @@ function weekCard(w, collapsed = false) {
       </div>` : ''}
       ${sealedNames.length ? `<div class="locked-in"><span class="claim-label">Locked in:</span>
         ${sealedNames.map(m => `<span class="locked-chip" style="background:${color(m)}">🔒 ${esc(m)}</span>`).join('')}
-        <span style="font-size:10px;color:#bbb;">everything sealed until the board locks 👀</span></div>` : ''}
+        <span style="font-size:calc(10px * var(--tiny,1));color:#bbb;">everything sealed until the board locks 👀</span></div>` : ''}
     </div>`;
   }
 

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -69,14 +70,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pw-input::placeholder{color:#555;letter-spacing:0;}
 .pw-btn{margin-top:12px;width:100%;background:#fff;color:#1a1a1a;border:none;border-radius:10px;padding:13px;font-size:14px;font-weight:700;cursor:pointer;transition:background .15s;}
 .pw-btn:hover{background:#ddd;}
-.pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}\n\n/* ── Commissioner panel ───────────────────────────────────────── */\n.comm-toggle{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;font-family:inherit;transition:all .15s;}\n.comm-toggle.active{background:#f9a825;color:#1a1a1a;border-color:#f9a825;}\n.comm-bar{background:#111;border-bottom:1px solid #2a2a2a;padding:10px 20px;display:none;align-items:center;gap:12px;flex-wrap:wrap;}\n.comm-bar.open{display:flex;}\n.comm-bar-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;}\n.comm-bar-btn{font-size:12px;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid #333;color:#aaa;background:#1a1a1a;cursor:pointer;font-family:inherit;transition:all .15s;}\n.comm-bar-btn:hover{border-color:#888;color:#fff;}\n.comm-bar-btn:disabled{opacity:.4;cursor:not-allowed;}\n.comm-pw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}\n.comm-pw-modal.open{display:flex;}\n.comm-pw-box{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:28px;width:100%;max-width:340px;}\n.comm-pw-box h2{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;}\n.comm-pw-box p{font-size:13px;color:#666;margin-bottom:16px;}\n.comm-pw-box input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:8px;padding:10px 12px;font-size:14px;color:#fff;font-family:inherit;}\n.comm-pw-box input:focus{outline:none;border-color:#555;}\n.comm-pw-btns{display:flex;gap:8px;margin-top:12px;}\n.comm-pw-btns button{flex:1;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;}\n.comm-pw-cancel{background:#2a2a2a;color:#aaa;}\n.comm-pw-confirm{background:#fff;color:#1a1a1a;}\n.comm-pw-err{font-size:12px;color:#e53935;margin-top:8px;min-height:14px;}
+.pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}\n\n/* ── Commissioner panel ───────────────────────────────────────── */\n.comm-toggle{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;font-family:inherit;transition:all .15s;}\n.comm-toggle.active{background:#f9a825;color:#1a1a1a;border-color:#f9a825;}\n.comm-bar{background:#111;border-bottom:1px solid #2a2a2a;padding:10px 20px;display:none;align-items:center;gap:12px;flex-wrap:wrap;}\n.comm-bar.open{display:flex;}\n.comm-bar-label{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;}\n.comm-bar-btn{font-size:12px;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid #333;color:#aaa;background:#1a1a1a;cursor:pointer;font-family:inherit;transition:all .15s;}\n.comm-bar-btn:hover{border-color:#888;color:#fff;}\n.comm-bar-btn:disabled{opacity:.4;cursor:not-allowed;}\n.comm-pw-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}\n.comm-pw-modal.open{display:flex;}\n.comm-pw-box{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:28px;width:100%;max-width:340px;}\n.comm-pw-box h2{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px;}\n.comm-pw-box p{font-size:13px;color:#666;margin-bottom:16px;}\n.comm-pw-box input{width:100%;background:#2a2a2a;border:1px solid #333;border-radius:8px;padding:10px 12px;font-size:14px;color:#fff;font-family:inherit;}\n.comm-pw-box input:focus{outline:none;border-color:#555;}\n.comm-pw-btns{display:flex;gap:8px;margin-top:12px;}\n.comm-pw-btns button{flex:1;border:none;border-radius:8px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;}\n.comm-pw-cancel{background:#2a2a2a;color:#aaa;}\n.comm-pw-confirm{background:#fff;color:#1a1a1a;}\n.comm-pw-err{font-size:12px;color:#e53935;margin-top:8px;min-height:14px;}
 
 /* ── Commissioner panel ───────────────────────────────────────── */
 .comm-toggle{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;border:1px solid #444;color:#aaa;background:transparent;cursor:pointer;font-family:inherit;transition:all .15s;}
 .comm-toggle.active{background:#f9a825;color:#1a1a1a;border-color:#f9a825;}
 .comm-bar{background:#111;border-bottom:1px solid #2a2a2a;padding:10px 20px;display:none;align-items:center;gap:12px;flex-wrap:wrap;}
 .comm-bar.open{display:flex;}
-.comm-bar-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;}
+.comm-bar-label{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#555;}
 .comm-bar-btn{font-size:12px;font-weight:700;padding:6px 14px;border-radius:8px;border:1px solid #333;color:#aaa;background:#1a1a1a;cursor:pointer;font-family:inherit;transition:all .15s;}
 .comm-bar-btn:hover{border-color:#888;color:#fff;}
 .comm-bar-btn:disabled{opacity:.4;cursor:not-allowed;}
@@ -198,7 +199,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nba-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 20px; }
 .nba-card { background: #f5f5f3; border-radius: 10px; padding: 14px; }
 .nba-card.leader { background: #fff; border: 2px solid #2e7d32; }
-.nba-rank { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+.nba-rank { font-size: calc(10px * var(--tiny,1)); font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
 .nba-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
 .nba-pts { font-size: 28px; font-weight: 700; line-height: 1; }
 .nba-lbl { font-size: 11px; color: #888; }
@@ -208,7 +209,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nba-section-title { font-size: 14px; font-weight: 700; color: #444; margin: 28px 0 12px; border-bottom: 2px solid #eee; padding-bottom: 6px; }
 .nba-wrap { overflow-x: auto; margin-bottom: 32px; }
 .nba-table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 12px; }
-.nba-table th { font-size: 10px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .05em; padding: 6px 6px; border-bottom: 2px solid #eee; text-align: left; }
+.nba-table th { font-size: calc(10px * var(--tiny,1)); font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: .05em; padding: 6px 6px; border-bottom: 2px solid #eee; text-align: left; }
 .nba-table th.r { text-align: right; padding-right: 12px; }
 .nba-table td { padding: 7px 6px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
 .nba-table tr.totals { background: #f5f5f3; font-weight: 700; }
@@ -217,9 +218,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .nba-table td.sep { border-left: 2px solid #eee; }
 .nba-table td.pts { text-align: right; font-weight: 700; padding-right: 12px; }
 .nba-table td.pts.z { color: #ccc; font-weight: 400; }
-.nba-badge { display: inline-block; font-size: 9px; font-weight: 700; padding: 2px 0; border-radius: 3px; letter-spacing: .04em; width: 36px; text-align: center; }
+.nba-badge { display: inline-block; font-size: calc(9px * var(--tiny,1)); font-weight: 700; padding: 2px 0; border-radius: 3px; letter-spacing: .04em; width: 36px; text-align: center; }
 .nba-elim { opacity: 0.55; text-decoration: line-through; }
-.nba-elim-badge { font-size: 9px; background: #c4c4c4; color: #555; border-radius: 3px; padding: 1px 4px; font-weight: 600; }
+.nba-elim-badge { font-size: calc(9px * var(--tiny,1)); background: #c4c4c4; color: #555; border-radius: 3px; padding: 1px 4px; font-weight: 600; }
 .nba-err { background: #fff0f0; border: 1px solid #fcc; border-radius: 8px; padding: 10px 14px; font-size: 13px; color: #900; margin-bottom: 12px; display: none; }
 .nba-spinner { display: inline-block; width: 12px; height: 12px; border: 2px solid #ccc; border-top-color: #333; border-radius: 50%; animation: nba-spin .7s linear infinite; vertical-align: middle; margin-right: 5px; }
 @keyframes nba-spin { to { transform: rotate(360deg); } }
@@ -485,7 +486,7 @@ function renderCards(){
     var o=item.o, tot=item.tot, behind=leaderTot-tot, pct=Math.round(tot/top*100);
     var activePlayers = o.players.filter(function(p){ return !isElim(p.team); }).length;
     var totalPlayers = o.players.length;
-    var remainingNote = '<div style="font-size:10px;color:#888;margin-top:6px;">'+activePlayers+'/'+totalPlayers+' players remaining</div>';
+    var remainingNote = '<div style="font-size:calc(10px * var(--tiny,1));color:#888;margin-top:6px;">'+activePlayers+'/'+totalPlayers+' players remaining</div>';
 
     var prevTot = prevTotals[o.name] || tot;
     var ptsToday = tot - prevTot;
@@ -519,9 +520,9 @@ function renderCards(){
 
     var trendHtml = hasPrev
       ? '<div style="display:flex;flex-direction:column;gap:2px;align-items:flex-end;">' +
-          '<div style="font-size:10px;color:#2a9d5c;white-space:nowrap;line-height:1.5;">' + todayLine + '</div>' +
-          '<div style="font-size:10px;color:' + gapColor + ';white-space:nowrap;line-height:1.5;">' + gapLine + '</div>' +
-          '<div style="font-size:10px;color:' + placeColor + ';white-space:nowrap;line-height:1.5;">' + placeLine + '</div>' +
+          '<div style="font-size:calc(10px * var(--tiny,1));color:#2a9d5c;white-space:nowrap;line-height:1.5;">' + todayLine + '</div>' +
+          '<div style="font-size:calc(10px * var(--tiny,1));color:' + gapColor + ';white-space:nowrap;line-height:1.5;">' + gapLine + '</div>' +
+          '<div style="font-size:calc(10px * var(--tiny,1));color:' + placeColor + ';white-space:nowrap;line-height:1.5;">' + placeLine + '</div>' +
         '</div>'
       : '';
 
@@ -569,7 +570,7 @@ function renderTable(){
       var seriesScore = '';
       if(!elim && WINS[p.team]) {
         var wl = WINS[p.team];
-        seriesScore = '<div style="font-size:9px;font-weight:700;margin-top:2px;letter-spacing:.02em;">'+wl.w+'-'+wl.l+'</div>';
+        seriesScore = '<div style="font-size:calc(9px * var(--tiny,1));font-weight:700;margin-top:2px;letter-spacing:.02em;">'+wl.w+'-'+wl.l+'</div>';
       }
       var teamBadge = elim
         ? '<div style="display:inline-flex;flex-direction:column;align-items:center;gap:2px;"><span class="nba-badge t-ELIM">'+p.team+'</span><span class="nba-elim-badge">OUT</span></div>'
@@ -584,7 +585,7 @@ function renderTable(){
   h += '<tr class="totals"><td>Total</td>';
   OWNERS.forEach(function(o){
     var t = ownerTotal(o);
-    h += '<td class="sep" colspan="2" style="color:#888;font-size:10px;">Total</td><td class="pts" style="color:'+o.color+'">'+t.toLocaleString()+'</td>';
+    h += '<td class="sep" colspan="2" style="color:#888;font-size:calc(10px * var(--tiny,1));">Total</td><td class="pts" style="color:'+o.color+'">'+t.toLocaleString()+'</td>';
   });
   h += '</tr><tr class="behind"><td>Behind</td>';
   OWNERS.forEach(function(o){

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -76,7 +77,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .claim-status{font-size:12px;color:#888;margin-top:10px;line-height:1.6;}
 .claim-actions{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
 .locked-in{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:10px;}
-.locked-chip{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;}
+.locked-chip{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:2px 8px;border-radius:10px;color:#fff;}
 .pick-count{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;padding:3px 10px;border-radius:20px;background:#f0f0ee;color:#666;}
 .pick-count.full{background:#2e7d32;color:#fff;}
 .sticky-bar{position:sticky;top:0;z-index:5;}
@@ -130,7 +131,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pk .v{font-weight:800;font-variant-numeric:tabular-nums;}
 
 /* Key lines */
-.kl-tag{display:inline-block;font-size:10px;font-weight:800;padding:1px 7px;border-radius:8px;background:#f2f1ee;color:#6a6a66;margin-left:6px;vertical-align:1px;}
+.kl-tag{display:inline-block;font-size:calc(10px * var(--tiny,1));font-weight:800;padding:1px 7px;border-radius:8px;background:#f2f1ee;color:#6a6a66;margin-left:6px;vertical-align:1px;}
 
 /* What's deciding it */
 .dc{display:flex;gap:12px;padding:12px 16px;border-bottom:0.5px solid #f3f3f1;}
@@ -159,10 +160,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .h2h-side .pt{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px;}
 .h2h-sum{padding:12px 16px;border-top:0.5px solid #f0f0ee;font-size:13px;line-height:1.6;color:#444;background:#fafaf8;}
 .h2h-row{display:grid;grid-template-columns:24px 1fr 64px 64px 52px;align-items:center;gap:8px;padding:9px 16px;border-top:0.5px solid #f3f3f1;font-size:13px;}
-.h2h-row.hd{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#999;background:#fafaf8;}
+.h2h-row.hd{font-size:calc(10px * var(--tiny,1));font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#999;background:#fafaf8;}
 .h2h-row img{width:24px;height:24px;object-fit:contain;}
 .h2h-row .c{text-align:right;font-variant-numeric:tabular-nums;}
-.h2h-row .c small{display:block;font-size:10px;color:#aaa;font-weight:600;}
+.h2h-row .c small{display:block;font-size:calc(10px * var(--tiny,1));color:#aaa;font-weight:600;}
 .h2h-row .net{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;}
 .h2h-shared{padding:10px 16px 12px;font-size:12px;color:#999;border-top:0.5px solid #f0f0ee;line-height:1.6;}
 @media(max-width:600px){ .h2h-row{grid-template-columns:22px 1fr 54px 54px 44px;gap:6px;padding:9px 12px;} }
@@ -187,7 +188,7 @@ table.sheet{border-collapse:separate;border-spacing:0;font-size:12px;width:100%;
 
 /* Comm */
 .comm-panel{background:#fffbeb;border:1px solid #f9a825;border-radius:12px;padding:12px 16px;margin-bottom:16px;}
-.comm-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#996c00;margin-bottom:8px;}
+.comm-label{font-size:calc(10px * var(--tiny,1));font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:#996c00;margin-bottom:8px;}
 .comm-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
 .comm-note{font-size:12px;color:#996c00;margin-top:8px;line-height:1.5;}
 

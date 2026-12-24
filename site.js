@@ -267,7 +267,7 @@
 
   (function noTapZoom() {
     const iOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    if (!iOS) return;
+    if (!iOS || window.__scaled) return;   // scale.js already caps it
     let m = document.querySelector('meta[name=viewport]');
     if (!m) { m = document.createElement('meta'); m.name = 'viewport'; document.head.appendChild(m); }
     const c = (m.content || 'width=device-width, initial-scale=1').replace(/,?\s*maximum-scale=[^,]*/g, '');
@@ -529,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '65';  // keep in step with sw.js CACHE (gayi-v65), so we can tell what a phone is running
+  const VERSION = '66';  // keep in step with sw.js CACHE (gayi-v66), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -674,7 +674,7 @@
     ];
     probe.remove();
     // What sticks out: pin the page to the screen's width for a moment and list whatever still reaches past it.
-    const W = screen.width, keep = de.style.width, wide = [];
+    const W = window.__pageW || screen.width, keep = de.style.width, wide = [];
     de.style.width = W + 'px';
     document.querySelectorAll('body *, html > *:not(body):not(head)').forEach(e => {
       if (e.id === 'gy-diag') return;

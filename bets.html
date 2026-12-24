@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -64,7 +65,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 
 /* ── Leaderboard header ── */
 .lb-header{display:flex;align-items:center;padding:0 0 8px;border-bottom:.5px solid #e8e8e8;margin-bottom:2px;}
-.lb-header-col{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#bbb;}
+.lb-header-col{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#bbb;}
 
 /* ── Bets list ── */
 .bets-section{margin-top:4px;}
@@ -103,7 +104,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .bet-result strong{font-weight:700;}
 .bet-empty{text-align:center;padding:48px 20px;color:#aaa;}
 .bet-empty-icon{font-size:32px;margin-bottom:10px;}
-.bet-date{font-size:10px;color:#bbb;}
+.bet-date{font-size:calc(10px * var(--tiny,1));color:#bbb;}
 
 /* ── Modal ── */
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:20px;}
@@ -451,7 +452,7 @@ function renderLeaderboard(bets) {
     <div class="lb-header">
       <div class="lb-rank"></div>
       <div class="lb-name lb-header-col">Player</div>
-      <div class="lb-record lb-header-col" style="width:52px;text-align:right;font-size:10px;">W-L-T</div>
+      <div class="lb-record lb-header-col" style="width:52px;text-align:right;font-size:calc(10px * var(--tiny,1));">W-L-T</div>
       <div class="lb-wagered lb-header-col">Wagered</div>
       <div class="lb-net lb-header-col">Net</div>
     </div>`;

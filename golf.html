@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -45,11 +46,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .at-card.top{border:2px solid #2e7d32;}
 .at-name{font-size:13px;font-weight:700;margin-bottom:6px;}
 .at-wins{font-size:28px;font-weight:700;line-height:1;}
-.at-lbl{font-size:10px;color:#888;margin-top:2px;}
+.at-lbl{font-size:calc(10px * var(--tiny,1));color:#888;margin-top:2px;}
 .at-earnings{font-size:13px;font-weight:600;color:#2e7d32;margin-top:6px;}
-.at-breakdown{font-size:10px;color:#aaa;margin-top:3px;}
+.at-breakdown{font-size:calc(10px * var(--tiny,1));color:#aaa;margin-top:3px;}
 .sort-toggle{display:flex;gap:2px;background:#f5f5f3;border-radius:6px;padding:2px;width:fit-content;}
-.sort-btn{font-size:10px;font-weight:700;padding:3px 8px;border-radius:4px;border:none;background:transparent;color:#888;cursor:pointer;letter-spacing:.02em;}
+.sort-btn{font-size:calc(10px * var(--tiny,1));font-weight:700;padding:3px 8px;border-radius:4px;border:none;background:transparent;color:#888;cursor:pointer;letter-spacing:.02em;}
 .sort-btn.active{background:#1a1a1a;color:#fff;}
 .alltime-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
 
@@ -79,12 +80,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .rc-score.under{color:#2e7d32;}
 .rc-score.over{color:#c62828;}
 .rc-score.out-txt{color:#aaa;font-size:14px;}
-.rc-rank{font-size:10px;color:#888;margin-bottom:8px;}
+.rc-rank{font-size:calc(10px * var(--tiny,1));color:#888;margin-bottom:8px;}
 .rc-player{font-size:11px;padding:2px 0;display:flex;justify-content:space-between;color:#555;border-bottom:0.5px solid #f5f5f3;}
 .rc-player.cut{color:#bbb;text-decoration:line-through;}
 .rc-player.sub{font-style:italic;color:#1565c0;}
 .rc-player.alt{border-top:1.5px solid #eee;margin-top:3px;padding-top:3px;}
-.alt-lbl{font-size:9px;font-weight:700;color:#856404;margin-right:2px;}
+.alt-lbl{font-size:calc(9px * var(--tiny,1));font-weight:700;color:#856404;margin-right:2px;}
 .rc-score-val{font-weight:600;flex-shrink:0;margin-left:4px;}
 
 /* Stats */
@@ -101,12 +102,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .stat-bar-wrap{flex:1;margin:0 10px;height:6px;background:#f0f0f0;border-radius:3px;}
 .stat-bar{height:6px;border-radius:3px;}
 .golfer-table{width:100%;border-collapse:collapse;font-size:12px;}
-.golfer-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;padding:6px 8px;border-bottom:2px solid #eee;text-align:left;}
+.golfer-table th{font-size:calc(10px * var(--tiny,1));font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;padding:6px 8px;border-bottom:2px solid #eee;text-align:left;}
 .golfer-table th.r{text-align:right;}
 .golfer-table td{padding:6px 8px;border-bottom:0.5px solid #f5f5f3;}
 .golfer-table td.r{text-align:right;font-weight:600;}
 .golfer-table tr:last-child td{border-bottom:none;}
-.owner-pill{display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;color:#fff;margin-left:4px;}
+.owner-pill{display:inline-block;font-size:calc(10px * var(--tiny,1));font-weight:700;padding:2px 7px;border-radius:10px;color:#fff;margin-left:4px;}
 .trend-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid #f0f0f0;}
 .trend-row:last-child{border-bottom:none;}
 .trend-year{font-size:11px;color:#888;width:36px;flex-shrink:0;}
@@ -115,7 +116,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .trend-val{font-size:11px;font-weight:700;width:40px;text-align:right;flex-shrink:0;}
 .h2h-table{width:100%;border-collapse:collapse;font-size:11px;}
 .h2h-table th,.h2h-table td{padding:5px 7px;border:0.5px solid #eee;text-align:center;}
-.h2h-table th{background:#f5f5f3;font-weight:700;font-size:10px;}
+.h2h-table th{background:#f5f5f3;font-weight:700;font-size:calc(10px * var(--tiny,1));}
 .h2h-win{background:#e8f5e9;font-weight:700;}
 .h2h-loss{background:#fff0f0;}
 .h2h-self{background:#f5f5f3;color:#ccc;}
@@ -155,7 +156,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .pw-btn:hover{background:#ddd;}
 .pw-error{font-size:12px;color:#e53935;margin-top:10px;min-height:16px;}
 
-.draft-badge{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#888;margin-top:4px;}
+.draft-badge{display:inline-block;font-size:calc(9px * var(--tiny,1));font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:#f0f0f0;color:#888;margin-top:4px;}
 .pending-card{background:#fff8e6;border:1px solid #f1d58a;border-radius:12px;padding:14px 16px;margin:0 0 18px;}
 .pending-t{font-size:14px;font-weight:800;color:#7a5600;}
 .pending-s{font-size:12px;color:#8a6d2a;margin:3px 0 8px;line-height:1.45;}
@@ -475,18 +476,18 @@ function renderStats(finishes, golferDrafts, h2h, owners, favoritesHtml) {
     const dots = last8.map(m => {
       if(!m.owners[o]) {
         // Did not participate
-        return `<span title="${m.name}" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:#f0f0f0;border:1px dashed #ccc;font-size:9px;line-height:22px;text-align:center;color:#ccc;">—</span>`;
+        return `<span title="${m.name}" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:#f0f0f0;border:1px dashed #ccc;font-size:calc(9px * var(--tiny,1));line-height:22px;text-align:center;color:#ccc;">—</span>`;
       }
       const s = m.owners[o].score;
       const isOut = s==='OUT'||s===null;
-      if(isOut) return `<span title="${m.name} — OUT" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:#eee;border:1px solid #ccc;font-size:9px;line-height:22px;text-align:center;color:#999;">X</span>`;
+      if(isOut) return `<span title="${m.name} — OUT" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:#eee;border:1px solid #ccc;font-size:calc(9px * var(--tiny,1));line-height:22px;text-align:center;color:#999;">X</span>`;
       const active = Object.keys(m.owners).filter(x=>typeof m.owners[x].score==='number')
         .sort((a,b)=>m.owners[a].score-m.owners[b].score);
       const pos = active.filter(x=>m.owners[x].score<s).length+1;
       const bg = pos===1?COLORS[o]||'#2e7d32':pos===2?'#a5d6a7':pos===3?'#c8e6c9':'#eee';
       const color = pos<=2?'#fff':pos===3?'#2e7d32':'#888';
       const label = pos===1?'W':String(pos);
-      return `<span title="${m.name} — #${pos}" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${bg};font-size:9px;line-height:22px;text-align:center;color:${color};font-weight:${pos<=3?'700':'400'}">${label}</span>`;
+      return `<span title="${m.name} — #${pos}" style="display:inline-block;width:22px;height:22px;border-radius:50%;background:${bg};font-size:calc(9px * var(--tiny,1));line-height:22px;text-align:center;color:${color};font-weight:${pos<=3?'700':'400'}">${label}</span>`;
     }).join(' ');
     return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
       <span style="display:inline-block;width:64px;font-weight:700;font-size:12px;color:${COLORS[o]||'#555'};flex-shrink:0">${o}</span>
@@ -497,7 +498,7 @@ function renderStats(finishes, golferDrafts, h2h, owners, favoritesHtml) {
   // Recent form column headers
   const recentLabels = last8.map(m => {
     const short = m.name.replace(/\d{4} /,'').replace('The Open Championship','Open').replace('PGA Championship','PGA').replace('Masters','Masters').replace('US Open','USO').replace('Charles Schwab Challenge','CS');
-    return `<span style="display:inline-block;width:22px;font-size:8px;color:#aaa;text-align:center;overflow:hidden;white-space:nowrap;">${short.slice(0,3)}</span>`;
+    return `<span style="display:inline-block;width:22px;font-size:calc(8px * var(--tiny,1));color:#aaa;text-align:center;overflow:hidden;white-space:nowrap;">${short.slice(0,3)}</span>`;
   }).join(' ');
 
   // ── Most drafted golfers ──────────────────────────────────────────
@@ -622,7 +623,7 @@ function renderStats(finishes, golferDrafts, h2h, owners, favoritesHtml) {
     return '<div class="stat-row" style="gap:8px">' +
       '<div style="width:60px;flex-shrink:0;color:' + (COLORS[o]||'#555') + ';font-weight:600;font-size:13px">' + o + '</div>' +
       '<div class="stat-bar-wrap"><div class="stat-bar" style="width:' + pct + '%;background:' + (COLORS[o]||'#aaa') + '"></div></div>' +
-      '<div class="stat-row-val" style="flex-shrink:0">' + count + 'x <span style="font-size:10px;color:#aaa">(' + pct + '%)</span></div>' +
+      '<div class="stat-row-val" style="flex-shrink:0">' + count + 'x <span style="font-size:calc(10px * var(--tiny,1));color:#aaa">(' + pct + '%)</span></div>' +
       '</div>';
   }).join('');
   const golfPick1Html = '<div class="stat-card"><div class="stat-card-title">Times drafting first overall</div>' + gPick1Rows + '</div>';
@@ -639,7 +640,7 @@ function renderStats(finishes, golferDrafts, h2h, owners, favoritesHtml) {
     return '<div class="stat-row" style="gap:8px">' +
       '<div class="draft-badge" style="margin:0;width:52px;text-align:center;flex-shrink:0">Pick #' + pick + '</div>' +
       '<div class="stat-bar-wrap"><div class="stat-bar" style="width:' + pct + '%;background:#2E7D32"></div></div>' +
-      '<div class="stat-row-val" style="flex-shrink:0">' + pct + '% <span style="font-size:10px;color:#aaa">(' + w + '/' + total + ')</span></div>' +
+      '<div class="stat-row-val" style="flex-shrink:0">' + pct + '% <span style="font-size:calc(10px * var(--tiny,1));color:#aaa">(' + w + '/' + total + ')</span></div>' +
       '</div>';
   }).join('');
   const golfWinRateByPickHtml = '<div class="stat-card"><div class="stat-card-title">Win rate by draft position</div>' + golfPickRows + '</div>';

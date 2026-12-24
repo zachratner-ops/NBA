@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="scale.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
@@ -55,11 +56,11 @@ body{
 
 .portrait-wrap{position:relative;}
 .portrait-img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top center;border-radius:6px;border:3px solid var(--border);filter:sepia(15%);}
-.portrait-cap{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px;text-align:center;}
+.portrait-cap{font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:6px;text-align:center;}
 
 .bio-stats{display:flex;flex-direction:column;gap:16px;padding-top:4px;}
 .stat-block{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 18px;}
-.stat-block-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.stat-block-label{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
 .stat-block-val{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1.1;color:var(--ink);}
 .stat-block-val.red{color:var(--red);}
 .stat-block-val.green{color:var(--green);}
@@ -67,12 +68,12 @@ body{
 
 /* ── Actuarial bar ── */
 .actuarial-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:28px;}
-.actuarial-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
+.actuarial-title{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;}
 .actuarial-bar-track{height:18px;background:#e8e0cc;border-radius:4px;position:relative;overflow:visible;margin-bottom:24px;}
 .actuarial-bar-lived{height:100%;background:var(--ink);border-radius:4px 0 0 4px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
 .actuarial-bar-remaining{height:100%;background:var(--gold);border-radius:0;position:absolute;top:0;}
 .actuarial-bar-bet{position:absolute;top:0;height:100%;width:3px;background:var(--red);z-index:2;}
-.actuarial-bar-bet::after{content:'BET END';font-family:'DM Mono',monospace;font-size:8px;color:var(--red);position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.06em;}
+.actuarial-bar-bet::after{content:'BET END';font-family:'DM Mono',monospace;font-size:calc(8px * var(--tiny,1));color:var(--red);position:absolute;top:-18px;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.06em;}
 .actuarial-legend{display:flex;gap:18px;flex-wrap:wrap;}
 .legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);}
 .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
@@ -80,7 +81,7 @@ body{
 
 /* ── Timeline ── */
 .timeline-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:28px;}
-.timeline-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
+.timeline-title{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:20px;}
 .timeline-track{position:relative;height:4px;background:#e8e0cc;border-radius:2px;margin:32px 0 20px;}
 .timeline-fill{position:absolute;left:0;top:0;height:100%;background:var(--ink);border-radius:2px;transition:width 1.2s cubic-bezier(.4,0,.2,1);}
 .timeline-dot{position:absolute;top:50%;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;border:3px solid var(--cream);}
@@ -88,14 +89,14 @@ body{
 .timeline-dot.now{background:var(--red);z-index:2;}
 .timeline-dot.end{right:0;left:auto;transform:translate(50%,-50%);background:#e8e0cc;border:3px solid var(--border);}
 .timeline-dot.end.reached{background:var(--green);}
-.timeline-label{position:absolute;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);top:14px;transform:translateX(-50%);white-space:nowrap;}
+.timeline-label{position:absolute;font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);top:14px;transform:translateX(-50%);white-space:nowrap;}
 .timeline-label.end{right:0;left:auto;transform:translateX(50%);}
 .timeline-label.now-label{color:var(--red);}
 .timeline-pct{text-align:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-top:8px;}
 
 /* ── Countdown ── */
 .verdict{background:var(--ink);color:#fff;border-radius:10px;padding:30px 28px 26px;margin-bottom:28px;text-align:center;}
-.verdict-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:12px;}
+.verdict-label{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.14em;text-transform:uppercase;color:#a89a7c;margin-bottom:12px;}
 .verdict-title{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,44px);font-weight:900;letter-spacing:-.01em;line-height:1.05;}
 .verdict-sub{font-size:14px;color:#c8bca4;margin:10px auto 22px;max-width:440px;line-height:1.5;}
 .verdict-sides{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:440px;margin:0 auto;}
@@ -106,17 +107,17 @@ body{
 .vs-res{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;margin-top:10px;}
 .vs-side.lose .vs-res{color:#e8a39b;}
 .countdown-card{background:var(--ink);border-radius:10px;padding:28px;margin-bottom:28px;text-align:center;}
-.countdown-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#7a6f5a;margin-bottom:20px;}
+.countdown-label{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.14em;text-transform:uppercase;color:#7a6f5a;margin-bottom:20px;}
 .countdown-grid{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;}
 .cd-unit{min-width:72px;}
 .cd-num{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:#fff;line-height:1;display:block;}
-.cd-lbl{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#7a6f5a;margin-top:4px;}
+.cd-lbl{font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:#7a6f5a;margin-top:4px;}
 .cd-sep{font-family:'Playfair Display',serif;font-size:48px;color:#3a3228;line-height:1;padding-top:0;align-self:flex-start;margin-top:0;}
 .countdown-sub{font-size:12px;color:#7a6f5a;margin-top:18px;font-family:'DM Mono',monospace;}
 
 /* ── Who's betting ── */
 .bettors-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:28px;}
-.bettors-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
+.bettors-title{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px;}
 .bettor-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
 .bettor-row:last-child{border-bottom:none;}
 .bettor-name{font-size:14px;font-weight:600;}
@@ -163,7 +164,7 @@ body{
 /* ── Proof of Life ────────────────────────────────────────────── */
 .pol-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px 22px;margin-bottom:28px;}
 .pol-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
-.pol-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
+.pol-title{font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
 .pol-status{display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;}
 .pol-pulse{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite;}
 @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
@@ -174,7 +175,7 @@ body{
 .pol-item:last-child{border-bottom:none;}
 .pol-item-dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;margin-top:5px;}
 .pol-item-body{}
-.pol-item-date{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.pol-item-date{font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
 .pol-item-title{font-size:13px;color:var(--ink);line-height:1.4;}
 .pol-item-title a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--border);}
 .pol-item-title a:hover{border-color:var(--ink);}
@@ -234,7 +235,7 @@ body{
            onerror="this.style.display='none';document.getElementById('bernie-placeholder').style.display='flex';">
       <div id="bernie-placeholder" style="display:none;width:100%;aspect-ratio:3/4;background:#2a2218;border-radius:6px;border:3px solid var(--border);align-items:center;justify-content:center;flex-direction:column;gap:8px;">
         <div style="font-size:72px;">👴</div>
-        <div style="font-family:'DM Mono',monospace;font-size:10px;color:#7a6f5a;text-transform:uppercase;letter-spacing:.08em;">Sen. Bernie Sanders</div>
+        <div style="font-family:'DM Mono',monospace;font-size:calc(10px * var(--tiny,1));color:#7a6f5a;text-transform:uppercase;letter-spacing:.08em;">Sen. Bernie Sanders</div>
       </div>
       <div class="portrait-cap">Sen. Bernie Sanders (I-VT)</div>
     </div>
@@ -274,13 +275,13 @@ body{
   <div class="actuarial-card">
     <div class="actuarial-title">Actuarial Lifespan Projection · SSA 2022 Period Life Table (Male)</div>
     <div style="position:relative;margin-bottom:24px;">
-      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Age 0 → projected ~90.2</div>
+      <div style="font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));letter-spacing:.06em;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Age 0 → projected ~90.2</div>
       <div class="actuarial-bar-track">
         <div class="actuarial-bar-lived" id="bar-lived"></div>
         <div class="actuarial-bar-remaining" id="bar-remaining"></div>
         <div class="actuarial-bar-bet" id="bar-bet"></div>
       </div>
-      <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">
+      <div style="display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:calc(9px * var(--tiny,1));color:var(--muted);text-transform:uppercase;letter-spacing:.06em;">
         <span>Birth · 1941</span>
         <span>Today · Age <span id="bar-age-label">84</span></span>
         <span>Projected · ~90</span>
@@ -529,7 +530,7 @@ function renderPol(items, latestDate, isStatic) {
   }
 
   const opts = { year:'numeric', month:'long', day:'numeric' };
-  const staticNote = isStatic ? ' &nbsp;<span style="font-size:9px;opacity:.6">(cached · <a href="https://www.sanders.senate.gov/press-releases/" target="_blank" style="color:var(--muted)">view live →</a>)</span>' : '';
+  const staticNote = isStatic ? ' &nbsp;<span style="font-size:calc(9px * var(--tiny,1));opacity:.6">(cached · <a href="https://www.sanders.senate.gov/press-releases/" target="_blank" style="color:var(--muted)">view live →</a>)</span>' : '';
   document.getElementById('pol-last-seen').innerHTML =
     `Last confirmed alive: <span>${latestDate.toLocaleDateString('en-US', opts)}</span> · ${daysAgo === 0 ? 'today' : daysAgo === 1 ? 'yesterday' : daysAgo + ' days ago'}${staticNote}`;
 
