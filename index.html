@@ -42,9 +42,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 body.has-tabs{padding-bottom:calc(64px + var(--sab));}
 body.has-tabs .main{padding-bottom:16px;}
 /* Room for the 🍺 button only when the page scrolls anyway (fitCheck), so a page that fits doesn't scroll. */
+/* Full-screen covers (intro, password gate, panels, dialogs) hide the bar and 🍺 button, like a native sheet.
+   In the installed app <body> scrolls as one layer, so covers inside it can't draw over things on <html>. */
+html:has(#gy-intro, .pw-gate.show, .gat-wrap.open, .gy-wrap.open, .fb-overlay[style*="flex"], .modal-bg[style*="flex"], .modal-bg[style*="block"]) > .tabbar,
+html:has(#gy-intro, .pw-gate.show, .gat-wrap.open, .fb-overlay[style*="flex"], .modal-bg[style*="flex"], .modal-bg[style*="block"]) > .ql{visibility:hidden;}
 /* Installed app: <body> is the scroller (see the tab setup in the script). */
 html.shell{height:100%;overflow:hidden;}
-html.shell body{height:100%;overflow-y:auto;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;}
+html.shell body{height:100%;overflow-y:auto;overscroll-behavior-y:none;}
 html.shell[style*="overflow: hidden"] body{overflow:hidden;}
 html.has-tabs.fab-room body{padding-bottom:calc(136px + var(--sab));}
 .at-group{text-decoration:none;}

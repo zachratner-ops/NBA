@@ -40,7 +40,8 @@
   el.innerHTML = '<div class="bg"></div><div class="glow"></div><div class="shake">' +
     '<div class="c"><i></i></div>'.repeat(18) +
     '<div class="coin"></div><div class="words"><span>Who’s got it</span><span class="big">better</span><span>than us?!</span></div></div>';
-  document.body.prepend(el);
+  // On <html>, beside the tab bar, not in <body>: in the installed app <body> is the scroller and iOS draws it as one layer under the bar.
+  document.documentElement.appendChild(el);
   const $ = s => el.querySelector(s), $$ = s => [...el.querySelectorAll(s)];
 
   let over = false, settle;
