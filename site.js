@@ -529,7 +529,7 @@
   const API = localStorage.getItem('gayi_api') || 'https://reasonable-illumination-production-6e9a.up.railway.app';
   // Who can pick themselves (home chips + the You panel). Theo, Jake, Evan and Lex
   // only play NFL Fantasy, so they're left off.
-  const VERSION = '62';  // keep in step with sw.js CACHE (gayi-v62), so we can tell what a phone is running
+  const VERSION = '63';  // keep in step with sw.js CACHE (gayi-v63), so we can tell what a phone is running
   const PEOPLE = ['Adam', 'Andrew', 'Ben', 'Jared', 'Marc', 'Mark', 'Matt', 'Max', 'Mike', 'Zach'];
   const TOPICS = [
     ['clock', "When I'm on the clock in a draft"],
@@ -673,11 +673,26 @@
       ['Browser', navigator.userAgent.replace(/^Mozilla\/5\.0 /, '')],
     ];
     probe.remove();
+    // What sticks out: pin the page to the screen's width for a moment and list whatever still reaches past it.
+    const W = screen.width, keep = de.style.width, wide = [];
+    de.style.width = W + 'px';
+    document.querySelectorAll('body *, html > *:not(body):not(head)').forEach(e => {
+      if (e.id === 'gy-diag') return;
+      const b = e.getBoundingClientRect();
+      if (getComputedStyle(e).position === 'fixed' && b.left <= 1 && Math.abs(b.right - innerWidth) <= 1) return;   // full-width bars just follow the window
+      if (b.width && b.right > W + 1 && !(e.parentElement && e.parentElement.getBoundingClientRect().right > W + 1 && e.parentElement !== bd)) {
+        const name = e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (typeof e.className === 'string' && e.className.trim() ? '.' + e.className.trim().split(/\s+/).join('.') : '');
+        const txt = (e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+        wide.push(`${name} → ${r(b.left)}..${r(b.right)} ${getComputedStyle(e).position}${txt ? ' "' + txt + '"' : ''}`);
+      }
+    });
+    de.style.width = keep;
+    rows.splice(2, 0, ['Sticks out past ' + W, wide.length ? wide.slice(0, 8).join('\n') : 'nothing']);
     const d = document.createElement('div');
     d.id = 'gy-diag';
     d.style.cssText = 'position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:20000;background:#fff;color:#111;border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.3);padding:14px 16px;font:12px/1.45 ui-monospace,Menlo,monospace;max-height:80vh;overflow:auto;';
     d.innerHTML = '<b style="font:700 14px -apple-system,sans-serif">Screen check</b><span style="float:right;font:600 13px -apple-system,sans-serif;color:#888">tap to close</span>' +
-      rows.map(([k, v]) => `<div style="margin-top:6px"><span style="color:#888">${k}</span><br>${String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>`).join('');
+      rows.map(([k, v]) => `<div style="margin-top:6px"><span style="color:#888">${k}</span><br>${String(v).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])).replace(/\n/g, '<br>')}</div>`).join('');
     d.addEventListener('click', () => d.remove());
     document.documentElement.appendChild(d);
   }
