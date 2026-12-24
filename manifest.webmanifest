@@ -1,6 +1,6 @@
 {
-  "name": "Giesener, Are You In?",
-  "short_name": "GAYI",
+  "name": "you in?",
+  "short_name": "you in?",
   "description": "The group's bets: drafts, pools, live scoring and the money.",
   "id": "/",
   "start_url": "/index.html?source=app",
