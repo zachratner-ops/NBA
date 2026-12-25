@@ -868,8 +868,9 @@ async function bbqcHandleWeek(weekId, w) {
       const d = bbqcDecodePick(e);
       const count = d ? Object.keys(d.sides).length : 0;
       if (!count) continue;
-      // Lock-ins go to phones now, not the GroupMe: everyone else in the group who wants them.
+      // Lock-ins go to the GroupMe, and to the phones of everyone else who wants them.
       await notifyRef.child('locks/' + name).set(true);
+      await bbqcPost(bbqcLockMsg(name, count, lockedCount, w));
       await feedAdd({ kind: 'sunday', icon: '🔒', who: name, t: name + ' locked in Sunday picks', s: (w.title ? w.title + ' · ' : '') + lockedCount + ' in so far', url: 'sunday-bets.html' });
       await sendPush({ topic: 'locks', names: BBQC_MEMBERS.filter(function(m) { return m !== name; }) },
         { title: '🔒 ' + name + ' is in', body: bbqcLockMsg(name, count, lockedCount, w), url: 'sunday-bets.html', tag: 'bbqc-lock-' + weekId })
