@@ -110,6 +110,23 @@ function computeWeek(w) {
 }
 
 
+// What each person can still lose on a locked board: $10 (doubled by presses) against everyone on
+// the other side of each bet that isn't graded yet, the Backstop included. Sweeps aren't counted.
+// Only for locked boards: on an open one this would give away who picked what.
+function atRisk(w) {
+  const out = {}; if (!w || w.status !== 'locked') return out;
+  const picks = decodedPicks(w), hn = w.house || null, players = MEMBERS.filter(m => m !== hn && picks[m] && Object.keys(picks[m].sides).length);
+  players.concat(hn || []).forEach(m => { out[m] = 0; });
+  LINE_IDS.forEach(id => {
+    if (!(w.lines && w.lines[id]) || w.lines[id].result) return;
+    const on = players.filter(m => picks[m].sides[id]), x = m => picks[m].press === id ? 2 : 1;
+    const A = on.filter(m => picks[m].sides[id] === 'a'), B = on.filter(m => picks[m].sides[id] === 'b');
+    A.forEach(a => B.forEach(b => { const st = BASE * x(a) * x(b); out[a] += st; out[b] += st; }));
+    if (hn && on.length && (!A.length || !B.length)) on.forEach(m => { out[m] += BASE * x(m); out[hn] += BASE * x(m); });
+  });
+  return out;
+}
+
 // Dashboard summary: season net through finalized weeks + this week's board.
 function summary(weeks, opt) {
   opt = opt || {};
@@ -122,7 +139,8 @@ function summary(weeks, opt) {
   const money = n => n === 0 ? '$0' : (n > 0 ? '+$' : '-$') + Math.abs(n).toLocaleString();
   const rows = Object.entries(tot).sort((a, b) => b[1] - a[1]).map(([n, v], i) => ({ name: n, rank: i + 1, net: v, value: money(v) }));
   const open = active.find(w => w.status === 'open'), live = active.find(w => w.status === 'locked');
-  const last = finals[0];
+  const last = finals[0], stakes = {};
+  active.forEach(w => Object.entries(atRisk(w)).forEach(([n, v]) => { stakes[n] = (stakes[n] || 0) + v; }));
   if (opt.closed) {
     const champ = rows[0];
     return { title: 'Sunday Bets ' + (opt.label || ''), href: 'sunday-bets.html', status: 'final',
@@ -132,7 +150,7 @@ function summary(weeks, opt) {
     line: open ? `${open.title || 'This week'}: board is open, picks are blind`
       : live ? `${live.title || 'This week'}: board locked, games in progress`
       : `${last && last.title ? last.title + ' is final' : finals.length + ' weeks in the books'} · next board soon`,
-    joined: open ? Object.keys(open.picks || {}) : null, unit: 'season net', rows };
+    joined: open ? Object.keys(open.picks || {}) : live ? Object.keys(atRisk(live)) : null, stakes, unit: 'season net', rows };
 }
-window.BBQC = { MEMBERS, BASE, SWEEP, SEASON, LABELS, currentSeason, seasonInfo, seasonLabel, isClosed, seasonList, LINE_IDS, OBF_KEY, deobf, decodedPicks, computeWeek, summary };
+window.BBQC = { MEMBERS, BASE, SWEEP, SEASON, LABELS, currentSeason, seasonInfo, seasonLabel, isClosed, seasonList, LINE_IDS, OBF_KEY, deobf, decodedPicks, computeWeek, atRisk, summary };
 })();
